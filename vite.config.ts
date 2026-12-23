@@ -5,6 +5,13 @@ export default defineConfig({
   base: './',
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    // Lanes keep unit tests beside their code. Cross-lane tests live in tests/.
+    include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
+    coverage: {
+      include: ['src/core/**/*.ts'],
+      exclude: ['**/*.test.ts', 'src/core/testing.ts'],
+      reporter: ['text'],
+      thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+    },
   },
 });

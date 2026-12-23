@@ -16,11 +16,15 @@
     "test:watch": "vitest",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "test:coverage": "vitest run --coverage",
+    "test:smoke": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "~1.63.0",
     "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "typescript": "6.0",
     "typescript-eslint": "^8.77.0",
