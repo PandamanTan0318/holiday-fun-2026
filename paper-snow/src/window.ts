@@ -122,6 +122,9 @@ function drawCabin(pen: Pen, x: number, y: number, s: number): void {
 /** Small pictures of snowflakes, for the ones outside to look like. */
 export type Sprites = readonly HTMLCanvasElement[];
 
+/** Which picture snowflake `i` outside is in. Every fourth is plain snow, and the rest take turns. */
+export const pictureFor = (i: number, count: number): number | undefined => (i % 4 && count ? (i - 1 - Math.floor(i / 4)) % count : undefined);
+
 /** Falling snow. Once there are snowflakes in the window, it falls in their shapes. */
 export function drawSnow(pen: Pen, w: number, h: number, time: number, sprites: Sprites, count: number, size: number): void {
   for (let i = 0; i < count; i++) {
@@ -129,7 +132,7 @@ export function drawSnow(pen: Pen, w: number, h: number, time: number, sprites: 
     const pace = 0.035 + near * 0.06;
     const y = ((noise(i + 0.4) + time * pace) % 1.12) * h - h * 0.06;
     const x = ((noise(i + 0.6) + Math.sin(time * 0.35 + i) * 0.02 + time * 0.004 * (near - 0.3) + 10) % 1) * w;
-    const sprite = i % 4 ? sprites[i % sprites.length] : undefined;
+    const sprite = sprites[pictureFor(i, sprites.length) ?? -1];
     if (!sprite) {
       pen.fillStyle = 'rgb(255 255 255 / 90%)';
       pen.beginPath();
