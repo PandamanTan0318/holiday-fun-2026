@@ -64,3 +64,11 @@
   hangs in the window and travels in a link, with no server.
 - **Paper Snow shows no preview of the snowflake.** Not knowing until it unfolds is
   the point of a paper snowflake. It can be folded back up and cut further.
+- **Every night at the Grand Humbug is generated, then checked.** The generator
+  tries every group of guests against what was said and keeps only cases with one
+  answer, so none are guesswork. The night's number is the seed, so everyone gets
+  the same cases and nothing but the number needs saving.
+- **A wrong accusation is answered with the statement that breaks it.** That
+  teaches the puzzle better than a hint, and gives away nothing about who did it.
+- **Hats at the Grand Humbug are never the colour of a guest.** What guests wear is
+  evidence, so it has to be seen at a glance.

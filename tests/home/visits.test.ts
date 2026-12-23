@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, pandaNote, paperSnowNote, streetVisit } from '../../home/src/visits';
+import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, streetVisit } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -60,5 +60,18 @@ describe('the paper snow tag', () => {
 
   it.each(['', '[]', '{}', 'null', '[["!",0,0]]', '[[1,2,3],"x"]'])('says nothing for %j', (value) => {
     expect(paperSnowNote(saved('paper-snow:window', value))).toBeNull();
+  });
+});
+
+describe('the Grand Humbug tag', () => {
+  const book = (nights: number[]) => saved('grand-humbug:book', JSON.stringify({ solved: nights.map((night) => [night, 'star']), night: 1, marks: [] }));
+
+  it('counts the nights on the rack, and not the extra ones', () => {
+    expect(grandHumbugNote(book([1, 4, 13]))).toBe('2 of 12 nights solved');
+    expect(grandHumbugNote(book([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]))).toBe('Every night solved');
+  });
+
+  it.each(['', 'null', '[]', '{"solved":3}', '{"solved":[[1,"gold"],["2","star"],7]}'])('says nothing for %j', (value) => {
+    expect(grandHumbugNote(saved('grand-humbug:book', value))).toBeNull();
   });
 });

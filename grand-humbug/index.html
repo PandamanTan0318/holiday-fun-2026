@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Grand Humbug</title>
+    <meta name="description" content="Every night, somebody at the Grand Humbug Hotel eats the pudding. Thieves always lie. Work out which guest did it." />
+    <meta name="theme-color" content="#f3c7bd" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e27f8c'/><path fill='%23fff6e6' d='M24 88V42q0-28 26-28t26 28v46z'/><path fill='%235a1f3a' d='M32 80V44q0-22 18-22t18 22v36z'/><circle cx='43' cy='54' r='6' fill='%23fff'/><circle cx='59' cy='54' r='6' fill='%23fff'/><path fill='%23fff' d='M20 80h60v10H20z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <svg id="country" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="250" cy="330" r="74" fill="#fff4d6" />
+      <path d="M0 560 190 330l120 130 150-210 210 270 170-160 210 210 190-250 360 260v360H0z" fill="#b9cfd6" />
+      <path d="m190 330 64 70-40-8-30 26-36-36zM460 250l74 95-48-14-30 30-40-28-24 16zM1240 320l94 68-50-4-36 26-38-34-24 6z" fill="#fff" />
+      <path d="M0 690q260-110 560-40t560-20 480 10v260H0z" fill="#dbe8ea" />
+      <g id="firs" fill="#4d7f78"></g>
+      <path d="M0 800q400-70 800-20t800-20v140H0z" fill="#fff" />
+    </svg>
+    <div id="snow" aria-hidden="true"></div>
+    <main>
+      <header>
+        <h1>The Grand Humbug</h1>
+        <div id="controls">
+          <a href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.500 10v9.5h11V10M10.500 19.5v-5h3v5" /></svg>
+          </a>
+          <button id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.5z" /><path class="on" d="M15 9q2 3 0 6M17.800 6.500q4 5.500 0 11" /><path class="off" d="m15.500 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="talk" aria-label="The front desk">
+        <div id="bubble">
+          <h2 id="night"></h2>
+          <p id="brief"></p>
+          <p id="twist" hidden></p>
+        </div>
+        <div id="counter" aria-hidden="true">
+          <svg id="porter" viewBox="0 0 140 172"></svg>
+          <svg id="plate" viewBox="0 0 140 110"></svg>
+        </div>
+      </section>
+
+      <ol id="rooms" aria-label="The guests, from the top floor down"></ol>
+
+      <section id="actions" aria-label="Your verdict">
+        <p id="said" role="status"></p>
+        <div>
+          <button id="accuse" class="main" type="button"></button>
+          <button id="next" class="main" type="button" hidden></button>
+          <button id="help" type="button">Ask the porter</button>
+          <button id="wipe" type="button">Clear marks</button>
+        </div>
+      </section>
+
+      <nav id="rack" aria-label="Nights"></nav>
+    </main>
+    <noscript><p class="noscript">The hotel needs JavaScript to open.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

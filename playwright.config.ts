@@ -14,6 +14,7 @@ const PAGES = [
   { page: 'street', testDir: 'holiday/e2e', path: '/holiday/' },
   { page: 'fireside', testDir: 'fireside/e2e', path: '/fireside/' },
   { page: 'paper-snow', testDir: 'paper-snow/e2e', path: '/paper-snow/' },
+  { page: 'grand-humbug', testDir: 'grand-humbug/e2e', path: '/grand-humbug/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */
