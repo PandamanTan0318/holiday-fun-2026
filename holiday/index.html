@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Singing Street</title>
+    <meta name="description" content="A snowy street that plays carols. Light a window and someone sings." />
+    <meta name="theme-color" content="#0d3b40" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='%238b3430' d='M10 45 50 8l40 37v50H10z'/><path fill='%23f9d583' d='M32 82V54a18 18 0 0 1 36 0v28z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas
+      id="street"
+      tabindex="0"
+      role="application"
+      aria-label="The street"
+      aria-describedby="keys"
+    ></canvas>
+    <p id="keys" class="unseen">
+      Arrow keys move between windows. Enter lights a window or puts it out. H adds a party hat, which sings a
+      semitone higher. Below the windows are the shops, where Enter changes the chord. Space plays or pauses.
+    </p>
+
+    <header id="title">
+      <h1>The Singing Street</h1>
+      <p>Light a window and someone sings. Shops hum the chords.</p>
+    </header>
+
+    <div id="controls" role="group" aria-label="Controls">
+      <p id="toast" role="status"></p>
+      <button id="play" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4v16l13-8z" /><path class="stop" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" /></svg>
+        <span>Play</span>
+      </button>
+      <label class="song"><span>Carol</span><select id="song"></select></label>
+      <fieldset id="voices"><legend>Sung by</legend></fieldset>
+      <label class="tempo"><span>Sleigh speed</span><input id="tempo" type="range" min="50" max="220" step="2" /></label>
+      <div class="actions">
+        <button id="write" type="button">New carol</button>
+        <button id="dark" type="button">Lights out</button>
+        <button id="undo" type="button" disabled>Undo</button>
+        <button id="share" type="button">Copy link</button>
+      </div>
+    </div>
+    <p id="cursor" class="unseen" aria-live="polite"></p>
+    <noscript><p class="noscript">The street needs JavaScript to sing.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
