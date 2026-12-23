@@ -57,7 +57,7 @@ export class Effects {
     }
     this.shake(0.15 + power * 0.6);
     this.flash = calm ? 0 : power * power * 0.45;
-    if (points > 0) this.label(`+${points}`, x, radius * 2 + 20, 24 + power * 34);
+    if (points > 0) this.label(`+${points}`, x - 60, radius * 2 + 20, 24 + power * 34);
   }
 
   /** `power` is how hard the panda came down, 0 to 1. */

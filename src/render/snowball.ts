@@ -10,7 +10,16 @@ export function drawSnowball(
   radius: number,
   roll: number,
   lean: number,
+  tension = 0,
 ): void {
+  if (tension > 0) {
+    // A warm halo warns that this ball is worth banking.
+    const halo = ctx.createRadialGradient(0, 0, radius * 0.9, 0, 0, radius * 1.32);
+    halo.addColorStop(0, `rgb(255 209 102 / ${tension * 85}%)`);
+    halo.addColorStop(1, 'rgb(255 209 102 / 0%)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(-radius * 1.4, -radius * 1.4, radius * 2.8, radius * 2.8);
+  }
   ctx.save();
   ctx.rotate(roll);
   // A slightly lumpy outline makes the rolling readable.
@@ -35,6 +44,8 @@ export function drawSnowball(
   ctx.fillRect(-radius * 1.1, -radius * 1.1, radius * 2.2, radius * 2.2);
   ctx.restore();
 
+  if (tension > 0) drawCracks(ctx, radius, tension);
+
   // Dimples, spread over the whole ball.
   for (let i = 0; i < 16; i++) {
     const a = i * 2.4;
@@ -43,4 +54,22 @@ export function drawSnowball(
     ellipse(ctx, 'rgb(169 187 221 / 45%)', Math.cos(a) * d, Math.sin(a) * d, size * 1.3, size, a);
   }
   ctx.restore();
+}
+
+/** Cracks creep in from the edge as the ball strains to hold together. */
+function drawCracks(ctx: CanvasRenderingContext2D, radius: number, tension: number): void {
+  ctx.strokeStyle = PALETTE.ice;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  for (let i = 0; i < 7; i++) {
+    const angle = (i / 7) * Math.PI * 2 + hash(i) * 0.5;
+    const reach = tension * (0.35 + hash(i + 20) * 0.3);
+    ctx.beginPath();
+    for (let k = 0; k <= 4; k++) {
+      const a = angle + (hash(i * 5 + k) - 0.5) * 0.28;
+      const d = radius * (1 - (reach * k) / 4);
+      ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+    }
+    ctx.stroke();
+  }
 }

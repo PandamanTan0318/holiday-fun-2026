@@ -38,6 +38,13 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Changing sky.** Dusk, night with an aurora, dawn and day as a run goes on.
 - [x] **Music.** A quiet synthesised loop that gains layers with the combo.
 - [x] **Milestone moments.** A banner when a run passes a medal or the best score.
+- [x] **Tension.** A nearly full snowball trembles, cracks and glows, and a
+      heartbeat quickens.
+- [x] **Speed and crowd.** Wind streaks as the slope gets faster. Snowmen and
+      cubs on the far hill, who cheer big bursts.
+- [x] **Medal art, hint backing and phone vibration.**
+- [ ] **Show core's second round.** Golden bamboo, goals, close calls and a flag
+      at the furthest distance. Needs those interfaces on `main`.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

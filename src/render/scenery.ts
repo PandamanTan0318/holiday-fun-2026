@@ -1,5 +1,6 @@
 import { PALETTE, type SkyColours } from './palette';
 import { ellipse, hash, polygon } from './shapes';
+import { drawSpectator, spectatorAt } from './spectators';
 
 export interface View {
   readonly width: number;
@@ -120,6 +121,39 @@ function drawPine(ctx: Ctx, x: number, y: number, height: number): void {
     const w = height * (0.15 + i * 0.07);
     polygon(ctx, PALETTE.pine, [[x, top], [x + w, bottom], [x - w, bottom]]);
     polygon(ctx, PALETTE.snowShade, [[x, top], [x + w * 0.45, top + height * 0.18], [x, top + height * 0.13], [x - w * 0.45, top + height * 0.18]]);
+  }
+}
+
+/** Snowmen and cheering cubs among the pines. Same arguments as `drawPines`. */
+export function drawCrowd(ctx: Ctx, view: View, baseline: number, scroll: number, cheer: number, time: number): void {
+  const spacing = 46;
+  const last = Math.ceil((scroll + view.width) / spacing) + 1;
+  for (let i = Math.floor(scroll / spacing) - 1; i <= last; i++) {
+    const kind = spectatorAt(i);
+    if (!kind) continue;
+    const t = (i + 0.5) * spacing;
+    ctx.save();
+    ctx.translate(t - scroll, baseline + ridge(t) + 8);
+    drawSpectator(ctx, kind, i, cheer, time);
+    ctx.restore();
+  }
+}
+
+/** Streaks of wind along the slope. `rush` is 0 to 1. Draw in slope space. */
+export function drawWind(ctx: Ctx, left: number, right: number, scroll: number, rush: number): void {
+  const width = right - left;
+  const count = Math.round(rush * 16);
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < count; i++) {
+    const length = 60 + hash(i) * 150 * rush;
+    const x = left + wrap(hash(i + 40) * width - scroll * (1.4 + hash(i + 80)), width);
+    const y = -20 - hash(i + 120) * 300;
+    ctx.strokeStyle = `rgb(255 255 255 / ${(0.12 + hash(i + 160) * 0.22) * 100}%)`;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + length, y);
+    ctx.stroke();
   }
 }
 
