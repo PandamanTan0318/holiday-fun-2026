@@ -37,8 +37,15 @@ test('opens the fireside', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'A Long Winter\u2019s Nap' })).toBeVisible();
 });
 
+test('opens Paper Snow', async ({ page, hasTouch }) => {
+  const paperSnow = page.getByRole('link', { name: 'Paper Snow' });
+  await (hasTouch ? paperSnow.tap() : paperSnow.click());
+  await expect(page).toHaveURL(/\/paper-snow\/$/);
+  await expect(page.getByRole('heading', { name: 'Paper Snow' })).toBeVisible();
+});
+
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas']) {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas']) {
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();
     // Compared here, not by the matcher, which would print both images on failure.
@@ -91,6 +98,26 @@ test('fits every screen without scrolling sideways', async ({ page }) => {
       return [scrollWidth - clientWidth, cut.length];
     });
     expect(spill, `at ${size.width}`).toEqual([0, 0]);
+  }
+});
+
+test('has room for six globes', async ({ page }) => {
+  await page.evaluate(() => {
+    const nav = document.querySelector('nav')!;
+    while (nav.children.length < 6) nav.append(nav.lastElementChild!.cloneNode(true));
+  });
+  for (const size of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    const wrong = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('nav a')].map((link) => link.getBoundingClientRect());
+      const clash = boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+      const cut = [...document.querySelectorAll('.plaque, .tag')].some((part) => {
+        const box = part.getBoundingClientRect();
+        return box.left < 0 || box.right > innerWidth || part.scrollWidth > part.clientWidth + 1;
+      });
+      return [clash, cut, document.documentElement.scrollWidth - innerWidth > 0];
+    });
+    expect(wrong, `at ${size.width}`).toEqual([false, false, false]);
   }
 });
 

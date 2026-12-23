@@ -13,6 +13,7 @@ const PAGES = [
   { page: 'panda', testDir: 'tests/e2e/panda', path: '/panda/' },
   { page: 'street', testDir: 'holiday/e2e', path: '/holiday/' },
   { page: 'fireside', testDir: 'fireside/e2e', path: '/fireside/' },
+  { page: 'paper-snow', testDir: 'paper-snow/e2e', path: '/paper-snow/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */

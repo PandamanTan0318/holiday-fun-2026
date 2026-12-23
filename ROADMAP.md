@@ -56,6 +56,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **The Singing Street**, a street that plays carols (`holiday/`).
 - [x] **Home page** with a snow globe for each page (`home/`).
 - [x] **A Long Winter's Nap**, a fireside screensaver (`fireside/`).
+- [x] **Paper Snow**, a table to cut paper snowflakes on (`paper-snow/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

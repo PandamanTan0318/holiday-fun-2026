@@ -1,6 +1,7 @@
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
+import { readWindow, WINDOW_AS, type Hung } from '../../paper-snow/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -31,4 +32,13 @@ export function firesideNote(read: Read): string | null {
   const lit = bulbs(read);
   if (lit === 0) return null;
   return lit === FINDS.length ? 'Every bulb is lit' : `${lit} of ${FINDS.length} bulbs lit`;
+}
+
+/** The paper snowflakes in the player's window. */
+export const snowflakes = (read: Read): Hung[] => readWindow(read(WINDOW_AS));
+
+export function paperSnowNote(read: Read): string | null {
+  const count = snowflakes(read).length;
+  if (count === 0) return null;
+  return count === 1 ? '1 snowflake in the window' : `${count} snowflakes in the window`;
 }
