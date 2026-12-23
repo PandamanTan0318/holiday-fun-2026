@@ -1,6 +1,26 @@
 /** Public surface of the core lane. Other lanes import from here only. */
 export { CONFIG } from './config';
-export { burstPoints, createGame, step } from './game';
+export { difficultyAt, flightSeconds, speedAt } from './course';
+export { createGame, pause, step } from './game';
+export type { NewGame } from './game';
+export { burstPoints, canRollThrough, crushPoints, medalFor, MEDALS, nextMedal } from './scoring';
+export type { Medal } from './scoring';
 export { createSession } from './session';
-export type { Session } from './session';
-export type { GameEvent, GameInput, GameState, Phase, StepResult } from './types';
+export type { Session, SessionOptions } from './session';
+export { createStore } from './storage';
+export type { StorageLike, Store } from './storage';
+export type {
+  Bamboo,
+  Course,
+  GameEvent,
+  GameInput,
+  GameState,
+  Gap,
+  Hazard,
+  HazardKind,
+  Phase,
+  Rock,
+  RunStats,
+  StepResult,
+  Wreck,
+} from './types';

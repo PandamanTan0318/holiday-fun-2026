@@ -1,24 +1,115 @@
 /**
  * Shared types: the contract between core and every other lane.
- * Owned by the core lane.
+ * Owned by the core lane. Lengths are world units, which the renderer draws as
+ * logical pixels. Times are in seconds. Positions (`at`) are measured on the
+ * same axis as `GameState.distance`.
  */
 
-export type Phase = 'rolling' | 'airborne';
+/**
+ * - `ready`: waiting for the first press (title screen).
+ * - `rolling`: on the snow, growing.
+ * - `airborne`: flying after a burst.
+ * - `wrecked`: the run is over (game-over screen). A press starts the next.
+ */
+export type Phase = 'ready' | 'rolling' | 'airborne' | 'wrecked';
+
+export interface Rock {
+  readonly kind: 'rock';
+  readonly id: number;
+  /** Uphill edge. The rock covers `at` to `at + width`. */
+  readonly at: number;
+  readonly width: number;
+  readonly height: number;
+  /** True once a big enough snowball has rolled over it. Now harmless. */
+  readonly crushed: boolean;
+}
+
+export interface Gap {
+  readonly kind: 'gap';
+  readonly id: number;
+  /** Uphill lip. The hole covers `at` to `at + width`. */
+  readonly at: number;
+  readonly width: number;
+}
+
+export type Hazard = Rock | Gap;
+export type HazardKind = Hazard['kind'];
+
+/** A bamboo shoot floating above the slope, caught by flying into it. */
+export interface Bamboo {
+  readonly id: number;
+  /** Position of its centre along the slope and above the snow. */
+  readonly at: number;
+  readonly height: number;
+  readonly caught: boolean;
+}
+
+/** The slope around the panda. Draw `hazards` and `bamboo`. */
+export interface Course {
+  /** In order from uphill to downhill. */
+  readonly hazards: readonly Hazard[];
+  /** In order from uphill to downhill. */
+  readonly bamboo: readonly Bamboo[];
+  /** Generator bookkeeping, of no use outside core. */
+  readonly random: number;
+  readonly nextId: number;
+  readonly nextHazardAt: number;
+}
+
+/** Why a run ended. */
+export interface Wreck {
+  readonly cause: HazardKind;
+  readonly hazardId: number;
+  /** Snow that was lost without being banked. */
+  readonly lostSnow: number;
+}
+
+/** Totals for the game-over screen. */
+export interface RunStats {
+  readonly seconds: number;
+  readonly biggestBurst: number;
+  readonly bestCombo: number;
+  readonly rocksCrushed: number;
+  readonly bambooCaught: number;
+}
 
 /** Things that happened during a step. Render and UI react to these. */
 export type GameEvent =
+  /** A run began, from the title or after a crash. */
+  | { readonly type: 'start' }
   | { readonly type: 'burst'; readonly snow: number; readonly points: number }
-  | { readonly type: 'land' };
+  | { readonly type: 'land' }
+  /** A rock was rolled over. `combo` is the new multiplier. */
+  | {
+      readonly type: 'crush';
+      readonly hazardId: number;
+      readonly points: number;
+      readonly combo: number;
+    }
+  /** Bamboo was caught. `combo` is the new multiplier. */
+  | { readonly type: 'catch'; readonly bambooId: number; readonly combo: number }
+  /** The panda landed without bamboo. `combo` is the multiplier it lost. */
+  | { readonly type: 'comboLost'; readonly combo: number }
+  | {
+      readonly type: 'crash';
+      readonly cause: HazardKind;
+      readonly hazardId: number;
+      readonly lostSnow: number;
+      readonly newBest: boolean;
+    };
 
-/**
- * A full snapshot of the game. Lengths are world units, which the renderer
- * draws as logical pixels. Times are in seconds.
- */
+/** A full snapshot of the game: all that render and ui need to draw it. */
 export interface GameState {
   readonly phase: Phase;
+  /** Seconds spent in this phase. Handy for timing animations. */
+  readonly phaseSeconds: number;
+  /** While true nothing moves. The next press resumes and does nothing else. */
+  readonly paused: boolean;
   /** Distance travelled down the slope. */
   readonly distance: number;
-  /** Height of the panda above the snow. Zero while rolling. */
+  /** Current speed down the slope. */
+  readonly speed: number;
+  /** Height of the panda's feet above the snow. Zero while rolling. */
   readonly height: number;
   /** Upward speed. Zero while rolling. */
   readonly verticalSpeed: number;
@@ -27,6 +118,23 @@ export interface GameState {
   /** Accumulated roll angle in radians. */
   readonly roll: number;
   readonly score: number;
+  /**
+   * Score multiplier, from 1 to `CONFIG.maxCombo`. Crushing a rock or catching
+   * bamboo raises it. Landing a flight without bamboo resets it.
+   */
+  readonly combo: number;
+  /** Best score of any run. Only changes when a run ends. */
+  readonly best: number;
+  /** True after a run that beat the previous best. */
+  readonly newBest: boolean;
+  readonly course: Course;
+  /** Set while `phase` is `wrecked`. */
+  readonly wreck: Wreck | null;
+  readonly stats: RunStats;
+  /** Bamboo was caught in the current flight, so landing keeps the combo. */
+  readonly caughtThisFlight: boolean;
+  /** Seconds for which an early press is still remembered. */
+  readonly pressBuffer: number;
 }
 
 export interface GameInput {
