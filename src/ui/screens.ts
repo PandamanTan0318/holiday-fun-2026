@@ -1,4 +1,5 @@
 import { medalFor, nextMedal, type GameState } from '../core';
+import { medalIcon } from './medal';
 import { causeText, MEDAL_NAMES } from './view';
 
 export interface Screens {
@@ -35,7 +36,13 @@ export function createScreens(root: HTMLElement): Screens {
     const name = make('h1', 'screen-title');
     name.append('Snowball', document.createElement('br'), 'Panda');
     screen.append(name, make('p', 'screen-tagline', 'Roll big. Burst for points. Don’t get greedy.'));
-    if (state.best > 0) screen.append(make('p', 'screen-best', `Best ${state.best}`));
+    if (state.best > 0) {
+      const best = make('p', 'screen-best');
+      const medal = medalFor(state.best);
+      if (medal) best.innerHTML = medalIcon(medal);
+      best.append(`Best ${state.best}`);
+      screen.append(best);
+    }
     screen.append(make('p', 'screen-press', 'Press Space or tap to roll'));
     return screen;
   }
@@ -50,7 +57,12 @@ export function createScreens(root: HTMLElement): Screens {
         : make('p', 'card-best', `Best ${state.best}`),
     );
     const medal = medalFor(state.score);
-    if (medal) awards.append(make('p', `card-medal medal-${medal}`, MEDAL_NAMES[medal]));
+    if (medal) {
+      const award = make('p', 'card-medal');
+      award.innerHTML = medalIcon(medal);
+      award.append(MEDAL_NAMES[medal]);
+      awards.append(award);
+    }
     card.append(awards);
     const next = nextMedal(state.score);
     if (next) {
