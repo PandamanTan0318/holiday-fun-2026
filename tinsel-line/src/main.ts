@@ -62,7 +62,12 @@ function open(world: World): void {
   const start = sent ?? mine ?? { layout: surprise(dice(FIRST_LAYOUT)), wagons: 3, night: false };
   let { layout, night } = start;
   let tool: Tool = 'track';
-  const past: string[] = sent && mine ? [mine.layout.encode()] : [];
+  /** Layouts to go back to, or whole sets where a link brought another one. */
+  const past: string[] = sent && mine ? [writeSet(mine)] : [];
+  /** Someone else's set is on the mat. The player's own stays saved until they change something. */
+  let borrowed = !!sent && !!mine;
+  /** Counts what the player changes. The train throws points too, and those are not theirs to undo. */
+  let edits = 0;
   const train = new Train(() => layout);
   train.wanted = start.wagons;
   train.carried = readCarried(read(CARRIED_AS));
@@ -75,6 +80,7 @@ function open(world: World): void {
   const button = (id: string): HTMLButtonElement => find<HTMLButtonElement>(`#${id}`);
 
   function remember(): void {
+    if (borrowed) return;
     save(SET_AS, writeSet({ layout, wagons: train.wanted, night }));
   }
   function refresh(pop = true): void {
@@ -90,23 +96,28 @@ function open(world: World): void {
     remember();
   }
   /** Keep the layout as it was before a change. */
-  function mark(before: string): void {
-    if (before === layout.encode()) return;
+  function mark(before: string, since: number): void {
+    if (edits === since) return;
+    borrowed = false;
     past.push(before);
     if (past.length > UNDOS) past.shift();
   }
   function change(next: Layout): void {
     const before = layout.encode();
     layout = next;
-    mark(before);
+    mark(before, edits++);
     refresh();
+  }
+
+  function setLaying(on: boolean): void {
+    laying = on;
+    say(laying ? 'Arrow keys lay track now. Press Enter to stop.' : HINTS[tool]);
   }
 
   function choose(next: Tool): void {
     tool = next;
-    laying = false;
+    setLaying(false);
     for (const one of document.querySelectorAll<HTMLButtonElement>('#tools button')) one.setAttribute('aria-pressed', String(one.dataset.tool === tool));
-    say(HINTS[tool]);
   }
 
   /** Use the tool on a square. `from` is the square before it in the same drag. */
@@ -117,6 +128,7 @@ function open(world: World): void {
     }
     if (tool === 'rubber') {
       if (at !== from && layout.clear(at)) {
+        edits++;
         sound.lift();
         refresh();
       }
@@ -124,6 +136,7 @@ function open(world: World): void {
     }
     if (at === from) return;
     if (layout.place(at, tool)) {
+      edits++;
       sound.place();
       refresh();
       if (tool === 'station' && layout.platform(at) === null) say('It needs a piece of straight track beside it before the train will stop.');
@@ -146,6 +159,7 @@ function open(world: World): void {
       at = next;
     }
     if (!laid) return;
+    edits++;
     sound.rail();
     refresh();
     say(train.running ? HINTS.track : 'Keep going. The train needs a little more track.');
@@ -155,6 +169,7 @@ function open(world: World): void {
   function press(at: number): void {
     if (tool !== 'track') return;
     if (layout.throwPoints(at)) {
+      edits++;
       sound.points();
       refresh(false);
       say('Points changed. They also change by themselves behind the train.');
@@ -163,7 +178,7 @@ function open(world: World): void {
 
   // The mat, by pointer.
   const held = new Map<number, { x: number; y: number }>();
-  let drag: { kind: 'build' | 'turn'; before: string; last: number; moved: boolean } | null = null;
+  let drag: { kind: 'build' | 'turn'; before: string; since: number; last: number; moved: boolean } | null = null;
 
   mat.addEventListener('pointerdown', (event) => {
     sound.wake();
@@ -176,17 +191,17 @@ function open(world: World): void {
         if (back) layout = back;
         refresh(false);
       }
-      drag = { kind: 'turn', before: '', last: -1, moved: true };
+      drag = { kind: 'turn', before: '', since: 0, last: -1, moved: true };
       world.point(null, true);
       return;
     }
     const { at, on } = world.riding ? { at: null, on: null } : world.pick(event.clientX, event.clientY);
     if (event.button === 0 && at !== null) {
-      drag = { kind: 'build', before: layout.encode(), last: at, moved: false };
+      drag = { kind: 'build', before: layout.encode(), since: edits, last: at, moved: false };
       use(at, null);
       return;
     }
-    drag = { kind: 'turn', before: '', last: -1, moved: false };
+    drag = { kind: 'turn', before: '', since: 0, last: -1, moved: false };
     if (on === 'cat') {
       world.meow();
       sound.meow();
@@ -221,7 +236,7 @@ function open(world: World): void {
       if (!held.delete(event.pointerId) || held.size > 0 || !drag) return;
       if (drag.kind === 'build') {
         if (!drag.moved && kind === 'pointerup') press(drag.last);
-        mark(drag.before);
+        mark(drag.before, drag.since);
         refresh(false);
       }
       drag = null;
@@ -249,24 +264,26 @@ function open(world: World): void {
       if (next === null) return;
       if (laying) {
         const before = layout.encode();
+        const since = edits;
         layTrack(spot, next);
-        mark(before);
+        mark(before, since);
         refresh(false);
       }
       spot = next;
       world.point(spot, !isTree(spot));
       const track = layout.hasTrack(spot) ? 'track' : null;
-      mat.setAttribute('aria-valuetext', [`Column ${column(spot) + 1} of ${WIDE}, row ${row(spot) + 1} of ${DEEP}`, isTree(spot) ? 'the tree' : null, track, layout.piece(spot)].filter(Boolean).join(', '));
+      find('#where').textContent = [`Column ${column(spot) + 1} of ${WIDE}, row ${row(spot) + 1} of ${DEEP}`, isTree(spot) ? 'the tree' : null, track, layout.piece(spot)].filter(Boolean).join(', ');
     } else if (event.key === 'Enter') {
       event.preventDefault();
+      if (event.repeat) return;
       if (tool === 'track') {
-        laying = !laying;
-        say(laying ? 'Arrow keys lay track now. Press Enter to stop.' : HINTS.track);
+        setLaying(!laying);
         return;
       }
       const before = layout.encode();
+      const since = edits;
       use(spot, null);
-      mark(before);
+      mark(before, since);
       refresh(false);
     }
   });
@@ -300,14 +317,24 @@ function open(world: World): void {
     });
   }
   function undo(): void {
-    const back = Mat.decode(past.pop() ?? '');
+    // Not halfway through laying track.
+    if (drag?.kind === 'build') return;
+    const text = past.pop() ?? '';
+    const set = readSet(text);
+    const back = set?.layout ?? Mat.decode(text);
     if (!back) return;
+    borrowed = false;
     layout = back;
+    if (set) {
+      train.wanted = set.wagons;
+      lights(set.night);
+    }
     sound.lift();
     refresh();
   }
   function drive(speed: Speed): void {
     train.speed = speed;
+    world.stir();
     for (const one of document.querySelectorAll<HTMLButtonElement>('#speed button')) one.setAttribute('aria-pressed', String(Number(one.dataset.speed) === speed));
   }
   function whistle(): void {
@@ -321,7 +348,8 @@ function open(world: World): void {
     remember();
   }
   function ride(aboard: boolean): void {
-    if (aboard && !train.running) return;
+    if (drag?.kind === 'build' || (aboard && !train.running)) return;
+    laying = false;
     world.riding = aboard;
     world.lookAhead();
     world.point(null, true);
@@ -375,10 +403,13 @@ function open(world: World): void {
   });
   on('share', () => {
     const link = `${location.origin}${location.pathname}#t=${writeSet({ layout, wagons: train.wanted, night })}`;
-    navigator.clipboard.writeText(link).then(
-      () => say('Link copied. It opens this very line.'),
-      () => say('The browser would not copy the link.'),
-    );
+    // Browsers have no clipboard on plain http, and may refuse elsewhere.
+    const byHand = (): void => {
+      history.replaceState(null, '', link);
+      say('The link is in the address bar now, to copy from there.');
+    };
+    if (!('clipboard' in navigator)) byHand();
+    else navigator.clipboard.writeText(link).then(() => say('Link copied. It opens this very line.'), byHand);
   });
   addEventListener('keydown', (event) => {
     if (event.altKey || event.repeat) return;
@@ -393,7 +424,7 @@ function open(world: World): void {
     const act: Record<string, () => void> = {
       w: whistle, l: () => lights(!night), r: () => ride(!world.riding), m: mute, z: () => world.riding || undo(),
       0: () => drive(0), 1: () => drive(1), 2: () => drive(2),
-      Escape: () => (world.riding ? ride(false) : (laying = false)),
+      Escape: () => (world.riding ? ride(false) : setLaying(false)),
     };
     act[event.key.length === 1 ? event.key.toLowerCase() : event.key]?.();
   });
@@ -426,6 +457,7 @@ function open(world: World): void {
   function frame(now: number): void {
     const real = Math.max(0, (now - previous) / 1000);
     previous = now;
+    requestAnimationFrame(frame);
     const seconds = Math.min(0.1, real);
     world.still = calm.matches;
     hear(train.advance(seconds));
@@ -436,7 +468,6 @@ function open(world: World): void {
     }
     world.draw(layout, train, seconds);
     world.pace(real);
-    requestAnimationFrame(frame);
   }
 
   button('sound').setAttribute('aria-pressed', String(sound.audible));
@@ -445,16 +476,19 @@ function open(world: World): void {
   lights(night, true);
   refresh(false);
   count();
-  if (sent) say('Someone sent you a train set. Change whatever you like.');
+  if (sent) say(mine ? 'Someone sent you a train set. Undo brings yours back.' : 'Someone sent you a train set. Change whatever you like.');
   new ResizeObserver(fit).observe(mat);
   addEventListener('resize', fit);
   // A link opened in a tab that already has the page.
   addEventListener('hashchange', () => {
     const set = linked();
     if (!set) return;
+    if (!borrowed) past.push(writeSet({ layout, wagons: train.wanted, night }));
+    borrowed = true;
+    layout = set.layout;
     train.wanted = set.wagons;
     lights(set.night);
-    change(set.layout);
+    refresh();
     say('Someone sent you a train set. Undo brings yours back.');
   });
   fit();

@@ -101,6 +101,33 @@ describe('the train', () => {
     expect(news.filter(({ kind }) => kind === 'points').length).toBeGreaterThan(3);
   });
 
+  it.each([0, 3])('carries whoever sits behind it smoothly, with %i wagons', (wagons) => {
+    const bent = lay([4, 3], [5, 3], [6, 3], [6, 4], [6, 5], [7, 5], [8, 5], [9, 5], [9, 6]);
+    for (const layout of [lay(...RING), bent, surprise(dice(13))]) {
+      const train = put(layout, wagons);
+      let turned = train.reversed;
+      const seat = () => train.spot(0, train.reversed ? 1.2 : -1.2);
+      let last = seat();
+      run(train, 60, () => {
+        const now = seat();
+        if (train.reversed === turned) expect(Math.hypot(now.x - last.x, now.z - last.z)).toBeLessThan(0.12);
+        turned = train.reversed;
+        last = now;
+      });
+    }
+  });
+
+  it('goes on where the line was carried on behind it', () => {
+    const layout = lay([4, 5], [5, 5], [6, 5], [7, 5], [8, 5]);
+    const train = put(layout, 2);
+    layout.connect(square(4, 5), square(3, 5));
+    layout.connect(square(3, 5), square(2, 5));
+    train.relay();
+    let least = 9;
+    run(train, 30, () => (least = Math.min(least, train.spot(2).x)));
+    expect(least).toBeLessThan(3.5);
+  });
+
   it('stands still at speed 0', () => {
     const train = put(lay(...RING));
     train.speed = 0;

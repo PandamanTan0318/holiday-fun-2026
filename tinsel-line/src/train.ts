@@ -18,6 +18,8 @@ const OFF_AT = 0.35;
 const ON_AT = 1.15;
 const TURN_ROUND = 0.7;
 const NEXT_TOY = 4;
+/** Track that is remembered behind the train, for whoever rides behind it. */
+const TRAIL = 1.4;
 
 export const TOYS = ['bear', 'penguin', 'rabbit', 'robot', 'gingerbread', 'duck'] as const;
 export type Toy = (typeof TOYS)[number];
@@ -103,8 +105,10 @@ export class Train {
   readonly riders: (Toy | null)[] = Array.from({ length: MOST_WAGONS }, () => null);
   /** Who waits at each station. */
   readonly waiting = new Map<number, (Toy | null)[]>();
-  /** The way under the train, from its back to its front. Empty when it is off the track. */
+  /** The way behind and under the train, up to its front. Empty when it is off the track. */
   private steps: Step[] = [];
+  /** How many of those steps the whole train has left. */
+  private left = 0;
   /** How far the front is along the last step. */
   private front = 0;
   private count = 0;
@@ -176,9 +180,12 @@ export class Train {
         this.waiting.set(at, Array.from({ length: SEATS }, (_, seat) => (seat < 2 ? this.pick() : null)));
       }
     }
-    const holds = this.steps.every(
-      ({ at, from, to }) => (from === null || layout.leads(at, from)) && (to === null || layout.leads(at, to)),
-    );
+    const good = ({ at, from, to }: Step): boolean => (from === null || layout.leads(at, from)) && (to === null || layout.leads(at, to));
+    if (!this.steps.slice(0, this.left).every(good)) {
+      this.steps.splice(0, this.left);
+      this.left = 0;
+    }
+    const holds = this.steps.every(good);
     const last = this.steps.at(-1);
     const found = this.place(this.square);
     // Only move a train that is on good track to give it wagons it had no room for, or take some off.
@@ -192,6 +199,7 @@ export class Train {
 
   private mount(place: { steps: Step[]; count: number } | null): void {
     this.steps = place?.steps ?? [];
+    this.left = 0;
     this.count = place?.count ?? 0;
     this.stop = null;
     this.stopped = -1;
@@ -348,11 +356,15 @@ export class Train {
     }
     // Let go of the squares that the whole train has left.
     const { index } = this.find(this.long);
-    for (const { at } of this.steps.splice(0, index)) {
+    for (; this.left < index; this.left++) {
+      const { at } = this.steps[this.left]!;
       // Points change behind every train, so that it finds its way all over the line.
-      if (this.steps.some((step) => step.at === at) || !layout.throwPoints(at)) continue;
+      if (this.steps.slice(index).some((step) => step.at === at) || !layout.throwPoints(at)) continue;
       news.push({ kind: 'points', at });
     }
+    const gone = Math.min(this.left, this.find(this.long + TRAIL).index);
+    this.steps.splice(0, gone);
+    this.left -= gone;
   }
 
   /** Set off the other way, with the back of the train as its front. */
@@ -362,6 +374,10 @@ export class Train {
     const steps = this.steps.slice(index);
     this.front = Math.max(0, stepLength(steps[0]!) - far);
     this.steps = reverse(steps);
+    this.left = 0;
+    // The line may have been carried on behind the train.
+    const last = this.steps.at(-1)!;
+    if (last.to === null) this.steps[this.steps.length - 1] = { ...last, to: this.layout().exit(last.at, last.from!) };
     this.backwards = !this.backwards;
     this.pause = TURN_ROUND;
     this.pace = 0;

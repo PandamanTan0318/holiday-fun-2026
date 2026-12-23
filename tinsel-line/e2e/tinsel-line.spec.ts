@@ -71,7 +71,7 @@ test('build with the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(button(page, 'Ride along')).toBeEnabled();
   await page.keyboard.press('z');
-  await expect(page.locator('#mat')).toHaveAttribute('aria-valuetext', /Column \d+ of 12, row \d+ of 9/);
+  await expect(page.locator('#where')).toHaveText(/Column \d+ of 12, row \d+ of 9/);
 });
 
 test('ride along, whistle, and turn the lights out', async ({ page }) => {
@@ -83,6 +83,17 @@ test('ride along, whistle, and turn the lights out', async ({ page }) => {
   await expect(button(page, 'Lights out')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(button(page, 'Cottage')).toBeVisible();
+});
+
+test('goes on after the track is cleared just after a ride', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await button(page, 'Ride along').click();
+  await page.waitForTimeout(1500);
+  await button(page, 'Get off').click();
+  await button(page, 'Clear the mat').click();
+  // Still drawing: a new line can be built and ridden.
+  await button(page, 'Undo').click();
+  await expect(button(page, 'Ride along')).toBeEnabled();
 });
 
 test('a link opens the same train set, and undo brings back the old one', async ({ page, context }) => {
@@ -98,9 +109,14 @@ test('a link opens the same train set, and undo brings back the old one', async 
   await page.goto('about:blank');
   await ready(page, link);
   await expect(page.locator('#hint')).toContainText('Someone sent you a train set');
-  expect(await saved(page)).toBe(sent);
+  await button(page, 'Copy a link to this layout').click();
+  await expect(page.locator('#hint')).toContainText('Link copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+  // Only looking at it costs the player nothing of their own.
+  expect(await saved(page)).toBe(mine);
   await button(page, 'Undo').click();
   expect(await saved(page)).toBe(mine);
+  await expect(button(page, 'Undo')).toBeDisabled();
 });
 
 test('fits every screen', async ({ page }) => {

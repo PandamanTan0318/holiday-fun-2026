@@ -258,7 +258,7 @@ export class House {
     this.wobble = 1;
   }
 
-  advance(time: number, seconds: number, night: number): void {
+  advance(time: number, seconds: number, night: number, still: boolean): void {
     const colour = new Color();
     for (let i = 0; i < this.bulbs.count; i++) {
       const beat = [time * 1.6 + (i % 3) * 2.1, time * 3 - i * 0.16, time * 2.4 + (i % 2) * Math.PI][this.pattern]!;
@@ -270,7 +270,7 @@ export class House {
     this.star.rotation.y = Math.sin(time * 0.5) * 0.4 + Math.PI / 5;
     this.wobble = Math.max(0, this.wobble - seconds * 1.2);
     this.tree.rotation.z = Math.sin(time * 22) * 0.02 * this.wobble;
-    this.cat.advance(time, seconds);
+    this.cat.advance(time, seconds, still);
   }
 }
 
@@ -500,7 +500,7 @@ class Cat {
     this.surprise = 1;
   }
 
-  advance(time: number, seconds: number): void {
+  advance(time: number, seconds: number, still: boolean): void {
     this.surprise = Math.max(0, this.surprise - seconds * 0.8);
     const { head } = this;
     const way = this.group.worldToLocal(this.target.clone()).sub(head.position);
@@ -517,7 +517,7 @@ class Cat {
     });
     this.blink -= seconds;
     if (this.blink < -0.14) this.blink = 2.5 + noise(time) * 4;
-    for (const lid of this.lids) lid.visible = this.blink < 0;
+    for (const lid of this.lids) lid.visible = this.blink < 0 && !still;
     this.tail.rotation.y = Math.sin(time * 0.9) * 0.25 + Math.sin(time * 6) * 0.15 * this.surprise;
   }
 }

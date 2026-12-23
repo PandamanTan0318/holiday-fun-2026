@@ -143,6 +143,14 @@ header,
 #panel {
   z-index: 1;
 }
+/* For screen readers: the square that the keyboard is on. */
+#where {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 #hint {
   justify-self: center;
   min-height: 34px;

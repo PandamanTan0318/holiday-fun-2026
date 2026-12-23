@@ -21,6 +21,8 @@ interface Built {
   readonly group: Group;
   readonly track: Group | null;
   readonly piece: Group | null;
+  /** The size of the piece when it is up. */
+  readonly scale: number;
   /** How far it has popped up, from 0 to 1. */
   grown: number;
 }
@@ -151,6 +153,8 @@ export class World {
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.shadowMap.enabled = !plain;
     this.renderer.shadowMap.type = PCFShadowMap;
+    canvas.addEventListener('webglcontextrestored', () => this.stir());
+    document.addEventListener('visibilitychange', () => this.stir());
     this.scene.background = new Color('#8f3a30');
 
     const { sun, scene } = this;
@@ -344,7 +348,7 @@ export class World {
       this.scene.add(group);
       // Only what is new pops up. Track that bends into its neighbour does not.
       const same = !!old && old.key.split(' ')[2] === String(piece);
-      this.built[at] = { key, group, track: rails, piece: stands, grown: pop && !same && !this.still ? 0 : 1 };
+      this.built[at] = { key, group, track: rails, piece: stands, scale: model?.scale ?? 1, grown: pop && !same && !this.still ? 0 : 1 };
     }
     this.glows.count = lit.length;
     lit.forEach((at, i) => this.glows.setMatrixAt(i, new Matrix4().setPosition(middle(at).setY(0.015))));
@@ -353,6 +357,7 @@ export class World {
 
   /** Let the toys hop on and off. */
   hear(news: readonly News[], layout: Layout): void {
+    if (news.length > 0) this.stir();
     for (const item of news) {
       if (item.kind !== 'alight' && item.kind !== 'board') continue;
       const { toy: kind, wagon: number, station: at, seat } = item;
@@ -501,6 +506,8 @@ export class World {
   private aim(layout: Layout, train: Train, seconds: number): void {
     const { camera, size, frame } = this;
     const aboard = this.riding && train.running;
+    // Nobody can fade away from a train that is not there.
+    if (!train.running) this.seat = 0;
     this.seat = this.still ? (aboard ? 1 : 0) : Math.max(0, Math.min(1, this.seat + (aboard ? seconds : -seconds) / 1.1));
     const share = this.seat * this.seat * (3 - 2 * this.seat);
 
@@ -573,8 +580,9 @@ export class World {
   }
 
   /** Something changed that has to be drawn, also when all else stands still. */
-  private stir(): void {
-    this.awake = 0.4;
+  stir(): void {
+    // As long as the smoke of a last whistle.
+    this.awake = 2.6;
   }
 
   draw(layout: Layout, train: Train, seconds: number): void {
@@ -589,14 +597,14 @@ export class World {
       const t = built.grown - 1;
       // It overshoots a little before it settles.
       const size = Math.max(0.01, 1 + 2.7 * t * t * t + 1.7 * t * t);
-      (built.piece ?? built.group).scale.setScalar(size);
+      (built.piece ?? built.group).scale.setScalar(built.piece ? size * built.scale : size);
     }
     this.placeTrain(train, seconds);
     this.moveHops(seconds);
     this.placeFigures(layout, train);
     this.moveSmoke(train, seconds);
     this.light(seconds);
-    this.house.advance(this.time, seconds, this.night);
+    this.house.advance(this.time, seconds, this.night, this.still);
     this.aim(layout, train, seconds);
     this.renderer.render(this.scene, this.camera);
   }
