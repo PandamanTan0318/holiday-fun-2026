@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A round of bug fixes on the finished pages. The controls of the Singing Street
+  fit small phones held sideways. An unfinished paper snowflake survives opening
+  someone else's link, and every snowflake in the window falls outside. The
+  hotel remembers across a reload that the porter helped. The snowball stops
+  rumbling in a hidden tab. Keyboard focus is no longer lost between steps, and a
+  held key no longer skips one.
 - The Grand Humbug at `/grand-humbug/`: a hotel where somebody eats the pudding
   every night, and thieves always lie. Twelve nights of deduction puzzles, then
   as many extra nights as you like. Its globe is the fifth on the home page.
