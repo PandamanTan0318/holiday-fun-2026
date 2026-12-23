@@ -4,8 +4,12 @@ A one-button arcade game for the browser. A panda rolls down a snowy mountain
 inside a snowball that keeps growing. Burst it to bank points and leap into the
 air. Bigger snowballs are worth far more, so how long do you dare to wait?
 
-This is an early playable skeleton. There are no hazards yet, so you cannot
-lose. See [ROADMAP.md](ROADMAP.md) for what comes next.
+Rocks wreck a snowball that is too small, and gaps wreck any snowball. Burst to
+jump them, or hold on until you are big enough to crush the rocks. Crushing rocks
+and catching bamboo in the air multiply your points.
+
+The rules are complete, but rocks, gaps, bamboo and the title and game-over
+screens are not drawn yet. See [ROADMAP.md](ROADMAP.md) for what comes next.
 
 ## Play
 
@@ -16,7 +20,7 @@ npm start
 ```
 
 This installs what it needs and opens the game. Press **Space**, **click** or
-**tap** to burst the snowball.
+**tap** to start, to burst the snowball and to try again.
 
 ## Develop
 
