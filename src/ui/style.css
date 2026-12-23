@@ -230,7 +230,8 @@ body {
   background: var(--scarf-dark);
   box-shadow: 0 5px 0 #7d1f29;
   font-size: clamp(17px, 4.6vw, 20px);
-  white-space: nowrap;
+  /* Wraps on narrow phones whose font is wide, instead of leaving the screen. */
+  text-wrap: balance;
   font-weight: 800;
   text-shadow: none;
   animation: bob 1.3s ease-in-out infinite;

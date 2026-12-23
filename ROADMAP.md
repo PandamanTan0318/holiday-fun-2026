@@ -54,3 +54,7 @@ tests. Rules and architecture are in `DESIGN.md`.
       button and checks that the score changes with no console errors.
 - [x] **Simulation tests.** Seeded bots play thousands of steps to check that
       every hazard can be cleared and that patience outscores button mashing.
+- [x] **Whole-game browser flows.** Title, run, crash, restart, pause, mute and
+      saved best on a fake clock, plus text that stays on screen at small sizes.
+- [x] **Bug found by tests:** the restart prompt ran off the sides of a 320 px
+      wide screen in wide fonts. Fixed in `src/ui/style.css`, art's file.

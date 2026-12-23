@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, createSession, createStore } from '../../src/core';
+import { patient } from '../helpers/play';
 
 const DT = CONFIG.stepSeconds;
 
@@ -100,5 +101,38 @@ describe('a whole visit', () => {
 
     // A later visit reads the same storage.
     expect(createSession({ store: createStore(open) }).state.best).toBe(best);
+  });
+});
+
+describe('many runs in a row', () => {
+  it('only ever adds goals, once each, and keeps the records', () => {
+    const session = createSession({ seed: 11 });
+    const reached: string[] = [];
+    let runs = 0;
+    let before = session.state;
+    // Skilled for 40 seconds, then careless, so that runs end and restart.
+    for (let i = 0; i < 60 * 60 * 6; i++) {
+      const { state } = session;
+      const careless = state.stats.seconds > 40;
+      if (state.phase === 'ready' || state.phase === 'wrecked' || (!careless && patient(state))) {
+        session.press();
+      }
+      for (const event of session.advance(1 / 60)) {
+        if (event.type === 'goal') reached.push(event.goalId);
+        if (event.type === 'start') runs++;
+      }
+      const now = session.state;
+      if (now.goalsDone !== before.goalsDone) {
+        expect(now.goalsDone.slice(0, before.goalsDone.length)).toEqual(before.goalsDone);
+      }
+      if (now.best < before.best || now.bestDistance < before.bestDistance) {
+        expect.fail(`A record went down in run ${runs}`);
+      }
+      before = now;
+    }
+    expect(runs).toBeGreaterThan(4);
+    expect(reached.length).toBeGreaterThan(3);
+    expect(before.goalsDone).toEqual(reached);
+    expect(new Set(reached).size).toBe(reached.length);
   });
 });
