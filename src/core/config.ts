@@ -23,6 +23,10 @@ export const CONFIG = {
   pressBufferSeconds: 0.1,
   /** Presses are ignored this long after a crash, so mashing cannot skip it. */
   restartDelaySeconds: 0.6,
+  /** A burst this close to a crash is a close call, worth extra points. */
+  closeCallSeconds: 0.14,
+  /** Extra points for a close call, as a share of the burst. */
+  closeCallBonus: 0.5,
   /** Highest score multiplier. */
   maxCombo: 5,
   /** Distance from the panda's centre at which bamboo is caught. */

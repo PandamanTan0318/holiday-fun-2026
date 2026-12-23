@@ -30,7 +30,7 @@ export function createGame({ seed = 1, best = 0, phase = 'rolling' }: NewGame = 
     newBest: false,
     course: extendCourse(createCourse(seed), 0),
     wreck: null,
-    stats: { seconds: 0, biggestBurst: 0, bestCombo: 1, rocksCrushed: 0, bambooCaught: 0 },
+    stats: { seconds: 0, biggestBurst: 0, bestCombo: 1, rocksCrushed: 0, bambooCaught: 0, closeCalls: 0 },
     caughtThisFlight: false,
     pressBuffer: 0,
   };
@@ -125,6 +125,12 @@ function stepRolling(state: GameState, input: GameInput, dt: number): StepResult
 
 function burst(state: GameState): StepResult {
   const points = burstPoints(state.snow) * state.combo;
+  const events: GameEvent[] = [{ type: 'burst', snow: state.snow, points }];
+  const bonus = Math.round(points * CONFIG.closeCallBonus);
+  const threat = bonus > 0 ? threatTo(state) : undefined;
+  if (threat) events.push({ type: 'closeCall', hazardId: threat.id, points: bonus });
+
+  const { stats } = state;
   return {
     state: {
       ...state,
@@ -134,13 +140,27 @@ function burst(state: GameState): StepResult {
       height: state.snow,
       verticalSpeed: hopSpeed(state.snow),
       snow: 0,
-      score: state.score + points,
+      score: state.score + points + (threat ? bonus : 0),
       caughtThisFlight: false,
       pressBuffer: 0,
-      stats: { ...state.stats, biggestBurst: Math.max(state.stats.biggestBurst, points) },
+      stats: {
+        ...stats,
+        biggestBurst: Math.max(stats.biggestBurst, points),
+        closeCalls: stats.closeCalls + (threat ? 1 : 0),
+      },
     },
-    events: [{ type: 'burst', snow: state.snow, points }],
+    events,
   };
+}
+
+/** The hazard that would have wrecked the snowball a moment later, if any. */
+function threatTo({ course, distance, snow, speed }: GameState): Hazard | undefined {
+  return course.hazards.find((hazard) => {
+    if (canRollThrough(snow, hazard)) return false;
+    const edge = hazard.kind === 'gap' ? CONFIG.gapGrace : -CONFIG.rockReach;
+    const left = hazard.at + edge - distance;
+    return left >= 0 && left <= CONFIG.closeCallSeconds * speed;
+  });
 }
 
 function stepAirborne(state: GameState, input: GameInput, dt: number): StepResult {

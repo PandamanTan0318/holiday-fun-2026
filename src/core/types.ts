@@ -71,6 +71,7 @@ export interface RunStats {
   readonly bestCombo: number;
   readonly rocksCrushed: number;
   readonly bambooCaught: number;
+  readonly closeCalls: number;
 }
 
 /** Things that happened during a step. Render and UI react to these. */
@@ -78,6 +79,11 @@ export type GameEvent =
   /** A run began, from the title or after a crash. */
   | { readonly type: 'start' }
   | { readonly type: 'burst'; readonly snow: number; readonly points: number }
+  /**
+   * The burst came just before a crash. `points` are extra, on top of those in
+   * the `burst` event of the same step.
+   */
+  | { readonly type: 'closeCall'; readonly hazardId: number; readonly points: number }
   | { readonly type: 'land' }
   /** A rock was rolled over. `combo` is the new multiplier. */
   | {

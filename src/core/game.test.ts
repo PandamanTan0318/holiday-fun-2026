@@ -105,6 +105,30 @@ describe('bamboo combo', () => {
   });
 });
 
+describe('close calls', () => {
+  const burstAt = (distance: number, height: number) =>
+    step(gameWith({ distance, snow: 40, combo: 2, course: courseOf([rock(100, height)]) }), PRESS, DT);
+
+  it('pay extra for bursting at the last moment', () => {
+    const { state, events } = burstAt(70, 60);
+    const points = 2 * burstPoints(40);
+    expect(events).toEqual([
+      { type: 'burst', snow: 40, points },
+      { type: 'closeCall', hazardId: 1, points: points / 2 },
+    ]);
+    expect(state.score).toBe(points * 1.5);
+    expect(state.stats.closeCalls).toBe(1);
+    expect(play(state, 1).state.phase).toBe('rolling');
+  });
+
+  it('need real danger: not an early burst, a small rock or an empty snowball', () => {
+    expect(burstAt(20, 60).events).toHaveLength(1);
+    expect(burstAt(70, 30).events).toHaveLength(1);
+    const empty = gameWith({ distance: 70, course: courseOf([rock(100, 60)]) });
+    expect(step(empty, PRESS, DT).events).toHaveLength(1);
+  });
+});
+
 describe('input', () => {
   it('remembers a press made just before landing', () => {
     const start = gameWith({ phase: 'airborne', height: 5, verticalSpeed: -300 });
