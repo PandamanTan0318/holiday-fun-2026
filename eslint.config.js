@@ -19,7 +19,7 @@ export default tseslint.config(
   },
   forbidImports(
     ['src/core/**/*.ts'],
-    ['**/render/**', '**/ui/**'],
+    ['**/render', '**/ui'],
     'src/core is pure game logic and must not depend on render or ui.',
   ),
   {
@@ -32,6 +32,6 @@ export default tseslint.config(
       ],
     },
   },
-  forbidImports(['src/render/**/*.ts'], ['**/ui/**'], 'src/render must not depend on ui.'),
-  forbidImports(['src/ui/**/*.ts'], ['**/render/**'], 'src/ui must not depend on render.'),
+  forbidImports(['src/render/**/*.ts'], ['**/ui'], 'src/render must not depend on ui.'),
+  forbidImports(['src/ui/**/*.ts'], ['**/render'], 'src/ui must not depend on render.'),
 );
