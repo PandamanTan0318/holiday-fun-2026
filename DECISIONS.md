@@ -81,3 +81,5 @@
   squares are joined, so there are no pieces to choose or turn.
 - **A train remembers the squares it is on.** Wagons follow the way the engine took,
   also after the points have changed or the train has turned back.
+- **The Tinsel Line draws a plainer picture without a graphics card.** Half the
+  sharpness and no shadows is about six times quicker there, and keeps it playable.

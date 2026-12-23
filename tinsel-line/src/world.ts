@@ -93,6 +93,15 @@ function pieceMould(layout: Layout, at: number, piece: Piece): { mould: Mould; t
   }
 }
 
+/** Whether the processor has to draw, for want of a graphics card. */
+function drawsBySoftware(): boolean {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  const names = gl?.getExtension('WEBGL_debug_renderer_info');
+  const name = gl && names ? String(gl.getParameter(names.UNMASKED_RENDERER_WEBGL)) : '';
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 export class World {
   riding = false;
   still = false;
@@ -136,15 +145,17 @@ export class World {
   private sharpness = Math.min(devicePixelRatio || 1, 2);
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const plain = drawsBySoftware();
+    if (plain) this.sharpness = 0.5;
+    this.renderer = new WebGLRenderer({ canvas, antialias: !plain, powerPreference: 'high-performance' });
     this.renderer.toneMapping = NeutralToneMapping;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !plain;
     this.renderer.shadowMap.type = PCFShadowMap;
     this.scene.background = new Color('#8f3a30');
 
     const { sun, scene } = this;
     sun.position.set(-7, 13, 7);
-    sun.castShadow = true;
+    sun.castShadow = !plain;
     sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 10, bottom: -10, near: 1, far: 34 });
     sun.shadow.normalBias = 0.03;
