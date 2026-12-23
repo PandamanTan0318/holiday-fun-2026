@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { medalFor, MEDALS, nextMedal } from './scoring';
 import { createSession, type Session } from './session';
-import { createStore, loadBest, type StorageLike } from './storage';
+import { createStore, loadRecords, type StorageLike } from './storage';
 
 function fakeStorage(initial: Record<string, string> = {}): StorageLike & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial));
@@ -28,12 +28,15 @@ describe('createSession', () => {
     const { score } = session.state;
     expect(score).toBeGreaterThan(0);
     expect(session.state).toMatchObject({ best: score, newBest: true });
-    expect([...storage.data.values()]).toEqual([String(score)]);
+    expect(storage.data.get('snowball-panda:best')).toBe(String(score));
 
     session.press();
     session.advance(0.05);
     expect(session.state).toMatchObject({ phase: 'rolling', best: score, newBest: false });
-    expect(createSession({ store: createStore(() => storage) }).state.best).toBe(score);
+    const { bestDistance, goalsDone } = session.state;
+    expect(bestDistance).toBeGreaterThan(0);
+    const later = createSession({ store: createStore(() => storage) }).state;
+    expect(later).toMatchObject({ best: score, bestDistance: Math.floor(bestDistance), goalsDone });
   });
 
   it('pauses without letting an earlier press resume it', () => {
@@ -63,11 +66,15 @@ describe('createStore', () => {
     }
   });
 
-  it('ignores a damaged best score', () => {
-    for (const best of ['lots', '-5', '1.5', 'Infinity', '']) {
-      expect(loadBest(createStore(() => fakeStorage({ 'snowball-panda:best': best })))).toBe(0);
+  it('ignores damaged records', () => {
+    const load = (key: string, value: string) =>
+      loadRecords(createStore(() => fakeStorage({ [`snowball-panda:${key}`]: value })));
+    for (const value of ['lots', '-5', '1.5', 'Infinity', '']) {
+      expect(load('best', value).best).toBe(0);
     }
-    expect(loadBest(createStore(() => fakeStorage({ 'snowball-panda:best': '42' })))).toBe(42);
+    expect(load('best', '42').best).toBe(42);
+    expect(load('goals', 'score-1000,nonsense,score-1000').goalsDone).toEqual(['score-1000']);
+    expect(load('goals', '').goalsDone).toEqual([]);
   });
 });
 
