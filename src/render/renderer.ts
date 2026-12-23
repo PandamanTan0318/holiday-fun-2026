@@ -1,5 +1,5 @@
 import { canRollThrough, CONFIG, type GameEvent, type GameState, type Phase, zoneAt } from '../core';
-import { Effects } from './effects';
+import { Effects, labelX } from './effects';
 import { framingFor } from './framing';
 import { drawFurthestFlag, drawGap, drawPickup, drawRock } from './hazards';
 import { PALETTE, skyAt } from './palette';
@@ -104,7 +104,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       drawCourse(state, left, right, view.height);
       // The panda is the star, so nothing is drawn in front of it.
       effects.particles.draw(ctx, distance);
-      drawLabels(distance);
+      drawLabels(distance, -pandaX);
       drawHero(state);
       ctx.restore();
 
@@ -149,7 +149,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
         effects.label(`Close call +${event.points}`, distance - 40, 30, 26);
         break;
       case 'comboLost':
-        effects.label('Combo lost', distance, 90, 20);
+        effects.label('Combo lost', distance, 90, 20, false);
     }
   }
 
@@ -261,7 +261,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     ctx.restore();
   }
 
-  function drawLabels(distance: number): void {
+  function drawLabels(distance: number, leftEdge: number): void {
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     for (const label of effects.labels) {
@@ -269,13 +269,14 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       const grow = Math.min(1, label.age / 0.12);
       ctx.save();
       ctx.globalAlpha = Math.min(1, (1 - t) * 3);
-      ctx.translate(label.x - distance, -label.y - t * 60);
-      ctx.rotate(-SLOPE_ANGLE);
       ctx.font = `900 ${label.size * (0.5 + grow * 0.5)}px ui-rounded, 'Trebuchet MS', system-ui, sans-serif`;
+      const x = labelX(label.x - distance, ctx.measureText(label.text).width, leftEdge);
+      ctx.translate(x, -label.y - t * 60);
+      ctx.rotate(-SLOPE_ANGLE);
       ctx.strokeStyle = PALETTE.pandaBlack;
       ctx.lineWidth = 6;
       ctx.strokeText(label.text, 0, 0);
-      ctx.fillStyle = PALETTE.gold;
+      ctx.fillStyle = label.good ? PALETTE.gold : PALETTE.snowShade;
       ctx.fillText(label.text, 0, 0);
       ctx.restore();
     }

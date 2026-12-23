@@ -7,6 +7,16 @@ export interface FloatingLabel {
   size: number;
   age: number;
   life: number;
+  /** Good news is gold, bad news is pale. */
+  good: boolean;
+}
+
+/**
+ * Keep a label that is `width` wide clear of the left edge of the view, which
+ * the slope would otherwise carry it past while it is being read.
+ */
+export function labelX(x: number, width: number, leftEdge: number): number {
+  return Math.max(x, leftEdge + width / 2 + 12);
 }
 
 export interface EffectOptions {
@@ -130,8 +140,8 @@ export class Effects {
     });
   }
 
-  label(text: string, x: number, y: number, size: number): void {
-    this.labels.push({ text, x, y, size, age: 0, life: 1.1 });
+  label(text: string, x: number, y: number, size: number, good = true): void {
+    this.labels.push({ text, x, y, size, age: 0, life: 1.1, good });
   }
 
   update(dt: number): void {
