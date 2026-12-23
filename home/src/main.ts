@@ -60,6 +60,11 @@ function bring(link: HTMLAnchorElement, globe: Globe): Globe {
   });
   link.addEventListener('pointermove', (event) => {
     if (calm.matches) return;
+    if (from && !event.buttons) {
+      // Let go of outside the globe, where it could not be heard.
+      from = null;
+      globe.letGo();
+    }
     if (last) globe.stir((event.clientX - last.x) * (from ? 1 : 0.35), (event.clientY - last.y) * (from ? 1 : 0.35));
     last = { x: event.clientX, y: event.clientY };
     if (!from) return;

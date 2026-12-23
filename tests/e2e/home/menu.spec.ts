@@ -83,6 +83,21 @@ test('dragging a globe shakes it without opening it', async ({ page, hasTouch })
   await expect(page).toHaveURL(/\/panda\/$/);
 });
 
+test('a globe let go of outside itself is not still held', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Playwright cannot drag by touch');
+  const box = (await panda(page).locator('.globe').boundingBox())!;
+  const x = box.x + box.width / 2;
+  await page.mouse.move(x, box.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(x, box.y - 30, { steps: 4 });
+  await page.mouse.up();
+  await page.mouse.move(x, box.y + 30, { steps: 4 });
+  await page.mouse.move(x + 60, box.y + 60, { steps: 4 });
+  // Had it been dragged, this click would only have let go of it.
+  await page.mouse.click(x + 60, box.y + 60);
+  await expect(page).toHaveURL(/\/panda\/$/);
+});
+
 test('shows what was left behind, also after Back', async ({ page }) => {
   await expect(page.locator('.note:visible')).toHaveCount(0);
   await street(page).click();

@@ -273,11 +273,7 @@ body:has(.entering) #flurry {
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  :root {
-    --globe: min(40vw, 74svh);
-  }
   .tag {
-    width: 38vw;
     margin-top: 56px;
   }
 }
