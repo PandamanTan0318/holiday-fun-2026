@@ -44,8 +44,15 @@ test('opens Paper Snow', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'Paper Snow' })).toBeVisible();
 });
 
+test('opens the Grand Humbug', async ({ page, hasTouch }) => {
+  const hotel = page.getByRole('link', { name: 'The Grand Humbug' });
+  await (hasTouch ? hotel.tap() : hotel.click());
+  await expect(page).toHaveURL(/\/grand-humbug\/$/);
+  await expect(page.getByRole('heading', { name: 'The Grand Humbug' })).toBeVisible();
+});
+
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas']) {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas']) {
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();
     // Compared here, not by the matcher, which would print both images on failure.

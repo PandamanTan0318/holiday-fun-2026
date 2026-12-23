@@ -1,0 +1,757 @@
+@font-face {
+  font-family: 'Life Savers';
+  src: url('./fonts/life-savers-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Overlock;
+  src: url('./fonts/overlock-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Overlock;
+  src: url('./fonts/overlock-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Overlock;
+  src: url('./fonts/overlock-latin-900-normal.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  --pink: #e88c97;
+  --pink-deep: #cf6b7b;
+  --cream: #fff6e6;
+  --plum: #5a1f3a;
+  --plum-deep: #3f1229;
+  --ink: #351023;
+  --brass: #e9b94c;
+  --shutter: #1f6a5e;
+  --red: #c4213c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100svh;
+  overflow-x: clip;
+  background: linear-gradient(#bfe0dd, #f9dccb 70%) fixed;
+  color: var(--ink);
+  font: 400 17px/1.35 Overlock, 'Trebuchet MS', sans-serif;
+}
+button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 4px solid #2456b8;
+  outline-offset: 3px;
+}
+
+#country {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#snow i {
+  position: absolute;
+  top: -10px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  animation: fall var(--fall) var(--late) linear infinite;
+}
+@keyframes fall {
+  to {
+    transform: translate(40px, 105vh);
+  }
+}
+
+/* The hotel stands on the left, with a look into its lobby on the right. */
+main {
+  position: relative;
+  display: grid;
+  grid-template: 128px auto auto 1fr / minmax(0, 1fr) 400px;
+  grid-template-areas: 'header rack' 'rooms rack' 'rooms talk' 'rooms actions';
+  /* From the lobby to the edge of a wide screen. */
+  --spare: min(0px, (1360px - 100vw) / 2);
+  column-gap: clamp(28px, 4vw, 72px);
+  width: min(100%, 1360px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 0 0 0 max(28px, 3vw);
+}
+main::before {
+  content: '';
+  grid-column: 2;
+  grid-row: 1 / -1;
+  margin-right: var(--spare);
+  background: repeating-linear-gradient(90deg, #682643 0 26px, var(--plum) 26px 52px);
+  box-shadow: 0 0 0 10px var(--cream);
+}
+
+header {
+  grid-area: header;
+  position: relative;
+  align-self: end;
+  padding: 28px 20px 16px;
+  background: var(--shutter);
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+  text-align: center;
+}
+/* Snow on the roof. */
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  background: radial-gradient(circle at 50% 0, #fff 17px, #0000 18px) 0 0 / 44px 24px;
+}
+h1 {
+  color: var(--cream);
+  font: 800 clamp(34px, 4.6vw, 60px) / 1 'Life Savers', Georgia, serif;
+  white-space: nowrap;
+}
+
+#rooms {
+  grid-area: rooms;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-content: space-evenly;
+  gap: 10px clamp(8px, 1.6vw, 26px);
+  /* As tall as lets every floor fit on the screen, and leaves room for shutters. */
+  --glass: max(84px, min((100svh - 172px) / var(--floors) - 90px, (min(100vw, 1360px) - 590px) / var(--columns) * 0.55, 230px));
+  padding: 12px clamp(10px, 1.6vw, 26px) 16px;
+  list-style: none;
+  background: linear-gradient(90deg, #0000 92%, #b954661f), var(--pink);
+  border-top: 12px solid var(--cream);
+}
+#rooms li {
+  display: flex;
+}
+.room {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  touch-action: manipulation;
+}
+.window {
+  position: relative;
+  width: calc(var(--glass) * 1.06);
+  max-width: 100%;
+  height: var(--glass);
+  border: 6px solid var(--cream);
+  border-bottom-width: 10px;
+  border-radius: 46% 46% 0 0 / 34% 34% 0 0;
+  background: var(--paper);
+}
+.window svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.room[data-paper='0'] {
+  --paper: radial-gradient(circle, #fbe3a0 2px, #0000 2.500px) 0 0 / 16px 16px, #eebc55;
+}
+.room[data-paper='1'] {
+  --paper: repeating-linear-gradient(90deg, #8fc9c0 0 10px, #7dbdb3 10px 20px);
+}
+.room[data-paper='2'] {
+  --paper: radial-gradient(circle, #f7d9e4 2px, #0000 2.500px) 0 0 / 16px 16px, #c29bc4;
+}
+.room[data-paper='3'] {
+  --paper: repeating-linear-gradient(90deg, #f3c9a2 0 10px, #ecba8e 10px 20px);
+}
+/* Shutters, where there is wall to hang them on. */
+.window::before,
+.window::after {
+  content: '';
+  position: absolute;
+  top: 26%;
+  bottom: -4px;
+  width: 26%;
+  background: repeating-linear-gradient(var(--shutter) 0 7px, #185448 7px 9px);
+  border: 4px solid #2a7f71;
+}
+.window::before {
+  right: calc(100% + 8px);
+}
+.window::after {
+  left: calc(100% + 8px);
+}
+@media (max-width: 1100px) {
+  .window::before,
+  .window::after {
+    display: none;
+  }
+}
+.card {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  margin-top: -2px;
+  padding: 6px 10px 9px;
+  border-radius: 3px;
+  background: var(--cream);
+  box-shadow: 0 4px 0 var(--pink-deep);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.card b {
+  display: block;
+  color: #96304a;
+  font-weight: 900;
+}
+.asleep .words {
+  color: #6d5160;
+}
+
+.guest {
+  transform-origin: 60px 112px;
+  transform-box: view-box;
+}
+.eyes {
+  transform-origin: 50% 54px;
+  animation: blink 6s var(--late, 0s) infinite;
+}
+#porter .eyes {
+  transform-origin: 50% 78px;
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.500% {
+    transform: scaleY(0.1);
+  }
+}
+.asleep .guest {
+  animation: snooze 4s ease-in-out infinite;
+}
+@keyframes snooze {
+  50% {
+    transform: scaleY(0.97);
+  }
+}
+@media (hover: hover) {
+  .room:hover .guest {
+    transform: translateY(-3px);
+  }
+}
+.guest {
+  transition: transform 0.15s;
+}
+
+/* Whoever the statement under the pointer is about. */
+.meant .window {
+  outline: 5px dashed var(--plum);
+  outline-offset: 0;
+}
+
+.hanger {
+  position: absolute;
+  z-index: 1;
+  right: -8px;
+  top: 8px;
+  padding: 5px 10px 6px;
+  border-radius: 14px 14px 4px 4px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  rotate: 6deg;
+}
+.hanger:empty {
+  display: none;
+}
+[data-mark='1'] .hanger {
+  background: var(--red);
+}
+[data-mark='2'] .hanger {
+  background: #3e5f6b;
+}
+#rooms:not(.over) [data-mark='1'] .window {
+  border-color: var(--red);
+}
+#rooms:not(.over) [data-mark='1'] .card {
+  box-shadow: 0 0 0 4px var(--red);
+}
+#rooms:not(.over) [data-mark='2'] :is(svg, .card) {
+  opacity: 0.55;
+}
+#rooms:not(.over) [data-mark='2'] .window {
+  background: #7d8d95;
+}
+
+.stamp {
+  position: absolute;
+  right: 4px;
+  top: -10px;
+  padding: 3px 8px 4px;
+  border-radius: 4px;
+  background: #1f6a5e;
+  color: #fff;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+  rotate: -5deg;
+}
+.caught .stamp {
+  background: var(--red);
+}
+.caught .window {
+  border-color: var(--brass);
+}
+.over li:not(.caught, .asleep) .guest {
+  animation: cheer 0.36s var(--late) ease-in-out 5 alternate;
+}
+.over .caught .guest {
+  animation: munch 0.24s ease-in-out 8 alternate;
+}
+@keyframes cheer {
+  to {
+    transform: translateY(-9px);
+  }
+}
+@keyframes munch {
+  to {
+    transform: scale(1.03, 0.96);
+  }
+}
+
+/* The lobby. */
+#rack {
+  grid-area: rack;
+  position: relative;
+  align-self: end;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 72px 22px 0;
+  padding: 10px;
+  border: 5px solid #a8682f;
+  border-radius: 6px;
+  background: #7c4420;
+}
+.key {
+  position: relative;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #6a3819;
+}
+.key svg {
+  height: 58px;
+  transform-origin: 50% 6px;
+}
+.key .fob {
+  fill: var(--red);
+}
+.key[data-grade='star'] .fob,
+.key[data-grade='solved'] .fob {
+  fill: #1f6a5e;
+}
+.key[data-grade='star'] svg path:last-child {
+  fill: #ffd45c;
+}
+.key span {
+  position: absolute;
+  inset: 25px 0 auto;
+  color: #fff;
+  font-weight: 900;
+  line-height: 1;
+}
+.key[data-grade=''] span {
+  top: 34px;
+  font-size: 20px;
+}
+.key[aria-current] {
+  background: #b87436;
+  box-shadow: 0 0 0 3px var(--brass);
+}
+@media (hover: hover) {
+  .key:hover svg {
+    animation: swing 0.5s ease-in-out;
+  }
+}
+@keyframes swing {
+  30% {
+    transform: rotate(9deg);
+  }
+  65% {
+    transform: rotate(-6deg);
+  }
+}
+
+#talk {
+  grid-area: talk;
+  position: relative;
+  padding: 18px 22px 0;
+}
+#bubble {
+  position: relative;
+  padding: 14px 18px 16px;
+  border-radius: 18px;
+  background: var(--cream);
+}
+#bubble::after {
+  content: '';
+  position: absolute;
+  left: 78px;
+  top: calc(100% - 1px);
+  border: solid #0000;
+  border-width: 16px 14px 0;
+  border-top-color: var(--cream);
+}
+h2 {
+  font: 800 30px/1.1 'Life Savers', Georgia, serif;
+}
+#brief {
+  margin-top: 4px;
+}
+#twist {
+  margin-top: 8px;
+  color: #a51c36;
+  font-weight: 700;
+}
+#counter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 14px 4px 0;
+}
+#porter {
+  width: 150px;
+  /* Stands behind the desk. */
+  margin-bottom: -26px;
+}
+#plate {
+  width: 150px;
+  margin-bottom: -10px;
+  position: relative;
+  z-index: 1;
+}
+.ghost {
+  opacity: 0.3;
+}
+#porter.nod {
+  animation: nod 0.3s ease-in-out 4 alternate;
+}
+#porter.shake {
+  animation: shake 0.12s ease-in-out 6 alternate;
+}
+@keyframes nod {
+  to {
+    transform: translateY(8px);
+  }
+}
+@keyframes shake {
+  from {
+    transform: translateX(-5px);
+  }
+  to {
+    transform: translateX(5px);
+  }
+}
+
+#actions {
+  grid-area: actions;
+  position: relative;
+  margin-right: var(--spare);
+  padding: 18px calc(22px - var(--spare)) 22px 22px;
+  background: #8a4d24;
+  border-top: 12px solid #b87436;
+  color: #fff;
+}
+#said {
+  min-height: 4.200em;
+  font-size: 18px;
+}
+#actions div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+#actions button {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 700;
+}
+#actions .main {
+  flex-basis: 100%;
+  min-height: 54px;
+  background: var(--red);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+}
+#actions button:disabled {
+  background: #6f3b19;
+  color: #f0d9bd;
+}
+
+#controls {
+  position: fixed;
+  z-index: 3;
+  right: 16px;
+  top: 14px;
+  display: flex;
+  gap: 8px;
+}
+#controls :is(a, button) {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--plum);
+}
+#controls svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+.noscript {
+  position: relative;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Low windows, so that the verdict fits on the screen. */
+@media (min-width: 961px) and (max-height: 830px) {
+  #rack {
+    margin-top: 66px;
+    padding: 6px;
+  }
+  .key {
+    height: 46px;
+  }
+  .key svg {
+    height: 44px;
+  }
+  .key span {
+    top: 18px;
+    font-size: 15px;
+  }
+  .key[data-grade=''] span {
+    top: 24px;
+    font-size: 17px;
+  }
+  #talk {
+    padding-top: 12px;
+  }
+  #bubble {
+    padding: 8px 16px 10px;
+  }
+  #counter {
+    margin-top: 10px;
+  }
+  #porter,
+  #plate {
+    width: 100px;
+  }
+  #actions {
+    padding-block: 8px 12px;
+  }
+  #said {
+    min-height: 2.700em;
+    font-size: 17px;
+  }
+  #actions div {
+    gap: 8px;
+    margin-top: 6px;
+  }
+  #actions .main {
+    min-height: 48px;
+  }
+}
+
+/* One column: the desk comes out in front of the hotel, and the verdict stays at hand. */
+@media (max-width: 960px) {
+  main {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 720px);
+    padding: 0;
+  }
+  main::before {
+    display: none;
+  }
+  header {
+    align-self: stretch;
+    margin-top: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 72px) 12px 14px;
+    clip-path: none;
+  }
+  h1 {
+    font-size: clamp(32px, 9.8vw, 60px);
+  }
+  #controls {
+    position: absolute;
+    right: 12px;
+    top: calc(env(safe-area-inset-top, 0px) + 24px);
+  }
+  #talk {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 14px 12px 0;
+    background: var(--plum);
+  }
+  #bubble {
+    order: 1;
+    flex: 1;
+    margin-bottom: 14px;
+    padding: 10px 14px 12px;
+  }
+  #bubble::after {
+    left: -13px;
+    top: auto;
+    bottom: 26px;
+    border-width: 10px 14px 10px 0;
+    border-color: #0000 var(--cream);
+  }
+  #counter {
+    flex: 0 0 92px;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+  }
+  #plate {
+    order: -1;
+    width: 92px;
+    margin: 0 0 6px;
+  }
+  #porter {
+    width: 92px;
+    margin: 0;
+  }
+  #rooms {
+    --glass: clamp(84px, min(24vw, 28svh), 170px);
+    align-content: start;
+    gap: 14px clamp(6px, 2vw, 18px);
+    padding: 16px clamp(8px, 2vw, 18px) 22px;
+  }
+  .card {
+    padding: 5px 5px 8px;
+    font-size: clamp(14px, 3.7vw, 17px);
+  }
+  .hanger {
+    right: -4px;
+    font-size: 13px;
+  }
+  #actions {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    border-top-width: 6px;
+    margin: 0;
+  }
+  #said {
+    min-height: 0;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  #actions div {
+    gap: 8px;
+    margin-top: 8px;
+  }
+  #actions button {
+    min-height: 44px;
+    padding: 4px 10px;
+  }
+  #actions .main {
+    min-height: 48px;
+    font-size: 18px;
+  }
+  #rack {
+    align-self: stretch;
+    margin: 0;
+    border-width: 0 0 0;
+    border-radius: 0;
+    padding: 14px 12px 20px;
+  }
+}
+@media (max-width: 960px) and (max-height: 480px) {
+  #actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  #said {
+    flex: 1;
+  }
+  #actions div {
+    flex: 1;
+    margin: 0;
+  }
+  #actions .main {
+    flex-basis: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  #snow {
+    display: none;
+  }
+}

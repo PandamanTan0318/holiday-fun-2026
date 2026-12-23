@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Grand Humbug at `/grand-humbug/`: a hotel where somebody eats the pudding
+  every night, and thieves always lie. Twelve nights of deduction puzzles, then
+  as many extra nights as you like. Its globe is the fifth on the home page.
 - Paper Snow at `/paper-snow/`: fold a sheet, cut bits out of it, unfold a
   snowflake and hang it in the window, where it then snows in that shape.
   Snowflakes can be sent as a link that arrives folded, saved as a picture, or

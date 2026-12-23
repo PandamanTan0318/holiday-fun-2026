@@ -57,6 +57,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Home page** with a snow globe for each page (`home/`).
 - [x] **A Long Winter's Nap**, a fireside screensaver (`fireside/`).
 - [x] **Paper Snow**, a table to cut paper snowflakes on (`paper-snow/`).
+- [x] **The Grand Humbug**, twelve nights of deduction puzzles (`grand-humbug/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

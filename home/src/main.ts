@@ -1,10 +1,11 @@
 import { Fireside } from './fireside';
 import { Globe } from './globe';
+import { GrandHumbug } from './grand-humbug';
 import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
 import { Room } from './room';
 import { Street } from './street';
-import { bulbs, firesideNote, pandaNote, paperSnowNote, snowflakes, streetVisit } from './visits';
+import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, snowflakes, streetVisit } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -27,6 +28,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#street'), new Globe(find('#street canvas'), street)),
   bring(find<HTMLAnchorElement>('#fireside'), new Globe(find('#fireside canvas'), fireside)),
   bring(find<HTMLAnchorElement>('#paper-snow'), new Globe(find('#paper-snow canvas'), paperSnow)),
+  bring(find<HTMLAnchorElement>('#grand-humbug'), new Globe(find('#grand-humbug canvas'), new GrandHumbug())),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -127,6 +129,7 @@ addEventListener('pageshow', () => {
   showNote('#fireside .note', firesideNote(read));
   paperSnow.hung = snowflakes(read);
   showNote('#paper-snow .note', paperSnowNote(read));
+  showNote('#grand-humbug .note', grandHumbugNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

@@ -117,8 +117,9 @@ nav a {
   white-space: nowrap;
 }
 
-/* A longer name on the same plate. */
-#fireside-name {
+/* Longer names on the same plate. */
+#fireside-name,
+#grand-humbug-name {
   font-size: calc(var(--globe) * 0.061);
 }
 
@@ -236,7 +237,8 @@ body:has(.entering) #flurry {
   .plaque {
     font-size: max(calc(var(--globe) * 0.068), 16px);
   }
-  #fireside-name {
+  #fireside-name,
+  #grand-humbug-name {
     font-size: calc(var(--globe) * 0.061);
   }
 }

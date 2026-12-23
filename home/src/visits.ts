@@ -1,4 +1,6 @@
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
+import { STAY } from '../../grand-humbug/src/cases';
+import { BOOK_AS, nightsSolved, readBook } from '../../grand-humbug/src/store';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
 import { readWindow, WINDOW_AS, type Hung } from '../../paper-snow/src/store';
@@ -41,4 +43,10 @@ export function paperSnowNote(read: Read): string | null {
   const count = snowflakes(read).length;
   if (count === 0) return null;
   return count === 1 ? '1 snowflake in the window' : `${count} snowflakes in the window`;
+}
+
+export function grandHumbugNote(read: Read): string | null {
+  const count = nightsSolved(readBook(read(BOOK_AS)), STAY);
+  if (count === 0) return null;
+  return count === STAY ? 'Every night solved' : `${count} of ${STAY} nights solved`;
 }
