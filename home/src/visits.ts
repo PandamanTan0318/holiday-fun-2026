@@ -4,6 +4,7 @@ import { BOOK_AS, nightsSolved, readBook } from '../../grand-humbug/src/store';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
 import { readWindow, WINDOW_AS, type Hung } from '../../paper-snow/src/store';
+import { CARRIED_AS, readCarried } from '../../tinsel-line/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -49,4 +50,10 @@ export function grandHumbugNote(read: Read): string | null {
   const count = nightsSolved(readBook(read(BOOK_AS)), STAY);
   if (count === 0) return null;
   return count === STAY ? 'Every night solved' : `${count} of ${STAY} nights solved`;
+}
+
+export function tinselLineNote(read: Read): string | null {
+  const count = readCarried(read(CARRIED_AS));
+  if (count === 0) return null;
+  return count === 1 ? '1 toy given a ride' : `${count.toLocaleString('en')} toys given a ride`;
 }

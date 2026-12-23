@@ -17,6 +17,8 @@ export class Globe {
   private speed = 0;
   private held = false;
   private effort = 0;
+  /** Whether it is on the screen. The page can hold more globes than a phone could draw at once. */
+  private seen = true;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -56,6 +58,7 @@ export class Globe {
   }
 
   advance(seconds: number): void {
+    if (!this.seen) return;
     this.effort *= Math.exp(-1.6 * seconds);
     if (!this.held) {
       this.speed += (-this.pull * 260 - this.speed * 7) * seconds;
@@ -67,7 +70,9 @@ export class Globe {
 
   draw(): void {
     const { pen, canvas } = this;
-    if (!pen) return;
+    const { top, bottom } = canvas.getBoundingClientRect();
+    this.seen = bottom > 0 && top < innerHeight;
+    if (!pen || !this.seen) return;
     const ratio = Math.min(devicePixelRatio || 1, 2);
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);

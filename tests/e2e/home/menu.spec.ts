@@ -51,8 +51,16 @@ test('opens the Grand Humbug', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'The Grand Humbug' })).toBeVisible();
 });
 
+test('opens the Tinsel Line', async ({ page, hasTouch }) => {
+  const line = page.getByRole('link', { name: 'The Tinsel Line' });
+  await (hasTouch ? line.tap() : line.click());
+  await expect(page).toHaveURL(/\/tinsel-line\/$/);
+  await expect(page.getByRole('heading', { name: 'The Tinsel Line' })).toBeVisible();
+});
+
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas']) {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas']) {
+    await page.locator(globe).scrollIntoViewIfNeeded();
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();
     // Compared here, not by the matcher, which would print both images on failure.
@@ -72,6 +80,21 @@ test('dragging a globe shakes it without opening it', async ({ page, hasTouch })
   await expect(page).toHaveTitle('Holiday fun');
   // The next click is an ordinary one.
   await panda(page).click();
+  await expect(page).toHaveURL(/\/panda\/$/);
+});
+
+test('a globe let go of outside itself is not still held', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Playwright cannot drag by touch');
+  const box = (await panda(page).locator('.globe').boundingBox())!;
+  const x = box.x + box.width / 2;
+  await page.mouse.move(x, box.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(x, box.y - 30, { steps: 4 });
+  await page.mouse.up();
+  await page.mouse.move(x, box.y + 30, { steps: 4 });
+  await page.mouse.move(x + 60, box.y + 60, { steps: 4 });
+  // Had it been dragged, this click would only have let go of it.
+  await page.mouse.click(x + 60, box.y + 60);
   await expect(page).toHaveURL(/\/panda\/$/);
 });
 
@@ -108,24 +131,36 @@ test('fits every screen without scrolling sideways', async ({ page }) => {
   }
 });
 
-test('has room for six globes', async ({ page }) => {
-  await page.evaluate(() => {
-    const nav = document.querySelector('nav')!;
-    while (nav.children.length < 6) nav.append(nav.lastElementChild!.cloneNode(true));
-  });
-  for (const size of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
-    await page.setViewportSize(size);
-    const wrong = await page.evaluate(() => {
-      const boxes = [...document.querySelectorAll('nav a')].map((link) => link.getBoundingClientRect());
-      const clash = boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
-      const cut = [...document.querySelectorAll('.plaque, .tag')].some((part) => {
-        const box = part.getBoundingClientRect();
-        return box.left < 0 || box.right > innerWidth || part.scrollWidth > part.clientWidth + 1;
+test('keeps growing past six globes', async ({ page }) => {
+  for (const count of [7, 8, 9, 10, 11, 14]) {
+    await page.evaluate((globes) => {
+      const nav = document.querySelector('nav')!;
+      while (nav.children.length < globes) nav.append(nav.lastElementChild!.cloneNode(true));
+    }, count);
+    for (const size of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(size);
+      const found = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('nav a')].map((link) => link.getBoundingClientRect());
+        const clash = boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+        const cut = [...document.querySelectorAll('.plaque, .tag')].some((part) => {
+          const box = part.getBoundingClientRect();
+          return box.left < 0 || box.right > innerWidth || part.scrollWidth > part.clientWidth + 1;
+        });
+        return { clash, cut, spill: document.documentElement.scrollWidth > innerWidth, shelves: new Set(boxes.map((box) => Math.round(box.top))).size };
       });
-      return [clash, cut, document.documentElement.scrollWidth - innerWidth > 0];
-    });
-    expect(wrong, `at ${size.width}`).toEqual([false, false, false]);
+      const wide = size.width > 1100 ? 4 : size.width > size.height ? 3 : 1;
+      expect(found, `${count} at ${size.width}`).toEqual({ clash: false, cut: false, spill: false, shelves: Math.ceil(count / wide) });
+    }
   }
+});
+
+test('paints globes further down with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const last = page.locator('#tinsel-line canvas');
+  await last.scrollIntoViewIfNeeded();
+  await expect.poll(() => last.evaluate((canvas: HTMLCanvasElement) => canvas.getContext('2d')!.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data[3])).toBe(255);
 });
 
 test('stands still and opens at once with reduced motion', async ({ page }) => {

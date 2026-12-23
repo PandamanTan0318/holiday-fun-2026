@@ -174,7 +174,7 @@ a:hover .tag {
   nav:has(> :nth-child(4)) .tag {
     width: min(270px, 21vw);
   }
-  /* Five or six globes take two shelves of three, with a pair in the middle of the mantel. */
+  /* From five, as many shelves of three as it takes. One or two left over stand in the middle of the mantel. */
   :root:has(nav > :nth-child(5)) {
     --globe: min(27vw, 46svh, 380px);
   }
@@ -187,11 +187,41 @@ a:hover .tag {
   nav:has(> :nth-child(5)) > a {
     grid-column: span 2;
   }
-  nav > a:nth-child(4):nth-last-child(2) {
+  nav:has(> :nth-child(5)) > a:nth-child(3n + 1):nth-last-child(2) {
     grid-column: 2 / span 2;
+  }
+  nav:has(> :nth-child(5)) > a:nth-child(3n + 1):last-child {
+    grid-column: 3 / span 2;
   }
   nav:has(> :nth-child(5)) .tag {
     width: min(290px, 28vw);
+  }
+}
+
+/* From seven, shelves of four where there is width for them. */
+@media (min-width: 1101px) {
+  :root:has(nav > :nth-child(7)) {
+    --globe: min(22.5vw, 44svh, 360px);
+  }
+  nav:has(> :nth-child(7)) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    width: min(100%, 1640px);
+  }
+  nav:has(> :nth-child(7)) .tag {
+    width: min(270px, 21vw);
+  }
+  /* Twice, to outrank the rules for shelves of three. */
+  nav:has(> :nth-child(7)) > a:nth-child(n):nth-child(n) {
+    grid-column: span 2;
+  }
+  nav:has(> :nth-child(7)) > a:nth-child(4n + 1):nth-last-child(3) {
+    grid-column: 2 / span 2;
+  }
+  nav:has(> :nth-child(7)) > a:nth-child(4n + 1):nth-last-child(2) {
+    grid-column: 3 / span 2;
+  }
+  nav:has(> :nth-child(7)) > a:nth-child(4n + 1):last-child {
+    grid-column: 4 / span 2;
   }
 }
 
@@ -243,11 +273,7 @@ body:has(.entering) #flurry {
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  :root {
-    --globe: min(40vw, 74svh);
-  }
   .tag {
-    width: 38vw;
     margin-top: 56px;
   }
 }
