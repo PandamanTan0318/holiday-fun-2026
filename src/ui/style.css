@@ -262,8 +262,11 @@ body {
   border-radius: 99px;
   background: var(--scarf-dark);
   box-shadow: 0 5px 0 #7d1f29;
-  font-size: clamp(17px, 4.6vw, 20px);
-  white-space: nowrap;
+  box-sizing: border-box;
+  max-width: 100%;
+  font-size: clamp(15px, 4.6vw, 20px);
+  /* Fonts differ in width, so let the text wrap rather than leave the screen. */
+  text-wrap: balance;
   font-weight: 800;
   text-shadow: none;
   animation: bob 1.3s ease-in-out infinite;
