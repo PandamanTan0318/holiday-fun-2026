@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A home page: two snow globes on a mantelpiece, one for each page. They can be
+  shaken, and their tags show the best score and the last carol. The game moved
+  from `/` to `/panda/`. Saved scores carry over.
+- One build and one browser test run now cover the whole site.
 - The player's rank on the title and game-over screens, and a banner for a new one.
 - A closer camera on phones held upright, and heavier snow among the crevasses.
 - Golden bamboo turns the snowball gold, close calls get a label, and a flag

@@ -1,24 +1,35 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+const SITE = `http://localhost:${PORT}`;
 
-/** Smoke tests against the built game. Run `npm run build` first. */
+const SCREENS = [
+  { screen: 'desktop', device: devices['Desktop Chrome'] },
+  { screen: 'phone', device: devices['Pixel 7'] },
+];
+/** Tests open './', which is the address of their own page. */
+const PAGES = [
+  { page: 'home', testDir: 'tests/e2e/home', path: '/' },
+  { page: 'panda', testDir: 'tests/e2e/panda', path: '/panda/' },
+  { page: 'street', testDir: 'holiday/e2e', path: '/holiday/' },
+];
+
+/** Smoke tests against the built site. Run `npm run build` first. */
 export default defineConfig({
-  testDir: 'tests/e2e',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
-  use: {
-    baseURL: `http://localhost:${PORT}`,
-    screenshot: 'only-on-failure',
-  },
-  projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
-  ],
+  use: { screenshot: 'only-on-failure' },
+  projects: PAGES.flatMap(({ page, testDir, path }) =>
+    SCREENS.map(({ screen, device }) => ({
+      name: `${page}-${screen}`,
+      testDir,
+      use: { ...device, baseURL: SITE + path },
+    })),
+  ),
   webServer: {
     command: `npm run preview -- --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
+    url: SITE,
     reuseExistingServer: !process.env.CI,
   },
 });

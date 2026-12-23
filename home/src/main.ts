@@ -1,0 +1,140 @@
+import { Globe } from './globe';
+import { Mountain } from './mountain';
+import { Room } from './room';
+import { Street } from './street';
+import { pandaNote, streetVisit } from './visits';
+
+/** How far a press may slide and still count as a click, in CSS pixels. */
+const SLIP = 10;
+/** As long as the zoom in style.css. */
+const ENTER_MS = 640;
+
+function find<T extends Element>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (!element) throw new Error(`Missing ${selector}`);
+  return element;
+}
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const room = new Room(find('#room'), find('#wall'), find('#lights'));
+const street = new Street();
+const globes = [
+  bring(find<HTMLAnchorElement>('#panda'), new Globe(find('#panda canvas'), new Mountain())),
+  bring(find<HTMLAnchorElement>('#street'), new Globe(find('#street canvas'), street)),
+];
+
+/** Make a link shake, liven up and open like the globe it shows. */
+function bring(link: HTMLAnchorElement, globe: Globe): Globe {
+  let from: { x: number } | null = null;
+  let last: { x: number; y: number } | null = null;
+  let dragged = false;
+
+  const liven = (): void => {
+    globe.lively = link.matches(':focus-visible') || link.matches(':hover');
+  };
+  for (const event of ['pointerenter', 'pointerleave', 'focus', 'blur'] as const) {
+    link.addEventListener(event, () => {
+      last = null;
+      liven();
+    });
+  }
+  link.addEventListener('focus', () => {
+    if (!calm.matches && link.matches(':focus-visible')) globe.stir(30, -20);
+  });
+
+  link.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    from = { x: event.clientX };
+    last = { x: event.clientX, y: event.clientY };
+    dragged = false;
+  });
+  link.addEventListener('pointermove', (event) => {
+    if (calm.matches) return;
+    if (last) globe.stir((event.clientX - last.x) * (from ? 1 : 0.35), (event.clientY - last.y) * (from ? 1 : 0.35));
+    last = { x: event.clientX, y: event.clientY };
+    if (!from) return;
+    const pull = event.clientX - from.x;
+    if (!dragged && Math.abs(pull) > SLIP) {
+      dragged = true;
+      // Keep hold of the globe even when the pointer leaves it.
+      link.setPointerCapture(event.pointerId);
+    }
+    if (dragged) globe.hold(pull);
+  });
+  for (const event of ['pointerup', 'pointercancel'] as const) {
+    link.addEventListener(event, () => {
+      from = last = null;
+      globe.letGo();
+    });
+  }
+
+  link.addEventListener('click', (event) => {
+    // A key press also clicks, with no pointer to have dragged anything.
+    if (dragged && event.detail > 0) {
+      event.preventDefault();
+      dragged = false;
+      return;
+    }
+    // Leave new tabs and windows to the browser.
+    if (calm.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (document.querySelector('.entering')) return;
+    link.classList.add('entering');
+    setTimeout(() => location.assign(link.href), ENTER_MS);
+  });
+  return globe;
+}
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null; // Storage can be blocked.
+  }
+}
+
+function showNote(selector: string, text: string | null | undefined): void {
+  const note = find<HTMLElement>(selector);
+  note.textContent = text ?? '';
+  note.hidden = !text;
+}
+
+function draw(time: number): void {
+  room.draw(time);
+  for (const globe of globes) globe.draw();
+}
+
+function paint(): void {
+  room.paint();
+  draw(performance.now() / 1000);
+}
+
+// Also runs on coming back with the browser's Back button, which may bring the
+// page back as it was left: zoomed in, and with old scores.
+addEventListener('pageshow', () => {
+  document.querySelector('.entering')?.classList.remove('entering');
+  const visit = streetVisit(read);
+  street.mood = visit?.mood ?? 0;
+  showNote('#panda .note', pandaNote(read));
+  showNote('#street .note', visit?.note);
+  paint();
+});
+new ResizeObserver(paint).observe(find('#room'));
+void document.fonts.ready.then(paint);
+
+let previous = performance.now();
+let ticking = false;
+function frame(now: number): void {
+  ticking = !calm.matches;
+  const seconds = Math.min(0.05, (now - previous) / 1000);
+  previous = now;
+  if (ticking) {
+    for (const globe of globes) globe.advance(seconds);
+    requestAnimationFrame(frame);
+  }
+  draw(now / 1000);
+}
+requestAnimationFrame(frame);
+calm.addEventListener('change', () => {
+  if (!ticking) requestAnimationFrame(frame);
+});

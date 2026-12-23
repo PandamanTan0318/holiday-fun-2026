@@ -46,3 +46,7 @@
   goals getting in the way, and goals can change without touching the rules.
 - **Golden bamboo speeds up growth and nothing else.** It could have crushed any
   rock, but then "is it smaller than my snow?" would stop being the whole rule.
+- **The home page is two snow globes.** Each shows its page with that page's own
+  drawing code, so the menu cannot drift from what it opens.
+- **The home page reads scores from browser storage itself.** It needs one
+  number and one carol, which is less than loading the game to ask it.

@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
     if (message.type() === 'error') problems.push(message.text());
   });
   page.on('requestfailed', (request) => problems.push(`Failed to load ${request.url()}`));
-  await page.goto('/');
+  await page.goto('./');
 });
 
 test.afterEach(() => expect(problems).toEqual([]));

@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
     if (message.type() === 'error') problems.push(message.text());
   });
   page.on('requestfailed', (request) => problems.push(`Failed to load ${request.url()}`));
-  await page.goto('/');
+  await page.goto('./');
 });
 
 test.afterEach(() => {
@@ -74,7 +74,7 @@ test('banks points with a click or a tap', async ({ page, hasTouch }) => {
 });
 
 test('uses relative asset paths, so it can be hosted in a subfolder', () => {
-  const html = readFileSync('dist/index.html', 'utf8');
+  const html = readFileSync('dist/panda/index.html', 'utf8');
   const paths = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((match) => match[1]);
   expect(paths.length).toBeGreaterThan(1);
   expect(paths.filter((path) => path?.startsWith('/'))).toEqual([]);

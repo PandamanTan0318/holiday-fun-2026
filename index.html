@@ -2,16 +2,45 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Snowball Panda</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐼</text></svg>" />
-    <link rel="stylesheet" href="/src/ui/style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Holiday fun</title>
+    <meta name="description" content="Two snow globes on a mantelpiece. Step into one to roll a panda down a mountain, or into the other to light up a street that sings." />
+    <meta name="theme-color" content="#6f1a30" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='%23553022' d='M24 74h52l10 22H14z'/><circle cx='50' cy='42' r='38' fill='%23326b86'/><path fill='%23fff' d='M14 54q36-16 72 0a38 38 0 0 1-72 0z'/><path fill='%23fff' d='M28 22q8-10 20-10-14 6-17 18z'/></svg>" />
+    <link rel="stylesheet" href="./home/style.css" />
   </head>
   <body>
-    <main id="game">
-      <canvas id="stage" role="img" aria-label="A panda rolling down a snowy mountain inside a growing snowball"></canvas>
-      <div id="hud"></div>
+    <main id="room">
+      <canvas id="wall" aria-hidden="true"></canvas>
+      <canvas id="lights" aria-hidden="true"></canvas>
+      <header>
+        <h1>Holiday fun</h1>
+        <p>Pick a snow globe to step inside. Give it a shake first, if you like.</p>
+      </header>
+      <nav aria-label="Snow globes">
+        <a id="panda" href="./panda/" draggable="false" aria-labelledby="panda-name" aria-describedby="panda-about">
+          <span class="globe">
+            <canvas aria-hidden="true"></canvas>
+            <span class="plaque" id="panda-name">Snowball Panda</span>
+          </span>
+          <span class="tag" id="panda-about">
+            <span>Roll down the mountain, grow your snowball, and burst it before you crash.</span>
+            <strong class="note" hidden></strong>
+          </span>
+        </a>
+        <a id="street" href="./holiday/" draggable="false" aria-labelledby="street-name" aria-describedby="street-about">
+          <span class="globe">
+            <canvas aria-hidden="true"></canvas>
+            <span class="plaque" id="street-name">The Singing Street</span>
+          </span>
+          <span class="tag" id="street-about">
+            <span>Light the windows, and whoever lives there sings you a carol.</span>
+            <strong class="note" hidden></strong>
+          </span>
+        </a>
+      </nav>
     </main>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="flurry" aria-hidden="true"></div>
+    <script type="module" src="./home/src/main.ts"></script>
   </body>
 </html>

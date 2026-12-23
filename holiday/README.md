@@ -8,12 +8,7 @@ sleigh passes over and plays whatever is lit beneath it.
 
 `npm start` serves it at <http://localhost:5173/holiday/>, beside the game.
 
-To add it to the built site, build the game first, because that clears `dist/`:
-
-```sh
-npm run build
-npx vite build holiday   # writes dist/holiday/
-```
+`npm run build` builds it with the rest of the site.
 
 ## Play it
 
@@ -53,7 +48,7 @@ Unit tests are in `tests/holiday/` and run with `npm test`. The browser tests
 run against the built page:
 
 ```sh
-npx vite build holiday && npx playwright test -c holiday
+npm run build && npx playwright test --project 'street-*'
 ```
 
 Every tune is traditional or out of copyright, and `src/songs.ts` credits each
