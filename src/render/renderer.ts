@@ -4,8 +4,9 @@ import { drawGap, drawPickup, drawRock } from './hazards';
 import { PALETTE, skyAt } from './palette';
 import { drawPanda, type Pose } from './panda';
 import { ellipse } from './shapes';
-import { drawHills, drawPeaks, drawPines, drawSky, drawSnowfall } from './scenery';
+import { drawCrowd, drawHills, drawPeaks, drawPines, drawSky, drawSnowfall, drawWind } from './scenery';
 import { drawSnowball } from './snowball';
+import { rushFor, tensionFor } from './tension';
 import { LEDGE_DEPTH, tumbleFor } from './wreck';
 
 export interface Renderer {
@@ -36,6 +37,8 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   let time = 0;
   let previous = performance.now();
   let zoom = TITLE_ZOOM;
+  /** How excited the crowd is, 0 to 1. A big burst sets them off. */
+  let cheer = 0;
   /** Highest point of the current flight, which decides how hard it lands. */
   let peak = 0;
   /** Stretches of slope that the ball has rolled over, for its track. */
@@ -75,6 +78,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       drawPeaks(ctx, view, view.height * 0.56, distance * 0.04);
       drawHills(ctx, view, PALETTE.nearHills, view.height * 0.66, distance * 0.14 + 400);
       drawPines(ctx, view, view.height * 0.66, distance * 0.14 + 400);
+      drawCrowd(ctx, view, view.height * 0.66, distance * 0.14 + 400, motion.matches ? 0 : cheer, time);
 
       // From here on, the origin is the point on the slope under the panda,
       // x runs downhill and y points out of the snow (negative is up).
@@ -86,6 +90,8 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       ctx.translate(pandaX + camera.x, view.height * 0.68 + camera.y);
       ctx.rotate(SLOPE_ANGLE + camera.angle);
 
+      const moving = state.phase === 'rolling' || state.phase === 'airborne';
+      if (moving && !motion.matches) drawWind(ctx, left, right, distance, rushFor(state));
       drawSnow(left, right, view.height);
       drawTrack(distance);
       drawCourse(state, left, right, view.height);
@@ -111,6 +117,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
         track = [];
         break;
       case 'burst':
+        cheer = Math.max(cheer, 0.3 + (event.snow / CONFIG.maxSnow) * 0.7);
         effects.burst(distance, CONFIG.pandaRadius + event.snow, event.snow / CONFIG.maxSnow, event.points, speed);
         break;
       case 'land':
@@ -136,6 +143,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   function follow(state: GameState, dt: number): void {
     const target = state.phase === 'ready' ? TITLE_ZOOM : 1;
     zoom = motion.matches ? target : target + (zoom - target) * Math.exp(-dt * 7);
+    cheer = Math.max(0, cheer - dt * 0.45);
     peak = state.phase === 'airborne' ? Math.max(peak, state.height) : 0;
     if (state.phase !== 'rolling') return;
 
@@ -212,7 +220,12 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     ctx.scale(squash.x * zoom, squash.y * zoom);
     ctx.translate(0, -radius);
     if (state.phase === 'rolling') {
-      drawSnowball(ctx, radius, state.roll, SLOPE_ANGLE);
+      const tension = tensionFor(state);
+      if (tension > 0 && !motion.matches) {
+        const shiver = tension * tension * 2.6;
+        ctx.translate(Math.sin(time * 71) * shiver, Math.sin(time * 83) * shiver);
+      }
+      drawSnowball(ctx, radius, state.roll, SLOPE_ANGLE, tension);
       ctx.rotate(state.roll);
       drawPanda(ctx, CONFIG.pandaRadius, { pose: 'tucked', joy: state.snow / CONFIG.maxSnow, time });
     } else {

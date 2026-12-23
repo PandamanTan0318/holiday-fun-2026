@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSound, musicStep, rumbleFor, scaleNote } from './sound';
+import { createSound, heartbeatGap, musicStep, rumbleFor, scaleNote } from './sound';
 
 describe('scaleNote', () => {
   it('always rises, and repeats an octave up every five notes', () => {
@@ -24,6 +24,14 @@ describe('musicStep', () => {
     expect([heard(1, 'bass'), heard(1, 'bell'), heard(1, 'sparkle')]).toEqual([true, false, false]);
     expect([heard(2, 'bell'), heard(2, 'sparkle')]).toEqual([true, false]);
     expect(heard(4, 'sparkle')).toBe(true);
+  });
+});
+
+describe('heartbeatGap', () => {
+  it('starts with a big snowball and quickens as it fills up', () => {
+    expect(heartbeatGap(0.5)).toBeNull();
+    expect(heartbeatGap(1)!).toBeLessThan(heartbeatGap(0.75)!);
+    expect(heartbeatGap(1)!).toBeGreaterThan(0.3);
   });
 });
 

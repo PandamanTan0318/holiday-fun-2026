@@ -1,4 +1,5 @@
 import { CONFIG, createStore, type GameEvent, type GameState } from '../core';
+import { buzz } from './haptics';
 import { createScreens } from './screens';
 import { createSound } from './sound';
 import { burstValue, hintFor, milestoneFor, nextRock } from './view';
@@ -34,6 +35,8 @@ export function createHud(root: HTMLElement): Hud {
   let lastScore = 0;
   const screens = createScreens(root);
   const sound = createSound();
+  const store = createStore(() => window.localStorage);
+  let muted = store.get(MUTE_KEY) === '1';
   addMuteButton();
 
   // Browsers differ in which of these counts as a press that allows sound.
@@ -42,8 +45,6 @@ export function createHud(root: HTMLElement): Hud {
   }
 
   function addMuteButton(): void {
-    const store = createStore(() => window.localStorage);
-    let muted = store.get(MUTE_KEY) === '1';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'hud-mute';
@@ -105,7 +106,11 @@ export function createHud(root: HTMLElement): Hud {
 
   return {
     update(state, events) {
-      for (const event of events) react(event, state);
+      for (const event of events) {
+        react(event, state);
+        // Muting asks for quiet, so it stops the buzzing too.
+        if (!muted) buzz(event);
+      }
       const rolling = state.phase === 'rolling' && !state.paused;
       sound.rumble(rolling, state.snow / CONFIG.maxSnow);
 

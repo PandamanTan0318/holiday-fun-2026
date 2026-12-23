@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Goals no longer run out, and finishing them earns ranks.
+- A nearly full snowball trembles, cracks and glows to a quickening heartbeat.
+- Wind streaks at speed, and snowmen and cheering cubs on the far hill.
+- Panda medals, clearer hints, and vibration on phones that support it.
 - Four zones along the slope, with different mixes of rocks, gaps and bamboo.
 - Close calls: bursting just before a crash pays half as much again.
 - Golden bamboo that makes the snowball grow three times faster for a while.
