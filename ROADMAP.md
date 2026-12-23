@@ -51,6 +51,12 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [ ] **Installable game.** An app icon and manifest, so it can live on a phone's
       home screen.
 
+## Other pages
+
+- [x] **The Singing Street**, a street that plays carols (`holiday/`).
+- [x] **Home page** with a snow globe for each page (`home/`).
+- [x] **A Long Winter's Nap**, a fireside screensaver (`fireside/`).
+
 ## Tests and CI (`tests/`, `.github/workflows/`)
 
 - [x] **CI workflow.** Run lint, typecheck, tests and build on every pull

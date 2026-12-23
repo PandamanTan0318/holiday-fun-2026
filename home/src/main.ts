@@ -1,8 +1,9 @@
+import { Fireside } from './fireside';
 import { Globe } from './globe';
 import { Mountain } from './mountain';
 import { Room } from './room';
 import { Street } from './street';
-import { pandaNote, streetVisit } from './visits';
+import { bulbs, firesideNote, pandaNote, streetVisit } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -18,9 +19,11 @@ function find<T extends Element>(selector: string): T {
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const room = new Room(find('#room'), find('#wall'), find('#lights'));
 const street = new Street();
+const fireside = new Fireside();
 const globes = [
   bring(find<HTMLAnchorElement>('#panda'), new Globe(find('#panda canvas'), new Mountain())),
   bring(find<HTMLAnchorElement>('#street'), new Globe(find('#street canvas'), street)),
+  bring(find<HTMLAnchorElement>('#fireside'), new Globe(find('#fireside canvas'), fireside)),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -117,6 +120,8 @@ addEventListener('pageshow', () => {
   street.mood = visit?.mood ?? 0;
   showNote('#panda .note', pandaNote(read));
   showNote('#street .note', visit?.note);
+  fireside.lit = bulbs(read);
+  showNote('#fireside .note', firesideNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

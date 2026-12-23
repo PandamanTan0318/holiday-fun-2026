@@ -30,8 +30,15 @@ test('opens the Singing Street from the keyboard', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'The Singing Street' })).toBeVisible();
 });
 
-test('shows both globes, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas']) {
+test('opens the fireside', async ({ page, hasTouch }) => {
+  const fireside = page.getByRole('link', { name: 'A Long Winter\u2019s Nap' });
+  await (hasTouch ? fireside.tap() : fireside.click());
+  await expect(page).toHaveURL(/\/fireside\/$/);
+  await expect(page.getByRole('heading', { name: 'A Long Winter\u2019s Nap' })).toBeVisible();
+});
+
+test('shows every globe, moving', async ({ page }) => {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas']) {
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();
     // Compared here, not by the matcher, which would print both images on failure.
@@ -59,9 +66,11 @@ test('shows what was left behind, also after Back', async ({ page }) => {
   await street(page).click();
   await page.locator('#song').selectOption({ label: 'Ma\u2019oz Tzur' });
   await page.evaluate(() => localStorage.setItem('snowball-panda:best', '3282'));
+  await page.evaluate(() => localStorage.setItem('winters-nap:found', 'fig yarn'));
   await page.goBack();
   await expect(street(page)).toContainText('Last carol: Ma\u2019oz Tzur');
   await expect(panda(page)).toContainText('Your best: 3,282');
+  await expect(page.getByRole('link', { name: 'A Long Winter\u2019s Nap' })).toContainText('2 of 12 bulbs lit');
   await expect(page.locator('.entering')).toHaveCount(0);
 });
 

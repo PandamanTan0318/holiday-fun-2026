@@ -98,7 +98,7 @@ export class Globe {
     const unit = (r * 2) / SIZE;
     pen.scale(unit, unit);
     this.scene.draw(pen, scale * unit);
-    pen.fillStyle = '#fff';
+    pen.fillStyle = this.scene.flakes ?? '#fff';
     for (const flake of this.snow.flakes) {
       if (flake.resting) continue;
       pen.globalAlpha = 0.5 + flake.size * 0.5;

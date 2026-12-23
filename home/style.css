@@ -117,6 +117,11 @@ nav a {
   white-space: nowrap;
 }
 
+/* A longer name on the same plate. */
+#fireside-name {
+  font-size: calc(var(--globe) * 0.061);
+}
+
 .tag {
   display: flex;
   flex-direction: column;
@@ -151,13 +156,22 @@ a:hover .tag {
   background: #fff9ec;
 }
 
-/* Room for a third globe on the mantel. */
+/* Room for a third and a fourth globe on the mantel. */
 @media (orientation: landscape), (min-width: 1101px) {
   :root:has(nav > :nth-child(3)) {
     --globe: min(29vw, 52svh, 440px);
   }
   nav:has(> :nth-child(3)) .tag {
     width: min(290px, 28vw);
+  }
+  :root:has(nav > :nth-child(4)) {
+    --globe: min(22.5vw, 52svh, 400px);
+  }
+  nav:has(> :nth-child(4)) {
+    width: min(100%, 1720px);
+  }
+  nav:has(> :nth-child(4)) .tag {
+    width: min(270px, 21vw);
   }
 }
 
@@ -202,6 +216,9 @@ body:has(.entering) #flurry {
   }
   .plaque {
     font-size: max(calc(var(--globe) * 0.068), 16px);
+  }
+  #fireside-name {
+    font-size: calc(var(--globe) * 0.061);
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {

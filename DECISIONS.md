@@ -50,3 +50,9 @@
   drawing code, so the menu cannot drift from what it opens.
 - **The home page reads scores from browser storage itself.** It needs one
   number and one carol, which is less than loading the game to ask it.
+- **Things in the fireside room are real buttons laid over the canvas.** Keys,
+  screen readers, focus and hit testing then come from the browser.
+- **The fireside has one room and a camera, not a phone layout.** A narrow screen
+  looks around by dragging, and drifts by itself when left alone.
+- **Finds light bulbs on the mantel.** The room counts them itself, so nothing
+  that looks like a game has to sit on top of a screensaver.
