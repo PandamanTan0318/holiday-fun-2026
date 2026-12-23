@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A round of bug fixes on the finished pages. The controls of the Singing Street
+  fit small phones held sideways. An unfinished paper snowflake survives opening
+  someone else's link, and every snowflake in the window falls outside. The
+  hotel remembers across a reload that the porter helped. The snowball stops
+  rumbling in a hidden tab. Keyboard focus is no longer lost between steps, and a
+  held key no longer skips one.
 - The Tinsel Line at `/tinsel-line/`: a toy train set in 3D round the Christmas
   tree. Lay track, build a village, carry toys between stations, turn the lights
   out and ride along. Its globe is the sixth on the home page.

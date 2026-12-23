@@ -112,3 +112,26 @@ test('fits the screen without scrolling', async ({ page }) => {
   });
   expect(overflow).toEqual([0, 0]);
 });
+
+test('has room for every control on a small phone held sideways', async ({ page }) => {
+  for (const size of [{ width: 568, height: 320 }, { width: 667, height: 375 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(size);
+    const cramped = await page.evaluate(() =>
+      [...document.querySelectorAll('#play, #song, #voices label, .actions button')]
+        .filter((part) => {
+          const box = part.getBoundingClientRect();
+          return box.width < 34 || box.height < 38 || box.left < 0 || box.right > innerWidth || box.bottom > innerHeight || part.scrollWidth > part.clientWidth + 1;
+        })
+        .map((part) => part.id || part.textContent),
+    );
+    expect(cramped, `at ${size.width}`).toEqual([]);
+    expect((await page.locator('#song').boundingBox())!.width, `at ${size.width}`).toBeGreaterThan(90);
+  }
+});
+
+test('hands the keyboard back to the street after the last undo', async ({ page }) => {
+  await page.locator('#dark').click();
+  await page.locator('#undo').press('Enter');
+  await expect(page.locator('#undo')).toBeDisabled();
+  await expect(page.locator('#street')).toBeFocused();
+});

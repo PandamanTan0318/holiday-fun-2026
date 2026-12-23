@@ -3,6 +3,7 @@ import { encode } from '../../paper-snow/src/flake';
 import { FOLDS, layers } from '../../paper-snow/src/shape';
 import { freeSpot, MOST_HUNG, readWindow, writeWindow, type Hung } from '../../paper-snow/src/store';
 import { stages } from '../../paper-snow/src/table';
+import { pictureFor } from '../../paper-snow/src/window';
 import { seededRandom } from '../helpers/random';
 
 const code = encode({ folds: 6, colour: 0, cuts: [] });
@@ -18,6 +19,12 @@ describe('the window', () => {
     expect(readWindow('{')).toEqual([]);
     expect(readWindow(JSON.stringify([['bad', 0, 0], [code, -3, 9], 7]))).toEqual([{ code, u: 0, v: 1 }]);
     expect(readWindow(JSON.stringify(Array(40).fill([code, 0, 0])))).toHaveLength(MOST_HUNG);
+  });
+
+  it.each([1, 4, 8, MOST_HUNG])('snows all %i snowflakes that hang there', (count) => {
+    const seen = new Set(Array.from({ length: 100 }, (_, i) => pictureFor(i, count)));
+    expect([...seen].filter((picture) => picture !== undefined).sort((a, b) => a - b)).toEqual([...Array(count).keys()]);
+    expect(pictureFor(1, 0)).toBeUndefined();
   });
 
   it('spreads snowflakes out', () => {

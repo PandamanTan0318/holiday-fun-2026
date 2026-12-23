@@ -4,6 +4,8 @@ export const MOST_CUTS = 80;
 const MOST_POINTS = 400;
 const VERSION = 1;
 
+const within = (n: number): number => Math.round(Math.max(-1500, Math.min(1500, n)));
+
 /** What it takes to make a snowflake again: a sheet, how it was folded, and each cut in turn. */
 export interface Recipe {
   readonly folds: Folds;
@@ -68,7 +70,8 @@ export class Sheet {
         const far = Math.hypot(x, y);
         // Points under the tip would swing over the top, so only the near side is squeezed.
         const turn = Math.atan2(x, y) * (y > 0 ? squeeze : 1);
-        return [Math.round(far * Math.sin(turn)), Math.round(far * Math.cos(turn))];
+        // Far corners would swing out of reach of what a link can hold.
+        return [within(far * Math.sin(turn)), within(far * Math.cos(turn))];
       }),
     );
     return Sheet.from({ folds, colour: this.colour, cuts });

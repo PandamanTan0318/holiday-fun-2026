@@ -453,6 +453,8 @@ const blank = (): Song => {
 
 function undo(): void {
   const last = past.pop();
+  // A button that switches itself off would drop the keyboard's place.
+  if (past.length === 0 && document.activeElement === undoButton) canvas.focus();
   undoButton.disabled = past.length === 0;
   if (!last) return;
   if (last.choice === choice && last.song.cells.length === song.cells.length && last.song.mood === song.mood) {

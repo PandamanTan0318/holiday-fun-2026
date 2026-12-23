@@ -98,3 +98,26 @@ test('plays when the browser blocks storage', async ({ page }) => {
   await page.reload();
   await pressUntilScore(page, () => page.keyboard.press('Space'));
 });
+
+test('goes quiet when its tab is hidden in the middle of a run', async ({ page }) => {
+  await page.addInitScript(() => {
+    const volumes: number[] = [];
+    Object.assign(window, { volumes });
+    AudioParam.prototype.setTargetAtTime = function (value, _at, pace) {
+      // The rolling is the only sound that is steered at this pace.
+      if (pace === 0.05) volumes.push(value);
+      return this;
+    };
+  });
+  await page.reload();
+  const last = () => page.evaluate(() => (window as unknown as { volumes: number[] }).volumes.at(-1) ?? 0);
+  await page.keyboard.press('Space');
+  await expect.poll(last).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    // Hidden pages get no more frames.
+    window.requestAnimationFrame = () => 0;
+    Object.defineProperty(document, 'hidden', { value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  expect(await last()).toBe(0);
+});

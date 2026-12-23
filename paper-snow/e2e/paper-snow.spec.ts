@@ -164,3 +164,58 @@ test('fits every screen', async ({ page }) => {
     expect((await page.locator('#paper').boundingBox())!.height, `at ${size.width}`).toBeGreaterThan(120);
   }
 });
+
+test('an unfinished sheet outlives a gift that is never put away', async ({ page }) => {
+  await snip(page, NOTCH);
+  const mine = await page.evaluate(() => localStorage.getItem('paper-snow:table'));
+  await page.evaluate(() => (location.hash = '#f=AQEAAA'));
+  await expect(page.locator('#hint')).toHaveText('Someone cut you a snowflake.');
+  await button(page, 'Unfold it').click();
+  // A second one arrives before the first is put away.
+  await page.evaluate(() => (location.hash = '#f=AQEAAA'));
+  await expect(page.locator('#hint')).toHaveText('Someone cut you a snowflake.');
+  await button(page, 'Window (0)').click();
+  await page.reload();
+  await expect(button(page, 'Undo')).toBeEnabled();
+  expect(await page.evaluate(() => localStorage.getItem('paper-snow:table'))).toBe(mine);
+});
+
+test('the keyboard keeps its place, and a held key does one thing', async ({ page }) => {
+  await button(page, 'Snip for me').click();
+  await button(page, 'Unfold it').focus();
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(button(page, 'Hang it up')).toBeFocused();
+  await expect(inWindow(page)).toHaveCount(0);
+  await button(page, 'Fold it back up').press('Enter');
+  await expect(button(page, 'Unfold it')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Done')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#paper')).toBeFocused();
+});
+
+test('a second finger does not spoil a cut', async ({ page }) => {
+  await page.locator('#paper').evaluate((paper, notch) => {
+    const box = paper.getBoundingClientRect();
+    const table = document.querySelector('#table') as HTMLElement;
+    table.setPointerCapture = () => undefined; // Made-up pointers cannot be captured.
+    const send = (type: string, id: number, [x, y]: readonly [number, number]): void => {
+      paper.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, pointerId: id, isPrimary: id === 1, pointerType: 'touch', button: type === 'pointermove' ? -1 : 0, buttons: 1,
+        clientX: box.x + box.width / 2 + x * box.height, clientY: box.y + y * box.height,
+      }));
+    };
+    send('pointerdown', 1, notch[0]);
+    send('pointermove', 1, notch[1]);
+    send('pointerdown', 2, [0.2, 0.9]);
+    send('pointermove', 2, [0.1, 0.9]);
+    send('pointerup', 2, [0.1, 0.9]);
+    send('pointermove', 1, notch[2]);
+    send('pointerup', 1, notch[2]);
+  }, NOTCH);
+  await expect(button(page, 'Undo')).toBeEnabled();
+});

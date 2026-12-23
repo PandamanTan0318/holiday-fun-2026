@@ -80,7 +80,9 @@ let joy = 0;
 let visitor = hung.length ? 1 : 0;
 
 const keepWindow = (): void => save(WINDOW_AS, writeWindow(hung));
-const keepTable = (): void => save(TABLE_AS, mode === 'gift' ? '' : encode(sheet.recipe));
+/** What was on the table when a snowflake arrived by link. It comes back afterwards, so it stays saved until then. */
+let draft: string | null = null;
+const keepTable = (): void => save(TABLE_AS, draft ?? encode(sheet.recipe));
 
 /* Layout. */
 
@@ -154,6 +156,11 @@ function refresh(): void {
   advise();
 }
 
+/** Put the keyboard where the work on the table goes on. */
+function focusTable(): void {
+  (mode === 'cut' ? paper : find(mode === 'gift' ? '#unfold' : '#hang')).focus();
+}
+
 function go(to: View): void {
   if (to === view) return;
   view = to;
@@ -162,9 +169,6 @@ function go(to: View): void {
 }
 
 /* Cutting. */
-
-/** What was on the table when a snowflake arrived by link. It comes back afterwards. */
-let draft: string | null = null;
 
 function use(next: Sheet): void {
   sheet = next;
@@ -196,6 +200,8 @@ function make(path: readonly Point[]): boolean {
 /** The path being drawn, or where the punch is. Both on the paper. */
 let drawing: Point[] | null = null;
 let hover: Point | null = null;
+/** The pointer that is cutting. Other fingers are ignored until it lifts. */
+let hand: number | null = null;
 let gape = 0;
 let sliced = 0;
 
@@ -210,6 +216,8 @@ tableUi.style.touchAction = 'none';
 tableUi.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || !cutting()) return;
   if ((event.target as Element).closest('button, input, label')) return;
+  if (hand !== null && !event.isPrimary) return;
+  hand = event.pointerId;
   tableUi.setPointerCapture(event.pointerId);
   const point = onPaper(event);
   if (tool === 'scissors') drawing = [point];
@@ -217,7 +225,7 @@ tableUi.addEventListener('pointerdown', (event) => {
   sliced = 0;
 });
 tableUi.addEventListener('pointermove', (event) => {
-  if (!cutting()) return;
+  if (!cutting() || (hand !== null && event.pointerId !== hand)) return;
   if (tool !== 'scissors') {
     const aiming = event.pointerType === 'mouse' || event.buttons;
     hover = aiming && !(event.target as Element).closest('button, input, label') ? onPaper(event) : null;
@@ -239,23 +247,27 @@ tableUi.addEventListener('pointermove', (event) => {
   }
 });
 tableUi.addEventListener('pointerup', (event) => {
+  if (event.pointerId !== hand) return;
+  hand = null;
   if (!cutting()) return;
   if (drawing) {
     const path = drawing;
     drawing = null;
     make(path);
-  } else if (tool !== 'scissors' && hover && !(event.target as Element).closest('button, input, label')) {
-    if (tableUi.hasPointerCapture(event.pointerId)) make(punchAt(tool, hover, punchSize));
+  } else if (tool !== 'scissors' && hover) {
+    make(punchAt(tool, hover, punchSize));
     if (event.pointerType !== 'mouse') hover = null;
   }
 });
-tableUi.addEventListener('pointercancel', () => (drawing = hover = null));
+tableUi.addEventListener('pointercancel', (event) => {
+  if (event.pointerId === hand) hand = drawing = hover = null;
+});
 tableUi.addEventListener('pointerleave', () => {
-  if (!drawing) hover = null;
+  if (hand === null) hover = null;
 });
 
 paper.addEventListener('keydown', (event) => {
-  if (!cutting()) return;
+  if (!cutting() || event.ctrlKey || event.metaKey || event.altKey) return;
   const step = event.shiftKey ? 60 : 18;
   const move: Record<string, Point> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
   const by = move[event.key];
@@ -265,7 +277,7 @@ paper.addEventListener('keydown', (event) => {
     if (tool === 'scissors') pick('circle');
     hover ??= [0, 500];
     if (by) hover = [Math.max(-400, Math.min(400, hover[0] + by[0])), Math.max(0, Math.min(RIM, hover[1] + by[1]))];
-    else if (tool !== 'scissors') make(punchAt(tool, hover, punchSize));
+    else if (tool !== 'scissors' && !event.repeat) make(punchAt(tool, hover, punchSize));
   } else if (event.key === '+' || event.key === '=') resize(punchSize + 8);
   else if (event.key === '-') resize(punchSize - 8);
 });
@@ -360,6 +372,7 @@ function hang(): void {
   if (!editing && hung.length >= MOST_HUNG) {
     go('window');
     say('The window is full. Take one down, and yours will wait on the table.');
+    find('#another').focus();
     return;
   }
   const r = radiusIn();
@@ -377,16 +390,25 @@ function hang(): void {
   chosen = flake;
   buildButtons();
   refresh();
+  find('#done').focus();
   sound.hang();
   joy = 1;
 }
 
 find('#unfold').addEventListener('click', unfold);
-find('#fold').addEventListener('click', foldUp);
-find('#fresh').addEventListener('click', fresh);
+find('#fold').addEventListener('click', () => {
+  foldUp();
+  find('#unfold').focus();
+});
+find('#fresh').addEventListener('click', () => {
+  fresh();
+  paper.focus();
+});
 find('#hang').addEventListener('click', hang);
 find('#undo').addEventListener('click', () => {
   if (!cutting() || !sheet.undo()) return;
+  // The last undo switches the button off.
+  if (sheet.cuts === 0 && document.activeElement === find('#undo')) paper.focus();
   use(sheet);
   sound.rustle(1, 0);
   refresh();
@@ -441,6 +463,7 @@ function buildButtons(): void {
       refresh();
     });
     button.addEventListener('keydown', (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       const by = { ArrowLeft: [-0.03, 0], ArrowRight: [0.03, 0], ArrowUp: [0, -0.03], ArrowDown: [0, 0.03] }[event.key];
       if (!by) return;
       event.preventDefault();
@@ -467,7 +490,10 @@ find('#look').addEventListener('click', () => {
   if (view === 'table') keepTable();
   go(view === 'table' ? 'window' : 'table');
 });
-find('#another').addEventListener('click', () => go('table'));
+find('#another').addEventListener('click', () => {
+  go('table');
+  focusTable();
+});
 find('#done').addEventListener('click', () => {
   chosen = null;
   refresh();
@@ -475,9 +501,10 @@ find('#done').addEventListener('click', () => {
 });
 find('#edit').addEventListener('click', () => {
   if (!chosen) return;
-  if (mode === 'gift' || (sheet.cuts > 0 && editing !== chosen)) {
+  if (draft !== null || (sheet.cuts > 0 && editing !== chosen)) {
     go('table');
     say('This one is still on the table. Hang it up or take a new sheet first.');
+    focusTable();
     return;
   }
   const flake = chosen;
@@ -488,6 +515,7 @@ find('#edit').addEventListener('click', () => {
     editing = flake;
   }
   refresh();
+  focusTable();
 });
 find('#remove').addEventListener('click', () => {
   if (!chosen) return;
@@ -507,6 +535,7 @@ find('#restore').addEventListener('click', () => {
   keepWindow();
   buildButtons();
   refresh();
+  find('#another').focus();
   sound.hang();
 });
 
@@ -552,6 +581,8 @@ soundButton.addEventListener('click', () => {
   showSound();
 });
 addEventListener('keydown', (event) => {
+  // Most buttons hand over to the next one, which a held key must not press as well.
+  if (event.repeat && event.key === 'Enter' && !(event.target as Element).matches('#undo, #suggest')) event.preventDefault();
   if (event.repeat || event.altKey) return;
   const key = event.key.toLowerCase();
   if (event.ctrlKey || event.metaKey) {
@@ -717,7 +748,7 @@ function arrive(): boolean {
   table.sweep();
   table.open = table.target = 0;
   editing = null;
-  if (mode !== 'gift') draft = read(TABLE_AS);
+  draft ??= read(TABLE_AS) ?? '';
   mode = 'gift';
   sheet = Sheet.from(recipe);
   table.show(sheet);

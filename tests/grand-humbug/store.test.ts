@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { nightAfter, nightsSolved, readBook, writeBook, type Book } from '../../grand-humbug/src/store';
 
-const book = (...nights: number[]): Book => ({ solved: new Map(nights.map((night) => [night, 'solved'])), night: 1, marks: [] });
+const book = (...nights: number[]): Book => ({ solved: new Map(nights.map((night) => [night, 'solved'])), night: 1, marks: [], clean: true });
 
 describe('the book', () => {
   it('reads back what it wrote', () => {
-    const full: Book = { solved: new Map([[1, 'star'], [3, 'solved']]), night: 4, marks: [0, 2, 1] };
+    const full: Book = { solved: new Map([[1, 'star'], [3, 'solved']]), night: 4, marks: [0, 2, 1], clean: false };
     expect(readBook(writeBook(full))).toEqual(full);
   });
 
+  it('trusts a book from before help was written down', () => {
+    expect(readBook('{"solved":[],"night":2,"marks":[1]}').clean).toBe(true);
+  });
+
   it.each([null, '', '{', '7', '[]', '{"solved":[[0,"star"],[1.5,"star"],null],"night":-1,"marks":"x"}'])('starts afresh with %j', (text) => {
-    expect(readBook(text)).toEqual({ solved: new Map(), night: 1, marks: [] });
+    expect(readBook(text)).toEqual({ solved: new Map(), night: 1, marks: [], clean: true });
   });
 });
 

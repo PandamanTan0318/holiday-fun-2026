@@ -52,6 +52,14 @@ describe('cutting', () => {
     }
   });
 
+  it('still fits in a link after a far corner is folded another way', () => {
+    const sheet = new Sheet(8);
+    expect(sheet.cut([[-60, 1100], [60, 850], [1500, 1500]]).ok).toBe(true);
+    const wider = sheet.refold(4);
+    expect(wider.cuts).toBe(1);
+    expect(decode(encode(wider.recipe))).toEqual(wider.recipe);
+  });
+
   it('can be undone, back to a whole sheet', () => {
     const sheet = new Sheet(8);
     const whole = pathData([sheet.paper]);

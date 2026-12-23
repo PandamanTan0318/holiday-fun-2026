@@ -114,3 +114,37 @@ test('works when the browser blocks storage', async ({ page }) => {
   await page.reload();
   await solve(page, 1);
 });
+
+test('help still costs the star after a reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'Ask the porter' }).click();
+  await page.reload();
+  await solve(page, 1);
+  await expect(key(page, 1)).toHaveAccessibleName('Night 1, solved');
+});
+
+test('the keyboard keeps its place, and a held key does one thing', async ({ page }) => {
+  const innocent = openCase(1).thieves[0] === 0 ? 1 : 0;
+  await room(page, innocent).press('Enter');
+  await accuse(page).press('Enter');
+  await expect(room(page, innocent)).toBeFocused();
+  await room(page, openCase(1).thieves[0]!).press('Enter');
+  await accuse(page).focus();
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(page.locator('#next')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Night 2' })).toBeFocused();
+  await key(page, 5).press('Enter');
+  await expect(key(page, 5)).toBeFocused();
+});
+
+test('the last key leads to the first extra night that is not solved', async ({ page }) => {
+  await page.evaluate(() => {
+    const solved = Array.from({ length: 15 }, (_, i) => [i + 1, 'solved']);
+    localStorage.setItem('grand-humbug:book', JSON.stringify({ solved, night: 16, marks: [] }));
+  });
+  await page.reload();
+  await key(page, 3).click();
+  await expect(page.locator('.key').last()).toHaveAccessibleName('Extra night 4');
+});

@@ -129,7 +129,8 @@ export class Scene {
   /** Times are in milliseconds on the page clock, and may be in the future. */
   sing(song: Song, step: number, row: number, from: number, length: number): void {
     this.singing.set(cellIndex(song, step, row), { from, to: from + length });
-    if (this.calm()) return;
+    // Nothing is drawn while the page is hidden, so sparks would pile up until it is back.
+    if (this.calm() || document.hidden) return;
     const total = stepCount(song);
     const x = step + Math.round((this.camera + this.visibleSteps / 2 - step) / total) * total + 0.5;
     if (x < this.camera - 1 || x > this.camera + this.visibleSteps + 1) return;
