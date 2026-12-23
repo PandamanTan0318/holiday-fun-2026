@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
     if (message.type() === 'error') problems.push(message.text());
   });
   await page.clock.install({ time: START });
-  await page.goto('/');
+  await page.goto('./');
   await page.clock.pauseAt(new Date(START.getTime() + SECOND));
 });
 

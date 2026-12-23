@@ -1,0 +1,111 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const problems: string[] = [];
+
+test.beforeEach(async ({ page }) => {
+  problems.length = 0;
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  page.on('requestfailed', (request) => problems.push(`Failed to load ${request.url()}`));
+  await page.goto('./');
+});
+
+test.afterEach(() => expect(problems).toEqual([]));
+
+const panda = (page: Page) => page.getByRole('link', { name: 'Snowball Panda' });
+const street = (page: Page) => page.getByRole('link', { name: 'The Singing Street' });
+
+test('opens the panda game', async ({ page, hasTouch }) => {
+  await (hasTouch ? panda(page).tap() : panda(page).click());
+  await expect(page).toHaveURL(/\/panda\/$/);
+  await expect(page.getByRole('heading', { name: 'Snowball Panda' })).toBeVisible();
+});
+
+test('opens the Singing Street from the keyboard', async ({ page }) => {
+  await street(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/holiday\/$/);
+  await expect(page.getByRole('heading', { name: 'The Singing Street' })).toBeVisible();
+});
+
+test('shows both globes, moving', async ({ page }) => {
+  for (const globe of ['#panda canvas', '#street canvas']) {
+    const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+    const before = await picture();
+    // Compared here, not by the matcher, which would print both images on failure.
+    await expect.poll(async () => (await picture()) !== before).toBe(true);
+  }
+});
+
+test('dragging a globe shakes it without opening it', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Playwright cannot drag by touch');
+  const box = (await panda(page).locator('.globe').boundingBox())!;
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height * 0.4 };
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  for (const dx of [40, -40, 40, -40]) await page.mouse.move(middle.x + dx, middle.y, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(900);
+  await expect(page).toHaveTitle('Holiday fun');
+  // The next click is an ordinary one.
+  await panda(page).click();
+  await expect(page).toHaveURL(/\/panda\/$/);
+});
+
+test('shows what was left behind, also after Back', async ({ page }) => {
+  await expect(page.locator('.note:visible')).toHaveCount(0);
+  await street(page).click();
+  await page.locator('#song').selectOption({ label: 'Ma\u2019oz Tzur' });
+  await page.evaluate(() => localStorage.setItem('snowball-panda:best', '3282'));
+  await page.goBack();
+  await expect(street(page)).toContainText('Last carol: Ma\u2019oz Tzur');
+  await expect(panda(page)).toContainText('Your best: 3,282');
+  await expect(page.locator('.entering')).toHaveCount(0);
+});
+
+test('fits every screen without scrolling sideways', async ({ page }) => {
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 568, height: 320 },
+    { width: 820, height: 1180 },
+    { width: 1920, height: 1080 },
+  ]) {
+    await page.setViewportSize(size);
+    const spill = await page.evaluate(() => {
+      const { scrollWidth, clientWidth } = document.documentElement;
+      const cut = [...document.querySelectorAll('h1, header p, .plaque, .tag')].filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.left < 0 || box.right > innerWidth || element.scrollWidth > element.clientWidth + 1;
+      });
+      return [scrollWidth - clientWidth, cut.length];
+    });
+    expect(spill, `at ${size.width}`).toEqual([0, 0]);
+  }
+});
+
+test('stands still and opens at once with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.waitForTimeout(300);
+  const picture = () => page.locator('#panda canvas').evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+  const before = await picture();
+  await page.waitForTimeout(300);
+  expect((await picture()) === before).toBe(true);
+  await panda(page).click();
+  await expect(page).toHaveURL(/\/panda\/$/);
+});
+
+test('works when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.reload();
+  await street(page).click();
+  await expect(page).toHaveURL(/\/holiday\/$/);
+});
