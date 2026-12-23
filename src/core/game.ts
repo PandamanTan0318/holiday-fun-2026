@@ -1,5 +1,5 @@
 import { CONFIG } from './config';
-import { createCourse, extendCourse, hopSpeed, speedAt } from './course';
+import { createCourse, extendCourse, hopSpeed, speedAt, zoneAt } from './course';
 import { nextRandom } from './random';
 import { burstPoints, canRollThrough, crushPoints } from './scoring';
 import type { Course, GameEvent, GameInput, GameState, Hazard, StepResult } from './types';
@@ -9,11 +9,21 @@ export interface NewGame {
   readonly seed?: number;
   /** Best score so far. */
   readonly best?: number;
+  /** Furthest distance so far. */
+  readonly bestDistance?: number;
+  /** Ids of the goals that are already done. */
+  readonly goalsDone?: readonly string[];
   /** `ready` waits for a press. The default starts rolling at once. */
   readonly phase?: 'ready' | 'rolling';
 }
 
-export function createGame({ seed = 1, best = 0, phase = 'rolling' }: NewGame = {}): GameState {
+export function createGame({
+  seed = 1,
+  best = 0,
+  bestDistance = 0,
+  goalsDone = [],
+  phase = 'rolling',
+}: NewGame = {}): GameState {
   return {
     phase,
     phaseSeconds: 0,
@@ -23,14 +33,18 @@ export function createGame({ seed = 1, best = 0, phase = 'rolling' }: NewGame = 
     height: 0,
     verticalSpeed: 0,
     snow: 0,
+    goldenSeconds: 0,
     roll: 0,
     score: 0,
     combo: 1,
     best,
     newBest: false,
+    bestDistance,
+    goals: [],
+    goalsDone,
     course: extendCourse(createCourse(seed), 0),
     wreck: null,
-    stats: { seconds: 0, biggestBurst: 0, bestCombo: 1, rocksCrushed: 0, bambooCaught: 0 },
+    stats: { seconds: 0, biggestBurst: 0, bestCombo: 1, rocksCrushed: 0, bambooCaught: 0, closeCalls: 0 },
     caughtThisFlight: false,
     pressBuffer: 0,
   };
@@ -53,10 +67,22 @@ export function step(state: GameState, input: GameInput, dt: number): StepResult
     case 'wrecked':
       return stepWrecked(state, input, dt);
     case 'rolling':
-      return stepRolling(travel(state, dt), input, dt);
+      return withPlaces(state, stepRolling(travel(state, dt), input, dt));
     case 'airborne':
-      return stepAirborne(travel(state, dt), input, dt);
+      return withPlaces(state, stepAirborne(travel(state, dt), input, dt));
   }
+}
+
+/** Report the places passed in a step: a new zone, or an earlier run's record. */
+function withPlaces(before: GameState, { state, events }: StepResult): StepResult {
+  const passed: GameEvent[] = [];
+  const zone = zoneAt(state.distance);
+  if (zone !== zoneAt(before.distance)) passed.push({ type: 'zone', zone });
+  const record = before.bestDistance;
+  if (record > 0 && before.distance <= record && state.distance > record) {
+    passed.push({ type: 'furthest' });
+  }
+  return { state, events: passed.length > 0 ? [...events, ...passed] : events };
 }
 
 function stepReady(state: GameState, input: GameInput, dt: number): StepResult {
@@ -70,7 +96,9 @@ function stepWrecked(state: GameState, input: GameInput, dt: number): StepResult
   if (input.pressed && state.phaseSeconds >= CONFIG.restartDelaySeconds) {
     // The generator's state differs for every slope, so it seeds the next one.
     const seed = Math.floor(nextRandom(state.course.random).value * 2 ** 32);
-    return { state: createGame({ seed, best: state.best }), events: [{ type: 'start' }] };
+    const { best, bestDistance, goalsDone } = state;
+    const next = createGame({ seed, best, bestDistance, goalsDone });
+    return { state: next, events: [{ type: 'start' }] };
   }
   // A panda that hit a rock in the air drops to the snow.
   const verticalSpeed = state.height > 0 ? state.verticalSpeed - CONFIG.gravity * dt : 0;
@@ -99,8 +127,10 @@ function stepRolling(state: GameState, input: GameInput, dt: number): StepResult
   // Bursting comes first, so a press on the very last step still saves the run.
   if (input.pressed || state.pressBuffer > 0) return burst(state);
 
-  const snow = Math.min(CONFIG.maxSnow, state.snow + CONFIG.snowPerSecond * dt);
-  const rolled = { ...state, snow };
+  const growth = CONFIG.snowPerSecond * (state.goldenSeconds > 0 ? CONFIG.goldenGrowth : 1);
+  const snow = Math.min(CONFIG.maxSnow, state.snow + growth * dt);
+  const goldenSeconds = Math.max(0, state.goldenSeconds - dt);
+  const rolled = { ...state, snow, goldenSeconds };
   const hazard = hazardAt(rolled);
   if (!hazard) return { state: rolled, events: [] };
   if (hazard.kind === 'gap' || !canRollThrough(snow, hazard)) return crash(rolled, hazard);
@@ -125,6 +155,12 @@ function stepRolling(state: GameState, input: GameInput, dt: number): StepResult
 
 function burst(state: GameState): StepResult {
   const points = burstPoints(state.snow) * state.combo;
+  const events: GameEvent[] = [{ type: 'burst', snow: state.snow, points }];
+  const bonus = Math.round(points * CONFIG.closeCallBonus);
+  const threat = bonus > 0 ? threatTo(state) : undefined;
+  if (threat) events.push({ type: 'closeCall', hazardId: threat.id, points: bonus });
+
+  const { stats } = state;
   return {
     state: {
       ...state,
@@ -134,13 +170,27 @@ function burst(state: GameState): StepResult {
       height: state.snow,
       verticalSpeed: hopSpeed(state.snow),
       snow: 0,
-      score: state.score + points,
+      score: state.score + points + (threat ? bonus : 0),
       caughtThisFlight: false,
       pressBuffer: 0,
-      stats: { ...state.stats, biggestBurst: Math.max(state.stats.biggestBurst, points) },
+      stats: {
+        ...stats,
+        biggestBurst: Math.max(stats.biggestBurst, points),
+        closeCalls: stats.closeCalls + (threat ? 1 : 0),
+      },
     },
-    events: [{ type: 'burst', snow: state.snow, points }],
+    events,
   };
+}
+
+/** The hazard that would have wrecked the snowball a moment later, if any. */
+function threatTo({ course, distance, snow, speed }: GameState): Hazard | undefined {
+  return course.hazards.find((hazard) => {
+    if (canRollThrough(snow, hazard)) return false;
+    const edge = hazard.kind === 'gap' ? CONFIG.gapGrace : -CONFIG.rockReach;
+    const left = hazard.at + edge - distance;
+    return left >= 0 && left <= CONFIG.closeCallSeconds * speed;
+  });
 }
 
 function stepAirborne(state: GameState, input: GameInput, dt: number): StepResult {
@@ -183,9 +233,11 @@ function catchBamboo(state: GameState, events: GameEvent[]): GameState {
 
   const combo = Math.min(CONFIG.maxCombo, state.combo + 1);
   events.push({ type: 'catch', bambooId: found.id, combo });
+  if (found.golden) events.push({ type: 'golden', seconds: CONFIG.goldenSeconds });
   return {
     ...state,
     combo,
+    goldenSeconds: found.golden ? CONFIG.goldenSeconds : state.goldenSeconds,
     caughtThisFlight: true,
     course: {
       ...state.course,
@@ -228,9 +280,11 @@ function crash(state: GameState, hazard: Hazard): StepResult {
       phaseSeconds: 0,
       verticalSpeed: 0,
       snow: 0,
+      goldenSeconds: 0,
       wreck,
       newBest,
       best: Math.max(state.best, state.score),
+      bestDistance: Math.max(state.bestDistance, state.distance),
     },
     events: [{ type: 'crash', ...wreck, newBest }],
   };
