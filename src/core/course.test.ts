@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from './config';
-import { createCourse, difficultyAt, extendCourse, flightSeconds, speedAt } from './course';
+import { createCourse, difficultyAt, extendCourse, flightSeconds, speedAt, zoneAt, ZONES } from './course';
 import { createGame } from './game';
 import { canRollThrough } from './scoring';
-import { play } from './testing';
+import { gameWith, play } from './testing';
 import type { GameState } from './types';
 
 const SEEDS = Array.from({ length: 20 }, (_, i) => i * 7919 + 1);
@@ -35,6 +35,28 @@ describe('difficulty', () => {
       return found.length / SEEDS.length / seconds;
     };
     expect(rate(50000, 60000)).toBeGreaterThan(1.2 * rate(1000, 5000));
+  });
+});
+
+describe('zones', () => {
+  const length = CONFIG.course.zoneLength;
+
+  it('follow each other and then repeat', () => {
+    expect([0, 1, 2, 3, 4].map((i) => zoneAt((i + 0.5) * length))).toEqual([...ZONES, ZONES[0]]);
+  });
+
+  it('are announced on the way in', () => {
+    const { events } = play(gameWith({ distance: length - 100 }), 1);
+    expect(events).toEqual([{ type: 'zone', zone: ZONES[1] }]);
+  });
+
+  it('differ in how many gaps they have', () => {
+    const gapShare = (zone: string) => {
+      const found = SEEDS.flatMap((seed) => slope(seed, 40000)).filter((h) => zoneAt(h.at) === zone);
+      return found.filter((h) => h.kind === 'gap').length / found.length;
+    };
+    expect(gapShare('boulders')).toBeLessThan(0.5 * gapShare('slopes'));
+    expect(gapShare('crevasses')).toBeGreaterThan(2 * gapShare('slopes'));
   });
 });
 

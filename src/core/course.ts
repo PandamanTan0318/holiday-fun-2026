@@ -1,6 +1,6 @@
 import { CONFIG } from './config';
 import { nextRandom } from './random';
-import type { Bamboo, Course, Hazard } from './types';
+import type { Bamboo, Course, Hazard, Zone } from './types';
 
 const C = CONFIG.course;
 
@@ -11,6 +11,13 @@ export function difficultyAt(distance: number): number {
 
 export function speedAt(distance: number): number {
   return mix([CONFIG.speed, CONFIG.topSpeed], difficultyAt(distance));
+}
+
+/** The zones in the order they come. After the last, the first comes again. */
+export const ZONES: readonly Zone[] = ['slopes', 'grove', 'boulders', 'crevasses'];
+
+export function zoneAt(distance: number): Zone {
+  return ZONES[Math.floor(Math.max(0, distance) / C.zoneLength) % ZONES.length] ?? 'slopes';
 }
 
 /** Upward speed given to the panda by a burst. */
@@ -68,9 +75,10 @@ export function extendCourse(course: Course, distance: number): Course {
     const at = nextHazardAt;
     const difficulty = difficultyAt(at);
     const speed = speedAt(at);
+    const zone = C.zones[zoneAt(at)];
 
     let width: number;
-    if (roll() < mix(C.gapChance, difficulty)) {
+    if (roll() < mix(C.gapChance, difficulty) * zone.gaps) {
       width = mix(C.gapSeconds, roll()) * speed;
       hazards.push({ kind: 'gap', id: nextId++, at, width });
     } else {
@@ -78,13 +86,13 @@ export function extendCourse(course: Course, distance: number): Course {
       const height = mix([C.minRockHeight, mix(C.maxRockHeight, difficulty)], roll());
       hazards.push({ kind: 'rock', id: nextId++, at, width, height, crushed: false });
     }
-    if (roll() < C.bambooOverHazardChance) addBamboo(at + width / 2);
+    if (roll() < C.bambooOverHazardChance * zone.bamboo) addBamboo(at + width / 2);
 
     const landing = at + speed * flightSeconds(CONFIG.maxSnow);
     const recovery = mix(C.recoverySeconds, difficulty);
     const slack = mix(C.slackSeconds, difficulty) * roll();
     nextHazardAt = landing + speed * (recovery + slack);
-    if (roll() < C.bambooInClearChance) addBamboo((landing + nextHazardAt) / 2);
+    if (roll() < C.bambooInClearChance * zone.bamboo) addBamboo((landing + nextHazardAt) / 2);
   }
   return {
     hazards: hazards.filter((h) => h.at + h.width > keepFrom),

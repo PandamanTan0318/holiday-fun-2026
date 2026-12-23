@@ -13,6 +13,12 @@
  */
 export type Phase = 'ready' | 'rolling' | 'airborne' | 'wrecked';
 
+/**
+ * Stretches of slope with their own character: a bit of everything, lots of
+ * bamboo, mostly rocks (good for a crushing streak), and mostly gaps.
+ */
+export type Zone = 'slopes' | 'grove' | 'boulders' | 'crevasses';
+
 export interface Rock {
   readonly kind: 'rock';
   readonly id: number;
@@ -111,6 +117,8 @@ export type GameEvent =
   | { readonly type: 'comboLost'; readonly combo: number }
   /** One of `GameState.goals` was reached. */
   | { readonly type: 'goal'; readonly goalId: string }
+  /** The panda rolled or flew into the next zone. */
+  | { readonly type: 'zone'; readonly zone: Zone }
   /** The panda passed the furthest point of any earlier run. */
   | { readonly type: 'furthest' }
   | {

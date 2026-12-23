@@ -30,6 +30,8 @@ minute and end with the player wanting one more.
 - **Close calls.** Bursting within 0.14 s of a crash adds half the burst again.
 - **Golden bamboo.** Rare, and always the highest. Catching it makes snow grow
   three times faster for six seconds of rolling.
+- **Zones.** The slope changes every 5,000 units: open slopes, a bamboo grove, a
+  boulder field with few gaps, then crevasses. After that they repeat, harder.
 - **Goals.** Three at a time, each done within one run. Done goals are saved and
   replaced in the next run. The furthest distance is saved too.
 - **Difficulty.** Speed doubles over a long run, while rocks get taller, gaps

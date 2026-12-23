@@ -1,5 +1,5 @@
 import { CONFIG } from './config';
-import { createCourse, extendCourse, hopSpeed, speedAt } from './course';
+import { createCourse, extendCourse, hopSpeed, speedAt, zoneAt } from './course';
 import { nextRandom } from './random';
 import { burstPoints, canRollThrough, crushPoints } from './scoring';
 import type { Course, GameEvent, GameInput, GameState, Hazard, StepResult } from './types';
@@ -67,17 +67,22 @@ export function step(state: GameState, input: GameInput, dt: number): StepResult
     case 'wrecked':
       return stepWrecked(state, input, dt);
     case 'rolling':
-      return withRecord(state, stepRolling(travel(state, dt), input, dt));
+      return withPlaces(state, stepRolling(travel(state, dt), input, dt));
     case 'airborne':
-      return withRecord(state, stepAirborne(travel(state, dt), input, dt));
+      return withPlaces(state, stepAirborne(travel(state, dt), input, dt));
   }
 }
 
-/** Report passing the furthest point of any earlier run. */
-function withRecord(before: GameState, { state, events }: StepResult): StepResult {
+/** Report the places passed in a step: a new zone, or an earlier run's record. */
+function withPlaces(before: GameState, { state, events }: StepResult): StepResult {
+  const passed: GameEvent[] = [];
+  const zone = zoneAt(state.distance);
+  if (zone !== zoneAt(before.distance)) passed.push({ type: 'zone', zone });
   const record = before.bestDistance;
-  const passed = record > 0 && before.distance <= record && state.distance > record;
-  return { state, events: passed ? [...events, { type: 'furthest' }] : events };
+  if (record > 0 && before.distance <= record && state.distance > record) {
+    passed.push({ type: 'furthest' });
+  }
+  return { state, events: passed.length > 0 ? [...events, ...passed] : events };
 }
 
 function stepReady(state: GameState, input: GameInput, dt: number): StepResult {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Four zones along the slope, with different mixes of rocks, gaps and bamboo.
 - Close calls: bursting just before a crash pays half as much again.
 - Golden bamboo that makes the snowball grow three times faster for a while.
 - Twenty-one goals, three at a time, and a saved furthest distance.

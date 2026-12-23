@@ -51,6 +51,8 @@ export const CONFIG = {
     /** Up to this many extra seconds, chosen at random. */
     slackSeconds: [2, 0.9],
     gapChance: [0.15, 0.25],
+    /** Length of each zone. They repeat in the order of `ZONES`. */
+    zoneLength: 5000,
     /** Gap width in seconds of travel. */
     gapSeconds: [0.22, 0.34],
     rockWidth: [30, 50],
@@ -60,6 +62,13 @@ export const CONFIG = {
     /** Chance of bamboo above a hazard, and in the clear before one. */
     bambooOverHazardChance: 0.4,
     bambooInClearChance: 0.35,
+    /** How often a zone has gaps and bamboo, as a multiple of the usual. */
+    zones: {
+      slopes: { gaps: 1, bamboo: 1 },
+      grove: { gaps: 1, bamboo: 2.2 },
+      boulders: { gaps: 0.25, bamboo: 0.8 },
+      crevasses: { gaps: 3, bamboo: 1 },
+    },
     bambooHeight: [90, 150],
     /** Chance that a bamboo shoot is golden, and where that starts. */
     goldenChance: 0.12,
