@@ -105,6 +105,52 @@ describe('bamboo combo', () => {
   });
 });
 
+describe('golden bamboo', () => {
+  it('makes snow grow faster until its time runs out', () => {
+    const start = gameWith({
+      phase: 'airborne',
+      height: 80,
+      verticalSpeed: 100,
+      course: courseOf([], [shoot(20, 110, true)]),
+    });
+    const landed = play(start, 2, undefined, (s) => s.phase === 'rolling');
+    expect(landed.events.map((e) => e.type)).toEqual(['catch', 'golden', 'land']);
+    expect(landed.state.goldenSeconds).toBe(CONFIG.goldenSeconds);
+    const { snow } = play(landed.state, 1).state;
+    expect(snow).toBeCloseTo(CONFIG.goldenGrowth * CONFIG.snowPerSecond, 0);
+    expect(play(landed.state, CONFIG.goldenSeconds + 0.1).state.goldenSeconds).toBe(0);
+  });
+
+  it('is lost in a crash', () => {
+    const start = gameWith({ goldenSeconds: 5, course: courseOf([gap(50)]) });
+    expect(play(start, 1).state).toMatchObject({ phase: 'wrecked', goldenSeconds: 0 });
+  });
+});
+
+describe('close calls', () => {
+  const burstAt = (distance: number, height: number) =>
+    step(gameWith({ distance, snow: 40, combo: 2, course: courseOf([rock(100, height)]) }), PRESS, DT);
+
+  it('pay extra for bursting at the last moment', () => {
+    const { state, events } = burstAt(70, 60);
+    const points = 2 * burstPoints(40);
+    expect(events).toEqual([
+      { type: 'burst', snow: 40, points },
+      { type: 'closeCall', hazardId: 1, points: points / 2 },
+    ]);
+    expect(state.score).toBe(points * 1.5);
+    expect(state.stats.closeCalls).toBe(1);
+    expect(play(state, 1).state.phase).toBe('rolling');
+  });
+
+  it('need real danger: not an early burst, a small rock or an empty snowball', () => {
+    expect(burstAt(20, 60).events).toHaveLength(1);
+    expect(burstAt(70, 30).events).toHaveLength(1);
+    const empty = gameWith({ distance: 70, course: courseOf([rock(100, 60)]) });
+    expect(step(empty, PRESS, DT).events).toHaveLength(1);
+  });
+});
+
 describe('input', () => {
   it('remembers a press made just before landing', () => {
     const start = gameWith({ phase: 'airborne', height: 5, verticalSpeed: -300 });

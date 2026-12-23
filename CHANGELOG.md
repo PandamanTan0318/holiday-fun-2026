@@ -5,6 +5,10 @@
 - A nearly full snowball trembles, cracks and glows to a quickening heartbeat.
 - Wind streaks at speed, and snowmen and cheering cubs on the far hill.
 - Panda medals, clearer hints, and vibration on phones that support it.
+- Four zones along the slope, with different mixes of rocks, gaps and bamboo.
+- Close calls: bursting just before a crash pays half as much again.
+- Golden bamboo that makes the snowball grow three times faster for a while.
+- Twenty-one goals, three at a time, and a saved furthest distance.
 - Title, pause and game-over screens, and hints during a player's first runs.
 - Expressive panda with a scarf, and a layered mountain with a changing sky.
 - Rocks, crevasses and bamboo drawn so their danger can be read at a glance.
