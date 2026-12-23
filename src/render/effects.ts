@@ -7,6 +7,16 @@ export interface FloatingLabel {
   size: number;
   age: number;
   life: number;
+  /** Good news is gold, bad news is pale. */
+  good: boolean;
+}
+
+/**
+ * Keep a label that is `width` wide clear of the left edge of the view, which
+ * the slope would otherwise carry it past while it is being read.
+ */
+export function labelX(x: number, width: number, leftEdge: number): number {
+  return Math.max(x, leftEdge + width / 2 + 12);
 }
 
 export interface EffectOptions {
@@ -100,12 +110,22 @@ export class Effects {
     this.label(text, x, 70, 28);
   }
 
+  /** Golden bamboo: a fountain of stars. */
+  golden(x: number, y: number): void {
+    this.particles.emit({
+      kind: 'star', count: this.options.reducedMotion() ? 5 : 22, x, y, radius: 16,
+      angle: UP, arc: Math.PI * 2, speed: 330, drift: 160, size: 8, life: 1.1,
+    });
+    this.label('Golden snow!', x, y + 62, 32);
+  }
+
   catchBamboo(x: number, y: number, text: string): void {
     this.particles.emit({
       kind: 'leaf', count: this.options.reducedMotion() ? 4 : 12, x, y, radius: 10,
       angle: UP, arc: Math.PI * 2, speed: 240, drift: 120, size: 7, life: 0.8,
     });
-    this.label(text, x, y + 30, 26);
+    // Low and behind, clear of the panda and of the points from the burst.
+    this.label(text, x - 50, y - 60, 26);
   }
 
   /** Snow thrown up behind the ball. Call once a frame while rolling. */
@@ -120,8 +140,8 @@ export class Effects {
     });
   }
 
-  label(text: string, x: number, y: number, size: number): void {
-    this.labels.push({ text, x, y, size, age: 0, life: 1.1 });
+  label(text: string, x: number, y: number, size: number, good = true): void {
+    this.labels.push({ text, x, y, size, age: 0, life: 1.1, good });
   }
 
   update(dt: number): void {

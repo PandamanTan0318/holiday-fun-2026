@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame, type GameState, type Hazard } from '../core';
 import { screenFor } from './screens';
-import { burstValue, causeText, hintFor, milestoneFor, nextRock } from './view';
+import { burstValue, causeText, hintFor, milestoneFor, nextRock, rankProgress } from './view';
 
 function gameWith(changes: Partial<GameState>, hazards: Hazard[] = []): GameState {
   const game = createGame();
@@ -16,6 +16,13 @@ describe('burstValue', () => {
   it('includes the combo, and is nothing in the air', () => {
     expect(burstValue(gameWith({ snow: 50, combo: 3 }))).toBe(750);
     expect(burstValue(gameWith({ phase: 'airborne', snow: 50 }))).toBe(0);
+  });
+});
+
+describe('rankProgress', () => {
+  it('counts towards the next rank, and keeps counting after the last', () => {
+    expect(rankProgress(4)).toBe('4 / 7 goals');
+    expect(rankProgress(60)).toBe('60 goals');
   });
 });
 

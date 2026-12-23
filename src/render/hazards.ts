@@ -1,6 +1,6 @@
 import type { Bamboo, Gap, Rock } from '../core';
 import { PALETTE } from './palette';
-import { ellipse, hash, polygon } from './shapes';
+import { ellipse, hash, polygon, star } from './shapes';
 import { drawBamboo } from './scenery';
 
 type Ctx = CanvasRenderingContext2D;
@@ -84,14 +84,40 @@ export function drawPickup(ctx: Ctx, bamboo: Bamboo, time: number): void {
   const bob = Math.sin(time * 3 + bamboo.id) * 4;
   ctx.save();
   ctx.translate(0, bob);
-  const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 42);
+  const reach = bamboo.golden ? 62 + Math.sin(time * 6) * 6 : 42;
+  if (bamboo.golden) {
+    for (let i = 0; i < 5; i++) {
+      const a = time * 1.6 + (i * Math.PI * 2) / 5;
+      star(ctx, PALETTE.goldLight, Math.cos(a) * 40, Math.sin(a) * 40, 5, a);
+    }
+  }
+  const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, reach);
   glow.addColorStop(0, 'rgb(255 209 102 / 75%)');
   glow.addColorStop(1, 'rgb(255 209 102 / 0%)');
   ctx.fillStyle = glow;
-  ctx.fillRect(-42, -42, 84, 84);
+  ctx.fillRect(-reach, -reach, reach * 2, reach * 2);
   ctx.rotate(0.25 + Math.sin(time * 2 + bamboo.id) * 0.12);
   ctx.translate(0, 26);
   ctx.scale(0.95, 0.95);
-  drawBamboo(ctx, 54);
+  drawBamboo(ctx, 54, bamboo.golden);
   ctx.restore();
+}
+
+/** A flag where the best earlier run ended, with its foot on the origin. */
+export function drawFurthestFlag(ctx: Ctx, time: number): void {
+  ctx.fillStyle = PALETTE.pineDark;
+  ctx.fillRect(-2.5, -120, 5, 124);
+  ctx.fillStyle = PALETTE.gold;
+  ctx.beginPath();
+  ctx.moveTo(2, -118);
+  for (let i = 1; i <= 6; i++) ctx.lineTo(2 + i * 9, -118 + Math.sin(time * 6 - i) * i * 0.6);
+  for (let i = 6; i >= 0; i--) ctx.lineTo(2 + i * 9, -86 + Math.sin(time * 6 - i) * i * 0.6);
+  ctx.fill();
+  // A paw print.
+  ellipse(ctx, PALETTE.pandaBlack, 28, -98, 7, 5.5);
+  for (const [x, y] of [[19, -104], [25, -109], [32, -109], [38, -104]] as const) {
+    ellipse(ctx, PALETTE.pandaBlack, x, y, 2.4, 3);
+  }
+  ellipse(ctx, PALETTE.scarf, 0, -121, 5, 5);
+  ellipse(ctx, PALETTE.snow, 0, 2, 16, 6);
 }

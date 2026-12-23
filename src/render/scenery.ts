@@ -1,3 +1,4 @@
+import { zoneAt, type Zone } from '../core';
 import { PALETTE, type SkyColours } from './palette';
 import { ellipse, hash, polygon } from './shapes';
 import { drawSpectator, spectatorAt } from './spectators';
@@ -100,15 +101,71 @@ function ridge(t: number): number {
   return -Math.sin(t / 130) * 28 - Math.sin(t / 57) * 10;
 }
 
-/** Pines standing on the ridge that `drawHills` draws for the same arguments. */
-export function drawPines(ctx: Ctx, view: View, baseline: number, scroll: number): void {
+/** How much slower than the slope the near hills scroll. */
+export const HILL_SPEED = 0.14;
+
+/**
+ * The zone whose plants grow at `t` on the near hills. The hills are far off,
+ * so a zone's scenery fills the middle of the view while the panda is in it.
+ */
+export function zoneOnHills(t: number, viewWidth: number): Zone {
+  return zoneAt((t - viewWidth * 0.5) / HILL_SPEED);
+}
+
+/** Plants, rocks and ice on the ridge that `drawHills` draws for the same arguments. */
+export function drawGrowth(ctx: Ctx, view: View, baseline: number, scroll: number): void {
   const spacing = 46;
   const first = Math.floor(scroll / spacing) - 1;
   const last = Math.ceil((scroll + view.width) / spacing) + 1;
   for (let i = first; i <= last; i++) {
     if (hash(i + 77) < 0.35) continue;
     const t = (i + hash(i) * 0.7) * spacing;
-    drawPine(ctx, t - scroll, baseline + ridge(t) + 5, 34 + hash(i + 9) * 34);
+    const size = 34 + hash(i + 9) * 34;
+    ctx.save();
+    ctx.translate(t - scroll, baseline + ridge(t) + 5);
+    const zone = zoneOnHills(t, view.width);
+    // A few pines everywhere keep the zones from looking pasted together.
+    if (zone === 'slopes' || hash(i + 600) < 0.2) drawPine(ctx, 0, 0, size);
+    else if (zone === 'grove') drawStalks(ctx, i, size);
+    else if (zone === 'boulders') drawBoulder(ctx, i, size);
+    else drawIce(ctx, i, size);
+    ctx.restore();
+  }
+}
+
+/** A far clump of bamboo, muted so it does not look like one to catch. */
+function drawStalks(ctx: Ctx, i: number, size: number): void {
+  ctx.lineCap = 'round';
+  for (let k = 0; k < 4; k++) {
+    const x = (k - 1.5) * 7;
+    const height = size * (0.9 + hash(i * 4 + k) * 0.6);
+    const lean = (hash(i * 4 + k + 9) - 0.5) * 12;
+    ctx.strokeStyle = k % 2 ? '#5d8a80' : '#4a7470';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + lean, -height);
+    ctx.stroke();
+    ellipse(ctx, '#6f9c8e', x + lean - 6, -height + 3, 8, 2.5, -0.5);
+    ellipse(ctx, '#6f9c8e', x + lean + 6, -height + 7, 8, 2.5, 0.5);
+  }
+}
+
+function drawBoulder(ctx: Ctx, i: number, size: number): void {
+  const w = size * (0.6 + hash(i + 31) * 0.4);
+  const h = size * 0.62;
+  polygon(ctx, '#7d7a9c', [[-w * 0.5, 0], [-w * 0.42, -h * 0.6], [-w * 0.1, -h], [w * 0.3, -h * 0.85], [w * 0.52, 0]]);
+  polygon(ctx, '#9693b3', [[-w * 0.1, -h], [w * 0.3, -h * 0.85], [w * 0.52, 0], [w * 0.12, 0]]);
+  polygon(ctx, PALETTE.snowShade, [[-w * 0.3, -h * 0.74], [-w * 0.1, -h * 1.04], [w * 0.32, -h * 0.88], [w * 0.1, -h * 0.72]]);
+}
+
+function drawIce(ctx: Ctx, i: number, size: number): void {
+  for (let k = 0; k < 3; k++) {
+    const x = (k - 1) * 11;
+    const h = size * (0.55 + hash(i * 3 + k) * 0.75);
+    const tip = x + (k - 1) * 6;
+    polygon(ctx, '#9db9e6', [[x - 6, 0], [tip, -h], [x + 6, 0]]);
+    polygon(ctx, '#d5e6fb', [[x, 0], [tip, -h], [x + 6, 0]]);
   }
 }
 
@@ -124,7 +181,7 @@ function drawPine(ctx: Ctx, x: number, y: number, height: number): void {
   }
 }
 
-/** Snowmen and cheering cubs among the pines. Same arguments as `drawPines`. */
+/** Snowmen and cheering cubs among the pines. Same arguments as `drawGrowth`. */
 export function drawCrowd(ctx: Ctx, view: View, baseline: number, scroll: number, cheer: number, time: number): void {
   const spacing = 46;
   const last = Math.ceil((scroll + view.width) / spacing) + 1;
@@ -157,23 +214,26 @@ export function drawWind(ctx: Ctx, left: number, right: number, scroll: number, 
   }
 }
 
-/** One bamboo stalk growing up from the origin. `sway` bends it, in radians. */
-export function drawBamboo(ctx: Ctx, height: number, sway = 0): void {
+const GREEN = { stalk: PALETTE.bamboo, dark: PALETTE.bambooDark, light: PALETTE.bambooLight };
+const GOLDEN = { stalk: PALETTE.gold, dark: PALETTE.goldDark, light: PALETTE.goldLight };
+
+/** One bamboo stalk growing up from the origin. */
+export function drawBamboo(ctx: Ctx, height: number, golden = false): void {
+  const colours = golden ? GOLDEN : GREEN;
   const segment = height / 4;
   ctx.save();
   for (let i = 0; i < 4; i++) {
-    ctx.rotate(sway);
-    ctx.fillStyle = PALETTE.bamboo;
+    ctx.fillStyle = colours.stalk;
     ctx.fillRect(-5, -segment, 10, segment + 1);
-    ctx.fillStyle = PALETTE.bambooLight;
+    ctx.fillStyle = colours.light;
     ctx.fillRect(-3, -segment + 4, 2.5, segment - 6);
-    ctx.fillStyle = PALETTE.bambooDark;
+    ctx.fillStyle = colours.dark;
     ctx.fillRect(-6, -segment, 12, 3);
     ctx.translate(0, -segment);
     if (i > 0) {
       const side = i % 2 === 0 ? 1 : -1;
-      ellipse(ctx, PALETTE.bambooDark, side * 15, -4, 16, 4.5, side * -0.45);
-      ellipse(ctx, PALETTE.bamboo, side * 13, 4, 13, 4, side * 0.25);
+      ellipse(ctx, colours.dark, side * 15, -4, 16, 4.5, side * -0.45);
+      ellipse(ctx, colours.stalk, side * 13, 4, 13, 4, side * 0.25);
     }
   }
   ellipse(ctx, PALETTE.snow, 0, -1, 8, 4);
@@ -181,9 +241,9 @@ export function drawBamboo(ctx: Ctx, height: number, sway = 0): void {
 }
 
 /** Snowfall in front of everything. It wraps around the view. */
-export function drawSnowfall(ctx: Ctx, view: View, scroll: number, time: number): void {
+export function drawSnowfall(ctx: Ctx, view: View, scroll: number, time: number, blizzard: number): void {
   ctx.fillStyle = '#fff';
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 60 + blizzard * 120; i++) {
     const depth = 0.35 + hash(i) * 0.65;
     const x = hash(i + 100) * view.width - scroll * depth * 0.45 + Math.sin(time * 1.3 + i) * 12;
     const y = hash(i + 200) * view.height + time * 62 * depth;

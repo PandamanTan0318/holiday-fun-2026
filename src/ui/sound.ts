@@ -54,6 +54,8 @@ export interface Sound {
   music(playing: boolean, combo: number): void;
   start(): void;
   milestone(): void;
+  closeCall(): void;
+  golden(): void;
   /** `power` runs from 0 to 1. */
   burst(power: number): void;
   land(power: number): void;
@@ -181,6 +183,13 @@ export function createSound(): Sound {
         nextStep++;
         nextStepAt += STEP_SECONDS;
       }
+    },
+    closeCall() {
+      hiss('bandpass', 700, 3200, 0.35, 0.18);
+      tone('triangle', scaleNote(8), scaleNote(8), 0.18, 0.25, 0.12);
+    },
+    golden() {
+      for (let i = 0; i < 7; i++) tone('sine', scaleNote(i + 5), scaleNote(i + 5), 0.13, 0.4, i * 0.05);
     },
     milestone() {
       [2, 4, 5, 7].forEach((n, i) => tone('triangle', scaleNote(n), scaleNote(n), 0.2, 0.3, i * 0.08));

@@ -1,10 +1,11 @@
-import { canRollThrough, CONFIG, type GameEvent, type GameState, type Phase } from '../core';
-import { Effects } from './effects';
-import { drawGap, drawPickup, drawRock } from './hazards';
+import { canRollThrough, CONFIG, type GameEvent, type GameState, type Phase, zoneAt } from '../core';
+import { Effects, labelX } from './effects';
+import { framingFor } from './framing';
+import { drawFurthestFlag, drawGap, drawPickup, drawRock } from './hazards';
 import { PALETTE, skyAt } from './palette';
 import { drawPanda, type Pose } from './panda';
 import { ellipse } from './shapes';
-import { drawCrowd, drawHills, drawPeaks, drawPines, drawSky, drawSnowfall, drawWind } from './scenery';
+import { drawCrowd, drawGrowth, drawHills, drawPeaks, drawSky, drawSnowfall, drawWind, HILL_SPEED } from './scenery';
 import { drawSnowball } from './snowball';
 import { rushFor, tensionFor } from './tension';
 import { LEDGE_DEPTH, tumbleFor } from './wreck';
@@ -14,8 +15,6 @@ export interface Renderer {
   draw(state: GameState, events?: readonly GameEvent[]): void;
 }
 
-/** Smallest area of the world, in logical pixels, that is always visible. */
-const MIN_VIEW = { width: 640, height: 480 };
 const SLOPE_ANGLE = 0.16;
 /** The panda is drawn this much bigger on the title screen. */
 const TITLE_ZOOM = 2.3;
@@ -39,8 +38,12 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   let zoom = TITLE_ZOOM;
   /** How excited the crowd is, 0 to 1. A big burst sets them off. */
   let cheer = 0;
+  /** How hard it is snowing, 0 to 1. */
+  let blizzard = 0;
   /** Highest point of the current flight, which decides how hard it lands. */
   let peak = 0;
+  /** Where the best earlier run ended. Core moves its own as soon as a run ends. */
+  let flagAt = 0;
   /** Stretches of slope that the ball has rolled over, for its track. */
   let track: { from: number; to: number }[] = [];
 
@@ -53,9 +56,10 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       canvas.width = width;
       canvas.height = height;
     }
-    const scale = Math.min(width / MIN_VIEW.width, height / MIN_VIEW.height);
+    const framing = framingFor(width, height);
+    const scale = Math.min(width / framing.minWidth, height / framing.minHeight);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    return { width: width / scale, height: height / scale };
+    return { width: width / scale, height: height / scale, framing };
   }
 
   return {
@@ -71,23 +75,26 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       }
 
       const view = fit();
+      const { framing } = view;
       const { distance } = state;
       // 1 on the title screen, easing to 0 as a run starts.
       const title = (zoom - 1) / (TITLE_ZOOM - 1);
       drawSky(ctx, view, skyAt(distance), time);
-      drawPeaks(ctx, view, view.height * 0.56, distance * 0.04);
-      drawHills(ctx, view, PALETTE.nearHills, view.height * 0.66, distance * 0.14 + 400);
-      drawPines(ctx, view, view.height * 0.66, distance * 0.14 + 400);
-      drawCrowd(ctx, view, view.height * 0.66, distance * 0.14 + 400, motion.matches ? 0 : cheer, time);
+      drawPeaks(ctx, view, view.height * (framing.ground - 0.12), distance * 0.04);
+      const ridge = view.height * (framing.ground - 0.02);
+      const hills = distance * HILL_SPEED;
+      drawHills(ctx, view, PALETTE.nearHills, ridge, hills);
+      drawGrowth(ctx, view, ridge, hills);
+      drawCrowd(ctx, view, ridge, hills, motion.matches ? 0 : cheer, time);
 
       // From here on, the origin is the point on the slope under the panda,
       // x runs downhill and y points out of the snow (negative is up).
-      const pandaX = view.width * (0.27 + 0.23 * title);
+      const pandaX = view.width * (framing.pandaX + (0.5 - framing.pandaX) * title);
       const left = -pandaX - 200;
       const right = view.width - pandaX + 200;
       const camera = effects.camera;
       ctx.save();
-      ctx.translate(pandaX + camera.x, view.height * 0.68 + camera.y);
+      ctx.translate(pandaX + camera.x, view.height * framing.ground + camera.y);
       ctx.rotate(SLOPE_ANGLE + camera.angle);
 
       const moving = state.phase === 'rolling' || state.phase === 'airborne';
@@ -97,11 +104,11 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       drawCourse(state, left, right, view.height);
       // The panda is the star, so nothing is drawn in front of it.
       effects.particles.draw(ctx, distance);
-      drawLabels(distance);
+      drawLabels(distance, -pandaX);
       drawHero(state);
       ctx.restore();
 
-      drawSnowfall(ctx, view, distance, time);
+      drawSnowfall(ctx, view, distance, time, blizzard);
       if (effects.flash > 0) {
         ctx.fillStyle = `rgb(255 255 255 / ${effects.flash * 100}%)`;
         ctx.fillRect(0, 0, view.width, view.height);
@@ -115,6 +122,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       case 'start':
         effects.reset();
         track = [];
+        flagAt = state.bestDistance;
         break;
       case 'burst':
         cheer = Math.max(cheer, 0.3 + (event.snow / CONFIG.maxSnow) * 0.7);
@@ -134,8 +142,14 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       case 'crash':
         effects.crash(distance, CONFIG.pandaRadius + event.lostSnow, event.lostSnow / CONFIG.maxSnow);
         break;
+      case 'golden':
+        effects.golden(distance, height + CONFIG.pandaRadius);
+        break;
+      case 'closeCall':
+        effects.label(`Close call +${event.points}`, distance - 40, 30, 26);
+        break;
       case 'comboLost':
-        effects.label('Combo lost', distance, 90, 20);
+        effects.label('Combo lost', distance, 90, 20, false);
     }
   }
 
@@ -143,6 +157,9 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   function follow(state: GameState, dt: number): void {
     const target = state.phase === 'ready' ? TITLE_ZOOM : 1;
     zoom = motion.matches ? target : target + (zoom - target) * Math.exp(-dt * 7);
+    // Snow falls thickest among the crevasses.
+    const storm = zoneAt(state.distance) === 'crevasses' && !motion.matches ? 1 : 0;
+    blizzard += (storm - blizzard) * (1 - Math.exp(-dt * 0.8));
     cheer = Math.max(0, cheer - dt * 0.45);
     peak = state.phase === 'airborne' ? Math.max(peak, state.height) : 0;
     if (state.phase !== 'rolling') return;
@@ -177,6 +194,13 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
           ellipse(ctx, PALETTE.snowShade, hazard.width / 2, LEDGE_DEPTH + 10, hazard.width * 0.44, 14);
         }
       } else drawRock(ctx, hazard, canRollThrough(state.snow, hazard));
+      ctx.restore();
+    }
+    if (flagAt > 0 && Math.abs(flagAt - state.distance) < right - left) {
+      ctx.save();
+      ctx.translate(flagAt - state.distance, 0);
+      ctx.rotate(-SLOPE_ANGLE);
+      drawFurthestFlag(ctx, time);
       ctx.restore();
     }
     for (const shoot of bamboo) {
@@ -225,7 +249,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
         const shiver = tension * tension * 2.6;
         ctx.translate(Math.sin(time * 71) * shiver, Math.sin(time * 83) * shiver);
       }
-      drawSnowball(ctx, radius, state.roll, SLOPE_ANGLE, tension);
+      drawSnowball(ctx, radius, state.roll, SLOPE_ANGLE, tension, Math.min(1, state.goldenSeconds));
       ctx.rotate(state.roll);
       drawPanda(ctx, CONFIG.pandaRadius, { pose: 'tucked', joy: state.snow / CONFIG.maxSnow, time });
     } else {
@@ -237,7 +261,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     ctx.restore();
   }
 
-  function drawLabels(distance: number): void {
+  function drawLabels(distance: number, leftEdge: number): void {
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     for (const label of effects.labels) {
@@ -245,13 +269,14 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       const grow = Math.min(1, label.age / 0.12);
       ctx.save();
       ctx.globalAlpha = Math.min(1, (1 - t) * 3);
-      ctx.translate(label.x - distance, -label.y - t * 60);
-      ctx.rotate(-SLOPE_ANGLE);
       ctx.font = `900 ${label.size * (0.5 + grow * 0.5)}px ui-rounded, 'Trebuchet MS', system-ui, sans-serif`;
+      const x = labelX(label.x - distance, ctx.measureText(label.text).width, leftEdge);
+      ctx.translate(x, -label.y - t * 60);
+      ctx.rotate(-SLOPE_ANGLE);
       ctx.strokeStyle = PALETTE.pandaBlack;
       ctx.lineWidth = 6;
       ctx.strokeText(label.text, 0, 0);
-      ctx.fillStyle = PALETTE.gold;
+      ctx.fillStyle = label.good ? PALETTE.gold : PALETTE.snowShade;
       ctx.fillText(label.text, 0, 0);
       ctx.restore();
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Effects } from './effects';
+import { Effects, labelX } from './effects';
 import { MAX_PARTICLES, Particles } from './particles';
 
 const make = (reduced = false) => new Effects({ reducedMotion: () => reduced, random: () => 0.5 });
@@ -61,6 +61,13 @@ describe('Effects', () => {
     expect(effects.particles.items).toHaveLength(0);
     expect(effects.labels).toHaveLength(0);
     expect(effects.squash).toEqual({ x: 1, y: 1 });
+  });
+});
+
+describe('labelX', () => {
+  it('holds a label at the edge, and leaves others alone', () => {
+    expect(labelX(-500, 100, -150)).toBe(-88);
+    expect(labelX(40, 100, -150)).toBe(40);
   });
 });
 
