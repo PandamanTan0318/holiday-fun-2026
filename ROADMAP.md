@@ -17,6 +17,10 @@ tests. Rules and architecture are in `DESIGN.md`.
       `localStorage`, that still works when storage is blocked.
 - [x] **Medals and run stats.** Score goals and totals for the game-over screen.
 - [x] **Pause.** A run freezes when the tab is hidden, until the next press.
+- [x] **Close calls.** Extra points for bursting at the last moment.
+- [x] **Golden bamboo.** A rare catch that makes the next snowballs grow fast.
+- [x] **Goals.** Three at a time out of 21, kept between visits.
+- [x] **Furthest distance.** Saved, and announced when a run passes it.
 
 ## Art and juice (`src/render/`, `src/ui/`)
 

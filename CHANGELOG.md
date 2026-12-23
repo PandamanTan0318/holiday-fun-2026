@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Close calls: bursting just before a crash pays half as much again.
+- Golden bamboo that makes the snowball grow three times faster for a while.
+- Twenty-one goals, three at a time, and a saved furthest distance.
 - Title, pause and game-over screens, and hints during a player's first runs.
 - Expressive panda with a scarf, and a layered mountain with a changing sky.
 - Rocks, crevasses and bamboo drawn so their danger can be read at a glance.

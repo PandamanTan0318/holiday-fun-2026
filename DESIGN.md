@@ -27,6 +27,11 @@ minute and end with the player wanting one more.
 - **Combo.** Crushing a rock or catching bamboo in the air raises the score
   multiplier, up to 5. Landing a flight without bamboo resets it. So holding on
   through rocks multiplies an already big burst.
+- **Close calls.** Bursting within 0.14 s of a crash adds half the burst again.
+- **Golden bamboo.** Rare, and always the highest. Catching it makes snow grow
+  three times faster for six seconds of rolling.
+- **Goals.** Three at a time, each done within one run. Done goals are saved and
+  replaced in the next run. The furthest distance is saved too.
 - **Difficulty.** Speed doubles over a long run, while rocks get taller, gaps
   more common and hazards closer in time. The next hazard is always further
   away than the longest last-moment jump plus time to react.
