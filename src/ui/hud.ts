@@ -1,7 +1,7 @@
 import { CONFIG, createStore, type GameEvent, type GameState } from '../core';
 import { createScreens } from './screens';
 import { createSound } from './sound';
-import { burstValue, hintFor, nextRock } from './view';
+import { burstValue, hintFor, milestoneFor, nextRock } from './view';
 
 export interface Hud {
   update(state: GameState, events: readonly GameEvent[]): void;
@@ -29,6 +29,9 @@ export function createHud(root: HTMLElement): Hud {
   const value = add('hud-value', playing);
   const hint = add('hud-hint', playing);
   const combo = add('hud-combo', playing);
+  const banner = add('hud-banner', playing);
+  banner.setAttribute('role', 'status');
+  let lastScore = 0;
   const screens = createScreens(root);
   const sound = createSound();
   addMuteButton();
@@ -73,6 +76,8 @@ export function createHud(root: HTMLElement): Hud {
     switch (event.type) {
       case 'start':
         sound.start();
+        lastScore = 0;
+        banner.textContent = '';
         break;
       case 'burst':
         sound.burst(event.snow / CONFIG.maxSnow);
@@ -104,6 +109,15 @@ export function createHud(root: HTMLElement): Hud {
       const rolling = state.phase === 'rolling' && !state.paused;
       sound.rumble(rolling, state.snow / CONFIG.maxSnow);
 
+      sound.music(!state.paused && (rolling || state.phase === 'airborne'), state.combo);
+      const milestone = milestoneFor(lastScore, state.score, state.best);
+      lastScore = state.score;
+      if (milestone && state.phase !== 'wrecked') {
+        banner.textContent = milestone;
+        replay(banner, 'hud-banner-show');
+        sound.milestone();
+      }
+
       playing.hidden = state.paused || state.phase === 'ready' || state.phase === 'wrecked';
       setText(score, String(state.score));
       const worth = burstValue(state);
@@ -129,9 +143,13 @@ function setText(element: HTMLElement, text: string): void {
   if (element.textContent !== text) element.textContent = text;
 }
 
-/** Replay the pop animation, even if it is still running. */
 function pop(element: HTMLElement): void {
-  element.classList.remove('hud-pop');
+  replay(element, 'hud-pop');
+}
+
+/** Restart a CSS animation, even if it is still running. */
+function replay(element: HTMLElement, className: string): void {
+  element.classList.remove(className);
   void element.offsetWidth;
-  element.classList.add('hud-pop');
+  element.classList.add(className);
 }

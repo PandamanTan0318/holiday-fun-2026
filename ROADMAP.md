@@ -31,8 +31,8 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Sound.** Rolling rumble and effects made with Web Audio, plus a mute
       button that is remembered.
 - [x] **Changing sky.** Dusk, night with an aurora, dawn and day as a run goes on.
-- [ ] **Music.** A quiet synthesised loop that gains layers with the combo.
-- [ ] **Milestone moments.** A banner when a run passes a medal or the best score.
+- [x] **Music.** A quiet synthesised loop that gains layers with the combo.
+- [x] **Milestone moments.** A banner when a run passes a medal or the best score.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

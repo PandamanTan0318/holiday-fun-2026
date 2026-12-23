@@ -1,4 +1,4 @@
-import { burstPoints, canRollThrough, CONFIG, type GameState, type Medal, type Rock } from '../core';
+import { burstPoints, canRollThrough, CONFIG, medalFor, type GameState, type Medal, type Rock } from '../core';
 
 /** What the player reads. Pure, so the wording rules can be tested. */
 
@@ -8,6 +8,13 @@ export const MEDAL_NAMES: Record<Medal, string> = {
   gold: 'Gold medal',
   panda: 'Panda medal',
 };
+
+/** What to celebrate when the score passes a goal in the middle of a run. */
+export function milestoneFor(before: number, after: number, best: number): string {
+  const medal = medalFor(after);
+  if (medal && medal !== medalFor(before)) return `${MEDAL_NAMES[medal]}!`;
+  return best > 0 && before <= best && after > best ? 'New best!' : '';
+}
 
 /** Points that bursting right now would bank. */
 export function burstValue(state: GameState): number {

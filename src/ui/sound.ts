@@ -18,12 +18,37 @@ export function rumbleFor(rolling: boolean, power: number): Rumble {
   return rolling ? { volume: 0.05 + power * 0.2, cutoff: 620 - power * 400 } : { volume: 0, cutoff: 620 };
 }
 
+/** One eighth-note of the tune, as steps of `scaleNote`. Null is a rest. */
+export interface MusicStep {
+  readonly bass: number | null;
+  readonly bell: number | null;
+  readonly sparkle: number | null;
+}
+
+const BASS = [0, null, null, 0, null, null, 2, null, -2, null, null, -2, null, null, -1, null];
+const BELLS = [
+  5, null, 7, null, 8, null, 7, null, 5, null, 3, null, 4, null, null, null,
+  5, null, 7, null, 9, null, 8, null, 7, null, 5, null, 5, null, null, null,
+];
+
+/** What plays on step `n`. Bells join at combo 2 and sparkles at combo 4. */
+export function musicStep(n: number, combo: number): MusicStep {
+  return {
+    bass: BASS[n % BASS.length] ?? null,
+    bell: combo >= 2 ? (BELLS[n % BELLS.length] ?? null) : null,
+    sparkle: combo >= 4 && n % 2 === 1 ? 10 + ((n * 3) % 5) : null,
+  };
+}
+
 export interface Sound {
   /** Browsers only allow sound after a press, so call this from one. */
   unlock(): void;
   setMuted(muted: boolean): void;
   rumble(rolling: boolean, power: number): void;
+  /** Keep the tune going. Call every frame. `combo` adds layers. */
+  music(playing: boolean, combo: number): void;
   start(): void;
+  milestone(): void;
   /** `power` runs from 0 to 1. */
   burst(power: number): void;
   land(power: number): void;
@@ -33,6 +58,9 @@ export interface Sound {
   best(): void;
 }
 
+/** Length of an eighth-note. */
+const STEP_SECONDS = 0.2;
+
 /** All sound is synthesised, so there is nothing to download. */
 export function createSound(): Sound {
   let context: AudioContext | undefined;
@@ -41,6 +69,8 @@ export function createSound(): Sound {
   let rumbleGain: GainNode | undefined;
   let rumbleFilter: BiquadFilterNode | undefined;
   let muted = false;
+  let nextStep = 0;
+  let nextStepAt = 0;
 
   function build(): void {
     if (context || typeof AudioContext === 'undefined') return;
@@ -119,6 +149,29 @@ export function createSound(): Sound {
       const { volume, cutoff } = rumbleFor(rolling, power);
       rumbleGain.gain.setTargetAtTime(volume, context.currentTime, 0.05);
       rumbleFilter.frequency.setTargetAtTime(cutoff, context.currentTime, 0.1);
+    },
+    music(playing, combo) {
+      if (!context || context.state !== 'running') return;
+      const now = context.currentTime;
+      if (!playing) {
+        nextStep = 0;
+        nextStepAt = now + 0.4;
+        return;
+      }
+      // After a hitch, carry on from now instead of rushing to catch up.
+      if (nextStepAt < now) nextStepAt = now;
+      while (nextStepAt < now + 0.15) {
+        const { bass, bell, sparkle } = musicStep(nextStep, combo);
+        const delay = nextStepAt - now;
+        if (bass !== null) tone('triangle', scaleNote(bass, 98), scaleNote(bass, 98), 0.16, 0.34, delay);
+        if (bell !== null) tone('sine', scaleNote(bell, 196), scaleNote(bell, 196), 0.09, 0.4, delay);
+        if (sparkle !== null) tone('sine', scaleNote(sparkle, 196), scaleNote(sparkle, 196), 0.035, 0.16, delay);
+        nextStep++;
+        nextStepAt += STEP_SECONDS;
+      }
+    },
+    milestone() {
+      [2, 4, 5, 7].forEach((n, i) => tone('triangle', scaleNote(n), scaleNote(n), 0.2, 0.3, i * 0.08));
     },
     start() {
       [0, 2, 4].forEach((n, i) => tone('triangle', scaleNote(n), scaleNote(n), 0.2, 0.22, i * 0.07));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createSound, rumbleFor, scaleNote } from './sound';
+import { createSound, musicStep, rumbleFor, scaleNote } from './sound';
 
 describe('scaleNote', () => {
   it('always rises, and repeats an octave up every five notes', () => {
@@ -16,6 +16,17 @@ describe('rumbleFor', () => {
   });
 });
 
+describe('musicStep', () => {
+  const heard = (combo: number, layer: 'bass' | 'bell' | 'sparkle') =>
+    Array.from({ length: 32 }, (_, n) => musicStep(n, combo)[layer]).some((note) => note !== null);
+
+  it('adds a layer as the combo grows', () => {
+    expect([heard(1, 'bass'), heard(1, 'bell'), heard(1, 'sparkle')]).toEqual([true, false, false]);
+    expect([heard(2, 'bell'), heard(2, 'sparkle')]).toEqual([true, false]);
+    expect(heard(4, 'sparkle')).toBe(true);
+  });
+});
+
 describe('createSound', () => {
   it('stays quiet instead of failing where Web Audio is missing', () => {
     const sound = createSound();
@@ -23,6 +34,7 @@ describe('createSound', () => {
       sound.unlock();
       sound.setMuted(true);
       sound.rumble(true, 1);
+      sound.music(true, 5);
       sound.burst(1);
       sound.crash(1);
     }).not.toThrow();

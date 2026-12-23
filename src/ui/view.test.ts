@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame, type GameState, type Hazard } from '../core';
 import { screenFor } from './screens';
-import { burstValue, causeText, hintFor, nextRock } from './view';
+import { burstValue, causeText, hintFor, milestoneFor, nextRock } from './view';
 
 function gameWith(changes: Partial<GameState>, hazards: Hazard[] = []): GameState {
   const game = createGame();
@@ -16,6 +16,20 @@ describe('burstValue', () => {
   it('includes the combo, and is nothing in the air', () => {
     expect(burstValue(gameWith({ snow: 50, combo: 3 }))).toBe(750);
     expect(burstValue(gameWith({ phase: 'airborne', snow: 50 }))).toBe(0);
+  });
+});
+
+describe('milestoneFor', () => {
+  it('celebrates each medal once, as it is passed', () => {
+    expect(milestoneFor(400, 600, 0)).toBe('Bronze medal!');
+    expect(milestoneFor(600, 700, 0)).toBe('');
+    expect(milestoneFor(400, 2100, 0)).toBe('Silver medal!');
+  });
+
+  it('celebrates passing an earlier best, but not on a first run', () => {
+    expect(milestoneFor(90, 120, 100)).toBe('New best!');
+    expect(milestoneFor(120, 150, 100)).toBe('');
+    expect(milestoneFor(0, 50, 0)).toBe('');
   });
 });
 

@@ -121,6 +121,26 @@ body {
   font-weight: 700;
 }
 
+.hud-banner {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  padding: 8px 24px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: clamp(22px, 4.5vh, 32px);
+  font-weight: 900;
+  text-shadow: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+
+.hud-banner-show {
+  animation: banner 1.8s ease-out;
+}
+
 .hud-mute {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
@@ -307,6 +327,38 @@ body {
   }
 }
 
+@keyframes banner {
+  0% {
+    opacity: 0;
+    visibility: visible;
+    transform: translateX(-50%) scale(0.4);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.12);
+  }
+
+  20%,
+  80% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+
+  100% {
+    opacity: 0;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-20px);
+  }
+}
+
+@keyframes banner-still {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
 @keyframes fade {
   from {
     opacity: 0;
@@ -361,5 +413,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   #hud * {
     animation: none;
+  }
+
+  /* Still shown, but without moving. */
+  #hud .hud-banner-show {
+    animation: banner-still 1.8s;
   }
 }
