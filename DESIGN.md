@@ -17,8 +17,22 @@ the same question, "burst now, or hold on for more?", which takes one press to
 learn and stays tense as the slope gets faster. A run should last about a
 minute and end with the player wanting one more.
 
-The skeleton has the roll, the growth, the burst and the score. Hazards and
-losing are the first items on `ROADMAP.md`, so for now waiting is always safe.
+### Rules
+
+- **Phases.** `ready` (title) → `rolling` ⇄ `airborne` → `wrecked` (game over)
+  → `rolling`. One button moves through all of them.
+- **Rocks** no taller than the snow under the panda's feet are crushed. Taller
+  ones wreck the run, on the ground or in the air.
+- **Gaps** swallow any snowball. They can only be jumped.
+- **Combo.** Crushing a rock or catching bamboo in the air raises the score
+  multiplier, up to 5. Landing a flight without bamboo resets it. So holding on
+  through rocks multiplies an already big burst.
+- **Difficulty.** Speed doubles over a long run, while rocks get taller, gaps
+  more common and hazards closer in time. The next hazard is always further
+  away than the longest last-moment jump plus time to react.
+- **Losing.** A crash loses the unbanked snow and ends the run.
+- **Winning.** The slope never ends, so the goals are the best score and four
+  medals (bronze, silver, gold, panda).
 
 ## Stack
 
@@ -47,10 +61,11 @@ installs everything and opens the game.
 Rules that keep the lanes independent. ESLint enforces the first three.
 
 1. Core imports nothing from render or ui, and does not touch the DOM.
-2. Core is deterministic: no `Math.random`. Randomness will come from a seed.
+2. Core is deterministic: no `Math.random`. Each slope comes from a seed.
 3. Render and ui do not import each other. Both import core only.
 4. Import core through `src/core/index.ts`, not its inner files.
 5. Core never calls render or ui. It returns a state and a list of
-   `GameEvent`s (`burst`, `land`), and effects and sound react to those.
+   `GameEvent`s (`burst`, `crush`, `crash` and so on, see `src/core/types.ts`),
+   and effects and sound react to those.
 6. The game advances in fixed steps of 1/120 s, so it plays the same on every
    display. Tuning numbers live in `src/core/config.ts`.

@@ -17,3 +17,15 @@
   one owner avoids conflicts over the wiring.
 - **The skeleton went straight to `main`.** The repository was empty, and Andrew
   chose this over a bootstrap pull request.
+- **Big snowballs crush small rocks.** If every hazard had to be jumped, holding
+  on would only ever mean waiting for the next one. Now a rock asks "am I big
+  enough yet?", and crushing it raises the combo. In simulation, a patient
+  player scores about twice as much as one who jumps everything.
+- **Everything that screens need is in `GameState`.** Best score, pause and run
+  totals live there, so render and ui need only the state and the events.
+- **Every hazard can be cleared by construction.** The generator spaces them by
+  the longest possible flight, instead of testing slopes and rejecting bad ones.
+- **Medals stand in for winning.** An endless run has no finish, and fixed goals
+  give new players something to reach before their own best score matters.
+- **Core's unit tests sit beside the code in `src/core/`.** `tests/` belongs to
+  another lane.
