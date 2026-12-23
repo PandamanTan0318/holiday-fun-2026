@@ -1,11 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { burstPoints, CONFIG, createGame, step, type GameState } from '../../src/core';
+import {
+  burstPoints,
+  CONFIG,
+  createGame,
+  flightSeconds,
+  step,
+  type Course,
+  type GameState,
+} from '../../src/core';
 
 const DT = CONFIG.stepSeconds;
 
+/** A slope with nothing on it. */
+const EMPTY: Course = { hazards: [], bamboo: [], random: 1, nextId: 1, nextHazardAt: Infinity };
+const newGame = (changes: Partial<GameState> = {}): GameState => ({
+  ...createGame(),
+  course: EMPTY,
+  ...changes,
+});
+
 /** Burst with `snow` packed on and follow the hop until it lands. */
 function hop(snow: number, dt = DT) {
-  const start: GameState = { ...createGame(), snow };
+  const start = newGame({ snow });
   let state = step(start, { pressed: true }, dt).state;
   let peak = 0;
   let steps = 0;
@@ -22,8 +38,8 @@ describe('hopping', () => {
     const speed = CONFIG.baseHopSpeed + snow * CONFIG.hopSpeedPerSnow;
     const { peak, seconds } = hop(snow);
     // Within 5% of the textbook arc: steps are discrete, so not exact.
-    expect(Math.abs(seconds / ((2 * speed) / CONFIG.gravity) - 1)).toBeLessThan(0.05);
-    expect(Math.abs(peak / (speed ** 2 / (2 * CONFIG.gravity)) - 1)).toBeLessThan(0.05);
+    expect(Math.abs(seconds / flightSeconds(snow) - 1)).toBeLessThan(0.05);
+    expect(Math.abs(peak / (snow + speed ** 2 / (2 * CONFIG.gravity)) - 1)).toBeLessThan(0.05);
   });
 
   it('goes higher and longer from a bigger snowball', () => {
@@ -34,14 +50,14 @@ describe('hopping', () => {
   });
 
   it('gains no snow in the air', () => {
-    let state = step({ ...createGame(), snow: 30 }, { pressed: true }, DT).state;
+    let state = step(newGame({ snow: 30 }), { pressed: true }, DT).state;
     for (let i = 0; i < 10; i++) state = step(state, { pressed: false }, DT).state;
     expect(state.phase).toBe('airborne');
     expect(state.snow).toBe(0);
   });
 
   it('lands on the snow even when one step covers the whole fall', () => {
-    const falling: GameState = { ...createGame(), phase: 'airborne', height: 5, verticalSpeed: -900 };
+    const falling = newGame({ phase: 'airborne', height: 5, verticalSpeed: -900 });
     const { state, events } = step(falling, { pressed: false }, 0.1);
     expect(state).toMatchObject({ phase: 'rolling', height: 0, verticalSpeed: 0 });
     expect(events).toContainEqual({ type: 'land' });
@@ -50,14 +66,14 @@ describe('hopping', () => {
 
 describe('rolling', () => {
   it('turns a big snowball more slowly than a small one', () => {
-    const turned = (snow: number) => step({ ...createGame(), snow }, { pressed: false }, DT).state.roll;
+    const turned = (snow: number) => step(newGame({ snow }), { pressed: false }, DT).state.roll;
     expect(turned(CONFIG.maxSnow)).toBeLessThan(turned(0));
     expect(turned(CONFIG.maxSnow)).toBeGreaterThan(0);
   });
 
   it('does not change the state it is given', () => {
-    const rolling = Object.freeze({ ...createGame(), snow: 30 });
-    const airborne = Object.freeze({ ...createGame(), phase: 'airborne' as const, height: 40 });
+    const rolling = Object.freeze(newGame({ snow: 30 }));
+    const airborne = Object.freeze(newGame({ phase: 'airborne', height: 40 }));
     for (const state of [rolling, airborne]) {
       const copy = { ...state };
       step(state, { pressed: true }, DT);

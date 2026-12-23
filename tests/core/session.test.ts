@@ -1,38 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG, createSession } from '../../src/core';
+import { CONFIG, createSession, createStore } from '../../src/core';
 
 const DT = CONFIG.stepSeconds;
 
+/** A session past the title screen, with a run just begun. */
+function startedSession() {
+  const session = createSession({ seed: 1 });
+  session.press();
+  session.advance(DT);
+  expect(session.state.phase).toBe('rolling');
+  return session;
+}
+
 describe('createSession', () => {
   it('plays the same at any refresh rate', () => {
-    const distanceAt = (hz: number) => {
-      const session = createSession();
+    const playAt = (hz: number) => {
+      const session = startedSession();
       for (let i = 0; i < hz; i++) session.advance(1 / hz);
-      return session.state.distance;
+      return session.state;
     };
     for (const hz of [30, 60, 75, 120, 144, 240]) {
       // Rounding may leave one step waiting for the next frame.
-      expect(Math.abs(distanceAt(hz) - CONFIG.speed)).toBeLessThanOrEqual(CONFIG.speed * DT * 1.01);
+      expect(Math.abs(playAt(hz).stats.seconds - 1)).toBeLessThanOrEqual(DT * 1.01);
     }
   });
 
   it('carries leftover time into the next frame', () => {
-    const session = createSession();
+    const session = startedSession();
     for (let i = 0; i < 4; i++) session.advance(DT * 0.375);
     expect(session.state.distance).toBeCloseTo(CONFIG.speed * DT);
   });
 
   it('ignores a frame that goes back in time', () => {
-    const session = createSession();
+    const session = startedSession();
     const before = session.state;
     expect(session.advance(-1)).toEqual([]);
     expect(session.state).toEqual(before);
     session.advance(DT);
-    expect(session.state.distance).toBeGreaterThan(0);
+    expect(session.state.distance).toBeGreaterThan(before.distance);
   });
 
   it('counts several presses in one frame as one burst', () => {
-    const session = createSession();
+    const session = startedSession();
     session.advance(0.05);
     session.press();
     session.press();
@@ -40,8 +49,8 @@ describe('createSession', () => {
     expect(bursts).toHaveLength(1);
   });
 
-  it('does not save up a press made in the air for the landing', () => {
-    const session = createSession();
+  it('forgets a press made long before the landing', () => {
+    const session = startedSession();
     session.press();
     session.advance(DT);
     expect(session.state.phase).toBe('airborne');
@@ -52,12 +61,44 @@ describe('createSession', () => {
   });
 
   it('keeps separate sessions apart', () => {
-    const first = createSession();
-    const second = createSession();
+    const first = startedSession();
+    const second = startedSession();
     first.press();
     first.advance(0.05);
     second.advance(0.05);
     expect(first.state.phase).toBe('airborne');
     expect(second.state.phase).toBe('rolling');
+  });
+});
+
+describe('a whole visit', () => {
+  it('goes from title to run to crash to run, and keeps the best score', () => {
+    const saved = new Map<string, string>();
+    const open = () => ({
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => void saved.set(key, value),
+    });
+    const session = createSession({ seed: 5, store: createStore(open) });
+    const crash = () => {
+      for (let i = 0; i < 60 * 120 && session.state.phase !== 'wrecked'; i++) session.advance(1 / 60);
+      expect(session.state.phase).toBe('wrecked');
+    };
+
+    expect(session.state.phase).toBe('ready');
+    session.press();
+    for (let i = 0; i < 60; i++) session.advance(1 / 60);
+    session.press();
+    crash();
+    const best = session.state.score;
+    expect(best).toBeGreaterThan(0);
+    expect(session.state).toMatchObject({ best, newBest: true });
+
+    for (let i = 0; i < 60; i++) session.advance(1 / 60);
+    session.press();
+    expect(session.advance(DT * 1.5)).toEqual([{ type: 'start' }]);
+    expect(session.state).toMatchObject({ phase: 'rolling', score: 0, best });
+
+    // A later visit reads the same storage.
+    expect(createSession({ store: createStore(open) }).state.best).toBe(best);
   });
 });

@@ -5,15 +5,18 @@ tests. Rules and architecture are in `DESIGN.md`.
 
 ## Core gameplay (`src/core/`)
 
-- [ ] **Hazards and losing.** Seeded rocks and gaps on the slope. Hitting one
-      ends the run and loses the unbanked snowball. A burst clears it. Adds a
+- [x] **Hazards and losing.** Seeded rocks and gaps on the slope. Hitting one
+      ends the run and loses the unbanked snowball. A burst clears it, and a big
+      enough snowball crushes a rock. Adds a
       `wrecked` phase, a `crash` event and a restart.
-- [ ] **Difficulty curve.** Speed and hazard density rise with distance, always
+- [x] **Difficulty curve.** Speed and hazard density rise with distance, always
       leaving a gap that can be cleared.
-- [ ] **Bamboo combo.** Bamboo shoots to catch in the air raise a score
+- [x] **Bamboo combo.** Bamboo shoots to catch in the air raise a score
       multiplier, which resets if the panda lands without catching one.
-- [ ] **Local best score.** A small storage interface in core, backed by
+- [x] **Local best score.** A small storage interface in core, backed by
       `localStorage`, that still works when storage is blocked.
+- [x] **Medals and run stats.** Score goals and totals for the game-over screen.
+- [x] **Pause.** A run freezes when the tab is hidden, until the next press.
 
 ## Art and juice (`src/render/`, `src/ui/`)
 
@@ -32,5 +35,5 @@ tests. Rules and architecture are in `DESIGN.md`.
       request and on `main`.
 - [x] **Browser smoke test.** Playwright loads the built game, presses the
       button and checks that the score changes with no console errors.
-- [ ] **Simulation tests.** Seeded bots play thousands of steps to check that
+- [x] **Simulation tests.** Seeded bots play thousands of steps to check that
       every hazard can be cleared and that patience outscores button mashing.

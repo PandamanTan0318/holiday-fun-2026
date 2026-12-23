@@ -47,8 +47,11 @@ function readCanvas(page: Page): Promise<{ colours: number; image: string }> {
 test('boots and animates the mountain', async ({ page }) => {
   await expect(page).toHaveTitle('Snowball Panda');
   await expect.poll(async () => (await readCanvas(page)).colours).toBeGreaterThan(5);
+  // The title screen may stand still, so start a run before looking for movement.
+  await page.keyboard.press('Space');
   const first = await readCanvas(page);
-  await expect.poll(async () => (await readCanvas(page)).image).not.toBe(first.image);
+  // Compared here, not by the matcher, which would print both images on failure.
+  await expect.poll(async () => (await readCanvas(page)).image !== first.image).toBe(true);
 });
 
 test('fills the screen without scrolling', async ({ page }) => {
@@ -75,4 +78,23 @@ test('uses relative asset paths, so it can be hosted in a subfolder', () => {
   const paths = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((match) => match[1]);
   expect(paths.length).toBeGreaterThan(1);
   expect(paths.filter((path) => path?.startsWith('/'))).toEqual([]);
+});
+
+test('saves the best score when a run ends', async ({ page }) => {
+  await pressUntilScore(page, () => page.keyboard.press('Space'));
+  // Without another press, the panda soon rolls into a hazard.
+  const best = () => page.evaluate(() => Number(localStorage.getItem('snowball-panda:best')));
+  await expect.poll(best, { timeout: 25_000 }).toBeGreaterThan(0);
+});
+
+test('plays when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.reload();
+  await pressUntilScore(page, () => page.keyboard.press('Space'));
 });

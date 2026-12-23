@@ -24,3 +24,13 @@
   presses the button repeatedly so that a title screen will not break it.
 - **Coverage is gated for core only.** Core is pure logic. Drawing is better
   checked in a real browser.
+- **Big snowballs crush small rocks.** If every hazard had to be jumped, holding
+  on would only ever mean waiting for the next one. Now a rock asks "am I big
+  enough yet?", and crushing it raises the combo. In simulation, a patient
+  player scores about twice as much as one who jumps everything.
+- **Everything that screens need is in `GameState`.** Best score, pause and run
+  totals live there, so render and ui need only the state and the events.
+- **Every hazard can be cleared by construction.** The generator spaces them by
+  the longest possible flight, instead of testing slopes and rejecting bad ones.
+- **Medals stand in for winning.** An endless run has no finish, and fixed goals
+  give new players something to reach before their own best score matters.
