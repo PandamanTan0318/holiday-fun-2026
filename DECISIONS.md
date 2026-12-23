@@ -34,3 +34,10 @@
   the longest possible flight, instead of testing slopes and rejecting bad ones.
 - **Medals stand in for winning.** An endless run has no finish, and fixed goals
   give new players something to reach before their own best score matters.
+- **Nothing is drawn in front of the panda** except snowfall and the crash
+  flash. Big bursts used to hide it at the best moment of a run.
+- **Rock danger is shown by shape as well as colour.** Cracks against a dark
+  outline still read for colour-blind players.
+- **Effects keep no canvas and take their random numbers from outside.** That
+  makes the juice testable without a browser.
+- **All sound is synthesised.** No files to load or license.

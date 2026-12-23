@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Title, pause and game-over screens, and hints during a player's first runs.
+- Expressive panda with a scarf, and a layered mountain with a changing sky.
+- Rocks, crevasses and bamboo drawn so their danger can be read at a glance.
+- Particles, screen shake, flash, squash and floating points, all calmer for
+  players who prefer reduced motion.
+- Banners on passing a medal or the best score.
+- Synthesised music that gains layers with the combo, sound effects and a remembered mute button (or press M).
 - Rocks and gaps that end the run, and restarting with the same button.
 - Snowballs crush rocks that are no taller than their snow is thick.
 - Combo multiplier from crushing rocks and catching bamboo in the air.

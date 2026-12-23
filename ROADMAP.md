@@ -20,14 +20,19 @@ tests. Rules and architecture are in `DESIGN.md`.
 
 ## Art and juice (`src/render/`, `src/ui/`)
 
-- [ ] **Burst feedback.** Snow particles, a short screen shake and a floating
+- [x] **Burst feedback.** Snow particles, a short screen shake and a floating
       points label, scaled by snowball size. Honours reduced motion.
-- [ ] **Title and game-over screens.** Start and restart with the same one
-      button. Game over shows score and best. Needs hazards and best score.
-- [ ] **Panda animation.** Squash on landing, dizzy face on a crash, happier
-      face as the snowball grows.
-- [ ] **Sound.** Rolling rumble, burst and landing made with Web Audio, plus a
-      mute button that is remembered. Needs best score's storage interface.
+- [x] **Title, game-over and pause screens.** Start and restart with the same
+      one button. Game over shows score, best, medal and run totals.
+- [x] **Panda animation.** Waves on the title, squashes on landing, dizzy face
+      on a crash, happier face as the snowball grows.
+- [x] **Readable slope.** Rocks that can be crushed look cracked and pale, ones
+      that cannot are dark and outlined, and the snow meter marks the size needed.
+- [x] **Sound.** Rolling rumble and effects made with Web Audio, plus a mute
+      button that is remembered.
+- [x] **Changing sky.** Dusk, night with an aurora, dawn and day as a run goes on.
+- [x] **Music.** A quiet synthesised loop that gains layers with the combo.
+- [x] **Milestone moments.** A banner when a run passes a medal or the best score.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

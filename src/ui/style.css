@@ -1,8 +1,20 @@
+/* Colours match src/render/palette.ts. */
+:root {
+  --ink: #23212b;
+  --paper: #f7fbff;
+  --shade: #cfdcf0;
+  --night: #2b3a67;
+  --scarf: #e5484d;
+  --scarf-dark: #b8303a;
+  --gold: #ffd166;
+  --bamboo: #3f7440;
+}
+
 html,
 body {
   height: 100%;
   margin: 0;
-  background: #2b3a67;
+  background: var(--night);
 }
 
 #game {
@@ -12,6 +24,8 @@ body {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
   font-family: ui-rounded, 'Trebuchet MS', system-ui, sans-serif;
 }
 
@@ -24,28 +38,385 @@ body {
 #hud {
   position: absolute;
   inset: 0;
-  padding: 20px;
+  box-sizing: border-box;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   color: #fff;
   text-align: center;
   text-shadow: 0 2px 6px rgb(20 24 50 / 60%);
   pointer-events: none;
 }
 
+#hud [hidden] {
+  display: none;
+}
+
+/* Playing */
+
 .hud-score {
-  font-size: 56px;
+  font-size: clamp(40px, 9vh, 64px);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
+.hud-pop {
+  animation: pop 0.32s ease-out;
+}
+
+.hud-meter {
+  position: relative;
+  box-sizing: border-box;
+  width: min(240px, 60vw);
+  height: 18px;
+  margin: 6px auto 0;
+  border: 3px solid var(--paper);
+  border-radius: 99px;
+  background: rgb(35 33 43 / 45%);
+}
+
+.hud-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--shade), var(--gold) 70%, var(--scarf));
+}
+
+/* Snow needed to crush the next rock. */
+.hud-meter-goal {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 5px;
+  margin-left: -2px;
+  border-radius: 3px;
+  background: var(--scarf);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.hud-meter-goal.reached {
+  background: var(--bamboo);
+}
+
 .hud-value {
   min-height: 1.5em;
+  margin-top: 2px;
   font-size: 20px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
+.hud-combo {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--bamboo);
+  font-size: 20px;
+  font-weight: 800;
+}
+
 .hud-hint {
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: 18px;
+  font-weight: 700;
+}
+
+.hud-banner {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  padding: 8px 24px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: clamp(22px, 4.5vh, 32px);
+  font-weight: 900;
+  text-shadow: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+
+.hud-banner-show {
+  animation: banner 1.8s ease-out;
+}
+
+.hud-mute {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(35 33 43 / 45%);
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.hud-mute:hover {
+  background: rgb(35 33 43 / 70%);
+}
+
+.hud-mute:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.hud-mute svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Title and game over */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7vh 20px;
+  animation: fade 0.3s ease-out;
+}
+
+.screen-title {
+  margin: 0;
+  font-size: clamp(44px, min(13vw, 15vh), 104px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-shadow:
+    0 0.04em 0 var(--shade),
+    0 0.09em 0 var(--scarf-dark),
+    0 0.16em 0.2em rgb(20 24 50 / 55%);
+}
+
+.screen-tagline {
+  margin: 22px 0 0;
+  font-size: clamp(16px, 2.6vh, 21px);
+  font-weight: 700;
+}
+
+.screen-best {
+  margin: 10px 0 0;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.screen-press {
+  margin: auto 0 2vh;
+  padding: 14px 26px;
+  border-radius: 99px;
+  background: var(--scarf-dark);
+  box-shadow: 0 5px 0 #7d1f29;
+  font-size: clamp(17px, 4.6vw, 20px);
+  white-space: nowrap;
+  font-weight: 800;
+  text-shadow: none;
+  animation: bob 1.3s ease-in-out infinite;
+}
+
+.card {
+  box-sizing: border-box;
+  width: min(360px, 100%);
+  padding: 22px 26px 26px;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 7px 0 var(--shade), 0 18px 40px rgb(20 24 50 / 40%);
+  color: var(--ink);
+  text-shadow: none;
+  animation: drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.card-cause {
+  margin: 4px 0 12px;
+  font-size: 16px;
+  text-wrap: balance;
+}
+
+.card-score {
+  font-size: 72px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.card-awards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.card-best {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.card-record {
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: var(--gold);
+}
+
+.card-medal {
+  margin: 0;
+  padding: 4px 16px;
+  border-radius: 99px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.medal-bronze {
+  background: #e2a672;
+}
+
+.medal-silver {
+  background: #c9d3e2;
+}
+
+.medal-gold {
+  background: var(--gold);
+}
+
+.medal-panda {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.card-next {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.card-stats {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 2px solid var(--shade);
+}
+
+.card-stats dt {
+  font-size: 13px;
+}
+
+.card-stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+@keyframes pop {
+  30% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes banner {
+  0% {
+    opacity: 0;
+    visibility: visible;
+    transform: translateX(-50%) scale(0.4);
+  }
+
+  12% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.12);
+  }
+
+  20%,
+  80% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+
+  100% {
+    opacity: 0;
+    visibility: visible;
+    transform: translateX(-50%) translateY(-20px);
+  }
+}
+
+@keyframes banner-still {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) rotate(-3deg);
+  }
+}
+
+@media (max-height: 480px) {
+  .screen {
+    padding: 12px 20px;
+  }
+
+  /* Leave the wrecked panda, on the left, in sight. */
+  .screen:has(.card) {
+    align-items: flex-end;
+    padding-right: 72px;
+  }
+
+  .card {
+    width: 330px;
+  }
+
+  .card-stats {
+    display: none;
+  }
+
+  .card {
+    padding: 12px 22px 16px;
+  }
+
+  .card-score {
+    font-size: 48px;
+  }
+
+  .screen-tagline {
+    margin-top: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hud * {
+    animation: none;
+  }
+
+  /* Still shown, but without moving. */
+  #hud .hud-banner-show {
+    animation: banner-still 1.8s;
+  }
 }
