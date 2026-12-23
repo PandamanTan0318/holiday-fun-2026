@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Goals no longer run out, and finishing them earns ranks.
 - A nearly full snowball trembles, cracks and glows to a quickening heartbeat.
 - Wind streaks at speed, and snowmen and cheering cubs on the far hill.
 - Panda medals, clearer hints, and vibration on phones that support it.

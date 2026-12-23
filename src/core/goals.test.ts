@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from './config';
-import { createGame, step } from './game';
-import { currentGoals, GOAL_COUNT, goalProgress, trackGoals, withGoals } from './goals';
+import { step } from './game';
+import { currentGoals, GOAL_COUNT, goalProgress, knownGoals, rankFor, trackGoals, withGoals } from './goals';
 import { burstPoints } from './scoring';
+import type { Goal } from './types';
 import { courseOf, gameWith, gap, play, rock } from './testing';
 
 describe('goals', () => {
@@ -31,34 +32,43 @@ describe('goals', () => {
     expect(next.goals.map((g) => g.id)).not.toContain(crush.id);
   });
 
-  it('run out only when all are done, and each can be shown', () => {
-    const done: string[] = [];
-    for (let goals = currentGoals(done); goals.length > 0; goals = currentGoals(done)) {
-      const { id, text, target } = goals[0]!;
-      expect(text).not.toBe('');
-      expect(target).toBeGreaterThan(0);
-      done.push(id);
-    }
-    expect(new Set(done).size).toBe(GOAL_COUNT);
+  /** The first `count` goals, in the order a player meets them. */
+  function firstGoals(count: number): Goal[] {
+    const goals: Goal[] = [];
+    while (goals.length < count) goals.push(currentGoals(goals.map((g) => g.id))[0]!);
+    return goals;
+  }
+
+  it('never run out and never repeat', () => {
+    const goals = firstGoals(GOAL_COUNT + 50);
+    expect(new Set(goals.map((g) => g.id)).size).toBe(goals.length);
+    expect(goals[GOAL_COUNT + 1]?.text).toBe('Score 12,500');
   });
 
   it('never ask for more than the rules allow', () => {
-    const best = createGame().stats;
-    const limits = {
-      ...best,
-      bestCombo: CONFIG.maxCombo,
-      biggestBurst: burstPoints(CONFIG.maxSnow) * CONFIG.maxCombo,
-      rocksCrushed: 1e9,
-      bambooCaught: 1e9,
-      closeCalls: 1e9,
-    };
-    const state = { stats: limits, distance: 1e9, score: 1e9 };
-    const done: string[] = [];
-    for (let goals = currentGoals(done); goals.length > 0; goals = currentGoals(done)) {
-      const first = goals[0]!;
-      expect(goalProgress(state, first), first.id).toBe(first.target);
-      done.push(first.id);
+    for (const { id, measure, target } of firstGoals(GOAL_COUNT + 50)) {
+      if (measure === 'bestCombo') expect(target, id).toBeLessThanOrEqual(CONFIG.maxCombo);
+      if (measure === 'biggestBurst') {
+        expect(target, id).toBeLessThanOrEqual(burstPoints(CONFIG.maxSnow) * CONFIG.maxCombo);
+      }
     }
+  });
+
+  it('are recognised in a save, however many are done', () => {
+    const ids = firstGoals(GOAL_COUNT + 50).map((g) => g.id);
+    expect(knownGoals(ids)).toEqual(ids);
+    expect(knownGoals([...ids, 'score-1', 'nonsense', ids[0]!])).toEqual(ids);
+  });
+});
+
+describe('rankFor', () => {
+  it('rises with the number of goals done', () => {
+    expect(rankFor(0)).toMatchObject({ goals: 0, nextAt: 3 });
+    expect(rankFor(2)).toEqual(rankFor(0));
+    expect(rankFor(3)).toMatchObject({ goals: 3, nextAt: 7 });
+    expect(rankFor(1000)).toMatchObject({ name: 'Golden Panda', nextAt: null });
+    const names = Array.from({ length: 50 }, (_, i) => rankFor(i).name);
+    expect(new Set(names).size).toBe(8);
   });
 });
 

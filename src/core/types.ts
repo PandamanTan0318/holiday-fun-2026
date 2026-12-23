@@ -87,6 +87,8 @@ export interface Goal {
   readonly id: string;
   /** Ready to show, such as "Crush 5 rocks in one run". */
   readonly text: string;
+  /** What is counted. `goalProgress` reads it from a run. */
+  readonly measure: keyof RunStats | 'distance' | 'score';
   readonly target: number;
   readonly done: boolean;
 }
@@ -167,7 +169,7 @@ export interface GameState {
    * session looks after these, so they stay empty when `step` is used alone.
    */
   readonly goals: readonly Goal[];
-  /** Ids of every goal ever done. Its length out of `GOAL_COUNT` is a rank. */
+  /** Ids of every goal ever done. `rankFor` turns their number into a title. */
   readonly goalsDone: readonly string[];
   readonly course: Course;
   /** Set while `phase` is `wrecked`. */

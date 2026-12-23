@@ -34,6 +34,7 @@ minute and end with the player wanting one more.
   boulder field with few gaps, then crevasses. After that they repeat, harder.
 - **Goals.** Three at a time, each done within one run. Done goals are saved and
   replaced in the next run. The furthest distance is saved too.
+  After 21 set goals, harder ones keep coming. Goals done earn eight ranks.
 - **Difficulty.** Speed doubles over a long run, while rocks get taller, gaps
   more common and hazards closer in time. The next hazard is always further
   away than the longest last-moment jump plus time to react.
