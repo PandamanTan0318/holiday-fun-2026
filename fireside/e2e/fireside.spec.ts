@@ -152,3 +152,23 @@ test('works with reduced motion and without storage', async ({ page }) => {
   await thing(page, 'Pet Nutmeg the cat').click();
   await expect(page.locator('#tally')).toHaveText('1 of 12 bulbs lit');
 });
+
+test('a tap on faded controls only brings them back', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'A mouse brings them back by moving.');
+  await expect(page.locator('body')).toHaveClass(/idle/, { timeout: 15_000 });
+  const sound = page.getByRole('button', { name: 'Sound' });
+  const box = (await sound.boundingBox())!;
+  const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await tap();
+  await expect(page.locator('body')).not.toHaveClass(/idle/);
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await tap();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the title keeps clear of the bulb count on a phone held sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  const title = (await page.locator('h1').boundingBox())!;
+  const tally = (await page.locator('#tally').boundingBox())!;
+  expect(title.x + title.width).toBeLessThanOrEqual(tally.x);
+});

@@ -51,6 +51,11 @@ export class Sound {
     else if (this.on) void this.context?.resume();
   }
 
+  /** A context made by this very press is not running yet, but will be before anyone notices. */
+  private get ready(): boolean {
+    return this.on && (this.context?.state === 'running' || this.context?.currentTime === 0);
+  }
+
   /** Steady noise whose loudness drifts up and down. */
   private bed(pitch: number, type: BiquadFilterType, q: number, loud: number, drift: number, pace: number): void {
     const { context, out, noise } = this;
@@ -77,7 +82,7 @@ export class Sound {
   /** A burst of noise that dies away. */
   private puff(pitch: number, q: number, loud: number, seconds: number, delay = 0, type: BiquadFilterType = 'bandpass'): void {
     const { context, out, noise } = this;
-    if (!context || !out || !this.on || context.state !== 'running') return;
+    if (!context || !out || !this.ready) return;
     const when = context.currentTime + delay;
     const source = context.createBufferSource();
     source.buffer = noise;
@@ -95,7 +100,7 @@ export class Sound {
   /** A tone that slides from the first pitch to the last. */
   private tone(type: OscillatorType, pitches: readonly number[], loud: number, seconds: number, delay = 0, through = 6000): void {
     const { context, out } = this;
-    if (!context || !out || !this.on || context.state !== 'running') return;
+    if (!context || !out || !this.ready) return;
     const when = context.currentTime + delay;
     const source = context.createOscillator();
     source.type = type;

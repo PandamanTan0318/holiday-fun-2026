@@ -228,8 +228,11 @@ function stir(): void {
 
 let from: { x: number; aim: number } | null = null;
 let dragged = false;
+/** Whether this press only brings the faded controls back. */
+let waking = false;
 
 addEventListener('pointerdown', (event) => {
+  waking = document.body.classList.contains('idle');
   stir();
   sound.start();
   if (event.button !== 0) return;
@@ -250,8 +253,10 @@ for (const event of ['pointerup', 'pointercancel'] as const) addEventListener(ev
 addEventListener(
   'click',
   (event) => {
-    // A drag ends in a click as well. A key press has no pointer to have dragged.
-    if (dragged && event.detail > 0) {
+    // A drag ends in a click as well, and nobody means to press a control they
+    // cannot see. A key press has no pointer, so it always counts.
+    const unseen = waking && !!(event.target as Element).closest('#controls');
+    if ((dragged || unseen) && event.detail > 0) {
       event.preventDefault();
       event.stopPropagation();
     }
