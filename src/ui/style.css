@@ -116,9 +116,17 @@ body {
 }
 
 .hud-hint {
-  margin-top: 8px;
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 5px 16px;
+  border-radius: 99px;
+  background: rgb(35 33 43 / 60%);
   font-size: 18px;
   font-weight: 700;
+}
+
+.hud-hint:empty {
+  display: none;
 }
 
 .hud-banner {
@@ -202,10 +210,17 @@ body {
 }
 
 .screen-best {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   margin: 10px 0 0;
   color: var(--gold);
   font-size: 20px;
   font-weight: 800;
+}
+
+.screen-best svg {
+  height: 36px;
 }
 
 .screen-press {
@@ -274,28 +289,16 @@ body {
 }
 
 .card-medal {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   margin: 0;
-  padding: 4px 16px;
-  border-radius: 99px;
   font-size: 17px;
   font-weight: 800;
 }
 
-.medal-bronze {
-  background: #e2a672;
-}
-
-.medal-silver {
-  background: #c9d3e2;
-}
-
-.medal-gold {
-  background: var(--gold);
-}
-
-.medal-panda {
-  background: var(--ink);
-  color: var(--paper);
+.card-medal svg {
+  height: 52px;
 }
 
 .card-next {

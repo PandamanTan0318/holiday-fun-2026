@@ -40,6 +40,11 @@ export function musicStep(n: number, combo: number): MusicStep {
   };
 }
 
+/** Seconds between heartbeats, or null while the snowball is a safe size. */
+export function heartbeatGap(power: number): number | null {
+  return power < 0.7 ? null : 0.95 - ((power - 0.7) / 0.3) * 0.5;
+}
+
 export interface Sound {
   /** Browsers only allow sound after a press, so call this from one. */
   unlock(): void;
@@ -71,6 +76,7 @@ export function createSound(): Sound {
   let muted = false;
   let nextStep = 0;
   let nextStepAt = 0;
+  let nextBeatAt = 0;
 
   function build(): void {
     if (context || typeof AudioContext === 'undefined') return;
@@ -149,6 +155,12 @@ export function createSound(): Sound {
       const { volume, cutoff } = rumbleFor(rolling, power);
       rumbleGain.gain.setTargetAtTime(volume, context.currentTime, 0.05);
       rumbleFilter.frequency.setTargetAtTime(cutoff, context.currentTime, 0.1);
+
+      const gap = rolling ? heartbeatGap(power) : null;
+      if (gap === null || context.currentTime < nextBeatAt) return;
+      nextBeatAt = context.currentTime + gap;
+      tone('sine', 78, 42, 0.42, 0.13);
+      tone('sine', 66, 38, 0.3, 0.13, 0.15);
     },
     music(playing, combo) {
       if (!context || context.state !== 'running') return;
