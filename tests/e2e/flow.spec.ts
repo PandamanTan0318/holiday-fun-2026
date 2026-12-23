@@ -129,6 +129,8 @@ test('keeps text on the screen in every phase', async ({ page }) => {
   ]) {
     await page.setViewportSize(size);
     await page.reload();
+    // A wide font, since players' fonts differ and wide ones overflow first.
+    await page.addStyleTag({ content: '* { font-family: "DejaVu Sans", Verdana !important }' });
     await page.clock.runFor(SECOND);
     expect(await outside(), `title at ${size.width}`).toEqual([]);
     await press(page);

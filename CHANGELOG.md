@@ -28,5 +28,7 @@
 - Lint now also catches imports of core's inner files and clock use in core.
 - Simulated players check that every hazard leaves time to jump it, that no slope
   forces a crash, and that patience outscores hopping and mashing.
+- Tests that goals and records only ever grow over many runs.
 - Browser tests of whole games: title to game over and back, saved best score,
   pause, mute, small screens and two minutes of erratic play.
+- The restart prompt wraps on narrow phones instead of running off the screen.
