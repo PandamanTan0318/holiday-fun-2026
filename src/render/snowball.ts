@@ -11,6 +11,8 @@ export function drawSnowball(
   roll: number,
   lean: number,
   tension = 0,
+  /** 0 to 1. Tints the ball gold while golden bamboo is working. */
+  golden = 0,
 ): void {
   if (tension > 0) {
     // A warm halo warns that this ball is worth banking.
@@ -42,6 +44,10 @@ export function drawSnowball(
   shade.addColorStop(1, 'rgb(127 155 208 / 85%)');
   ctx.fillStyle = shade;
   ctx.fillRect(-radius * 1.1, -radius * 1.1, radius * 2.2, radius * 2.2);
+  if (golden > 0) {
+    ctx.fillStyle = `rgb(255 209 102 / ${golden * 55}%)`;
+    ctx.fillRect(-radius * 1.1, -radius * 1.1, radius * 2.2, radius * 2.2);
+  }
   ctx.restore();
 
   if (tension > 0) drawCracks(ctx, radius, tension);

@@ -1,13 +1,16 @@
 import { CONFIG, createStore, type GameEvent, type GameState } from '../core';
+import { createBannerQueue } from './banners';
 import { buzz } from './haptics';
 import { createScreens } from './screens';
 import { createSound } from './sound';
-import { burstValue, hintFor, milestoneFor, nextRock } from './view';
+import { burstValue, hintFor, milestoneFor, nextRock, ZONE_NAMES } from './view';
 
 export interface Hud {
   update(state: GameState, events: readonly GameEvent[]): void;
 }
 
+/** As long as the banner animation in style.css. */
+const BANNER_MS = 1800;
 const MUTE_KEY = 'muted';
 const SPEAKER = '<path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/>';
 const line = (d: string) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`;
@@ -30,8 +33,11 @@ export function createHud(root: HTMLElement): Hud {
   const value = add('hud-value', playing);
   const hint = add('hud-hint', playing);
   const combo = add('hud-combo', playing);
+  add('hud-combo-word', combo).textContent = 'Combo';
+  const comboCount = add('hud-combo-count', combo);
   const banner = add('hud-banner', playing);
   banner.setAttribute('role', 'status');
+  const banners = createBannerQueue(BANNER_MS);
   let lastScore = 0;
   const screens = createScreens(root);
   const sound = createSound();
@@ -68,7 +74,9 @@ export function createHud(root: HTMLElement): Hud {
       if (event.detail > 0) button.blur();
     });
     window.addEventListener('keydown', (event) => {
-      if (event.code === 'KeyM' && !event.repeat) toggle();
+      // Ctrl+M and the like belong to the browser.
+      const chord = event.ctrlKey || event.metaKey || event.altKey;
+      if (event.code === 'KeyM' && !event.repeat && !chord) toggle();
     });
     apply();
   }
@@ -78,7 +86,9 @@ export function createHud(root: HTMLElement): Hud {
       case 'start':
         sound.start();
         lastScore = 0;
+        banners.clear();
         banner.textContent = '';
+        banner.classList.remove('hud-banner-show');
         break;
       case 'burst':
         sound.burst(event.snow / CONFIG.maxSnow);
@@ -95,6 +105,24 @@ export function createHud(root: HTMLElement): Hud {
       case 'catch':
         sound.catchBamboo(event.combo);
         pop(combo);
+        break;
+      case 'golden':
+        sound.golden();
+        break;
+      case 'closeCall':
+        sound.closeCall();
+        break;
+      case 'goal': {
+        const goal = state.goals.find(({ id }) => id === event.goalId);
+        if (goal) banners.push(`Goal done: ${goal.text}`);
+        sound.milestone();
+        break;
+      }
+      case 'zone':
+        banners.push(ZONE_NAMES[event.zone]);
+        break;
+      case 'furthest':
+        banners.push('Furthest yet!');
         break;
       case 'comboLost':
         break;
@@ -118,18 +146,24 @@ export function createHud(root: HTMLElement): Hud {
       const milestone = milestoneFor(lastScore, state.score, state.best);
       lastScore = state.score;
       if (milestone && state.phase !== 'wrecked') {
-        banner.textContent = milestone;
-        replay(banner, 'hud-banner-show');
+        banners.push(milestone);
         sound.milestone();
+      }
+      const announcement = state.paused ? null : banners.next(performance.now());
+      if (announcement !== null) {
+        banner.textContent = announcement;
+        replay(banner, 'hud-banner-show');
       }
 
       playing.hidden = state.paused || state.phase === 'ready' || state.phase === 'wrecked';
       setText(score, String(state.score));
       const worth = burstValue(state);
-      setText(value, worth > 0 ? `+${worth}` : '');
+      const golden = state.goldenSeconds > 0;
+      meter.classList.toggle('golden', golden);
+      setText(value, worth > 0 ? `+${worth}${golden ? ' · Golden snow' : ''}` : '');
       setText(hint, state.paused ? '' : hintFor(state));
       combo.hidden = state.combo < 2;
-      setText(combo, `Combo x${state.combo}`);
+      setText(comboCount, `x${state.combo}`);
 
       const empty = 100 - (state.snow / CONFIG.maxSnow) * 100;
       fill.style.clipPath = `inset(0 ${empty.toFixed(1)}% 0 0 round 99px)`;

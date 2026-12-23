@@ -43,8 +43,11 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Speed and crowd.** Wind streaks as the slope gets faster. Snowmen and
       cubs on the far hill, who cheer big bursts.
 - [x] **Medal art, hint backing and phone vibration.**
-- [ ] **Show core's second round.** Golden bamboo, goals, close calls and a flag
-      at the furthest distance. Needs those interfaces on `main`.
+- [x] **Show core's second round.** Golden bamboo, goals, close calls, zones
+      and a flag at the furthest distance.
+- [ ] **Weather.** Blizzards and clear spells that come and go with the zones.
+- [ ] **Installable game.** An app icon and manifest, so it can live on a phone's
+      home screen.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

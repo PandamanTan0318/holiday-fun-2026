@@ -22,6 +22,8 @@ export const PALETTE = {
   rockLight: '#8f8eab',
   abyss: '#1c2547',
   gold: '#ffd166',
+  goldDark: '#d99a2b',
+  goldLight: '#fff0b8',
 } as const;
 
 type Rgb = readonly [number, number, number];

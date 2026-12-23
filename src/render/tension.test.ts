@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG, createGame } from '../core';
+import { CONFIG, createGame, zoneAt } from '../core';
+import { HILL_SPEED, zoneOnHills } from './scenery';
 import { spectatorAt } from './spectators';
 import { rushFor, tensionFor } from './tension';
 
@@ -26,5 +27,17 @@ describe('spectatorAt', () => {
     expect(places).toContain('cub');
     expect(places).toContain('snowman');
     expect(places.filter((kind) => kind === null).length).toBeGreaterThan(150);
+  });
+});
+
+describe('zoneOnHills', () => {
+  it('shows the current zone in the middle of the view', () => {
+    const width = 800;
+    const { zoneLength } = CONFIG.course;
+    for (let zone = 1; zone < 5; zone++) {
+      const distance = zoneLength * (zone + 0.5);
+      const middle = distance * HILL_SPEED + width / 2;
+      expect(zoneOnHills(middle, width)).toBe(zoneAt(distance));
+    }
   });
 });

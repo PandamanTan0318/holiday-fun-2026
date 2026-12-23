@@ -1,4 +1,4 @@
-import { burstPoints, canRollThrough, CONFIG, medalFor, type GameState, type Medal, type Rock } from '../core';
+import { burstPoints, canRollThrough, CONFIG, medalFor, type GameState, type Medal, type Rock, type Zone } from '../core';
 
 /** What the player reads. Pure, so the wording rules can be tested. */
 
@@ -7,6 +7,13 @@ export const MEDAL_NAMES: Record<Medal, string> = {
   silver: 'Silver medal',
   gold: 'Gold medal',
   panda: 'Panda medal',
+};
+
+export const ZONE_NAMES: Record<Zone, string> = {
+  slopes: 'Open Slopes',
+  grove: 'Bamboo Grove',
+  boulders: 'Boulder Field',
+  crevasses: 'The Crevasses',
 };
 
 /** What to celebrate when the score passes a goal in the middle of a run. */

@@ -1,10 +1,10 @@
 import { canRollThrough, CONFIG, type GameEvent, type GameState, type Phase } from '../core';
 import { Effects } from './effects';
-import { drawGap, drawPickup, drawRock } from './hazards';
+import { drawFurthestFlag, drawGap, drawPickup, drawRock } from './hazards';
 import { PALETTE, skyAt } from './palette';
 import { drawPanda, type Pose } from './panda';
 import { ellipse } from './shapes';
-import { drawCrowd, drawHills, drawPeaks, drawPines, drawSky, drawSnowfall, drawWind } from './scenery';
+import { drawCrowd, drawGrowth, drawHills, drawPeaks, drawSky, drawSnowfall, drawWind, HILL_SPEED } from './scenery';
 import { drawSnowball } from './snowball';
 import { rushFor, tensionFor } from './tension';
 import { LEDGE_DEPTH, tumbleFor } from './wreck';
@@ -41,6 +41,8 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   let cheer = 0;
   /** Highest point of the current flight, which decides how hard it lands. */
   let peak = 0;
+  /** Where the best earlier run ended. Core moves its own as soon as a run ends. */
+  let flagAt = 0;
   /** Stretches of slope that the ball has rolled over, for its track. */
   let track: { from: number; to: number }[] = [];
 
@@ -76,9 +78,11 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       const title = (zoom - 1) / (TITLE_ZOOM - 1);
       drawSky(ctx, view, skyAt(distance), time);
       drawPeaks(ctx, view, view.height * 0.56, distance * 0.04);
-      drawHills(ctx, view, PALETTE.nearHills, view.height * 0.66, distance * 0.14 + 400);
-      drawPines(ctx, view, view.height * 0.66, distance * 0.14 + 400);
-      drawCrowd(ctx, view, view.height * 0.66, distance * 0.14 + 400, motion.matches ? 0 : cheer, time);
+      const ridge = view.height * 0.66;
+      const hills = distance * HILL_SPEED;
+      drawHills(ctx, view, PALETTE.nearHills, ridge, hills);
+      drawGrowth(ctx, view, ridge, hills);
+      drawCrowd(ctx, view, ridge, hills, motion.matches ? 0 : cheer, time);
 
       // From here on, the origin is the point on the slope under the panda,
       // x runs downhill and y points out of the snow (negative is up).
@@ -115,6 +119,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       case 'start':
         effects.reset();
         track = [];
+        flagAt = state.bestDistance;
         break;
       case 'burst':
         cheer = Math.max(cheer, 0.3 + (event.snow / CONFIG.maxSnow) * 0.7);
@@ -133,6 +138,12 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
         break;
       case 'crash':
         effects.crash(distance, CONFIG.pandaRadius + event.lostSnow, event.lostSnow / CONFIG.maxSnow);
+        break;
+      case 'golden':
+        effects.golden(distance, height + CONFIG.pandaRadius);
+        break;
+      case 'closeCall':
+        effects.label(`Close call +${event.points}`, distance - 40, 30, 26);
         break;
       case 'comboLost':
         effects.label('Combo lost', distance, 90, 20);
@@ -177,6 +188,13 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
           ellipse(ctx, PALETTE.snowShade, hazard.width / 2, LEDGE_DEPTH + 10, hazard.width * 0.44, 14);
         }
       } else drawRock(ctx, hazard, canRollThrough(state.snow, hazard));
+      ctx.restore();
+    }
+    if (flagAt > 0 && Math.abs(flagAt - state.distance) < right - left) {
+      ctx.save();
+      ctx.translate(flagAt - state.distance, 0);
+      ctx.rotate(-SLOPE_ANGLE);
+      drawFurthestFlag(ctx, time);
       ctx.restore();
     }
     for (const shoot of bamboo) {
@@ -225,7 +243,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
         const shiver = tension * tension * 2.6;
         ctx.translate(Math.sin(time * 71) * shiver, Math.sin(time * 83) * shiver);
       }
-      drawSnowball(ctx, radius, state.roll, SLOPE_ANGLE, tension);
+      drawSnowball(ctx, radius, state.roll, SLOPE_ANGLE, tension, Math.min(1, state.goldenSeconds));
       ctx.rotate(state.roll);
       drawPanda(ctx, CONFIG.pandaRadius, { pose: 'tucked', joy: state.snow / CONFIG.maxSnow, time });
     } else {

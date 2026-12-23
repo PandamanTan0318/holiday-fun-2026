@@ -1,4 +1,4 @@
-import { medalFor, nextMedal, type GameState } from '../core';
+import { GOAL_COUNT, goalProgress, medalFor, nextMedal, type GameState } from '../core';
 import { medalIcon } from './medal';
 import { causeText, MEDAL_NAMES } from './view';
 
@@ -31,6 +31,20 @@ export function createScreens(root: HTMLElement): Screens {
     return element;
   };
 
+  function goals(state: GameState): HTMLElement[] {
+    if (state.goals.length === 0) return [];
+    const list = make('ul', 'goals-list');
+    for (const goal of state.goals) {
+      const item = make('li', goal.done ? 'goal-done' : '', goal.text);
+      const progress = goalProgress(state, goal);
+      const note = goal.done ? 'Done' : goal.target > 1 && progress > 0 ? `${progress} / ${goal.target}` : '';
+      if (note) item.append(make('span', 'goal-note', note));
+      list.append(item);
+    }
+    const count = make('span', 'goal-note', `${state.goalsDone.length} / ${GOAL_COUNT}`);
+    return [make('div', 'goals', '', make('h3', '', 'Goals', count), list)];
+  }
+
   function title(state: GameState): HTMLElement {
     const screen = make('section', 'screen');
     const name = make('h1', 'screen-title');
@@ -43,7 +57,7 @@ export function createScreens(root: HTMLElement): Screens {
       best.append(`Best ${state.best}`);
       screen.append(best);
     }
-    screen.append(make('p', 'screen-press', 'Press Space or tap to roll'));
+    screen.append(...goals(state), make('p', 'screen-press', 'Press Space or tap to roll'));
     return screen;
   }
 
@@ -77,7 +91,7 @@ export function createScreens(root: HTMLElement): Screens {
     ] as const) {
       stats.append(make('div', '', '', make('dt', '', label), make('dd', '', value)));
     }
-    card.append(stats);
+    card.append(stats, ...goals(state));
     return make('section', 'screen', '', card, make('p', 'screen-press', 'Press Space or tap to roll again'));
   }
 
