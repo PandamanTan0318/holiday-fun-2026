@@ -23,8 +23,16 @@ export const CONFIG = {
   pressBufferSeconds: 0.1,
   /** Presses are ignored this long after a crash, so mashing cannot skip it. */
   restartDelaySeconds: 0.6,
+  /** A burst this close to a crash is a close call, worth extra points. */
+  closeCallSeconds: 0.14,
+  /** Extra points for a close call, as a share of the burst. */
+  closeCallBonus: 0.5,
   /** Highest score multiplier. */
   maxCombo: 5,
+  /** Golden bamboo makes snow grow this many times faster, for a while. */
+  goldenGrowth: 3,
+  /** How long it lasts, counted only while rolling. */
+  goldenSeconds: 6,
   /** Distance from the panda's centre at which bamboo is caught. */
   bambooReach: 44,
   /** How close a rock gets to the panda's centre line before it counts. */
@@ -43,6 +51,8 @@ export const CONFIG = {
     /** Up to this many extra seconds, chosen at random. */
     slackSeconds: [2, 0.9],
     gapChance: [0.15, 0.25],
+    /** Length of each zone. They repeat in the order of `ZONES`. */
+    zoneLength: 5000,
     /** Gap width in seconds of travel. */
     gapSeconds: [0.22, 0.34],
     rockWidth: [30, 50],
@@ -52,6 +62,16 @@ export const CONFIG = {
     /** Chance of bamboo above a hazard, and in the clear before one. */
     bambooOverHazardChance: 0.4,
     bambooInClearChance: 0.35,
+    /** How often a zone has gaps and bamboo, as a multiple of the usual. */
+    zones: {
+      slopes: { gaps: 1, bamboo: 1 },
+      grove: { gaps: 1, bamboo: 2.2 },
+      boulders: { gaps: 0.25, bamboo: 0.8 },
+      crevasses: { gaps: 3, bamboo: 1 },
+    },
     bambooHeight: [90, 150],
+    /** Chance that a bamboo shoot is golden, and where that starts. */
+    goldenChance: 0.12,
+    goldenFrom: 3000,
   },
 } as const;

@@ -1,3 +1,6 @@
+import { knownGoals } from './goals';
+import type { GameState } from './types';
+
 /** The part of the browser's `Storage` that the game uses. */
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -12,6 +15,8 @@ export interface Store {
 
 const PREFIX = 'snowball-panda:';
 const BEST_KEY = 'best';
+const DISTANCE_KEY = 'best-distance';
+const GOALS_KEY = 'goals';
 
 /**
  * Wrap browser storage. `open` is a function because even reading
@@ -48,11 +53,25 @@ export function createStore(open?: () => StorageLike): Store {
   };
 }
 
-export function loadBest(store: Store): number {
-  const best = Number(store.get(BEST_KEY));
-  return Number.isSafeInteger(best) && best > 0 ? best : 0;
+/** What the game remembers between visits. */
+export type Records = Pick<GameState, 'best' | 'bestDistance' | 'goalsDone'>;
+
+export function loadRecords(store: Store): Records {
+  return {
+    best: loadCount(store, BEST_KEY),
+    bestDistance: loadCount(store, DISTANCE_KEY),
+    goalsDone: knownGoals((store.get(GOALS_KEY) ?? '').split(',')),
+  };
 }
 
-export function saveBest(store: Store, best: number): void {
+export function saveRecords(store: Store, { best, bestDistance, goalsDone }: Records): void {
   store.set(BEST_KEY, String(best));
+  store.set(DISTANCE_KEY, String(Math.floor(bestDistance)));
+  store.set(GOALS_KEY, goalsDone.join(','));
+}
+
+/** A saved whole number, or 0 if it is missing or damaged. */
+function loadCount(store: Store, key: string): number {
+  const count = Number(store.get(key));
+  return Number.isSafeInteger(count) && count > 0 ? count : 0;
 }

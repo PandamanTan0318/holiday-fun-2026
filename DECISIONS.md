@@ -41,3 +41,8 @@
 - **Effects keep no canvas and take their random numbers from outside.** That
   makes the juice testable without a browser.
 - **All sound is synthesised.** No files to load or license.
+- **Goals sit on top of the rules, not in them.** `step` knows nothing of goals;
+  the session checks each result against them. Rules can then be tested without
+  goals getting in the way, and goals can change without touching the rules.
+- **Golden bamboo speeds up growth and nothing else.** It could have crushed any
+  rock, but then "is it smaller than my snow?" would stop being the whole rule.
