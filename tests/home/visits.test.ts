@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, pandaNote, streetVisit } from '../../home/src/visits';
+import { bulbs, firesideNote, pandaNote, paperSnowNote, streetVisit } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
+import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
 import { readPage, SONGBOOK } from '../../holiday/src/songs';
 
@@ -46,5 +47,18 @@ describe('the fireside tag', () => {
 
   it.each(['', 'nonsense', '<b>'])('says nothing for %j', (value) => {
     expect(firesideNote(saved('winters-nap:found', value))).toBeNull();
+  });
+});
+
+describe('the paper snow tag', () => {
+  const code = encode({ folds: 6, colour: 1, cuts: [] });
+
+  it('counts the snowflakes in the window', () => {
+    expect(paperSnowNote(saved('paper-snow:window', JSON.stringify([[code, 0.5, 0.5]])))).toBe('1 snowflake in the window');
+    expect(paperSnowNote(saved('paper-snow:window', JSON.stringify([[code, 0, 0], [code, 1, 1]])))).toBe('2 snowflakes in the window');
+  });
+
+  it.each(['', '[]', '{}', 'null', '[["!",0,0]]', '[[1,2,3],"x"]'])('says nothing for %j', (value) => {
+    expect(paperSnowNote(saved('paper-snow:window', value))).toBeNull();
   });
 });

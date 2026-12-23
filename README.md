@@ -1,17 +1,18 @@
 # Holiday fun
 
-Three things to play with in the browser, and a home page to pick between them.
+Four things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: three snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: four snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
+| Paper Snow, cut your own snowflakes | `/paper-snow/` | `paper-snow/` ([more](paper-snow/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
-or tap it to step inside. The tags show your best score, the last carol
-and how many surprises you have found by the fire.
+or tap it to step inside. The tags show your best score, the last carol,
+how many surprises you have found by the fire and how many snowflakes you have cut.
 
 ## Snowball Panda
 
@@ -44,7 +45,7 @@ speaker button to turn the sound off.
 1. Give it a folder with its own `index.html`, and list that file in
    `vite.config.ts` so that the build includes it.
 2. Add its link to the `<nav>` in `index.html`, copying one that is there. The
-   mantel makes room for a fourth globe.
+   page has room for six globes. Five or more stand on two shelves.
 3. Write what is inside its globe as a `Scene` (`home/src/scene.ts`), and bring
    it to life in `home/src/main.ts`.
 4. Put its browser tests in `playwright.config.ts`, and its address in the table

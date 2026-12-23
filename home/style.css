@@ -173,6 +173,25 @@ a:hover .tag {
   nav:has(> :nth-child(4)) .tag {
     width: min(270px, 21vw);
   }
+  /* Five or six globes take two shelves of three, with a pair in the middle of the mantel. */
+  :root:has(nav > :nth-child(5)) {
+    --globe: min(27vw, 46svh, 380px);
+  }
+  nav:has(> :nth-child(5)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: min(100%, 1360px);
+    margin-top: 14px;
+  }
+  nav:has(> :nth-child(5)) > a {
+    grid-column: span 2;
+  }
+  nav > a:nth-child(4):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+  nav:has(> :nth-child(5)) .tag {
+    width: min(290px, 28vw);
+  }
 }
 
 /* Stepping into a globe. */

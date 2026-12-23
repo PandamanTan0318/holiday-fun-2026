@@ -53,28 +53,30 @@ export class Room {
     const tags = [...this.room.querySelectorAll('.tag')].map((tag) => tag.getBoundingClientRect());
     // Globes side by side share a shelf.
     const shelves: Shelf[] = [...new Set(stands.map((stand) => Math.round(stand.bottom - box.top)))].map((y) => ({ y }));
-    const mantel = shelves.length === 1;
+    // The lowest shelf is the mantel, unless every globe has a shelf of its own.
+    const shared = stands.length > shelves.length;
+    const mantel = shelves.at(-1);
 
     this.paintWall(pen);
     this.bulbs = [];
     this.hearth = null;
     // The fire burns between the two middle tags. An odd number leaves no middle gap.
-    const [left, right] = tags.length % 2 ? [] : tags.slice(tags.length / 2 - 1);
-    if (mantel && shelves[0]) this.paintSurround(pen, shelves[0].y);
-    if (mantel && left && right && shelves[0]) {
+    const [left, right] = tags.length % 2 || shelves.length > 1 ? [] : tags.slice(tags.length / 2 - 1);
+    if (shared && mantel) this.paintSurround(pen, mantel.y);
+    if (mantel && left && right) {
       const gap = { left: left.right - box.left + 34, right: right.left - box.left - 34 };
       const wide = Math.min(gap.right - gap.left, 460);
       if (wide > 150) {
         const middle = (gap.left + gap.right) / 2;
-        this.hearth = { left: middle - wide / 2, right: middle + wide / 2, top: shelves[0].y + EDGE + 34 };
+        this.hearth = { left: middle - wide / 2, right: middle + wide / 2, top: mantel.y + EDGE + 34 };
         paintHearth(pen, this.hearth, this.height);
       }
     }
     for (const { y } of shelves) {
-      // A mantel runs from wall to wall. A shelf is only a little wider than its tag.
-      const wide = mantel ? this.width : Math.min(this.width - 28, 600);
+      // Shared shelves run from wall to wall. Others are only a little wider than a tag.
+      const wide = shared ? this.width : Math.min(this.width - 28, 600);
       const from = (this.width - wide) / 2;
-      this.paintShelf(pen, from, y, wide, mantel);
+      this.paintShelf(pen, from, y, wide, shared && y === mantel?.y);
       for (const stand of stands) {
         if (Math.round(stand.bottom - box.top) !== y) continue;
         const middle = stand.left + stand.width / 2 - box.left;

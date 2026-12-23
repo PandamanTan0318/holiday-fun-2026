@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Paper Snow</title>
+    <meta name="description" content="Fold a sheet of paper, cut bits out, and unfold a snowflake. Hang it in the window and it snows in that shape." />
+    <meta name="theme-color" content="#1f6168" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f6168'/><path fill='%23fdfcf7' fill-rule='evenodd' d='M50 6 61 25h23L73 44l15 26H65L50 94 35 70H12l15-26L16 25h23zM50 36 38 43v14l12 7 12-7V43z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-view="table" data-mode="cut">
+    <main>
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <header>
+        <h1>Paper Snow</h1>
+        <div id="controls">
+          <a href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+          </a>
+          <button id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+          <button id="look" type="button"></button>
+        </div>
+      </header>
+
+      <section id="table" aria-label="The table">
+        <div id="paper" tabindex="0" role="application" aria-label="The folded paper. Arrow keys move the punch, Enter punches, and plus and minus change its size."></div>
+        <fieldset id="tools"><legend>Cut with</legend></fieldset>
+        <div id="sheets">
+          <fieldset id="papers"><legend>Paper</legend></fieldset>
+          <fieldset id="folds"><legend>Points</legend></fieldset>
+        </div>
+        <p class="hint" id="hint" role="status"></p>
+        <div class="actions" id="cutting">
+          <button id="undo" type="button" title="Undo (Z)">Undo</button>
+          <button id="suggest" type="button" title="Snip for me (S)">Snip for me</button>
+          <button id="unfold" class="main" type="button" title="Unfold (U)">Unfold it</button>
+        </div>
+        <div class="actions" id="opened">
+          <button id="fold" type="button">Fold it back up</button>
+          <button id="fresh" type="button">New sheet</button>
+          <button id="hang" class="main" type="button">Hang it up</button>
+        </div>
+      </section>
+
+      <section id="window" aria-label="The window">
+        <div id="hung" role="group" aria-label="Snowflakes"></div>
+        <p class="hint" id="note" role="status"></p>
+        <div class="actions" id="gallery">
+          <button id="restore" type="button">Put it back</button>
+          <button id="another" class="main" type="button">Cut a snowflake</button>
+        </div>
+        <div class="actions" id="chosen">
+          <button id="edit" type="button">Cut more</button>
+          <button id="share" type="button">Copy link</button>
+          <button id="print" type="button">Print pattern</button>
+          <button id="save" type="button">Save picture</button>
+          <button id="remove" type="button">Take down</button>
+          <button id="done" class="main" type="button">Done</button>
+        </div>
+      </section>
+    </main>
+    <div id="printout"></div>
+    <noscript><p class="noscript">The scissors need JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

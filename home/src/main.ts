@@ -1,9 +1,10 @@
 import { Fireside } from './fireside';
 import { Globe } from './globe';
 import { Mountain } from './mountain';
+import { PaperSnow } from './paper-snow';
 import { Room } from './room';
 import { Street } from './street';
-import { bulbs, firesideNote, pandaNote, streetVisit } from './visits';
+import { bulbs, firesideNote, pandaNote, paperSnowNote, snowflakes, streetVisit } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -20,10 +21,12 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const room = new Room(find('#room'), find('#wall'), find('#lights'));
 const street = new Street();
 const fireside = new Fireside();
+const paperSnow = new PaperSnow();
 const globes = [
   bring(find<HTMLAnchorElement>('#panda'), new Globe(find('#panda canvas'), new Mountain())),
   bring(find<HTMLAnchorElement>('#street'), new Globe(find('#street canvas'), street)),
   bring(find<HTMLAnchorElement>('#fireside'), new Globe(find('#fireside canvas'), fireside)),
+  bring(find<HTMLAnchorElement>('#paper-snow'), new Globe(find('#paper-snow canvas'), paperSnow)),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -122,6 +125,8 @@ addEventListener('pageshow', () => {
   showNote('#street .note', visit?.note);
   fireside.lit = bulbs(read);
   showNote('#fireside .note', firesideNote(read));
+  paperSnow.hung = snowflakes(read);
+  showNote('#paper-snow .note', paperSnowNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

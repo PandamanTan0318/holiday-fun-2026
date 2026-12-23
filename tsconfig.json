@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "fireside", "holiday", "home", "tests", "*.config.ts"]
+  "include": ["src", "fireside", "holiday", "home", "paper-snow", "tests", "*.config.ts"]
 }

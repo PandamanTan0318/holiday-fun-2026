@@ -1,0 +1,543 @@
+@font-face {
+  font-family: 'Londrina Solid';
+  src: url('./fonts/londrina-solid-latin-300-normal.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Londrina Solid';
+  src: url('./fonts/londrina-solid-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Londrina Solid';
+  src: url('./fonts/londrina-solid-latin-900-normal.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #fffaf0;
+  --ink: #12383f;
+  --red: #c92f43;
+  --deep: #123f47;
+  --gap: clamp(10px, 1.6vw, 24px);
+  --head: 84px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  background: var(--deep);
+  color: var(--paper);
+  font: 400 20px/1.2 'Londrina Solid', 'Trebuchet MS', sans-serif;
+  letter-spacing: 0.015em;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+header {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--head);
+  padding: 0 max(var(--gap), env(safe-area-inset-right)) 0 max(var(--gap), env(safe-area-inset-left));
+  pointer-events: none;
+}
+h1 {
+  font-size: clamp(34px, 4vw, 58px);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.5s;
+}
+[data-view='window'] h1 {
+  color: var(--red);
+}
+#controls {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+#controls > * {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  min-width: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 23px;
+  background: var(--deep);
+  color: var(--paper);
+  cursor: pointer;
+}
+#look {
+  padding: 0 18px;
+  white-space: nowrap;
+}
+#controls > :hover {
+  background: #0b2c33;
+}
+svg {
+  width: 26px;
+  height: 26px;
+}
+#controls svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[aria-pressed='true'] .off,
+[aria-pressed='false'] .on {
+  display: none;
+}
+:is(a, button, input, #paper):focus-visible {
+  outline: 3px solid #ffd35c;
+  outline-offset: 3px;
+}
+
+section {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transition: opacity 0.35s 0.35s;
+}
+section[inert] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s, visibility 0s 0.15s;
+}
+
+/* The table: tools to the left, sheets to the right, paper in between. */
+#table {
+  display: grid;
+  grid-template:
+    'tools paper sheets' minmax(0, 1fr)
+    'hint hint hint' auto
+    'actions actions actions' auto / 176px minmax(0, 1fr) 176px;
+  gap: 8px var(--gap);
+  padding: var(--head) max(var(--gap), env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+}
+#paper {
+  grid-area: paper;
+  /* Cuts may begin well off the paper, so the whole table listens. */
+  touch-action: none;
+  border-radius: 12px;
+}
+#table::before {
+  content: '';
+}
+#tools {
+  grid-area: tools;
+}
+#sheets {
+  grid-area: sheets;
+}
+#tools,
+#sheets {
+  align-self: center;
+}
+#sheets {
+  display: grid;
+  gap: 22px;
+}
+fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 22px;
+}
+fieldset button {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(8 46 54 / 72%);
+  color: var(--paper);
+  font-size: 26px;
+  cursor: pointer;
+}
+fieldset button:hover {
+  background: rgb(8 46 54 / 95%);
+}
+fieldset button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--red);
+}
+#tools svg {
+  width: 38px;
+  height: 38px;
+  fill: currentcolor;
+}
+#tools label {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+input[type='range'] {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: #ffd35c;
+  cursor: pointer;
+}
+#tools label.unused {
+  visibility: hidden;
+}
+#papers {
+  grid-template-columns: repeat(4, 1fr);
+}
+#papers button {
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: var(--swatch);
+  box-shadow: 0 2px 0 rgb(4 28 34 / 40%);
+}
+#papers button[aria-pressed='true'] {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+#papers button:focus-visible {
+  outline: 3px solid #ffd35c;
+  outline-offset: 3px;
+}
+#folds {
+  grid-template-columns: repeat(3, 1fr);
+}
+#folds button {
+  min-height: 48px;
+}
+
+.hint {
+  grid-area: hint;
+  min-height: 1.3em;
+  font-size: clamp(20px, 1.7vw, 26px);
+  text-align: center;
+  text-wrap: balance;
+}
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.actions button {
+  min-height: 52px;
+  padding: 0 22px 2px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--deep);
+  color: var(--paper);
+  font-size: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.actions button:hover {
+  background: #0b2c33;
+}
+.actions .main {
+  background: var(--red);
+}
+.actions .main:hover {
+  background: #a92033;
+}
+.actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.actions button[hidden],
+.actions[hidden] {
+  display: none;
+}
+
+/* Only what makes sense for the paper as it lies. */
+body:not([data-mode='cut']) :is(#tools, #sheets) {
+  visibility: hidden;
+}
+[data-mode='open'] #cutting,
+body:not([data-mode='open']) #opened,
+[data-mode='gift'] :is(#undo, #suggest) {
+  display: none;
+}
+[data-mode='cut'] #paper {
+  cursor: crosshair;
+}
+
+#window {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0 var(--gap) max(18px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  pointer-events: none;
+}
+#window > * {
+  pointer-events: auto;
+}
+#window .hint {
+  pointer-events: none;
+}
+#hung button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+#hung button:active {
+  cursor: grabbing;
+}
+
+.noscript {
+  position: fixed;
+  inset: 40% 0 auto;
+  text-align: center;
+}
+#printout {
+  display: none;
+}
+
+/* Tools below the paper on screens held upright. */
+@media (max-width: 900px) and (orientation: portrait) {
+  :root {
+    --head: 74px;
+  }
+  #table {
+    grid-template:
+      'paper' minmax(0, 1fr)
+      'hint' auto
+      'tools' auto
+      'sheets' auto
+      'actions' auto / minmax(0, 1fr);
+    gap: 10px;
+  }
+  legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #tools,
+  #sheets {
+    width: 100%;
+    max-width: 560px;
+    justify-self: center;
+  }
+  #tools {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  #tools button {
+    min-height: 50px;
+  }
+  #tools svg {
+    width: 30px;
+    height: 30px;
+  }
+  #tools label {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  #sheets {
+    grid-template-columns: minmax(0, 1fr) 124px;
+    align-items: center;
+    gap: 14px;
+  }
+  #papers {
+    gap: 7px;
+  }
+  #papers button {
+    aspect-ratio: auto;
+    min-height: 30px;
+  }
+  #folds {
+    gap: 6px;
+  }
+  .hint {
+    font-size: 19px;
+    min-height: 2.4em;
+    align-content: center;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions button {
+    min-height: 48px;
+    padding: 0 15px 2px;
+    font-size: 19px;
+  }
+}
+@media (max-width: 430px) {
+  h1 {
+    font-size: 29px;
+  }
+  #controls {
+    gap: 6px;
+  }
+  #look {
+    padding: 0 13px;
+  }
+}
+@media (max-width: 370px) {
+  h1 {
+    font-size: 21px;
+  }
+  header {
+    gap: 6px;
+    padding: 0 8px;
+  }
+  #look {
+    padding: 0 9px;
+  }
+  #controls > * {
+    height: 42px;
+    min-width: 42px;
+  }
+}
+/* Phones on their side. */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --head: 58px;
+  }
+  body {
+    font-size: 17px;
+  }
+  #controls > * {
+    height: 42px;
+    min-width: 42px;
+  }
+  #table {
+    grid-template-columns: 158px minmax(0, 1fr) 158px;
+    gap: 4px 12px;
+    padding-bottom: 10px;
+  }
+  #tools {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  legend {
+    margin-bottom: 4px;
+    font-size: 17px;
+  }
+  #sheets {
+    gap: 10px;
+  }
+  fieldset button,
+  #folds button {
+    min-height: 42px;
+  }
+  #papers {
+    gap: 7px;
+  }
+  #tools svg {
+    width: 27px;
+    height: 27px;
+  }
+  .hint {
+    font-size: 17px;
+  }
+  .actions button {
+    min-height: 42px;
+    padding: 0 16px 2px;
+    font-size: 18px;
+  }
+  #window {
+    gap: 2px;
+    padding-bottom: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  section,
+  h1 {
+    transition: none !important;
+  }
+}
+
+/* A pattern to cut from real paper. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: none;
+    color: #000;
+    font-size: 13pt;
+  }
+  main {
+    display: none;
+  }
+  #printout {
+    display: grid;
+    gap: 5mm;
+  }
+  #printout h2 {
+    font-size: 20pt;
+  }
+  #printout .sheet {
+    width: 100%;
+    max-width: 176mm;
+    height: auto;
+    margin: auto;
+  }
+  #printout > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10mm;
+  }
+  #printout .flake {
+    width: 36mm;
+    height: 36mm;
+  }
+}

@@ -56,3 +56,11 @@
   looks around by dragging, and drifts by itself when left alone.
 - **Finds light bulbs on the mantel.** The room counts them itself, so nothing
   that looks like a game has to sit on top of a screensaver.
+- **Paper Snow cuts real outlines, not pixels.** Pieces that come loose can then
+  fall, a cut that would leave the snowflake in pieces can be refused, and it
+  prints sharply. That needs polygon clipping, which is easy to get subtly
+  wrong, so it uses `polygon-clipping`, the site's only run-time dependency.
+- **A paper snowflake is saved as its cuts.** The same short text undoes, reopens,
+  hangs in the window and travels in a link, with no server.
+- **Paper Snow shows no preview of the snowflake.** Not knowing until it unfolds is
+  the point of a paper snowflake. It can be folded back up and cut further.

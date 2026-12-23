@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Paper Snow at `/paper-snow/`: fold a sheet, cut bits out of it, unfold a
+  snowflake and hang it in the window, where it then snows in that shape.
+  Snowflakes can be sent as a link that arrives folded, saved as a picture, or
+  printed as a pattern for real paper.
+- The home page has a fourth globe, and room for six.
 - A Long Winter's Nap, a fireside screensaver at `/fireside/`: a crackling fire,
   two dogs and two cats who mostly sleep, and twelve surprises that each light a
   bulb on the mantel. Its globe is the third on the home page.
