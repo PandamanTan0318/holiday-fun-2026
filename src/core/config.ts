@@ -4,15 +4,54 @@ export const CONFIG = {
   stepSeconds: 1 / 120,
   /** Longest frame that is simulated, so a background tab cannot fast-forward. */
   maxFrameSeconds: 0.1,
-  /** Speed down the slope, in units per second. */
+  /** Speed down the slope at the start of a run, in units per second. */
   speed: 280,
+  /** Speed that a long run approaches but never passes. */
+  topSpeed: 560,
+  /** Distance over which about two thirds of the difficulty arrives. */
+  difficultyDistance: 14000,
   /** Radius of the panda without any snow. */
   pandaRadius: 24,
   /** Snow gained per second while rolling. */
-  snowPerSecond: 14,
+  snowPerSecond: 12,
   maxSnow: 70,
-  gravity: 1500,
+  gravity: 2200,
   /** Upward speed of a burst with no snow, and the extra per unit of snow. */
-  baseHopSpeed: 380,
-  hopSpeedPerSnow: 4,
+  baseHopSpeed: 660,
+  hopSpeedPerSnow: 3,
+  /** A press this long before landing still counts on landing. */
+  pressBufferSeconds: 0.1,
+  /** Presses are ignored this long after a crash, so mashing cannot skip it. */
+  restartDelaySeconds: 0.6,
+  /** Highest score multiplier. */
+  maxCombo: 5,
+  /** Distance from the panda's centre at which bamboo is caught. */
+  bambooReach: 44,
+  /** How close a rock gets to the panda's centre line before it counts. */
+  rockReach: 14,
+  /** The panda can roll this far past the lip of a gap before it falls. */
+  gapGrace: 12,
+  /** How the slope is laid out. Pairs run from the start to full difficulty. */
+  course: {
+    /** The slope is generated this far ahead and kept this far behind. */
+    ahead: 2400,
+    behind: 1000,
+    /** Seconds of clear rolling before the first hazard. */
+    firstHazardSeconds: 3.5,
+    /** Seconds to roll between the longest possible landing and a hazard. */
+    recoverySeconds: [0.9, 0.5],
+    /** Up to this many extra seconds, chosen at random. */
+    slackSeconds: [2, 0.9],
+    gapChance: [0.15, 0.25],
+    /** Gap width in seconds of travel. */
+    gapSeconds: [0.22, 0.34],
+    rockWidth: [30, 50],
+    /** Shortest rock, and the tallest at the start and at full difficulty. */
+    minRockHeight: 16,
+    maxRockHeight: [40, 60],
+    /** Chance of bamboo above a hazard, and in the clear before one. */
+    bambooOverHazardChance: 0.4,
+    bambooInClearChance: 0.35,
+    bambooHeight: [90, 150],
+  },
 } as const;
