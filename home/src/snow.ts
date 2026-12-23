@@ -46,7 +46,7 @@ export class Snow {
     for (const flake of this.flakes) {
       if (flake.resting && this.random() > force * 1.5) continue;
       flake.resting = false;
-      flake.vx += (x * 3 + (this.random() - 0.5) * 2.6 * force) * flake.size;
+      flake.vx += (x * 4 * this.random() + (this.random() - 0.5) * 2.6 * force) * flake.size;
       flake.vy += y * 3 - this.random() * 1.1 * force;
       const speed = Math.hypot(flake.vx, flake.vy);
       if (speed > TOP_SPEED) {
@@ -69,6 +69,10 @@ export class Snow {
       const fall = FALL * (0.55 + flake.size * 0.45);
       flake.vx += (-flake.y * this.swirl - flake.vx) * drag;
       flake.vy += (flake.x * this.swirl + fall - flake.vy) * drag;
+      // Turning water presses inwards, or the snow would all end up on the glass.
+      const press = this.swirl * this.swirl * dt;
+      flake.vx -= flake.x * press;
+      flake.vy -= flake.y * press;
       flake.x += flake.vx * dt;
       flake.y += flake.vy * dt;
 
@@ -78,8 +82,9 @@ export class Snow {
         flake.y *= GLASS / far;
         const out = (flake.vx * flake.x + flake.vy * flake.y) / (GLASS * GLASS);
         if (out > 0) {
-          flake.vx -= flake.x * out * 1.3;
-          flake.vy -= flake.y * out * 1.3;
+          const bounce = 1.3 + this.random() * 0.7;
+          flake.vx -= flake.x * out * bounce;
+          flake.vy -= flake.y * out * bounce;
         }
       }
       const floor = this.ground(flake.x);
