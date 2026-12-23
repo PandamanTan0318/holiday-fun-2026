@@ -8,3 +8,6 @@ export function seededRandom(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
   };
 }
+
+/** Well-spread seeds for slopes. */
+export const seeds = (count: number): number[] => Array.from({ length: count }, (_, i) => i * 104729 + 17);

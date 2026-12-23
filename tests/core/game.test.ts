@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { burstPoints, CONFIG, createGame, createSession, step } from '../../src/core';
+import { burstPoints, CONFIG, createGame, createSession, step, type GameState } from '../../src/core';
 
 const DT = CONFIG.stepSeconds;
 
 describe('step', () => {
   it('grows the snowball while rolling, up to the limit', () => {
-    let state = createGame();
+    // An empty slope, so that no hazard can end the run.
+    const course = { ...createGame().course, hazards: [], bamboo: [] };
+    let state: GameState = { ...createGame(), course: { ...course, nextHazardAt: Infinity } };
     state = step(state, { pressed: false }, 1).state;
     expect(state.snow).toBeCloseTo(CONFIG.snowPerSecond);
     state = step(state, { pressed: false }, 1000).state;

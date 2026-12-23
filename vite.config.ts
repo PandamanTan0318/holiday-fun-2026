@@ -7,6 +7,8 @@ export default defineConfig({
     environment: 'node',
     // Lanes keep unit tests beside their code. Cross-lane tests live in tests/.
     include: ['tests/**/*.test.ts', 'src/**/*.test.ts'],
+    // Simulations play hours of game time. Coverage and slow machines add to it.
+    testTimeout: 30_000,
     coverage: {
       include: ['src/core/**/*.ts'],
       exclude: ['**/*.test.ts', 'src/core/testing.ts'],

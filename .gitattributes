@@ -1,0 +1,2 @@
+# Every lane appends to the changelog, so keep both sides of a merge.
+CHANGELOG.md merge=union
