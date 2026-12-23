@@ -6,6 +6,7 @@
   marks the furthest point of earlier runs.
 - Goals on the title and game-over screens, with a banner when one is done.
 - Each zone has its own scenery, and a banner announces it.
+- Goals no longer run out, and finishing them earns ranks.
 - A nearly full snowball trembles, cracks and glows to a quickening heartbeat.
 - Wind streaks at speed, and snowmen and cheering cubs on the far hill.
 - Panda medals, clearer hints, and vibration on phones that support it.

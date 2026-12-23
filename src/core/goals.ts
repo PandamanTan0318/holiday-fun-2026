@@ -1,11 +1,8 @@
-import type { GameEvent, GameState, Goal, RunStats, StepResult } from './types';
+import type { GameEvent, GameState, Goal, StepResult } from './types';
 
-type Measure = keyof RunStats | 'distance' | 'score';
-interface GoalRule extends Omit<Goal, 'done'> {
-  readonly measure: Measure;
-}
+type GoalRule = Omit<Goal, 'done'>;
 
-const goal = (measure: Measure, target: number, text: string): GoalRule => ({
+const goal = (measure: Goal['measure'], target: number, text: string): GoalRule => ({
   id: `${measure}-${target}`,
   measure,
   target,
@@ -41,29 +38,96 @@ const GOALS: readonly GoalRule[] = [
   goal('score', 10000, 'Score 10,000'),
 ];
 
-const RULES = new Map(GOALS.map((rule) => [rule.id, rule]));
-
+/** How many goals are written by hand. More follow, without end. */
 export const GOAL_COUNT = GOALS.length;
 const GOALS_AT_ONCE = 3;
 
-/** The next goals for a player who has done `done`. */
-export function currentGoals(done: readonly string[]): readonly Goal[] {
-  return GOALS.filter(({ id }) => !done.includes(id))
-    .slice(0, GOALS_AT_ONCE)
-    .map(({ id, text, target }) => ({ id, text, target, done: false }));
+/**
+ * Goals for level 1, 2, 3 and so on after the ones above. Each asks for more
+ * than the last. Combo and burst goals are left out, because they have a limit.
+ */
+function levelGoals(level: number): readonly GoalRule[] {
+  const score = 10000 + 2500 * level;
+  const distance = 25000 + 4000 * level;
+  const rocks = 12 + 4 * level;
+  const bamboo = 12 + 3 * level;
+  const closeCalls = 8 + 2 * level;
+  return [
+    goal('rocksCrushed', rocks, `Crush ${rocks} rocks in one run`),
+    goal('score', score, `Score ${group(score)}`),
+    goal('bambooCaught', bamboo, `Catch ${bamboo} bamboo in one run`),
+    goal('distance', distance, `Roll ${group(distance)} downhill`),
+    goal('closeCalls', closeCalls, `Get ${closeCalls} close calls in one run`),
+  ];
 }
 
-/** Drop ids that are unknown or repeated, as in damaged or outdated saves. */
+/** 12500 as "12,500". */
+function group(value: number): string {
+  return String(value).replace(/\B(?=(\d{3})+$)/g, ',');
+}
+
+/** Every goal in order. It never ends, so only ever take what is needed. */
+function* allGoals(): Generator<GoalRule, never> {
+  yield* GOALS;
+  for (let level = 1; ; level++) yield* levelGoals(level);
+}
+
+/** The next goals for a player who has done `done`. */
+export function currentGoals(done: readonly string[]): readonly Goal[] {
+  const next: Goal[] = [];
+  for (const rule of allGoals()) {
+    if (!done.includes(rule.id)) next.push({ ...rule, done: false });
+    if (next.length === GOALS_AT_ONCE) break;
+  }
+  return next;
+}
+
+/**
+ * Drop ids that are unknown or repeated, as in damaged or outdated saves. Goals
+ * are done roughly in order, so a real save never skips far ahead.
+ */
 export function knownGoals(ids: readonly string[]): readonly string[] {
-  return [...new Set(ids)].filter((id) => RULES.has(id));
+  const left = new Set(ids);
+  const known = new Set<string>();
+  let missed = 0;
+  for (const { id } of allGoals()) {
+    if (left.delete(id)) known.add(id);
+    else missed++;
+    if (left.size === 0 || missed > GOAL_COUNT) break;
+  }
+  return [...known];
+}
+
+export interface Rank {
+  readonly name: string;
+  /** Goals needed for this rank. */
+  readonly goals: number;
+  /** Goals needed for the next rank, or null at the top. */
+  readonly nextAt: number | null;
+}
+
+const RANKS = [
+  ['Sleepy Cub', 0],
+  ['Snow Cub', 3],
+  ['Slope Scout', 7],
+  ['Rock Crusher', 12],
+  ['Bamboo Baron', 17],
+  ['Avalanche Ace', GOAL_COUNT],
+  ['Mountain Legend', 30],
+  ['Golden Panda', 45],
+] as const;
+
+/** The title a player has earned with `goalsDone.length` goals. */
+export function rankFor(goalsDone: number): Rank {
+  const next = RANKS.findIndex(([, goals]) => goals > goalsDone);
+  const [name, goals] = RANKS.at(next === -1 ? -1 : Math.max(0, next - 1)) ?? RANKS[0];
+  return { name, goals, nextAt: RANKS[next]?.[1] ?? null };
 }
 
 type Progress = Pick<GameState, 'stats' | 'distance' | 'score'>;
 
 /** How far this run has got towards a goal, from 0 to `goal.target`. */
-export function goalProgress(state: Progress, { id, target }: Goal): number {
-  const measure = RULES.get(id)?.measure;
-  if (!measure) return 0;
+export function goalProgress(state: Progress, { measure, target }: Goal): number {
   const value =
     measure === 'distance' || measure === 'score' ? state[measure] : state.stats[measure];
   return Math.min(target, Math.floor(value));

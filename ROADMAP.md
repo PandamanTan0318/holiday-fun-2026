@@ -20,6 +20,8 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Close calls.** Extra points for bursting at the last moment.
 - [x] **Golden bamboo.** A rare catch that makes the next snowballs grow fast.
 - [x] **Goals.** Three at a time out of 21, kept between visits.
+- [x] **Endless goals and ranks.** New goals after the first 21, and eight titles
+      earned by finishing them.
 - [x] **Zones.** Four kinds of slope that repeat, each with its own hazards.
 - [x] **Furthest distance.** Saved, and announced when a run passes it.
 
