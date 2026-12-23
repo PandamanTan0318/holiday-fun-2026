@@ -9,11 +9,21 @@ export interface NewGame {
   readonly seed?: number;
   /** Best score so far. */
   readonly best?: number;
+  /** Furthest distance so far. */
+  readonly bestDistance?: number;
+  /** Ids of the goals that are already done. */
+  readonly goalsDone?: readonly string[];
   /** `ready` waits for a press. The default starts rolling at once. */
   readonly phase?: 'ready' | 'rolling';
 }
 
-export function createGame({ seed = 1, best = 0, phase = 'rolling' }: NewGame = {}): GameState {
+export function createGame({
+  seed = 1,
+  best = 0,
+  bestDistance = 0,
+  goalsDone = [],
+  phase = 'rolling',
+}: NewGame = {}): GameState {
   return {
     phase,
     phaseSeconds: 0,
@@ -29,6 +39,9 @@ export function createGame({ seed = 1, best = 0, phase = 'rolling' }: NewGame = 
     combo: 1,
     best,
     newBest: false,
+    bestDistance,
+    goals: [],
+    goalsDone,
     course: extendCourse(createCourse(seed), 0),
     wreck: null,
     stats: { seconds: 0, biggestBurst: 0, bestCombo: 1, rocksCrushed: 0, bambooCaught: 0, closeCalls: 0 },
@@ -54,10 +67,17 @@ export function step(state: GameState, input: GameInput, dt: number): StepResult
     case 'wrecked':
       return stepWrecked(state, input, dt);
     case 'rolling':
-      return stepRolling(travel(state, dt), input, dt);
+      return withRecord(state, stepRolling(travel(state, dt), input, dt));
     case 'airborne':
-      return stepAirborne(travel(state, dt), input, dt);
+      return withRecord(state, stepAirborne(travel(state, dt), input, dt));
   }
+}
+
+/** Report passing the furthest point of any earlier run. */
+function withRecord(before: GameState, { state, events }: StepResult): StepResult {
+  const record = before.bestDistance;
+  const passed = record > 0 && before.distance <= record && state.distance > record;
+  return { state, events: passed ? [...events, { type: 'furthest' }] : events };
 }
 
 function stepReady(state: GameState, input: GameInput, dt: number): StepResult {
@@ -71,7 +91,9 @@ function stepWrecked(state: GameState, input: GameInput, dt: number): StepResult
   if (input.pressed && state.phaseSeconds >= CONFIG.restartDelaySeconds) {
     // The generator's state differs for every slope, so it seeds the next one.
     const seed = Math.floor(nextRandom(state.course.random).value * 2 ** 32);
-    return { state: createGame({ seed, best: state.best }), events: [{ type: 'start' }] };
+    const { best, bestDistance, goalsDone } = state;
+    const next = createGame({ seed, best, bestDistance, goalsDone });
+    return { state: next, events: [{ type: 'start' }] };
   }
   // A panda that hit a rock in the air drops to the snow.
   const verticalSpeed = state.height > 0 ? state.verticalSpeed - CONFIG.gravity * dt : 0;
@@ -257,6 +279,7 @@ function crash(state: GameState, hazard: Hazard): StepResult {
       wreck,
       newBest,
       best: Math.max(state.best, state.score),
+      bestDistance: Math.max(state.bestDistance, state.distance),
     },
     events: [{ type: 'crash', ...wreck, newBest }],
   };

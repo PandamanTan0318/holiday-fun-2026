@@ -76,6 +76,15 @@ export interface RunStats {
   readonly closeCalls: number;
 }
 
+/** Something to do within a single run. */
+export interface Goal {
+  readonly id: string;
+  /** Ready to show, such as "Crush 5 rocks in one run". */
+  readonly text: string;
+  readonly target: number;
+  readonly done: boolean;
+}
+
 /** Things that happened during a step. Render and UI react to these. */
 export type GameEvent =
   /** A run began, from the title or after a crash. */
@@ -100,6 +109,10 @@ export type GameEvent =
   | { readonly type: 'golden'; readonly seconds: number }
   /** The panda landed without bamboo. `combo` is the multiplier it lost. */
   | { readonly type: 'comboLost'; readonly combo: number }
+  /** One of `GameState.goals` was reached. */
+  | { readonly type: 'goal'; readonly goalId: string }
+  /** The panda passed the furthest point of any earlier run. */
+  | { readonly type: 'furthest' }
   | {
       readonly type: 'crash';
       readonly cause: HazardKind;
@@ -139,6 +152,15 @@ export interface GameState {
   readonly best: number;
   /** True after a run that beat the previous best. */
   readonly newBest: boolean;
+  /** Furthest distance of any earlier run, or 0. Changes when a run ends. */
+  readonly bestDistance: number;
+  /**
+   * Up to three goals for this run. Done ones are replaced in the next run. The
+   * session looks after these, so they stay empty when `step` is used alone.
+   */
+  readonly goals: readonly Goal[];
+  /** Ids of every goal ever done. Its length out of `GOAL_COUNT` is a rank. */
+  readonly goalsDone: readonly string[];
   readonly course: Course;
   /** Set while `phase` is `wrecked`. */
   readonly wreck: Wreck | null;

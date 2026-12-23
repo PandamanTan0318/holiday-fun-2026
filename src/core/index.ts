@@ -3,6 +3,7 @@ export { CONFIG } from './config';
 export { difficultyAt, flightSeconds, speedAt } from './course';
 export { createGame, pause, step } from './game';
 export type { NewGame } from './game';
+export { GOAL_COUNT, goalProgress } from './goals';
 export { burstPoints, canRollThrough, crushPoints, medalFor, MEDALS, nextMedal } from './scoring';
 export type { Medal } from './scoring';
 export { createSession } from './session';
@@ -16,6 +17,7 @@ export type {
   GameInput,
   GameState,
   Gap,
+  Goal,
   Hazard,
   HazardKind,
   Phase,

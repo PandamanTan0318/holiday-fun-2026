@@ -1,12 +1,13 @@
 import { CONFIG } from './config';
 import { createGame, pause, step } from './game';
-import { createStore, loadBest, saveBest, type Store } from './storage';
+import { trackGoals, withGoals } from './goals';
+import { createStore, loadRecords, saveRecords, type Store } from './storage';
 import type { GameEvent, GameState } from './types';
 
 export interface SessionOptions {
   /** Seed of the first slope. Pass something that varies, such as the time. */
   readonly seed?: number;
-  /** Where the best score is kept. Defaults to memory only. */
+  /** Where the best score, distance and goals are kept. Defaults to memory only. */
   readonly store?: Store;
 }
 
@@ -25,7 +26,7 @@ export interface Session {
  * in `ready`, and one button takes it through every run after that.
  */
 export function createSession({ seed, store = createStore() }: SessionOptions = {}): Session {
-  let state = createGame({ seed, best: loadBest(store), phase: 'ready' });
+  let state = withGoals(createGame({ seed, ...loadRecords(store), phase: 'ready' }));
   let pressed = false;
   let pending = 0;
 
@@ -46,12 +47,13 @@ export function createSession({ seed, store = createStore() }: SessionOptions = 
       pending += Math.min(Math.max(frameSeconds, 0), CONFIG.maxFrameSeconds);
       while (pending >= CONFIG.stepSeconds) {
         pending -= CONFIG.stepSeconds;
-        const result = step(state, { pressed }, CONFIG.stepSeconds);
+        const result = trackGoals(step(state, { pressed }, CONFIG.stepSeconds));
         pressed = false;
         state = result.state;
         events.push(...result.events);
-        if (result.events.some((event) => event.type === 'crash' && event.newBest)) {
-          saveBest(store, state.best);
+        // Goals are saved as they are reached, in case the tab is closed mid-run.
+        if (result.events.some(({ type }) => type === 'crash' || type === 'goal')) {
+          saveRecords(store, state);
         }
       }
       return events;
