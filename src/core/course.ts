@@ -56,6 +56,13 @@ export function extendCourse(course: Course, distance: number): Course {
     random = result.state;
     return result.value;
   };
+  const addBamboo = (at: number) => {
+    // The golden shoots are the ones that hang highest.
+    const reach = roll();
+    const height = mix(C.bambooHeight, reach);
+    const golden = reach > 1 - C.goldenChance && at >= C.goldenFrom;
+    bamboo.push({ id: nextId++, at, height, golden, caught: false });
+  };
 
   while (nextHazardAt <= distance + C.ahead) {
     const at = nextHazardAt;
@@ -71,19 +78,13 @@ export function extendCourse(course: Course, distance: number): Course {
       const height = mix([C.minRockHeight, mix(C.maxRockHeight, difficulty)], roll());
       hazards.push({ kind: 'rock', id: nextId++, at, width, height, crushed: false });
     }
-    if (roll() < C.bambooOverHazardChance) {
-      const height = mix(C.bambooHeight, roll());
-      bamboo.push({ id: nextId++, at: at + width / 2, height, caught: false });
-    }
+    if (roll() < C.bambooOverHazardChance) addBamboo(at + width / 2);
 
     const landing = at + speed * flightSeconds(CONFIG.maxSnow);
     const recovery = mix(C.recoverySeconds, difficulty);
     const slack = mix(C.slackSeconds, difficulty) * roll();
     nextHazardAt = landing + speed * (recovery + slack);
-    if (roll() < C.bambooInClearChance) {
-      const height = mix(C.bambooHeight, roll());
-      bamboo.push({ id: nextId++, at: (landing + nextHazardAt) / 2, height, caught: false });
-    }
+    if (roll() < C.bambooInClearChance) addBamboo((landing + nextHazardAt) / 2);
   }
   return {
     hazards: hazards.filter((h) => h.at + h.width > keepFrom),

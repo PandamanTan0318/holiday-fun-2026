@@ -52,6 +52,17 @@ describe('extendCourse', () => {
     }
   });
 
+  it('hides golden bamboo among the ordinary, but not at the start', () => {
+    const bamboo = SEEDS.flatMap((seed) => [
+      ...extendCourse(createCourse(seed), 0).bamboo,
+      ...extendCourse(createCourse(seed), 20000).bamboo,
+    ]);
+    const golden = bamboo.filter((b) => b.golden);
+    expect(golden.length).toBeGreaterThan(0);
+    expect(golden.length).toBeLessThan(bamboo.length / 3);
+    for (const b of golden) expect(b.at).toBeGreaterThanOrEqual(CONFIG.course.goldenFrom);
+  });
+
   it('leaves room to land the longest flight and react before the next hazard', () => {
     for (const seed of SEEDS) {
       const hazards = slope(seed, 60000);

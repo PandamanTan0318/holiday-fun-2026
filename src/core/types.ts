@@ -41,6 +41,8 @@ export interface Bamboo {
   /** Position of its centre along the slope and above the snow. */
   readonly at: number;
   readonly height: number;
+  /** Rare. Catching it makes snow grow faster for a while. */
+  readonly golden: boolean;
   readonly caught: boolean;
 }
 
@@ -94,6 +96,8 @@ export type GameEvent =
     }
   /** Bamboo was caught. `combo` is the new multiplier. */
   | { readonly type: 'catch'; readonly bambooId: number; readonly combo: number }
+  /** Golden bamboo was caught, along with a `catch` event. */
+  | { readonly type: 'golden'; readonly seconds: number }
   /** The panda landed without bamboo. `combo` is the multiplier it lost. */
   | { readonly type: 'comboLost'; readonly combo: number }
   | {
@@ -121,6 +125,8 @@ export interface GameState {
   readonly verticalSpeed: number;
   /** Thickness of the snow packed around the panda. */
   readonly snow: number;
+  /** Rolling time left of golden bamboo's faster growth. Zero when off. */
+  readonly goldenSeconds: number;
   /** Accumulated roll angle in radians. */
   readonly roll: number;
   readonly score: number;

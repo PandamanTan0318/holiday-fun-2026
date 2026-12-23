@@ -29,6 +29,10 @@ export const CONFIG = {
   closeCallBonus: 0.5,
   /** Highest score multiplier. */
   maxCombo: 5,
+  /** Golden bamboo makes snow grow this many times faster, for a while. */
+  goldenGrowth: 3,
+  /** How long it lasts, counted only while rolling. */
+  goldenSeconds: 6,
   /** Distance from the panda's centre at which bamboo is caught. */
   bambooReach: 44,
   /** How close a rock gets to the panda's centre line before it counts. */
@@ -57,5 +61,8 @@ export const CONFIG = {
     bambooOverHazardChance: 0.4,
     bambooInClearChance: 0.35,
     bambooHeight: [90, 150],
+    /** Chance that a bamboo shoot is golden, and where that starts. */
+    goldenChance: 0.12,
+    goldenFrom: 3000,
   },
 } as const;

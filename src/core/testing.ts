@@ -19,7 +19,13 @@ export const rock = (at: number, height: number, width = 40): Hazard => ({
 
 export const gap = (at: number, width = 90): Hazard => ({ kind: 'gap', id: 1, at, width });
 
-export const shoot = (at: number, height: number): Bamboo => ({ id: 2, at, height, caught: false });
+export const shoot = (at: number, height: number, golden = false): Bamboo => ({
+  id: 2,
+  at,
+  height,
+  golden,
+  caught: false,
+});
 
 /** A game rolling on an empty slope, with changes. */
 export function gameWith(changes: Partial<GameState> = {}): GameState {

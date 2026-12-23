@@ -23,6 +23,7 @@ export function createGame({ seed = 1, best = 0, phase = 'rolling' }: NewGame = 
     height: 0,
     verticalSpeed: 0,
     snow: 0,
+    goldenSeconds: 0,
     roll: 0,
     score: 0,
     combo: 1,
@@ -99,8 +100,10 @@ function stepRolling(state: GameState, input: GameInput, dt: number): StepResult
   // Bursting comes first, so a press on the very last step still saves the run.
   if (input.pressed || state.pressBuffer > 0) return burst(state);
 
-  const snow = Math.min(CONFIG.maxSnow, state.snow + CONFIG.snowPerSecond * dt);
-  const rolled = { ...state, snow };
+  const growth = CONFIG.snowPerSecond * (state.goldenSeconds > 0 ? CONFIG.goldenGrowth : 1);
+  const snow = Math.min(CONFIG.maxSnow, state.snow + growth * dt);
+  const goldenSeconds = Math.max(0, state.goldenSeconds - dt);
+  const rolled = { ...state, snow, goldenSeconds };
   const hazard = hazardAt(rolled);
   if (!hazard) return { state: rolled, events: [] };
   if (hazard.kind === 'gap' || !canRollThrough(snow, hazard)) return crash(rolled, hazard);
@@ -203,9 +206,11 @@ function catchBamboo(state: GameState, events: GameEvent[]): GameState {
 
   const combo = Math.min(CONFIG.maxCombo, state.combo + 1);
   events.push({ type: 'catch', bambooId: found.id, combo });
+  if (found.golden) events.push({ type: 'golden', seconds: CONFIG.goldenSeconds });
   return {
     ...state,
     combo,
+    goldenSeconds: found.golden ? CONFIG.goldenSeconds : state.goldenSeconds,
     caughtThisFlight: true,
     course: {
       ...state.course,
@@ -248,6 +253,7 @@ function crash(state: GameState, hazard: Hazard): StepResult {
       phaseSeconds: 0,
       verticalSpeed: 0,
       snow: 0,
+      goldenSeconds: 0,
       wreck,
       newBest,
       best: Math.max(state.best, state.score),

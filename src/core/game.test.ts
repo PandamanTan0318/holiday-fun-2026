@@ -105,6 +105,28 @@ describe('bamboo combo', () => {
   });
 });
 
+describe('golden bamboo', () => {
+  it('makes snow grow faster until its time runs out', () => {
+    const start = gameWith({
+      phase: 'airborne',
+      height: 80,
+      verticalSpeed: 100,
+      course: courseOf([], [shoot(20, 110, true)]),
+    });
+    const landed = play(start, 2, undefined, (s) => s.phase === 'rolling');
+    expect(landed.events.map((e) => e.type)).toEqual(['catch', 'golden', 'land']);
+    expect(landed.state.goldenSeconds).toBe(CONFIG.goldenSeconds);
+    const { snow } = play(landed.state, 1).state;
+    expect(snow).toBeCloseTo(CONFIG.goldenGrowth * CONFIG.snowPerSecond, 0);
+    expect(play(landed.state, CONFIG.goldenSeconds + 0.1).state.goldenSeconds).toBe(0);
+  });
+
+  it('is lost in a crash', () => {
+    const start = gameWith({ goldenSeconds: 5, course: courseOf([gap(50)]) });
+    expect(play(start, 1).state).toMatchObject({ phase: 'wrecked', goldenSeconds: 0 });
+  });
+});
+
 describe('close calls', () => {
   const burstAt = (distance: number, height: number) =>
     step(gameWith({ distance, snow: 40, combo: 2, course: courseOf([rock(100, height)]) }), PRESS, DT);
