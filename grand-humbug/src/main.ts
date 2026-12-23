@@ -52,14 +52,15 @@ const say = (text: string): void => {
 function remember(): void {
   book.night = told.night;
   book.marks = done ? [] : marks;
+  book.clean = done || clean;
   save(BOOK_AS, writeBook(book));
 }
 
-function open(night: number, saved: Mark[] = []): void {
+function open(night: number, saved: Mark[] = [], unaided = true): void {
   told = openCase(night);
   marks = told.guests.map((_, room) => saved[room] ?? 0);
   done = false;
-  clean = true;
+  clean = unaided;
   const { rules } = told;
   const thieves = rules.thieves;
   find('#night').textContent = night > STAY ? `Extra night ${night - STAY}` : `Night ${night}`;
@@ -198,6 +199,8 @@ function judge(): void {
     }
     refresh();
     remember();
+    // Clearing the only suspect switches the button off.
+    if (accuse.disabled) rooms.children[blamed]!.querySelector('button')!.focus({ preventScroll: true });
     return;
   }
   done = true;
@@ -231,7 +234,9 @@ function judge(): void {
   next.onclick = () => {
     sound.bell();
     open(after);
-    find('#night').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    const heading = find<HTMLElement>('#night');
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   };
   refresh();
   drawRack();
@@ -242,7 +247,7 @@ function judge(): void {
 function drawRack(): void {
   const nights = Array.from({ length: STAY }, (_, i) => i + 1);
   // Later nights share the last hook.
-  const extra = nights.every((night) => book.solved.has(night)) || told.night > STAY ? [Math.max(told.night, STAY + 1)] : [];
+  const extra = told.night > STAY ? [told.night] : nights.every((night) => book.solved.has(night)) ? [nightAfter(book, STAY, STAY)] : [];
   rack.replaceChildren(
     ...[...nights, ...extra].map((night) => {
       const key = document.createElement('button');
@@ -259,6 +264,8 @@ function drawRack(): void {
       key.addEventListener('click', () => {
         sound.bell();
         open(night);
+        // The rack has been drawn again, with a new key in this one's place.
+        rack.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
       });
       return key;
     }),
@@ -285,6 +292,7 @@ wipe.addEventListener('click', () => {
   say('A fresh start. Who’s lying?');
   refresh();
   remember();
+  rooms.querySelector('button')!.focus({ preventScroll: true });
 });
 
 function toggleSound(): void {
@@ -296,6 +304,11 @@ function toggleSound(): void {
 soundButton.setAttribute('aria-pressed', String(sound.audible));
 soundButton.addEventListener('click', toggleSound);
 addEventListener('keydown', (event) => {
+  if (event.repeat) {
+    // A held key must not press the button that the first press led to.
+    if (event.key === 'Enter') event.preventDefault();
+    return;
+  }
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key.toLowerCase() === 'm') toggleSound();
   if (event.key.toLowerCase() === 'x') {
@@ -314,4 +327,4 @@ find('#firs').innerHTML = [40, 110, 190, 300, 1190, 1290, 1360, 1450, 1540]
 find('#snow').innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 61.8) % 100}%;--size:${3 + (i % 4) * 1.5}px;--fall:${11 + (i % 7) * 2.3}s;--late:${-((i * 3.7) % 24)}s"></i>`).join('');
 
 const solvedBefore = book.solved.has(book.night);
-open(solvedBefore ? nightAfter(book, book.night, STAY) : book.night, solvedBefore ? [] : book.marks);
+open(solvedBefore ? nightAfter(book, book.night, STAY) : book.night, solvedBefore ? [] : book.marks, solvedBefore || book.clean);
