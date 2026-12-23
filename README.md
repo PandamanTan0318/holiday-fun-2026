@@ -24,11 +24,16 @@ This installs what it needs and opens the game. Press **Space**, **click** or
 | ------------------- | ----------------------------------------- |
 | `npm run dev`       | Dev server with live reload               |
 | `npm test`          | Run the tests once                        |
+| `npm run test:coverage` | Run the tests and check core's coverage |
+| `npm run test:smoke` | Play the built game in Chromium. Run `npm run build` first |
 | `npm run lint`      | Lint                                      |
 | `npm run typecheck` | Check types                               |
 | `npm run check`     | Lint, typecheck and test. Run before a commit |
 | `npm run build`     | Typecheck, then build a static site in `dist/` |
 | `npm run preview`   | Serve the built game                      |
+
+The smoke test needs a browser once: `npx playwright install chromium`. Every
+pull request runs lint, typecheck, the tests with coverage, and the smoke test.
 
 [DESIGN.md](DESIGN.md) explains the game and the architecture,
 [CONTRIBUTING.md](CONTRIBUTING.md) the lanes, and [DECISIONS.md](DECISIONS.md)

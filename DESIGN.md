@@ -42,7 +42,7 @@ installs everything and opens the game.
 | `src/core/`, `src/main.ts` | Core gameplay | Rules, tuning, shared types, wiring            |
 | `src/render/`             | Art and juice | Draws a `GameState` on the canvas              |
 | `src/ui/`, `index.html`   | Art and juice | Screens, HUD, input                            |
-| `tests/`, config files    | Tests and CI  | Tests, mirroring the folders in `src/`         |
+| `tests/`, config files    | Tests and CI  | Cross-lane, simulation and browser tests       |
 
 Rules that keep the lanes independent. ESLint enforces the first three.
 

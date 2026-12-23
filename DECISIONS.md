@@ -17,3 +17,10 @@
   one owner avoids conflicts over the wiring.
 - **The skeleton went straight to `main`.** The repository was empty, and Andrew
   chose this over a bootstrap pull request.
+- **Unit tests may sit beside the code.** Each lane can then test its own files
+  without editing another lane's folder. `tests/` holds cross-lane, simulation
+  and browser tests.
+- **The smoke test plays the built game.** It checks what players get, and it
+  presses the button repeatedly so that a title screen will not break it.
+- **Coverage is gated for core only.** Core is pure logic. Drawing is better
+  checked in a real browser.
