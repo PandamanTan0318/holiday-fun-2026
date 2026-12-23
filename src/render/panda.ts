@@ -1,7 +1,7 @@
 import { PALETTE } from './palette';
 import { ellipse, star } from './shapes';
 
-export type Pose = 'tucked' | 'flying' | 'dizzy';
+export type Pose = 'tucked' | 'waving' | 'flying' | 'dizzy';
 
 export interface PandaLook {
   readonly pose: Pose;
@@ -99,8 +99,14 @@ export function drawPanda(ctx: CanvasRenderingContext2D, radius: number, look: P
 
   for (const side of [-1, 1]) {
     // Arm, leg, foot pad, ear.
-    const armY = flying ? -0.2 + flap : 0.25;
-    ellipse(ctx, pandaBlack, side * r * reach, r * armY, r * 0.42, r * 0.25, side * (flying ? -0.6 - flap : -0.5));
+    if (look.pose === 'waving' && side === 1) {
+      const wave = Math.sin(look.time * 7) * 0.25;
+      ellipse(ctx, pandaBlack, r * (1.08 + wave * 0.2), r * -0.3, r * 0.45, r * 0.24, -0.95 + wave);
+    } else {
+      const armY = flying ? -0.2 + flap : 0.25;
+      const armAngle = side * (flying ? -0.6 - flap : -0.5);
+      ellipse(ctx, pandaBlack, side * r * reach, r * armY, r * 0.42, r * 0.25, armAngle);
+    }
     const legX = side * r * reach * 0.62;
     const legY = r * (0.88 + (flying ? side * flap * 0.4 : 0));
     ellipse(ctx, pandaBlack, legX, legY, r * 0.31, r * 0.35, side * -0.4);
@@ -118,9 +124,13 @@ export function drawPanda(ctx: CanvasRenderingContext2D, radius: number, look: P
   ellipse(ctx, '#e4eaf6', 0, r * 1.12, r * 1.1, r * 0.52);
   // Scarf, wrapped around the body and clipped to it.
   ctx.strokeStyle = PALETTE.scarf;
-  ctx.lineWidth = r * 0.24;
+  ctx.lineWidth = r * 0.2;
   ctx.beginPath();
-  ctx.ellipse(0, r * 0.35, r * 1.02, r * 0.36, 0, 0, Math.PI);
+  ctx.ellipse(0, r * 0.35, r * 1.02, r * 0.38, 0, 0, Math.PI);
+  ctx.stroke();
+  // Cream stripe along the scarf.
+  ctx.strokeStyle = '#ffd9c9';
+  ctx.lineWidth = r * 0.04;
   ctx.stroke();
   ctx.restore();
 

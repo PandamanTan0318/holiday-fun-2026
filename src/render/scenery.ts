@@ -27,8 +27,8 @@ export function drawSky(ctx: Ctx, view: View, sky: SkyColours, time: number): vo
   }
 
   // A low sun by day, a moon by night, in the same place.
-  const x = view.width * 0.74;
-  const y = view.height * 0.24;
+  const x = view.width * 0.82;
+  const y = view.height * 0.2;
   const glow = ctx.createRadialGradient(x, y, 10, x, y, 150);
   glow.addColorStop(0, 'rgb(255 244 214 / 55%)');
   glow.addColorStop(1, 'rgb(255 244 214 / 0%)');
@@ -55,7 +55,7 @@ function drawAurora(ctx: Ctx, view: View, night: number, time: number): void {
     ctx.beginPath();
     const wave = (x: number) => Math.sin(x / 150 + time * 0.25 + offset) * 22 + Math.sin(x / 61 - time * 0.2) * 8;
     for (let x = 0; x <= view.width + 16; x += 16) ctx.lineTo(x, top - 30 + wave(x));
-    for (let x = view.width + 16; x >= 0; x -= 16) ctx.lineTo(x, top + 110 + wave(x));
+    for (let x = view.width + 16; x > -16; x -= 16) ctx.lineTo(x, top + 110 + wave(x));
     ctx.fill();
   }
 }
@@ -67,7 +67,7 @@ export function drawPeaks(ctx: Ctx, view: View, baseline: number, scroll: number
   const last = Math.ceil((scroll + view.width) / spacing) + 1;
   for (let i = first; i <= last; i++) {
     const x = (i + (hash(i) - 0.5) * 0.4) * spacing - scroll;
-    const h = 110 + hash(i + 50) * 90;
+    const h = 90 + hash(i + 50) * 80;
     const w = h * 1.15;
     polygon(ctx, PALETTE.farHills, [[x - w, baseline + 40], [x, baseline - h], [x + w, baseline + 40]]);
     const cap = h * 0.34;

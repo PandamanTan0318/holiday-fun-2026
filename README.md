@@ -8,8 +8,9 @@ Rocks wreck a snowball that is too small, and gaps wreck any snowball. Burst to
 jump them, or hold on until you are big enough to crush the rocks. Crushing rocks
 and catching bamboo in the air multiply your points.
 
-The rules are complete, but rocks, gaps, bamboo and the title and game-over
-screens are not drawn yet. See [ROADMAP.md](ROADMAP.md) for what comes next.
+Pale, cracked rocks are ones you can crush. Dark rocks outlined in red are not,
+yet: the mark on the snow meter shows how big you need to be. See
+[ROADMAP.md](ROADMAP.md) for what comes next.
 
 ## Play
 
@@ -20,7 +21,8 @@ npm start
 ```
 
 This installs what it needs and opens the game. Press **Space**, **click** or
-**tap** to start, to burst the snowball and to try again.
+**tap** to start, to burst the snowball and to try again. Press **M** or the
+speaker button to turn the sound off.
 
 ## Develop
 

@@ -90,6 +90,16 @@ export class Effects {
     this.flash = this.options.reducedMotion() ? 0 : 0.5;
   }
 
+  /** A rock was rolled flat. */
+  crush(x: number, text: string, drift: number): void {
+    this.particles.emit({
+      kind: 'rock', count: this.options.reducedMotion() ? 5 : 16, x, y: 12, radius: 18,
+      angle: UP, arc: Math.PI * 0.9, speed: 420, drift: drift * 0.7, size: 7, life: 1,
+    });
+    this.shake(0.4);
+    this.label(text, x, 70, 28);
+  }
+
   catchBamboo(x: number, y: number, text: string): void {
     this.particles.emit({
       kind: 'leaf', count: this.options.reducedMotion() ? 4 : 12, x, y, radius: 10,

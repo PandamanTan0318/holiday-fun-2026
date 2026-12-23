@@ -24,10 +24,11 @@ export interface Sound {
   setMuted(muted: boolean): void;
   rumble(rolling: boolean, power: number): void;
   start(): void;
-  /** `power` runs from 0 to 1 in every effect below. */
+  /** `power` runs from 0 to 1. */
   burst(power: number): void;
   land(power: number): void;
   crash(power: number): void;
+  crush(combo: number): void;
   catchBamboo(combo: number): void;
   best(): void;
 }
@@ -139,6 +140,11 @@ export function createSound(): Sound {
       hiss('lowpass', 3000, 90, 0.6 + power * 0.2, 0.7);
       tone('square', 130, 38, 0.22, 0.3);
       [330, 277, 220].forEach((f, i) => tone('triangle', f, f * 0.94, 0.2, 0.3, 0.25 + i * 0.17));
+    },
+    crush(combo) {
+      hiss('bandpass', 900, 200, 0.6, 0.25);
+      tone('square', 95, 40, 0.16, 0.14);
+      tone('triangle', scaleNote(combo + 2), scaleNote(combo + 2), 0.2, 0.2, 0.05);
     },
     catchBamboo(combo) {
       const n = Math.min(combo, 9) + 3;

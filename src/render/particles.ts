@@ -1,7 +1,7 @@
 import { PALETTE } from './palette';
 import { ellipse, star } from './shapes';
 
-export type ParticleKind = 'snow' | 'chunk' | 'star' | 'leaf';
+export type ParticleKind = 'snow' | 'chunk' | 'star' | 'leaf' | 'rock';
 
 /** x is measured along the slope in world units, y is the height above the snow. */
 export interface Particle {
@@ -19,7 +19,7 @@ export interface Particle {
 /** More than this and the oldest go first, so slow devices keep up. */
 export const MAX_PARTICLES = 260;
 
-const GRAVITY: Record<ParticleKind, number> = { snow: 420, chunk: 1100, star: 500, leaf: 260 };
+const GRAVITY: Record<ParticleKind, number> = { snow: 420, chunk: 1100, star: 500, leaf: 260, rock: 1100 };
 
 export interface Emission {
   readonly kind: ParticleKind;
@@ -73,10 +73,11 @@ export class Particles {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       if (p.y < 0) {
-        // Chunks bounce, the rest settle on the snow.
+        // Heavy pieces bounce, the rest settle on the snow.
         p.y = 0;
-        p.vy = p.kind === 'chunk' ? -p.vy * 0.35 : 0;
-        p.vx *= p.kind === 'chunk' ? 0.7 : 0.2;
+        const bounces = p.kind === 'chunk' || p.kind === 'rock';
+        p.vy = bounces ? -p.vy * 0.35 : 0;
+        p.vx *= bounces ? 0.7 : 0.2;
       }
       this.items[kept++] = p;
     }
@@ -97,6 +98,7 @@ export class Particles {
       ctx.globalAlpha = Math.min(1, fade * 2);
       if (p.kind === 'star') star(ctx, PALETTE.gold, x, y, p.size, angle);
       else if (p.kind === 'leaf') ellipse(ctx, PALETTE.bambooLight, x, y, p.size, p.size * 0.4, angle);
+      else if (p.kind === 'rock') ellipse(ctx, PALETTE.rockLight, x, y, p.size, p.size * 0.7, angle);
       else if (p.kind === 'chunk') {
         ellipse(ctx, PALETTE.snowShade, x, y, p.size, p.size * 0.8, angle);
         ellipse(ctx, PALETTE.snow, x - p.size * 0.12, y - p.size * 0.15, p.size * 0.8, p.size * 0.6, angle);
