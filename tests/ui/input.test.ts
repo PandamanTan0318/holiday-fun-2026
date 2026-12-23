@@ -43,6 +43,12 @@ describe('listenForPress', () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
+  it.each(['ctrlKey', 'metaKey', 'altKey'])('leaves shortcuts with %s to the browser', (held) => {
+    const event = send(page, 'keydown', { code: 'Enter', repeat: false, [held]: true });
+    expect(onPress).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('presses on a click or a first finger only', () => {
     send(game, 'pointerdown', { isPrimary: true, button: 0 });
     expect(onPress).toHaveBeenCalledTimes(1);

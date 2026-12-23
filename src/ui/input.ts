@@ -6,7 +6,8 @@ export function listenForPress(target: HTMLElement, onPress: () => void): void {
     if (event.isPrimary && event.button === 0) onPress();
   });
   window.addEventListener('keydown', (event) => {
-    if (!KEYS.has(event.code)) return;
+    // Alt+Up, Ctrl+Enter and the like belong to the browser.
+    if (!KEYS.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
     if (!event.repeat) onPress();
   });

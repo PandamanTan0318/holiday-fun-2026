@@ -18,7 +18,10 @@ const hud = createHud(find<HTMLElement>('#hud'));
 listenForPress(find<HTMLElement>('#game'), () => session.press());
 // Coming back to a hidden tab in the middle of a run would be a sure crash.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) session.pause();
+  if (!document.hidden) return;
+  session.pause();
+  // Hidden pages draw no more frames, so quiet the rolling now.
+  hud.update(session.state, []);
 });
 
 let previous = performance.now();
