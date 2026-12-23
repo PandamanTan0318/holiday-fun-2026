@@ -2,10 +2,13 @@
 
 ## What this is
 
-A browser-based game. You choose the genre and setting. There is one fixed
-requirement: a panda appears somewhere in it, as a character, a mascot, an
-enemy, or a mechanic. Your job is to make it fun to pick up in sixty seconds
-and worth replaying.
+**Snowball Panda**, a browser-based, one-button, endless downhill arcade game
+with a push-your-luck core. A panda rolls down a snowy mountain inside a
+snowball that keeps growing. Bursting it banks points and launches the panda
+into the air, and waiting longer pays far more. The genre and stack are settled:
+see `DESIGN.md`. The panda is the one fixed requirement and must always be the
+star. Your job is to make it fun to pick up in sixty seconds and worth
+replaying.
 
 Constraints that keep it shippable: it runs in the browser with no backend,
 in TypeScript, and stays runnable with a single documented command. Get a
@@ -14,7 +17,7 @@ ones: progression and difficulty, then juice (animation, sound, screen
 feedback), then a title screen and a game-over screen, then local best-score
 tracking.
 
-You own every creative decision except the panda. When a choice is unclear,
+You own every creative decision except the panda and the genre. When a choice is unclear,
 take the option that makes the game more fun to play rather than more
 complex to build.
 

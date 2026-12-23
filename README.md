@@ -1,0 +1,35 @@
+# Snowball Panda
+
+A one-button arcade game for the browser. A panda rolls down a snowy mountain
+inside a snowball that keeps growing. Burst it to bank points and leap into the
+air. Bigger snowballs are worth far more, so how long do you dare to wait?
+
+This is an early playable skeleton. There are no hazards yet, so you cannot
+lose. See [ROADMAP.md](ROADMAP.md) for what comes next.
+
+## Play
+
+You need [Node.js](https://nodejs.org) 20.19 or later (22.12 or later on 22).
+
+```sh
+npm start
+```
+
+This installs what it needs and opens the game. Press **Space**, **click** or
+**tap** to burst the snowball.
+
+## Develop
+
+| Command             | What it does                              |
+| ------------------- | ----------------------------------------- |
+| `npm run dev`       | Dev server with live reload               |
+| `npm test`          | Run the tests once                        |
+| `npm run lint`      | Lint                                      |
+| `npm run typecheck` | Check types                               |
+| `npm run check`     | Lint, typecheck and test. Run before a commit |
+| `npm run build`     | Typecheck, then build a static site in `dist/` |
+| `npm run preview`   | Serve the built game                      |
+
+[DESIGN.md](DESIGN.md) explains the game and the architecture,
+[CONTRIBUTING.md](CONTRIBUTING.md) the lanes, and [DECISIONS.md](DECISIONS.md)
+the reasons behind the choices.
