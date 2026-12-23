@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Tinsel Line</title>
+    <meta name="description" content="A toy train set round the Christmas tree. Lay the track, build the village, turn the lights out and ride along." />
+    <meta name="theme-color" content="#a8402f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c8523d'/><path fill='%23157a86' d='M14 34h24v14h30V32h12v16q8 4 8 14v8H14z'/><path fill='%23fff1da' d='M20 40h12v12H20z'/><path fill='%23fff' d='M66 20h16v12H66z'/><circle cx='28' cy='74' r='11' fill='%23fff1da'/><circle cx='54' cy='74' r='11' fill='%23fff1da'/><circle cx='78' cy='74' r='9' fill='%23fff1da'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-view="room">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <main>
+      <header>
+        <div>
+          <h1>The Tinsel Line</h1>
+          <p id="carried"></p>
+        </div>
+        <div id="controls">
+          <a href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+          </a>
+          <button id="share" type="button" aria-label="Copy a link to this layout" title="Copy a link to this layout">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M8.5 11 6 13.5a3.2 3.2 0 0 0 4.5 4.5L13 15.5M11 8.5 13.5 6a3.2 3.2 0 0 1 4.5 4.5L15.5 13" /></svg>
+          </button>
+          <button id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="mat" tabindex="0" role="application" aria-label="The mat. Arrow keys move over it, and Enter uses what you picked."></div>
+
+      <p id="hint" role="status"></p>
+
+      <section id="panel" aria-label="The train set">
+        <div id="build">
+          <div id="tools" role="group" aria-label="Pieces"></div>
+          <div id="edit" role="group" aria-label="Layout">
+            <button id="undo" type="button" title="Undo (Z)">Undo</button>
+            <button id="surprise" type="button">Surprise me</button>
+            <button id="clear" type="button">Clear the mat</button>
+          </div>
+        </div>
+        <div id="drive" role="group" aria-label="The train">
+          <button id="ride" type="button" title="Ride along (R)">Ride along</button>
+          <button id="whistle" type="button" title="Whistle (W)">Whistle</button>
+          <div id="speed" role="group" aria-label="Speed">
+            <button type="button" data-speed="0" title="Stop (0)">Stop</button>
+            <button type="button" data-speed="1" title="Slow (1)">Slow</button>
+            <button type="button" data-speed="2" title="Fast (2)">Fast</button>
+          </div>
+          <div id="length" role="group" aria-label="Wagons">
+            <button id="fewer" type="button" aria-label="One wagon fewer">−</button>
+            <span><b id="wagons">3</b> wagons</span>
+            <button id="more" type="button" aria-label="One wagon more">+</button>
+          </div>
+          <button id="lights" type="button" aria-pressed="false" title="Lights out (L)">Lights out</button>
+        </div>
+      </section>
+    </main>
+    <noscript><p class="noscript">The train set needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

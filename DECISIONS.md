@@ -59,7 +59,7 @@
 - **Paper Snow cuts real outlines, not pixels.** Pieces that come loose can then
   fall, a cut that would leave the snowflake in pieces can be refused, and it
   prints sharply. That needs polygon clipping, which is easy to get subtly
-  wrong, so it uses `polygon-clipping`, the site's only run-time dependency.
+  wrong, so it uses `polygon-clipping`.
 - **A paper snowflake is saved as its cuts.** The same short text undoes, reopens,
   hangs in the window and travels in a link, with no server.
 - **Paper Snow shows no preview of the snowflake.** Not knowing until it unfolds is
@@ -72,3 +72,12 @@
   teaches the puzzle better than a hint, and gives away nothing about who did it.
 - **Hats at the Grand Humbug are never the colour of a guest.** What guests wear is
   evidence, so it has to be seen at a glance.
+- **The Tinsel Line is in 3D, with three.js.** Riding a train you built is the point
+  of the page, and that needs a camera that can go anywhere. Only that page loads it.
+- **Points on the Tinsel Line change behind each train.** The train then visits the
+  whole layout without anyone having to work the points, and they can still be
+  thrown by hand.
+- **Track is laid by drawing.** Curves, points and crossings follow from which
+  squares are joined, so there are no pieces to choose or turn.
+- **A train remembers the squares it is on.** Wagons follow the way the engine took,
+  also after the points have changed or the train has turned back.

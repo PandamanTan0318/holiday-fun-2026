@@ -58,6 +58,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **A Long Winter's Nap**, a fireside screensaver (`fireside/`).
 - [x] **Paper Snow**, a table to cut paper snowflakes on (`paper-snow/`).
 - [x] **The Grand Humbug**, twelve nights of deduction puzzles (`grand-humbug/`).
+- [x] **The Tinsel Line**, a toy train set to build and ride (`tinsel-line/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

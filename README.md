@@ -1,20 +1,21 @@
 # Holiday fun
 
-Five things to play with in the browser, and a home page to pick between them.
+Six things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: five snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: six snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
 | Paper Snow, cut your own snowflakes | `/paper-snow/` | `paper-snow/` ([more](paper-snow/README.md)) |
 | The Grand Humbug, twelve nights of whodunits | `/grand-humbug/` | `grand-humbug/` ([more](grand-humbug/README.md)) |
+| The Tinsel Line, a toy train set to build and ride | `/tinsel-line/` | `tinsel-line/` ([more](tinsel-line/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
-how many surprises you have found by the fire, how many snowflakes you have cut
-and how many pudding thieves you have caught.
+how many surprises you have found by the fire, how many snowflakes you have cut,
+how many pudding thieves you have caught and how many toys have had a ride.
 
 ## Snowball Panda
 
@@ -47,7 +48,8 @@ speaker button to turn the sound off.
 1. Give it a folder with its own `index.html`, and list that file in
    `vite.config.ts` so that the build includes it.
 2. Add its link to the `<nav>` in `index.html`, copying one that is there. The
-   page has room for six globes. Five or more stand on two shelves.
+   shelves make room by themselves: three globes to a shelf from the fifth, four
+   from the seventh on wide screens, and one on phones held upright.
 3. Write what is inside its globe as a `Scene` (`home/src/scene.ts`), and bring
    it to life in `home/src/main.ts`.
 4. Put its browser tests in `playwright.config.ts`, and its address in the table
