@@ -17,6 +17,13 @@
   one owner avoids conflicts over the wiring.
 - **The skeleton went straight to `main`.** The repository was empty, and Andrew
   chose this over a bootstrap pull request.
+- **Unit tests may sit beside the code.** Each lane can then test its own files
+  without editing another lane's folder. `tests/` holds cross-lane, simulation
+  and browser tests.
+- **The smoke test plays the built game.** It checks what players get, and it
+  presses the button repeatedly so that a title screen will not break it.
+- **Coverage is gated for core only.** Core is pure logic. Drawing is better
+  checked in a real browser.
 - **Big snowballs crush small rocks.** If every hazard had to be jumped, holding
   on would only ever mean waiting for the next one. Now a rock asks "am I big
   enough yet?", and crushing it raises the combo. In simulation, a patient
@@ -27,8 +34,6 @@
   the longest possible flight, instead of testing slopes and rejecting bad ones.
 - **Medals stand in for winning.** An endless run has no finish, and fixed goals
   give new players something to reach before their own best score matters.
-- **Core's unit tests sit beside the code in `src/core/`.** `tests/` belongs to
-  another lane.
 - **Nothing is drawn in front of the panda** except snowfall and the crash
   flash. Big bursts used to hide it at the best moment of a run.
 - **Rock danger is shown by shape as well as colour.** Cracks against a dark

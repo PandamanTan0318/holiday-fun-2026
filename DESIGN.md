@@ -56,12 +56,12 @@ installs everything and opens the game.
 | `src/core/`, `src/main.ts` | Core gameplay | Rules, tuning, shared types, wiring            |
 | `src/render/`             | Art and juice | Draws a `GameState` on the canvas              |
 | `src/ui/`, `index.html`   | Art and juice | Screens, HUD, input                            |
-| `tests/`, config files    | Tests and CI  | Tests, mirroring the folders in `src/`         |
+| `tests/`, config files    | Tests and CI  | Cross-lane, simulation and browser tests       |
 
-Rules that keep the lanes independent. ESLint enforces the first three.
+Rules that keep the lanes independent. ESLint enforces the first four.
 
 1. Core imports nothing from render or ui, and does not touch the DOM.
-2. Core is deterministic: no `Math.random`. Each slope comes from a seed.
+2. Core is deterministic: no `Math.random` and no clock. Each slope comes from a seed.
 3. Render and ui do not import each other. Both import core only.
 4. Import core through `src/core/index.ts`, not its inner files.
 5. Core never calls render or ui. It returns a state and a list of

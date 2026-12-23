@@ -36,9 +36,9 @@ tests. Rules and architecture are in `DESIGN.md`.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 
-- [ ] **CI workflow.** Run lint, typecheck, tests and build on every pull
+- [x] **CI workflow.** Run lint, typecheck, tests and build on every pull
       request and on `main`.
-- [ ] **Browser smoke test.** Playwright loads the built game, presses the
+- [x] **Browser smoke test.** Playwright loads the built game, presses the
       button and checks that the score changes with no console errors.
-- [ ] **Simulation tests.** Seeded bots play thousands of steps to check that
+- [x] **Simulation tests.** Seeded bots play thousands of steps to check that
       every hazard can be cleared and that patience outscores button mashing.
