@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, streetVisit } from '../../home/src/visits';
+import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -73,5 +73,16 @@ describe('the Grand Humbug tag', () => {
 
   it.each(['', 'null', '[]', '{"solved":3}', '{"solved":[[1,"gold"],["2","star"],7]}'])('says nothing for %j', (value) => {
     expect(grandHumbugNote(saved('grand-humbug:book', value))).toBeNull();
+  });
+});
+
+describe('the Tinsel Line tag', () => {
+  it('counts the toys that had a ride', () => {
+    expect(tinselLineNote(saved('tinsel-line:carried', '1'))).toBe('1 toy given a ride');
+    expect(tinselLineNote(saved('tinsel-line:carried', '1204'))).toBe('1,204 toys given a ride');
+  });
+
+  it.each(['', '0', '-3', 'nonsense'])('says nothing for %j', (value) => {
+    expect(tinselLineNote(saved('tinsel-line:carried', value))).toBeNull();
   });
 });

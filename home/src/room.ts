@@ -27,6 +27,9 @@ const PAINT_SHADE = '#b98e6d';
 const NEEDLES = ['#173f33', '#1f5542', '#2b6d50'] as const;
 const BULBS = ['#ffd66e', '#ff6f59', '#8fd6e8', '#ffd66e', '#f7a6c0'] as const;
 const EDGE = 30;
+/** The most pixels that a phone will give one canvas, with some to spare. */
+const MOST_PIXELS = 14e6;
+const LONGEST = 8000;
 
 export class Room {
   private bulbs: Bulb[] = [];
@@ -94,9 +97,13 @@ export class Room {
   draw(time: number): void {
     const pen = this.lights.getContext('2d');
     if (!pen) return;
-    pen.clearRect(0, 0, this.width, this.height);
+    // Only what is on the screen, however long the page has grown.
+    const from = -this.room.getBoundingClientRect().top - 40;
+    const to = from + innerHeight + 80;
+    pen.clearRect(0, from, this.width, to - from);
     if (this.hearth) drawFire(pen, this.hearth, this.height, time);
     for (const bulb of this.bulbs) {
+      if (bulb.y < from || bulb.y > to) continue;
       const glow = 0.62 + 0.38 * Math.sin(time * 1.4 + bulb.phase);
       pen.fillStyle = bulb.colour;
       pen.globalAlpha = 0.24 * glow;
@@ -111,7 +118,7 @@ export class Room {
   }
 
   private fit(canvas: HTMLCanvasElement): Pen | null {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const ratio = Math.min(devicePixelRatio || 1, 2, LONGEST / this.height, Math.sqrt(MOST_PIXELS / (this.width * this.height)));
     canvas.width = Math.round(this.width * ratio);
     canvas.height = Math.round(this.height * ratio);
     const pen = canvas.getContext('2d');

@@ -8,6 +8,11 @@
   hotel remembers across a reload that the porter helped. The snowball stops
   rumbling in a hidden tab. Keyboard focus is no longer lost between steps, and a
   held key no longer skips one.
+- The Tinsel Line at `/tinsel-line/`: a toy train set in 3D round the Christmas
+  tree. Lay track, build a village, carry toys between stations, turn the lights
+  out and ride along. Its globe is the sixth on the home page.
+- The home page adds shelves for any number of globes, and only draws the globes
+  that are on the screen.
 - The Grand Humbug at `/grand-humbug/`: a hotel where somebody eats the pudding
   every night, and thieves always lie. Twelve nights of deduction puzzles, then
   as many extra nights as you like. Its globe is the fifth on the home page.

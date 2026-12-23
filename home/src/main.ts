@@ -5,7 +5,8 @@ import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
 import { Room } from './room';
 import { Street } from './street';
-import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, snowflakes, streetVisit } from './visits';
+import { TinselLine } from './tinsel-line';
+import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, snowflakes, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -29,6 +30,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#fireside'), new Globe(find('#fireside canvas'), fireside)),
   bring(find<HTMLAnchorElement>('#paper-snow'), new Globe(find('#paper-snow canvas'), paperSnow)),
   bring(find<HTMLAnchorElement>('#grand-humbug'), new Globe(find('#grand-humbug canvas'), new GrandHumbug())),
+  bring(find<HTMLAnchorElement>('#tinsel-line'), new Globe(find('#tinsel-line canvas'), new TinselLine())),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -58,6 +60,11 @@ function bring(link: HTMLAnchorElement, globe: Globe): Globe {
   });
   link.addEventListener('pointermove', (event) => {
     if (calm.matches) return;
+    if (from && !event.buttons) {
+      // Let go of outside the globe, where it could not be heard.
+      from = null;
+      globe.letGo();
+    }
     if (last) globe.stir((event.clientX - last.x) * (from ? 1 : 0.35), (event.clientY - last.y) * (from ? 1 : 0.35));
     last = { x: event.clientX, y: event.clientY };
     if (!from) return;
@@ -130,10 +137,16 @@ addEventListener('pageshow', () => {
   paperSnow.hung = snowflakes(read);
   showNote('#paper-snow .note', paperSnowNote(read));
   showNote('#grand-humbug .note', grandHumbugNote(read));
+  showNote('#tinsel-line .note', tinselLineNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));
 void document.fonts.ready.then(paint);
+
+// What is off the screen is not drawn, so it has to be when it comes into view.
+addEventListener('scroll', () => {
+  if (calm.matches) draw(performance.now() / 1000);
+}, { passive: true });
 
 let previous = performance.now();
 let ticking = false;
