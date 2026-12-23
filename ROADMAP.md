@@ -47,7 +47,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Medal art, hint backing and phone vibration.**
 - [x] **Show core's second round.** Golden bamboo, goals, close calls, zones
       and a flag at the furthest distance.
-- [ ] **Weather.** Blizzards and clear spells that come and go with the zones.
+- [x] **Ranks, a closer camera on phones, and heavier snow among the crevasses.**
 - [ ] **Installable game.** An app icon and manifest, so it can live on a phone's
       home screen.
 
@@ -59,3 +59,7 @@ tests. Rules and architecture are in `DESIGN.md`.
       button and checks that the score changes with no console errors.
 - [x] **Simulation tests.** Seeded bots play thousands of steps to check that
       every hazard can be cleared and that patience outscores button mashing.
+- [x] **Whole-game browser flows.** Title, run, crash, restart, pause, mute and
+      saved best on a fake clock, plus text that stays on screen at small sizes.
+- [x] **Bug found by tests:** the restart prompt ran off the sides of a 320 px
+      wide screen in wide fonts. Fixed in `src/ui/style.css`, art's file.

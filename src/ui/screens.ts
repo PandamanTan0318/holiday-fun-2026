@@ -1,6 +1,6 @@
-import { GOAL_COUNT, goalProgress, medalFor, nextMedal, type GameState } from '../core';
+import { goalProgress, medalFor, nextMedal, rankFor, type GameState } from '../core';
 import { medalIcon } from './medal';
-import { causeText, MEDAL_NAMES } from './view';
+import { causeText, MEDAL_NAMES, rankProgress } from './view';
 
 export interface Screens {
   update(state: GameState): void;
@@ -41,8 +41,9 @@ export function createScreens(root: HTMLElement): Screens {
       if (note) item.append(make('span', 'goal-note', note));
       list.append(item);
     }
-    const count = make('span', 'goal-note', `${state.goalsDone.length} / ${GOAL_COUNT}`);
-    return [make('div', 'goals', '', make('h3', '', 'Goals', count), list)];
+    const done = state.goalsDone.length;
+    const count = make('span', 'goal-note', rankProgress(done));
+    return [make('div', 'goals', '', make('h3', '', rankFor(done).name, count), list)];
   }
 
   function title(state: GameState): HTMLElement {

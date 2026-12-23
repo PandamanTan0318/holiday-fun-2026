@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The player's rank on the title and game-over screens, and a banner for a new one.
+- A closer camera on phones held upright, and heavier snow among the crevasses.
 - Golden bamboo turns the snowball gold, close calls get a label, and a flag
   marks the furthest point of earlier runs.
 - Goals on the title and game-over screens, with a banner when one is done.
@@ -36,3 +38,7 @@
 - Lint now also catches imports of core's inner files and clock use in core.
 - Simulated players check that every hazard leaves time to jump it, that no slope
   forces a crash, and that patience outscores hopping and mashing.
+- Tests that goals and records only ever grow over many runs.
+- Browser tests of whole games: title to game over and back, saved best score,
+  pause, mute, small screens and two minutes of erratic play.
+- The restart prompt wraps on narrow phones instead of running off the screen.

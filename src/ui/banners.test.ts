@@ -14,9 +14,9 @@ describe('createBannerQueue', () => {
 
   it('skips repeats, limits the wait, and forgets on clear', () => {
     const queue = createBannerQueue(10);
-    for (const text of ['A', 'A', 'B', 'C', 'D']) queue.push(text);
-    expect([0, 10, 20, 30].map((t) => queue.next(t))).toEqual(['A', 'B', 'C', null]);
-    queue.push('E');
+    for (const text of ['A', 'A', 'B', 'C', 'D', 'E']) queue.push(text);
+    expect([0, 10, 20, 30, 40].map((t) => queue.next(t))).toEqual(['A', 'B', 'C', 'D', null]);
+    queue.push('F');
     queue.clear();
     expect(queue.next(100)).toBeNull();
   });

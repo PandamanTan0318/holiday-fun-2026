@@ -7,7 +7,7 @@ export interface BannerQueue {
 }
 
 /** Banners that wait longer than a few others are stale, so few may wait. */
-const MAX_WAITING = 3;
+const MAX_WAITING = 4;
 
 export function createBannerQueue(showFor: number): BannerQueue {
   const waiting: string[] = [];

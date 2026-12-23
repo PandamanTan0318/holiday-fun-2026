@@ -1,4 +1,4 @@
-import { burstPoints, canRollThrough, CONFIG, medalFor, type GameState, type Medal, type Rock, type Zone } from '../core';
+import { burstPoints, canRollThrough, CONFIG, medalFor, rankFor, type GameState, type Medal, type Rock, type Zone } from '../core';
 
 /** What the player reads. Pure, so the wording rules can be tested. */
 
@@ -8,6 +8,12 @@ export const MEDAL_NAMES: Record<Medal, string> = {
   gold: 'Gold medal',
   panda: 'Panda medal',
 };
+
+/** How far the player has got towards their next rank. */
+export function rankProgress(goalsDone: number): string {
+  const { nextAt } = rankFor(goalsDone);
+  return nextAt === null ? `${goalsDone} goals` : `${goalsDone} / ${nextAt} goals`;
+}
 
 export const ZONE_NAMES: Record<Zone, string> = {
   slopes: 'Open Slopes',

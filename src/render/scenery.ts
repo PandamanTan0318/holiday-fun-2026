@@ -241,9 +241,9 @@ export function drawBamboo(ctx: Ctx, height: number, golden = false): void {
 }
 
 /** Snowfall in front of everything. It wraps around the view. */
-export function drawSnowfall(ctx: Ctx, view: View, scroll: number, time: number): void {
+export function drawSnowfall(ctx: Ctx, view: View, scroll: number, time: number, blizzard: number): void {
   ctx.fillStyle = '#fff';
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 60 + blizzard * 120; i++) {
     const depth = 0.35 + hash(i) * 0.65;
     const x = hash(i + 100) * view.width - scroll * depth * 0.45 + Math.sin(time * 1.3 + i) * 12;
     const y = hash(i + 200) * view.height + time * 62 * depth;

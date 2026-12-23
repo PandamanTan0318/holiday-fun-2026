@@ -1,4 +1,4 @@
-import { CONFIG, createStore, type GameEvent, type GameState } from '../core';
+import { CONFIG, createStore, rankFor, type GameEvent, type GameState } from '../core';
 import { createBannerQueue } from './banners';
 import { buzz } from './haptics';
 import { createScreens } from './screens';
@@ -39,6 +39,7 @@ export function createHud(root: HTMLElement): Hud {
   banner.setAttribute('role', 'status');
   const banners = createBannerQueue(BANNER_MS);
   let lastScore = 0;
+  let lastRank: string | undefined;
   const screens = createScreens(root);
   const sound = createSound();
   const store = createStore(() => window.localStorage);
@@ -149,6 +150,12 @@ export function createHud(root: HTMLElement): Hud {
         banners.push(milestone);
         sound.milestone();
       }
+      const rank = rankFor(state.goalsDone.length).name;
+      if (lastRank !== undefined && rank !== lastRank) {
+        banners.push(`New rank: ${rank}!`);
+        sound.best();
+      }
+      lastRank = rank;
       const announcement = state.paused ? null : banners.next(performance.now());
       if (announcement !== null) {
         banner.textContent = announcement;

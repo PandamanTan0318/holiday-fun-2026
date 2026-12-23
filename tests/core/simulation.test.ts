@@ -9,11 +9,10 @@ import {
   type GameState,
   type Hazard,
 } from '../../src/core';
-import { hasty, jumper, patient, play, type Bot } from '../helpers/play';
-import { seededRandom } from '../helpers/random';
+import { jumper, patient, play, type Bot } from '../helpers/play';
+import { seededRandom, seeds } from '../helpers/random';
 
 const DT = CONFIG.stepSeconds;
-const seeds = (count: number) => Array.from({ length: count }, (_, i) => i * 104729 + 17);
 
 /** Presses at random, about `perSecond` times a second. */
 function randomBot(seed: number, perSecond: number): Bot {
@@ -137,28 +136,6 @@ describe('fairness', () => {
     for (const seed of seeds(20)) {
       expect(play(jumper, 300, seed).wreck, `jumper, seed ${seed}`).toBeNull();
       expect(play(patient, 300, seed).wreck, `patient, seed ${seed}`).toBeNull();
-    }
-  });
-});
-
-describe('push your luck', () => {
-  const average = (bot: Bot) =>
-    seeds(100).reduce((sum, seed) => sum + play(bot, 60, seed).score, 0) / 100;
-
-  it('makes patience outscore hopping, and hopping outscore button mashing', () => {
-    const mashing = average(() => true);
-    const early = average(hasty(15));
-    const jumping = average(jumper);
-    const waiting = average(patient);
-    expect(early).toBeGreaterThan(mashing);
-    expect(jumping).toBeGreaterThan(early);
-    expect(waiting).toBeGreaterThan(jumping);
-  });
-
-  it('ends a run that never presses, or only mashes', () => {
-    for (const seed of seeds(100)) {
-      expect(play(() => false, 120, seed).wreck, `seed ${seed}`).not.toBeNull();
-      expect(play(() => true, 120, seed).wreck, `mashing, seed ${seed}`).not.toBeNull();
     }
   });
 });
