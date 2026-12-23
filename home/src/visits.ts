@@ -1,3 +1,4 @@
+import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
 
@@ -21,4 +22,13 @@ export function streetVisit(read: Read): StreetVisit | null {
   if (!song) return null;
   const title = /^\d+$/.test(choice) ? SONGBOOK[Number(choice)]?.title : undefined;
   return { note: title ? `Last carol: ${title}` : 'Your own carol is waiting', mood: song.mood };
+}
+
+/** How many bulbs are lit on the mantel by the fire. */
+export const bulbs = (read: Read): number => new Finds(read(SAVED_AS)).count;
+
+export function firesideNote(read: Read): string | null {
+  const lit = bulbs(read);
+  if (lit === 0) return null;
+  return lit === FINDS.length ? 'Every bulb is lit' : `${lit} of ${FINDS.length} bulbs lit`;
 }

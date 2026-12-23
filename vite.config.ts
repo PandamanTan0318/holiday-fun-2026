@@ -5,8 +5,8 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
-      // The menu, the game and the Singing Street are separate pages.
-      input: ['index.html', 'panda/index.html', 'holiday/index.html'],
+      // Every page is its own document.
+      input: ['index.html', 'panda/index.html', 'holiday/index.html', 'fireside/index.html'],
     },
   },
   test: {

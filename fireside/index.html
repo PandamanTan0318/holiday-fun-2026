@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>A Long Winter’s Nap</title>
+    <meta name="description" content="A crackling fire, two dogs, two cats and nowhere to be. Leave it on, or poke around for surprises." />
+    <meta name="theme-color" content="#1c1220" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23331a24'/><path fill='%23e2562a' d='M50 10q34 34 26 58-6 20-26 20T24 68q-4-16 10-30 2 10 8 12 0-22 8-40z'/><path fill='%23ffd166' d='M51 46q16 16 12 28-4 10-13 10t-13-10q-3-9 6-17 2 6 5 6 0-9 3-17z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <canvas id="room" aria-hidden="true"></canvas>
+      <div id="spots" role="group" aria-label="The room"></div>
+      <header>
+        <h1>A Long Winter’s Nap</h1>
+        <p>Watch the fire, or poke around for surprises.</p>
+      </header>
+      <p id="caption" role="status"></p>
+      <div id="controls">
+        <a href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+        </a>
+        <p id="tally"></p>
+        <button id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+        <button id="wide" type="button" aria-label="Full screen" aria-pressed="false" title="Full screen (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /><path class="on" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" /></svg>
+        </button>
+      </div>
+    </main>
+    <noscript><p class="noscript">The fire needs JavaScript to burn.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

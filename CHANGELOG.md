@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A Long Winter's Nap, a fireside screensaver at `/fireside/`: a crackling fire,
+  two dogs and two cats who mostly sleep, and twelve surprises that each light a
+  bulb on the mantel. Its globe is the third on the home page.
 - A home page: two snow globes on a mantelpiece, one for each page. They can be
   shaken, and their tags show the best score and the last carol. The game moved
   from `/` to `/panda/`. Saved scores carry over.
