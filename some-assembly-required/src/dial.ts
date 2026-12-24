@@ -80,7 +80,10 @@ export class Dial {
       this.cut(place);
     });
     svg.addEventListener('pointermove', (event) => {
-      if (event.pointerId === this.pointer) this.cut(this.place(event));
+      if (event.pointerId !== this.pointer) return;
+      // Every point on the way, also the ones the browser rolled into one event.
+      const all = event.getCoalescedEvents?.() ?? [];
+      for (const one of all.length ? all : [event]) this.cut(this.place(one));
     });
     const done = (event: PointerEvent) => {
       if (event.pointerId !== this.pointer) return;

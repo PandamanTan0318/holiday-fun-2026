@@ -580,9 +580,11 @@ dom.keep.addEventListener('click', () => {
   const mine = guest ?? before;
   if (!mine) return;
   const swapped = guest !== null;
-  if (!swapped || writeOwn(own) !== writeOwn(blankOwn())) {
+  const current = writeOwn(own);
+  // Keeping the same link twice must not push out the toy from before the first time.
+  if (current !== writeOwn(mine) && (!swapped || current !== writeOwn(blankOwn()))) {
     before = own;
-    keep.set(OLD_AS, writeOwn(own));
+    keep.set(OLD_AS, current);
   }
   guest = null;
   setOwn(mine);

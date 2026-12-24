@@ -170,6 +170,9 @@ test('make one of your own, and send it', async ({ page, context }) => {
   expect(await mine()).toBe(`0${'10444444444444'.repeat(4)}`);
   await button(friend, 'Keep it as mine').click();
   expect(await mine()).toContain('400000000000');
+  // Keeping it again loses nothing.
+  await friend.goto(`./#own=${await friend.evaluate(() => localStorage.getItem('some-assembly-required:own'))}`);
+  await button(friend, 'Keep it as mine').click();
   await friend.reload();
   await button(friend, 'Swap for my old one').click();
   expect(await mine()).toBe(`0${'10444444444444'.repeat(4)}`);
