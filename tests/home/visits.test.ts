@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
+import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -270,6 +271,19 @@ describe('the While Shepherds Washed Their Socks tag', () => {
     expect(read({ pages: Array.from({ length: 12 }, () => ({ best: 20, sock: true })) })).toBe('Every sheep and every sock');
   });
   it.each([null, 7, {}, { pages: 'x' }, { pages: [null, { best: -4, sock: 'yes' }] }])('says nothing for %j', (value) => {
+    expect(read(value)).toBeNull();
+  });
+});
+
+describe('the God Rest Ye Itchy Gentlemen tag', () => {
+  const read = (value: unknown) => itchyGentlemenNote(saved('itchy-gentlemen:book', JSON.stringify(value)));
+  it('counts jumpers, then cousins', () => {
+    expect(read({ done: { albert: 0 } })).toBe('1 of 12 in a jumper');
+    expect(read({ done: { albert: 0, moth: 3, nobody: 1 } })).toBe('2 of 12 in jumpers');
+    expect(read({ cousins: 1 })).toBe('1 cousin kept warm');
+    expect(read({ done: Object.fromEntries(GENTS.map(({ id }) => [id, 0])) })).toBe('Everybody itches');
+  });
+  it.each([null, 7, {}, { done: 'x' }, { done: { albert: -1 }, cousins: 0.5 }])('says nothing for %j', (value) => {
     expect(read(value)).toBeNull();
   });
 });

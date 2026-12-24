@@ -2,7 +2,7 @@ import { Sound } from './audio';
 import { Board } from './board';
 import { portrait } from './figure';
 import { cousin, GENTS, gent, type Gent } from './gents';
-import { agrees, dropped, fair, finished, lines, lookAt, runs, says, squares, workOut, chart, type Line, type Mark, type Stitch } from './knit';
+import { complete, dropped, fair, finished, lines, lookAt, runs, says, squares, workOut, chart, type Line, type Mark, type Stitch } from './knit';
 import { blank, read as readLetter, SIDES, tidy, wearer, write as writeLetter, type Draft } from './share';
 import { DRAFT_AS, dressed, next, open, pack, readBook, SAVED_AS, SOUND_AS, unpack, without, type Book } from './store';
 import { BEAT, LONG, NOTES, wordsAt } from './tune';
@@ -34,7 +34,7 @@ const keep = (changes: Partial<Book>): void => {
 };
 const sound = new Sound(store.get(SOUND_AS) !== 'off');
 /** Presses in the first moment after a change belong to what was there before it. */
-let since = 0;
+let since = -Infinity;
 const early = (): boolean => performance.now() - since < 400;
 
 // ---------------------------------------------------------------- The choir
@@ -45,6 +45,7 @@ const lyric = find('#lyric');
 let singing: { from: number; upTo: number; raf: number } | null = null;
 let singers: HTMLElement[] = [];
 let shiverers: HTMLElement[] = [];
+let solo: ReturnType<typeof setTimeout> | undefined;
 
 function assemble(): void {
   choir.replaceChildren(...GENTS.map(({ id, looks, pattern, wools }, i) => {
@@ -73,7 +74,12 @@ choir.addEventListener('pointerdown', (event) => {
     } else sound.chatter(note.parts[0]);
   });
   one.classList.add('open');
-  setTimeout(() => !singing && one.classList.remove('open'), 500);
+  clearTimeout(solo);
+  solo = setTimeout(() => {
+    if (singing) return;
+    sound.hush();
+    for (const each of choir.children) each.classList.remove('open');
+  }, 600);
 });
 
 async function sing(): Promise<void> {
@@ -176,8 +182,10 @@ find('#begin').addEventListener('click', () => {
 
 type Stage = 'rack' | 'knit' | 'make';
 let stage: Stage = 'rack';
+const PITCH = find('#pitch').textContent;
 function go(to: Stage): void {
   hush();
+  sound.hush();
   stage = to;
   since = performance.now();
   document.body.dataset.stage = to;
@@ -185,20 +193,20 @@ function go(to: Stage): void {
   find('#knit').hidden = to === 'rack';
   find('#making').hidden = to !== 'make';
   find('#ask').hidden = to !== 'knit';
-  if (to === 'rack') {
-    showRack();
-    if (location.hash.startsWith('#p=')) history.replaceState(null, '', location.pathname + location.search);
-  }
+  find('#pitch').textContent = PITCH;
+  if (who?.id !== 'letter' && location.hash.startsWith('#p=')) history.replaceState(null, '', location.pathname + location.search);
+  if (to === 'rack') showRack();
   scrollTo(0, 0);
 }
 function toRack(id?: string): void {
+  who = null;
   go('rack');
-  const place = id?.startsWith('cousin') ? GENTS.length : GENTS.findIndex((one) => one.id === id);
+  const place = id?.startsWith('cousin') ? GENTS.length : id === 'making' ? GENTS.length + 1 : GENTS.findIndex((one) => one.id === id);
   const at = leaflets.children[place]?.querySelector('button');
   // Put the keyboard back where it was, without moving the choir out of sight.
   (at && !at.disabled ? at : find('#begin')).focus({ preventScroll: true });
 }
-find('#leave').addEventListener('click', () => !early() && toRack(who?.id));
+find('#leave').addEventListener('click', () => !early() && toRack(stage === 'make' ? 'making' : who?.id));
 
 // ---------------------------------------------------------------- Knitting
 
@@ -219,7 +227,7 @@ const board = new Board(find('#board'), find('#room'), {
   settled,
   say: (words) => (reader.textContent = words),
 });
-const tally = (): number => lines(board.pattern).filter((line) => says(board.pattern, line).length > 0 && agrees(board.pattern, board.marks, line)).length;
+const tally = (): number => lines(board.pattern).filter((line) => says(board.pattern, line).length > 0 && complete(board.pattern, board.marks, line)).length;
 
 const INTROS: Record<string, string> = {
   percy: 'Knit where you’re sure, and use Plain to mark what isn’t wool. If you’re stuck, ask me.',
@@ -237,7 +245,8 @@ function knit(one: Gent): void {
   who = one;
   const { pattern } = one;
   const saved = book.going[one.id];
-  const marks = unpack(saved?.marks, pattern.stitches.length);
+  const kept = unpack(saved?.marks, pattern.stitches.length);
+  const marks = kept && !finished(pattern, kept) ? kept : null;
   help = marks ? saved!.help : 0;
   pointed = null;
   ending++;
@@ -288,11 +297,17 @@ const undo = (): void => {
 };
 undoButton.addEventListener('click', undo);
 addEventListener('keydown', (event) => {
-  if (stage === 'rack' || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z' || event.target instanceof HTMLInputElement || dialog.open) return;
+  if (stage === 'rack' || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z' || (event.target instanceof HTMLInputElement && event.target.type === 'text') || dialog.open) return;
   event.preventDefault();
   undo();
 });
 
+/** Remember how far this has got. */
+function putDown({ id }: Gent): void {
+  if (id === 'letter') return;
+  const going = without(book, id);
+  keep({ going: help > 0 || board.marks.some((mark) => mark !== null) ? { ...going, [id]: { marks: pack(board.marks), help } } : going });
+}
 function settled(): void {
   pointed = null;
   if (stage === 'make') {
@@ -305,10 +320,7 @@ function settled(): void {
     finish(who);
     return;
   }
-  if (who.id !== 'letter') {
-    const others = without(book, who.id);
-    keep({ going: marks.some((mark) => mark !== null) ? { ...others, [who.id]: { marks: pack(marks), help } } : others });
-  }
+  putDown(who);
   const now = tally();
   if (now > right) sound.row(now - 1);
   right = now;
@@ -323,13 +335,15 @@ function why(line: Line, sure: readonly { stitch: Stitch }[]): string {
   const told = says(pattern, line);
   const here = squares(pattern, line).map((i) => marks[i]!);
   if (told.length === 0) return `${place(line)} says nothing at all, so it’s all plain.`;
-  if (agrees(pattern, marks, line)) return `${place(line)} has all its stitches. The rest is plain.`;
+  if (complete(pattern, marks, line)) return `${place(line)} has all its stitches. The rest is plain.`;
   if (told.length === 1 && told[0]!.long === here.length) return `${place(line)} says ${here.length}, and it’s only ${here.length} long. Knit all of it.`;
   const all = here.filter((mark) => mark === null).length === sure.length;
-  const words = told.some(({ long }) => long === null) ? 'Even with the holes, ' : '';
-  if (all && runs(here).length === 0) return `${place(line)} says ${board.readLine(line)}. ${words || 'With the gaps, '}there’s only one way that fits.`.replace('With the gaps, there', told.length > 1 ? 'With the gaps, there' : 'There');
+  const holes = told.some(({ long }) => long === null);
+  const gaps = told.some(({ wool: which }, i) => told[i + 1]?.wool === which);
+  if (all && here.every((mark) => mark === null)) return `${place(line)} says ${board.readLine(line)}. ${holes ? 'Even with a hole in it, there' : gaps ? 'Count the gaps too, and there' : 'There'}’s only one way that fits.`;
   if (all) return `${place(line)} says ${board.readLine(line)}. With what’s in already, there’s only one way to finish it.`;
-  if (sure.every(({ stitch }) => stitch === 0)) return `${place(line)} says ${board.readLine(line)}. ${sure.length === 1 ? 'One square is' : 'Some squares are'} too far away to be anything but plain.`;
+  if (sure.every(({ stitch }) => stitch === 0)) return `${place(line)} says ${board.readLine(line)}. ${sure.length === 1 ? 'There’s one square no wool can get to' : `There are ${sure.length} squares no wool can get to`}, so that’s plain.`;
+  if (holes || runs(here).length > 0) return `${place(line)} says ${board.readLine(line)}. Think of every way that could go from here. ${sure.length === 1 ? 'One square’s' : `${sure.length} squares are`} the same in all of them.`;
   return `${place(line)} says ${board.readLine(line)}. Slide that along as far as it goes both ways. ${sure.length === 1 ? 'One square never changes.' : `${sure.length} squares never change.`}`;
 }
 /** Nan sits next to you for the first one. */
@@ -370,6 +384,7 @@ askButton.addEventListener('click', () => {
   board.paint();
   say(why(spot.line, spot.sure));
   pointed = spot.sure;
+  putDown(who);
   showTools();
 });
 
@@ -443,22 +458,26 @@ const linkBox = find<HTMLInputElement>('#link');
 const linkRow = find('#link-row');
 const picks = find('#picks');
 let draft: Draft = readLetter(store.get(DRAFT_AS) ?? '') ?? blank(10);
+/** As it was last drawn, so that trying a smaller size cuts nothing off for good. */
+let whole: Draft = draft;
 
 for (const side of SIDES) {
   const label = document.createElement('label');
   const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'side', value: String(side) });
   input.addEventListener('change', () => {
-    const was = draft.side;
+    const was = whole.side;
     const slip = Math.floor((side - was) / 2);
     const stitches = Array.from({ length: side * side }, (_, i): Stitch => {
       const [x, y] = [(i % side) - slip, Math.floor(i / side) - slip];
-      return x < 0 || y < 0 || x >= was || y >= was ? 0 : draft.stitches[y * was + x]!;
+      return x < 0 || y < 0 || x >= was || y >= was ? 0 : whole.stitches[y * was + x]!;
     });
     draft = { ...draft, side, stitches };
     const { tool } = board;
     board.start(chart(side, stitches), draft.wools, stitches, true);
     board.tool = tool;
+    const before = whole;
     drawn();
+    whole = before;
   });
   label.append(input, ` ${side}`);
   find('#sides').append(label);
@@ -486,18 +505,21 @@ function make(): void {
   ending++;
   go('make');
   find('#whose').textContent = 'Your own pattern';
+  whole = draft;
   board.start(chart(draft.side, draft.stitches), draft.wools, draft.stitches, true);
   nameBox.value = draft.name;
   find('#speech').textContent = '“Is this one for me?”';
   reader.textContent = '';
-  say('Draw what you like. Pick a wool, then press a colour to change it. Then send it to somebody cold.');
   drawn();
   find('#whose').focus({ preventScroll: true });
 }
+const DRAW = 'Draw what you like. Pick a wool, then press a colour to change it. Then send it to somebody cold.';
 function drawn(): void {
   draft = { ...draft, stitches: board.marks.map((mark: Mark) => mark ?? 0), name: tidy(nameBox.value) };
   store.set(DRAFT_AS, writeLetter(draft));
   linkRow.hidden = true;
+  whole = draft;
+  if (nan.textContent !== `Nan: ${DRAW}`) say(DRAW);
   showMaking();
   showTools();
 }
@@ -518,6 +540,8 @@ find('#clear').addEventListener('click', () => {
 });
 find('#making').addEventListener('submit', (event) => {
   event.preventDefault();
+  // On a phone the knitting and what Nan says can be further up than the button. The pins are on the knitting.
+  requestAnimationFrame(() => (board.pins.length > 0 ? find('#work') : nan).scrollIntoView({ block: 'nearest' }));
   if (draft.stitches.every((stitch) => stitch === 0)) {
     say('There’s nothing on it yet, love.');
     return;
@@ -545,14 +569,14 @@ function post(): boolean {
   if (!location.hash.startsWith('#p=')) return false;
   const letter = readLetter(location.hash.slice(3));
   const one = letter?.stitches.some((stitch) => stitch > 0) ? wearer(letter) : null;
-  if (!one || !fair(one.pattern)) {
-    go('rack');
-    find('#pitch').textContent = 'That link’s got in a tangle, and there’s no pattern left in it. There are plenty here, though.';
-    return true;
-  }
   if (dialog.open) {
     shown = null;
     dialog.close();
+  }
+  if (!one || !fair(one.pattern)) {
+    toRack();
+    find('#pitch').textContent = 'That link’s got in a tangle, and there’s no pattern left in it. There are plenty here, though.';
+    return true;
   }
   knit(one);
   return true;
@@ -565,10 +589,15 @@ const soundButton = find<HTMLButtonElement>('#sound');
 const showSound = (): void => soundButton.setAttribute('aria-pressed', String(sound.on));
 soundButton.addEventListener('click', () => {
   sound.set(!sound.on);
+  if (sound.on && singing) void sound.wake().then(() => singing && sound.gather(singers.length));
   store.set(SOUND_AS, sound.on ? 'on' : 'off');
   showSound();
 });
 showSound();
+// One press of Enter is one press, however long it's held.
+addEventListener('keydown', (event) => {
+  if (event.repeat && event.key === 'Enter' && (event.target as Element).closest('button')) event.preventDefault();
+}, { capture: true });
 for (const kind of ['pointerdown', 'keydown'] as const) addEventListener(kind, () => void sound.wake(), { passive: true });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -579,3 +608,5 @@ document.addEventListener('visibilitychange', () => {
 void document.fonts.ready.then(() => board.paint());
 
 if (!post()) go('rack');
+// Nothing was here before, so the first press is meant.
+since = -Infinity;

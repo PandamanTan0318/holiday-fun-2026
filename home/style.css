@@ -163,7 +163,8 @@ nav a {
 #merrily-on-high-name,
 #do-you-hear-name,
 #watch-out-name,
-#socks-by-night-name {
+#socks-by-night-name,
+#itchy-gentlemen-name {
   font-size: calc(var(--globe) * 0.05);
   text-align: center;
   text-wrap: balance;
@@ -349,7 +350,8 @@ body:has(.entering) #flurry {
   #merrily-on-high-name,
   #do-you-hear-name,
   #watch-out-name,
-  #socks-by-night-name {
+  #socks-by-night-name,
+  #itchy-gentlemen-name {
     font-size: calc(var(--globe) * 0.05);
   }
   #knot-before-christmas-name {

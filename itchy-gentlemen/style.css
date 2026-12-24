@@ -268,6 +268,12 @@ dialog::backdrop { background: #17413ad9; }
   #choir { --size: 25.4vw; }
   #lyric { bottom: 6px; padding: 4px 12px; font-size: 15px; line-height: 1.25; }
 }
+@media (max-width: 760px) and (max-height: 600px) and (orientation: portrait) {
+  [data-stage='knit'] #customer { display: none; }
+  [data-stage='knit'] #knit { grid-template: 'work' 1fr 'tools' auto / minmax(0, 1fr); }
+  #cover .photo { aspect-ratio: 200 / 110; }
+  #cover .photo svg { width: 52%; }
+}
 /* Phones on their side. */
 @media (max-height: 480px) and (min-width: 480px) {
   #knit { grid-template: 'work customer' auto 'work tools' 1fr / minmax(0, 1fr) minmax(150px, 210px); gap: 8px 12px; padding: 6px calc(10px + env(safe-area-inset-right)) 6px calc(64px + env(safe-area-inset-left)); }
@@ -277,7 +283,7 @@ dialog::backdrop { background: #17413ad9; }
   #tools { flex-direction: column; flex-wrap: nowrap; align-self: center; }
   #wools { flex-wrap: wrap; }
   .tool { flex: 1 1 auto; min-height: 44px; }
-  #nan { min-height: 2.8em; padding-top: 3px; font-size: 14px; line-height: 1.2; }
+  #nan { min-height: 3.9em; padding-top: 3px; font-size: 14px; line-height: 1.2; }
   [data-stage='make'] #knit { height: auto; grid-template: 'work tools' auto 'making making' auto / minmax(0, 1fr) minmax(150px, 210px); }
   [data-stage='make'] #room { flex: none; height: 74vh; }
   h1 { font-size: 40px; padding: 0 60px; }

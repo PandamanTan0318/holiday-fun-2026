@@ -1,10 +1,10 @@
 # Holiday fun
 
-Twenty-three things to play with in the browser, and a home page to pick between them.
+Twenty-four things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: twenty-three snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: twenty-four snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -28,6 +28,7 @@ Twenty-three things to play with in the browser, and a home page to pick between
 | Do You Hear What I Hear?, a village telephone exchange to listen in on | `/do-you-hear/` | `do-you-hear/` ([more](do-you-hear/README.md)) |
 | You Better Watch Out, driving lessons in a flying sleigh | `/watch-out/` | `watch-out/` ([more](watch-out/README.md)) |
 | While Shepherds Washed Their Socks, herding sheep in a medieval manuscript | `/socks-by-night/` | `socks-by-night/` ([more](socks-by-night/README.md)) |
+| God Rest Ye Itchy Gentlemen, picture puzzles in knitting | `/itchy-gentlemen/` | `itchy-gentlemen/` ([more](itchy-gentlemen/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
@@ -41,7 +42,8 @@ you have brought home, how many rooms you have tiptoed through, how many toys
 you have got working, how many misers you have thawed, how many words you have
 found with and without an L, how many houses you have held against the aunts,
 your best score at pinball, how many of a village you have got singing, how
-many driving lessons you have passed and how many flocks are in the fold.
+many driving lessons you have passed, how many flocks are in the fold and how
+many gentlemen are out of their vests.
 
 Can’t choose? **Pick one for me** opens a page you have not been to yet.
 

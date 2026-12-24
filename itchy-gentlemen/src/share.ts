@@ -19,17 +19,19 @@ const LETTERS = 'abcdefghi';
 export function write({ side, stitches, wools, name }: Draft): string {
   let text = '';
   for (let i = 0; i < stitches.length; i += 2) text += LETTERS[stitches[i]! * 3 + stitches[i + 1]!];
-  return `1.${side}.${wools.map((one) => one.toString(36)).join('')}.${text}.${encodeURIComponent(tidy(name)).replaceAll('.', '%2E')}`;
+  const called = encodeURIComponent(tidy(name)).replaceAll('.', '%2E');
+  // Nothing ends in a full stop, which gets left off links in messages.
+  return `1.${side}.${wools.map((one) => one.toString(36)).join('')}.${text}${called && `.${called}`}`;
 }
 export function read(text: string): Draft | null {
-  const parts = /^1\.(8|10|12)\.([0-9a-z]{3})\.([a-i]+)\.([^.]*)$/.exec(text);
+  const parts = /^1\.(8|10|12)\.([0-9a-z]{3})\.([a-i]+)(?:\.([^.]*))?$/.exec(text);
   if (!parts) return null;
   const side = Number(parts[1]);
   const wools = [...parts[2]!].map((one) => parseInt(one, 36));
   const stitches = [...parts[3]!].flatMap((one): Stitch[] => [Math.floor(LETTERS.indexOf(one) / 3) as Stitch, (LETTERS.indexOf(one) % 3) as Stitch]);
   if (stitches.length !== side * side || wools.some((one) => one >= WOOLS.length) || new Set(wools).size < 3) return null;
   try {
-    return { side, stitches, wools: wools as unknown as Trio, name: tidy(decodeURIComponent(parts[4]!)) };
+    return { side, stitches, wools: wools as unknown as Trio, name: tidy(decodeURIComponent(parts[4] ?? '')) };
   } catch {
     return null;
   }

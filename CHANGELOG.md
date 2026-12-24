@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- God Rest Ye Itchy Gentlemen at `/itchy-gentlemen/`: the moths have eaten the carol singers'
+  jumpers, and twelve gentlemen are on the doorstep in their vests. Every jumper is a picture
+  puzzle (a nonogram) to knit, first in one wool, then two, then from patterns with holes eaten in
+  the numbers. Whoever has a jumper sings, in four parts, and everybody else's teeth chatter.
+  There are cousins without end, and you can make up a pattern and send it by link. Its globe is
+  the twenty-fourth on the home page.
 - While Shepherds Washed Their Socks at `/socks-by-night/`: a sheepdog game drawn like a medieval
   manuscript. The shepherds are busy, the angel can't get a word in, and you're the dog. Twelve
   pages, with a sheep that does the opposite, sheep on ice, a ram, a wolf in wool and somebody

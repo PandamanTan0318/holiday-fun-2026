@@ -14,6 +14,8 @@ import { ALL_WORDS } from '../../first-no-l/src/rules';
 import { readBook as readWords, SAVED_AS as WORDS_AS } from '../../first-no-l/src/store';
 import { PAGES as FIELDS } from '../../socks-by-night/src/pages';
 import { folded, readBook as readFields, SAVED_AS as FIELDS_AS, socks } from '../../socks-by-night/src/store';
+import { GENTS } from '../../itchy-gentlemen/src/gents';
+import { dressed, readBook as readJumpers, SAVED_AS as JUMPERS_AS } from '../../itchy-gentlemen/src/store';
 import { STAY } from '../../grand-humbug/src/cases';
 import { MISER_IDS } from '../../more-of-gravy/src/misers';
 import { BOOK_AS as THAWED_AS, readBook as readThawed } from '../../more-of-gravy/src/store';
@@ -197,4 +199,12 @@ export function socksByNightNote(read: Read): string | null {
   const found = socks(book);
   if (count === 0) return found === 0 ? null : `${found} odd ${found === 1 ? 'sock' : 'socks'} found`;
   return count === FIELDS.length && found === FIELDS.length ? 'Every sheep and every sock' : `${count} of ${FIELDS.length} flocks in the fold`;
+}
+
+export function itchyGentlemenNote(read: Read): string | null {
+  const book = readJumpers(read(JUMPERS_AS));
+  const count = dressed(book);
+  if (count === GENTS.length) return 'Everybody itches';
+  if (count > 0) return `${count} of ${GENTS.length} in ${count === 1 ? 'a jumper' : 'jumpers'}`;
+  return book.cousins > 0 ? `${book.cousins} ${book.cousins === 1 ? 'cousin' : 'cousins'} kept warm` : null;
 }

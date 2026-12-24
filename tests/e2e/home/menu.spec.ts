@@ -170,6 +170,13 @@ test('opens While Shepherds Washed Their Socks', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'While Shepherds Washed Their Socks' })).toBeVisible();
 });
 
+test('opens God Rest Ye Itchy Gentlemen', async ({ page, hasTouch }) => {
+  const jumpers = page.getByRole('link', { name: 'God Rest Ye Itchy Gentlemen' });
+  await (hasTouch ? jumpers.tap() : jumpers.click());
+  await expect(page).toHaveURL(/\/itchy-gentlemen\/$/);
+  await expect(page.getByRole('heading', { name: 'God Rest Ye Itchy Gentlemen' })).toBeVisible();
+});
+
 test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
   const knot = page.getByRole('link', { name: 'Knot Before Christmas' });
   await (hasTouch ? knot.tap() : knot.click());
@@ -178,7 +185,7 @@ test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
 });
 
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas', '#elephant-in-the-room canvas', '#not-even-a-mouse canvas', '#some-assembly-required canvas', '#more-of-gravy canvas', '#first-no-l canvas', '#aunts-go-marching canvas', '#merrily-on-high canvas', '#do-you-hear canvas', '#watch-out canvas', '#socks-by-night canvas']) {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas', '#elephant-in-the-room canvas', '#not-even-a-mouse canvas', '#some-assembly-required canvas', '#more-of-gravy canvas', '#first-no-l canvas', '#aunts-go-marching canvas', '#merrily-on-high canvas', '#do-you-hear canvas', '#watch-out canvas', '#socks-by-night canvas', '#itchy-gentlemen canvas']) {
     await page.locator(globe).scrollIntoViewIfNeeded();
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();

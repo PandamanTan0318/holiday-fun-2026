@@ -138,6 +138,14 @@ export function agrees(pattern: Pattern, marks: readonly Mark[], line: Line): bo
   const want = says(pattern, line);
   return has.length === want.length && has.every((run, i) => run.wool === want[i]!.wool && (want[i]!.long ?? run.long) === run.long);
 }
+/** Whether a line has everything it asks for. With a hole in what it says, only once no square left could be wool. */
+export function complete(pattern: Pattern, marks: readonly Mark[], line: Line): boolean {
+  if (!agrees(pattern, marks, line)) return false;
+  const told = says(pattern, line);
+  if (told.every(({ long }) => long !== null)) return true;
+  const known = squares(pattern, line).map((i) => marks[i]!);
+  return possible(told, known)?.every((could, i) => known[i] !== null || could === 1) ?? false;
+}
 /** Whether the picture is done. Squares left empty count as plain. */
 export const finished = (pattern: Pattern, marks: readonly Mark[]): boolean => pattern.stitches.every((stitch, i) => (marks[i] ?? 0) === stitch);
 export const dropped = (pattern: Pattern, marks: readonly Mark[]): number[] => marks.flatMap((mark, i) => (mark !== null && mark !== pattern.stitches[i] ? [i] : []));

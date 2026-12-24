@@ -1,4 +1,4 @@
-import { agrees, lines, says, squares, type Line, type Mark, type Pattern, type Run, type Stitch } from './knit';
+import { complete, lines, says, squares, type Line, type Mark, type Pattern, type Run, type Stitch } from './knit';
 import { ink, shade, wool, WOOLS, type Trio } from './wools';
 
 const PAPER = '#fffaf0';
@@ -37,6 +37,7 @@ export class Board {
   private stroke: { id: number; put: Mark; over: Mark; at: number; first: number; count: number; before: Mark[] } | null = null;
   private hover: number | null = null;
   private revealed = 0;
+  private since = 0;
   private raf = 0;
 
   constructor(
@@ -55,6 +56,10 @@ export class Board {
     });
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
     canvas.addEventListener('keydown', (event) => this.key(event));
+    canvas.addEventListener('focus', () => {
+      this.keyed = canvas.matches(':focus-visible');
+      this.paint();
+    });
     canvas.addEventListener('blur', () => {
       this.keyed = false;
       this.paint();
@@ -65,22 +70,26 @@ export class Board {
   start(pattern: Pattern, wools: Trio, marks: readonly Mark[], drawing = false): void {
     cancelAnimationFrame(this.raf);
     Object.assign(this, { pattern, wools, marks: [...marks], drawing, locked: false, look: null, pins: [], undo: [], cursor: 0, keyed: false, last: undefined, stroke: null, hover: null, revealed: 0, tool: 1 });
+    // The second half of a double click lands here, and wasn't meant for the knitting.
+    this.since = performance.now();
     this.fit();
   }
   get canUndo(): boolean {
     return this.undo.length > 0;
   }
   back(): boolean {
-    const before = this.locked ? undefined : this.undo.pop();
-    if (!before) return false;
-    // A stroke still going would put back what this takes out.
+    if (this.locked) return false;
+    // A stroke that's still going is what gets undone.
+    const before = this.stroke?.before ?? this.undo.pop();
     this.stroke = null;
+    if (!before) return false;
     this.marks = before;
     this.changed();
     return true;
   }
   /** Change several squares at once, as one thing to undo. */
   set(changes: readonly { at: number; stitch: Mark }[]): void {
+    if (this.stroke && this.stroke.count > 0) this.undo.push(this.stroke.before);
     this.stroke = null;
     this.undo.push([...this.marks]);
     for (const { at, stitch } of changes) this.marks[at] = stitch;
@@ -144,7 +153,7 @@ export class Board {
   }
   private down(event: PointerEvent): void {
     this.keyed = false;
-    if (this.locked || this.stroke || (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 2)) return;
+    if (this.locked || this.stroke || performance.now() - this.since < 400 || (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 2)) return;
     const at = this.under(event);
     if (at === null) return;
     const tool = event.button === 2 ? 0 : this.tool;
@@ -374,7 +383,7 @@ export class Board {
   private numbers(pen: CanvasRenderingContext2D, line: Line): void {
     const { cell, left, top, pattern } = this;
     const runs = says(pattern, line);
-    const done = agrees(pattern, this.marks, line);
+    const done = complete(pattern, this.marks, line);
     const alpha = pen.globalAlpha;
     const size = cell * 0.68;
     pen.globalAlpha = alpha * (done ? 0.36 : 1);
