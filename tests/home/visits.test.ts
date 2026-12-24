@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -258,6 +258,18 @@ describe('the You Better Watch Out tag', () => {
   });
 
   it.each([null, 7, {}, { passed: { off: { minors: -1, seconds: 2 }, nonsense: pass } }, { drops: 'x' }])('says nothing for %j', (value) => {
+    expect(read(value)).toBeNull();
+  });
+});
+
+describe('the While Shepherds Washed Their Socks tag', () => {
+  const read = (value: unknown) => socksByNightNote(saved('socks-by-night:book', JSON.stringify(value)));
+  it('counts flocks, then socks', () => {
+    expect(read({ pages: [{ best: 20, sock: true }, { best: null, sock: false }, { best: 31.5, sock: false }] })).toBe('2 of 12 flocks in the fold');
+    expect(read({ pages: [{ best: null, sock: true }] })).toBe('1 odd sock found');
+    expect(read({ pages: Array.from({ length: 12 }, () => ({ best: 20, sock: true })) })).toBe('Every sheep and every sock');
+  });
+  it.each([null, 7, {}, { pages: 'x' }, { pages: [null, { best: -4, sock: 'yes' }] }])('says nothing for %j', (value) => {
     expect(read(value)).toBeNull();
   });
 });

@@ -17,12 +17,13 @@ import { PursuedByAGoose } from './pursued-by-a-goose';
 import { Room } from './room';
 import { SeenGerald } from './seen-gerald';
 import { ShoeboxWinter } from './shoebox-winter';
+import { SocksByNight } from './socks-by-night';
 import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
 import { WatchOut } from './watch-out';
-import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from './visits';
+import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -64,6 +65,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#merrily-on-high'), new Globe(find('#merrily-on-high canvas'), new MerrilyOnHigh())),
   bring(find<HTMLAnchorElement>('#do-you-hear'), new Globe(find('#do-you-hear canvas'), new DoYouHear())),
   bring(find<HTMLAnchorElement>('#watch-out'), new Globe(find('#watch-out canvas'), new WatchOut())),
+  bring(find<HTMLAnchorElement>('#socks-by-night'), new Globe(find('#socks-by-night canvas'), new SocksByNight())),
 ];
 
 // Written once in the page, on the plate. On phones the tag says it in a size that can be read.
@@ -248,6 +250,7 @@ addEventListener('pageshow', () => {
   showNote('#merrily-on-high .note', merrilyOnHighNote(read));
   showNote('#do-you-hear .note', doYouHearNote(read));
   showNote('#watch-out .note', watchOutNote(read));
+  showNote('#socks-by-night .note', socksByNightNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

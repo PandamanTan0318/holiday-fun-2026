@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- While Shepherds Washed Their Socks at `/socks-by-night/`: a sheepdog game drawn like a medieval
+  manuscript. The shepherds are busy, the angel can't get a word in, and you're the dog. Twelve
+  pages, with a sheep that does the opposite, sheep on ice, a ram, a wolf in wool and somebody
+  hiding in a cradle, then a new page every time. Every sheep home is the next note of the carol.
+  Its globe is the twenty-third on the home page.
 - You Better Watch Out at `/watch-out/`: a flying game in 3D. Santa has lost his licence, so
   Brenda is teaching you to drive the sleigh. Seven lessons over one snowy valley, with
   wreaths, chimneys, low bridges, a moving train, thick fog, parking on roofs and a test before

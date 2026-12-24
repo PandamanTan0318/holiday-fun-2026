@@ -211,3 +211,10 @@
   Only the test can be failed, by sunrise or by more than fifteen minors.
 - **The reindeer won't fly into a hill by themselves.** They climb over ground that is coming up
   unless they are being steered down, so a beginner can look at the view.
+- **The dog can jump walls and the sheep can't.** In While Shepherds Washed Their Socks the hard
+  part is where to stand, so nothing gets in the way of standing there.
+- **A sheep in the fold stays in the fold.** Only the wolf lets them out again. Sheep notice gates
+  that are more or less the way they were running, and rams notice fences, so that nobody is let
+  down by a hoof's width.
+- **The field turns on its side for phones.** The sheep only ever know about one field, 1200 by
+  800, and it is drawn with x and y swapped when the screen is taller than it is wide.
