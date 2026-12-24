@@ -124,6 +124,7 @@ nav a {
   font-size: calc(var(--globe) * 0.061);
 }
 #stop-sending-birds-name,
+#some-assembly-required-name,
 #seen-gerald-name,
 #pursued-by-a-goose-name,
 #par-three-name,
@@ -284,6 +285,7 @@ body:has(.entering) #flurry {
     font-size: calc(var(--globe) * 0.061);
   }
   #stop-sending-birds-name,
+  #some-assembly-required-name,
   #seen-gerald-name,
   #pursued-by-a-goose-name,
   #par-three-name,

@@ -2,7 +2,7 @@ import { NOISES, Sound } from './audio';
 import { Contraption, HANDLE } from './contraption';
 import { Dial } from './dial';
 import { CAST } from './figures';
-import { height, MOMENTS, motion, NOTCHES, plain, wrap, type Cam } from './machine';
+import { height, MOMENTS, motion, NOTCHES, plain, wrap, type Cam, type Motion } from './machine';
 import { blankOwn, build, finished, MUTED_AS, OWN_AS, read, readOwn, SAVED_AS, write, writeOwn, type Own, type Quarter, type Saved } from './store';
 import { motionsOf, TOYS, type Toy } from './toys';
 import { drum, TUNE_IDS, TUNES, type Drum } from './tunes';
@@ -43,6 +43,7 @@ const dom = {
   leave: find<HTMLButtonElement>('#leave'),
   sound: find<HTMLButtonElement>('#sound'),
   name: find<HTMLElement>('#name'),
+  post: find<HTMLDetailsElement>('#post'),
   letter: find<HTMLElement>('#letter'),
   from: find<HTMLElement>('#from'),
   wishes: find<HTMLElement>('#wishes'),
@@ -63,6 +64,8 @@ let saved: Saved = read(keep.get(SAVED_AS));
 let own: Own = readOwn(keep.get(OWN_AS)) ?? blankOwn();
 /** Somebody else's toy, from a link. Nothing done to it is saved until it is kept. */
 let guest: Own | null = null;
+/** Your own toy, as it was before somebody else’s took its place. */
+let before: Own | null = null;
 
 const camsOf = (toy: Toy): readonly Cam[] => (toy.id === 'own' ? (guest ?? own).quarters.map(({ cam }) => cam) : (saved[toy.id]?.cams ?? toy.wheels.map(plain)));
 
@@ -133,6 +136,11 @@ dom.begin.addEventListener('click', () => go(dom.begin.dataset.toy!));
 
 // ---------------------------------------------------------------- the bench
 
+/** The cams, and on a toy of your own everything else about it as well. */
+interface Snapshot {
+  readonly cams: readonly Cam[];
+  readonly own: Own;
+}
 interface Job {
   toy: Toy;
   model: Contraption;
@@ -145,7 +153,7 @@ interface Job {
   right: boolean;
   met: boolean[];
   drum: Drum;
-  undos: (readonly Cam[])[];
+  undos: Snapshot[];
   /** It starts by itself the first time a cam is cut. */
   touched: boolean;
   heights: number[];
@@ -157,8 +165,7 @@ const dial = new Dial(find<SVGSVGElement>('#dial svg'), find<HTMLElement>('#notc
   begin() {
     if (!job) return;
     sound.wake();
-    job.undos.push(job.cams);
-    if (job.undos.length > MOST_UNDOS) job.undos.shift();
+    remember();
   },
   carve(notch, level) {
     if (!job || job.cams[job.wheel]![notch] === level) return;
@@ -168,7 +175,7 @@ const dial = new Dial(find<SVGSVGElement>('#dial svg'), find<HTMLElement>('#notc
   end() {
     if (!job) return;
     // A press that cut nothing is not worth undoing.
-    if (job.undos.at(-1) === job.cams) job.undos.pop();
+    if (job.undos.at(-1)?.cams === job.cams) job.undos.pop();
     else {
       if (!job.touched && !still.matches) setRunning(true);
       job.touched = true;
@@ -177,6 +184,12 @@ const dial = new Dial(find<SVGSVGElement>('#dial svg'), find<HTMLElement>('#notc
     showUndo();
   },
 });
+
+function remember(): void {
+  if (!job) return;
+  job.undos.push({ cams: job.cams, own: guest ?? own });
+  if (job.undos.length > MOST_UNDOS) job.undos.shift();
+}
 
 function change(cams: readonly Cam[]): void {
   if (!job) return;
@@ -206,11 +219,22 @@ function save(): void {
     setOwn({ ...(guest ?? own), quarters });
     return;
   }
-  // Another tab may have finished something since.
-  saved = { ...read(keep.get(SAVED_AS)), ...done(saved), [toy.id]: { cams, done: saved[toy.id]?.done === true } };
+  saved = latest();
+  saved = { ...saved, [toy.id]: { cams, done: saved[toy.id]?.done === true } };
   keep.set(SAVED_AS, write(saved));
 }
-const done = (all: Saved): Saved => Object.fromEntries(Object.entries(all).filter(([, progress]) => progress.done));
+/** What is saved now, in case another tab has done something since. Nothing goes back to being unfinished. */
+function latest(): Saved {
+  const stored = read(keep.get(SAVED_AS));
+  const all = { ...saved, ...stored };
+  return Object.fromEntries(Object.entries(all).map(([id, progress]) => [id, { ...progress, done: progress.done || saved[id]?.done === true }]));
+}
+addEventListener('storage', (event) => {
+  if (event.key === SAVED_AS) saved = latest();
+  else if (event.key === OWN_AS) own = readOwn(event.newValue) ?? own;
+  else return;
+  if (!job) showShelf();
+});
 
 function setOwn(to: Own): void {
   if (guest) {
@@ -230,18 +254,34 @@ function check(): void {
   const before = job.met;
   job.met = verdicts.map(({ ok }) => ok);
   const right = job.met.every(Boolean);
-  const wrong = verdicts.find(({ ok, wrong }) => !ok && wrong.length > 0)?.wrong ?? [];
+  const wrong = verdicts.find(({ ok }) => !ok)?.wrong ?? [];
   [...dom.wishes.children].forEach((item, i) => {
     item.classList.toggle('met', job!.met[i]);
     find('.unseen', item).textContent = job!.met[i] ? 'Done: ' : 'Not yet: ';
   });
   job.model.svg.querySelectorAll('.pip').forEach((pip, i) => pip.classList.toggle('wrong', wrong.includes(i)));
-  const fast = toy.wheels[job.wheel]!.fast;
-  dial.trouble(new Set(wrong.map((moment) => (fast ? moment % NOTCHES : Math.floor(moment / 2)))));
+  dial.trouble(blame(wrong, motions));
   if (right && !job.right) say('That’s everything on the list. Now give it one whole turn.');
   else if (!right && job.right) say(wrong.length ? 'Not any more. The red hours are where it goes wrong.' : 'Not any more. Have another look at the list.');
   else if (!right && job.met.some((met, i) => met && !before[i])) say(`${job.met.filter(Boolean).length} of ${job.met.length} done.`);
-  job.right = right;
+  if (right !== job.right) {
+    job.right = right;
+    if (!right) dom.bench.classList.remove('finished');
+    showNext();
+  }
+}
+
+/** The notches of the cam in the vice that put a figure where it shouldn’t be. */
+function blame(wrong: readonly number[], motions: readonly Motion[]): Set<number> {
+  const notches = new Set<number>();
+  if (!job) return notches;
+  const { toy, wheel } = job;
+  for (const moment of wrong) {
+    const mine = toy.parts.flatMap((part, i) => (part.cam === wheel ? [{ part, high: motions[i]![moment]! }] : []));
+    const up = mine.filter(({ high }) => high > 2.6);
+    for (const { part } of up.length ? up : mine) notches.add(wrap(Math.floor(toy.wheels[wheel]!.fast ? moment : moment / 2) + (part.ahead ?? 0), NOTCHES));
+  }
+  return notches;
 }
 
 function say(text: string, thanks = false): void {
@@ -253,13 +293,14 @@ function finish(): void {
   if (!job) return;
   const { toy, cams } = job;
   const first = !saved[toy.id]?.done;
-  saved = { ...read(keep.get(SAVED_AS)), ...done(saved), [toy.id]: { cams, done: true } };
+  saved = { ...latest(), [toy.id]: { cams, done: true } };
   keep.set(SAVED_AS, write(saved));
   job.model.paint(true);
   dom.bench.classList.add('finished');
   say(toy.thanks, true);
   if (first) sound.cheer();
   showNext();
+  dom.next.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
 }
 
 function showNext(): void {
@@ -268,7 +309,10 @@ function showNext(): void {
   dom.next.hidden = !isDone;
   dom.next.textContent = next ? `Next: ${next.name}` : 'Make one of your own';
   dom.next.dataset.toy = next?.id ?? 'own';
-  dom.clue.hidden = isDone || job?.toy.id === 'own';
+  const clueless = job?.toy.id === 'own' || (isDone && job?.right === true);
+  const focused = document.activeElement === dom.clue;
+  dom.clue.hidden = clueless;
+  if (focused && clueless && isDone) dom.next.focus();
 }
 dom.next.addEventListener('click', () => go(dom.next.dataset.toy!));
 
@@ -286,18 +330,24 @@ function showUndo(): void {
 dom.undo.addEventListener('click', undo);
 function undo(): void {
   if (!job || dial.busy) return;
-  const cams = job.undos.pop();
-  if (!cams) return;
+  const snapshot = job.undos.pop();
+  if (!snapshot) return;
+  const { cams } = snapshot;
   // Go to the cam it changes, or it would look as if nothing happened.
   const changed = cams.findIndex((cam, i) => cam !== job!.cams[i]);
   if (changed >= 0) job.wheel = changed;
+  if (job.toy.id === 'own') {
+    setOwn(snapshot.own);
+    openBench(build(snapshot.own));
+    return;
+  }
   change(cams);
   save();
   showUndo();
 }
 dom.blank.addEventListener('click', () => {
   if (!job || dial.busy || job.cams[job.wheel]!.every((v) => v === 2)) return;
-  job.undos.push(job.cams);
+  remember();
   change(job.cams.map((cam, i) => (i === job!.wheel ? plain() : cam)));
   save();
   showUndo();
@@ -310,17 +360,11 @@ function pickWheel(wheel: number): void {
   check();
   pose();
   showUndo();
+  if (job.toy.id === 'own') showChoices();
 }
 
-// The handle: a dial of twelve hours with the crank on top.
-function drawHandle(): void {
-  const spot = (i: number, of: number, r: number) => {
-    const a = (i / of) * Math.PI * 2;
-    return `${(Math.sin(a) * r).toFixed(1)}" ${'cy'}="${(-Math.cos(a) * r).toFixed(1)}`;
-  };
+function labelHandle(): void {
   const group = find<SVGGElement>('[data-dial]', dom.contraption);
-  group.innerHTML = `<circle class="face" r="62"/>${Array.from({ length: MOMENTS }, (_, i) => `<circle class="pip" r="${i % 2 ? 2.2 : 4}" cx="${spot(i, MOMENTS, 53)}"/>`).join('')}
-    <g class="crank"><path d="M0 0V${-HANDLE.reach + 8}"/><circle class="knob" cy="${-HANDLE.reach + 8}" r="15"/><circle class="axle" r="8"/></g><circle class="grip" r="72"/>`;
   group.setAttribute('tabindex', '0');
   group.setAttribute('role', 'slider');
   group.setAttribute('aria-label', 'The handle');
@@ -328,11 +372,13 @@ function drawHandle(): void {
   group.setAttribute('aria-valuemax', '12');
 }
 
-const handle = { pointer: null as number | null, angle: 0 };
-const angleAt = (event: PointerEvent): number => {
+const handle = { pointer: null as number | null, angle: null as number | null };
+/** Where on the dial a press is, or nothing right by the axle, where a nudge would be a whole turn. */
+const angleAt = (event: PointerEvent): number | null => {
   const matrix = dom.contraption.getScreenCTM();
-  if (!matrix) return 0;
+  if (!matrix) return null;
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  if (Math.hypot(point.x - HANDLE.x, point.y - HANDLE.y) < 14) return null;
   return Math.atan2(point.x - HANDLE.x, HANDLE.y - point.y);
 };
 dom.contraption.addEventListener('pointerdown', (event) => {
@@ -345,16 +391,20 @@ dom.contraption.addEventListener('pointerdown', (event) => {
     handle.pointer = event.pointerId;
     handle.angle = angleAt(event);
     dom.contraption.setPointerCapture(event.pointerId);
-    return;
   }
-  const wheel = target.closest<SVGElement>('[data-wheel]');
+});
+// Not on pointerdown, which may be the start of a scroll.
+dom.contraption.addEventListener('click', (event) => {
+  const wheel = (event.target as Element).closest<SVGElement>('[data-wheel]');
   if (wheel) pickWheel(Number(wheel.dataset.wheel));
 });
 dom.contraption.addEventListener('pointermove', (event) => {
   if (event.pointerId !== handle.pointer) return;
   const angle = angleAt(event);
-  const by = wrap(angle - handle.angle + Math.PI, Math.PI * 2) - Math.PI;
+  const from = handle.angle;
   handle.angle = angle;
+  if (angle === null || from === null) return;
+  const by = wrap(angle - from + Math.PI, Math.PI * 2) - Math.PI;
   turn(by / (Math.PI * 2));
 });
 const letGo = (event: PointerEvent) => {
@@ -405,7 +455,6 @@ function pose(): void {
   model.pose(cams, turns);
   dial.turn(wrap(turns, 1) * NOTCHES * (toy.wheels[wheel]!.fast ? 2 : 1));
   const group = find('[data-dial]', model.svg);
-  find('.crank', group).setAttribute('transform', `rotate(${(wrap(turns, 1) * 360).toFixed(1)})`);
   const hour = wrap(Math.round(turns * NOTCHES), NOTCHES) || 12;
   if (group.getAttribute('aria-valuenow') !== String(hour)) {
     group.setAttribute('aria-valuenow', String(hour));
@@ -445,10 +494,13 @@ function openBench(toy: Toy): void {
   const isDone = isOwn || saved[toy.id]?.done === true;
   job.model.carve(job.cams);
   job.model.paint(isDone);
-  drawHandle();
+  labelHandle();
   dom.bench.classList.toggle('finished', isDone);
   dom.bench.classList.toggle('own', isOwn);
   dom.name.textContent = guest && isOwn ? 'Somebody made you this' : toy.name;
+  dom.post.hidden = isOwn;
+  if (!same) dom.post.open = innerWidth > 760 && innerHeight > 860;
+  find('summary', dom.post).textContent = `The letter from ${toy.from.split(/, (?!in )/)[0]!.replace(/^(A|The|Three|Everybody) /, (word) => word.toLowerCase())}`;
   dom.letter.textContent = toy.letter;
   dom.from.textContent = toy.from;
   dom.wishes.replaceChildren(...toy.wishes.map(({ say }) => {
@@ -462,19 +514,18 @@ function openBench(toy: Toy): void {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = fast ? `${name} ×2` : name;
-    button.addEventListener('click', () => {
-      pickWheel(i);
-      if (isOwn) showChoices();
-    });
+    button.addEventListener('click', () => pickWheel(i));
     return button;
   }));
   dom.wheels.hidden = toy.wheels.length < 2;
-  dom.keep.hidden = !(isOwn && guest);
+  dom.keep.hidden = !(isOwn && (guest || before));
+  dom.keep.textContent = guest ? 'Keep it as mine' : 'Put my old one back';
   dom.copy.hidden = !isOwn;
   dom.choices.hidden = !isOwn;
+  dial.trouble(new Set());
   say('');
   check();
-  if (isDone && !isOwn) say(toy.thanks, true);
+  if (isDone && !isOwn && job.right) say(toy.thanks, true);
   else if (isOwn) say(guest ? 'Turn the handle. Change what you like: it’s only yours if you keep it.' : '');
   else if (!job.right) say('');
   showNext();
@@ -498,6 +549,7 @@ function showChoices(): void {
     <label>The musical box plays <select id="tune">${options(TUNE_IDS.map((id) => TUNES[id].name), from.tune)}</select></label>`;
   const alter = (change: Partial<Quarter>, tune = from.tune) => {
     if (!job) return;
+    remember();
     const now = guest ?? own;
     setOwn({ tune, quarters: now.quarters.map((q, i) => (i === job!.wheel ? { ...q, ...change } : q)) });
     const focused = document.activeElement?.id;
@@ -511,13 +563,16 @@ function showChoices(): void {
 }
 
 dom.keep.addEventListener('click', () => {
-  if (!guest) return;
-  const mine = guest;
+  const mine = guest ?? before;
+  if (!mine) return;
+  const swapped = guest !== null;
+  before = swapped && works(build(own)) ? own : null;
   guest = null;
   setOwn(mine);
   history.replaceState(null, '', '#own');
+  job = null;
   openBench(build(own));
-  say('It’s yours. It’ll be on the shelf.');
+  say(swapped ? 'It’s yours. It’ll be on the shelf.' : 'There it is, just as you left it.');
   dom.name.focus();
 });
 dom.copy.addEventListener('click', () => {
@@ -550,8 +605,15 @@ function go(to: string): void {
 
 let last = '';
 function route(): void {
-  const to = decodeURIComponent(location.hash.slice(1));
+  // Somebody may leave in the middle of a cut.
+  if (job && dial.busy) save();
+  let to = location.hash.slice(1);
   guest = to.startsWith('own=') ? readOwn(to.slice(4)) : null;
+  const broken = to.startsWith('own=') && !guest;
+  if (broken) {
+    to = 'own';
+    history.replaceState(null, '', '#own');
+  }
   const toy = to === 'own' || to.startsWith('own=') ? build(guest ?? own) : TOYS.find(({ id }) => id === to);
   document.body.dataset.view = toy ? 'bench' : 'shelf';
   dom.shelf.hidden = Boolean(toy);
@@ -561,6 +623,7 @@ function route(): void {
   if (toy) {
     job = null;
     openBench(toy);
+    if (broken) say('That link has lost a piece on the way, so here’s your own toy instead.');
     dom.name.focus({ preventScroll: true });
   } else {
     setRunning(false);
@@ -594,7 +657,10 @@ addEventListener('keydown', (event) => {
     }
     return;
   }
+  // Held down, Enter would go on to press whatever comes next.
+  if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
   if (event.altKey || event.repeat || event.target instanceof HTMLSelectElement) return;
+  if (event.target instanceof HTMLInputElement && event.target.type === 'text' && event.key !== 'Escape') return;
   if (event.key === 'Escape' && job) go('');
   else if (event.key.toLowerCase() === 'm') toggleSound();
 });

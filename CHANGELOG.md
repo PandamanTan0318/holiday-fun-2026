@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Some Assembly Required at `/some-assembly-required/`: a toymaker's bench. Ten customers
+  want wind-up wooden toys. Carve the cams under the stage, turn the handle, and see
+  whether the goose gets away with the pie. A finished toy is painted and goes on the
+  shelf, and there is a toy of your own to make and send as a link. Its globe is the
+  sixteenth on the home page.
 - Not Even a Mouse at `/not-even-a-mouse/`: a stealth puzzle, one step at a time.
   Father Christmas does the children, and you bring very small presents to the mice in
   fifteen rooms of a dolls' house. Nobody moves until you do, everybody hears a creaky

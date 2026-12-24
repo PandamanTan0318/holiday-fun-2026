@@ -16,6 +16,8 @@ import { PLAYS } from '../../pursued-by-a-goose/src/plays';
 import { putOn, readRoses, ROSES_AS } from '../../pursued-by-a-goose/src/store';
 import { BOOK_AS as GERALD_AS, everFound, readBook as readEvenings } from '../../seen-gerald/src/store';
 import { FINDS as SHOEBOX_FINDS, FOUND_AS, readFinds } from '../../shoebox-winter/src/finds';
+import { finished, read as readToys, SAVED_AS as TOYS_AS } from '../../some-assembly-required/src/store';
+import { TOYS } from '../../some-assembly-required/src/toys';
 import { ENDINGS_AS, readEndings } from '../../stop-sending-birds/src/store';
 import { ENDINGS } from '../../stop-sending-birds/src/story';
 import { CARRIED_AS, readCarried } from '../../tinsel-line/src/store';
@@ -123,4 +125,10 @@ export function notEvenAMouseNote(read: Read): string | null {
   const count = Object.keys(readRooms(read(ROOMS_AS))).length;
   if (count === 0) return null;
   return count === ROOMS.length ? 'Every mouse has a present' : `${count} of ${ROOMS.length} rooms done`;
+}
+
+export function someAssemblyRequiredNote(read: Read): string | null {
+  const count = finished(readToys(read(TOYS_AS)));
+  if (count === 0) return null;
+  return count === TOYS.length ? 'Every toy sold' : `${count} of ${TOYS.length} toys working`;
 }

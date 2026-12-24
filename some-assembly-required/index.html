@@ -32,10 +32,16 @@
     <main id="bench" hidden>
       <section id="order" aria-labelledby="name">
         <h2 id="name" tabindex="-1"></h2>
-        <p id="letter"></p>
-        <p id="from"></p>
+        <details id="post">
+          <summary></summary>
+          <p id="letter"></p>
+          <p id="from"></p>
+        </details>
         <ul id="wishes"></ul>
         <div id="choices" hidden></div>
+      </section>
+
+      <section id="talk" aria-label="How it’s going">
         <p id="status" role="status"></p>
         <div class="row">
           <button id="next" type="button" hidden></button>

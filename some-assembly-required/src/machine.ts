@@ -81,7 +81,7 @@ export function rises(m: Motion): number[] {
       found.push(wrap(i, MOMENTS));
     } else if (up && v <= DOWN) up = false;
   }
-  return found;
+  return found.sort((a, b) => a - b);
 }
 
 export const pops = (m: Motion, times: number): Verdict => verdict(rises(m).length === times);
@@ -107,9 +107,12 @@ export function apart(...all: Motion[]): Verdict {
   return verdict(true, moments((i) => all.filter((m) => at(m, i) > OUT).length > 1));
 }
 
-/** There is always one of them out. */
+/** Out only while the other is no higher than this. */
+export const whileDown = (m: Motion, other: Motion, most: number): Verdict => verdict(true, moments((i) => at(m, i) > OUT && at(other, i) > most));
+
+/** There is always one of them out, or on the half hour one going down as another comes up. */
 export function neverEmpty(...all: Motion[]): Verdict {
-  return verdict(true, moments((i) => all.every((m) => at(m, i) < IN)));
+  return verdict(true, moments((i) => all.every((m) => at(m, i) < (i % 2 ? IN : OUT))));
 }
 
 /** The first is only ever out while the second is too. */

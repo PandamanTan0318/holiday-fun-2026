@@ -1,10 +1,10 @@
 import { bare, FIGURES, poseOf, poseScenery, SCENERY, type FigureId, type Place } from './figures';
-import { height, lift, NOTCHES, TOP, wrap, type Cam } from './machine';
+import { height, lift, MOMENTS, NOTCHES, TOP, wrap, type Cam } from './machine';
 import type { Toy } from './toys';
 
 export const FLOOR = 340;
 const AXLE = 510;
-export const HANDLE = { x: 594, y: AXLE, reach: 46 };
+export const HANDLE = { x: 594, y: AXLE };
 const PULLEY = 24;
 const WOOD = '#d9ab6c';
 const DARK = '#8a5a35';
@@ -41,6 +41,7 @@ function markup({ wheels, parts, scenery, paint }: Works): string {
   <path d="M34 ${FLOOR + 60}H646M34 ${FLOOR + 118}H646M34 ${FLOOR + 176}H646M34 ${FLOOR + 232}H646" stroke="#573a29" stroke-width="3" fill="none"/>
   <path class="belt" d="M${first} ${AXLE - PULLEY}H${last}M${last} ${AXLE + PULLEY}H${first}" fill="none" stroke="#b98a56" stroke-width="7"/>
   <path class="belt teeth" data-belt="" d="M${first} ${AXLE - PULLEY}H${last}M${last} ${AXLE + PULLEY}H${first}" fill="none" stroke="#7d5733" stroke-width="7" stroke-dasharray="3 9"/>
+  <path class="belt" d="M${last} ${AXLE - PULLEY}L${HANDLE.x} ${AXLE + PULLEY}M${last} ${AXLE + PULLEY}L${HANDLE.x} ${AXLE - PULLEY}" fill="none" stroke="#b98a56" stroke-width="7"/>
   <g data-gear="big" transform="translate(${last} ${AXLE})">${gear(31)}</g>
   ${wheels.map((wheel, i) => `
   <g class="wheel" data-wheel="${i}" transform="translate(${wheel.x} ${AXLE})">
@@ -71,7 +72,12 @@ function markup({ wheels, parts, scenery, paint }: Works): string {
   <path d="M32 ${FLOOR + 8}H648M32 ${FLOOR + 281}H648" stroke="#fbf1dc" stroke-width="3" stroke-dasharray="1 13" stroke-linecap="round" fill="none"/>
 </g>
 <path d="M18 ${FLOOR + 4}H662" stroke="#fff" opacity="0.25" stroke-width="3" fill="none" stroke-linecap="round"/>
-<g data-dial="" transform="translate(${HANDLE.x} ${HANDLE.y})"></g>`;
+<g data-dial="" transform="translate(${HANDLE.x} ${HANDLE.y})">
+  <circle class="face" r="62"/>
+  ${Array.from({ length: MOMENTS }, (_, i) => `<circle class="pip" r="${i % 2 ? 2.2 : 4}" cy="-53" transform="rotate(${(i * 360) / MOMENTS})"/>`).join('')}
+  <g class="crank" data-crank=""><path d="M0 0V-38"/><circle class="knob" cy="-38" r="15"/><circle class="axle" r="8"/></g>
+  <circle class="grip" r="72"/>
+</g>`;
 }
 
 function gear(size: number): string {
@@ -88,6 +94,7 @@ export class Contraption {
   private readonly spins: SVGElement[];
   private readonly belt: SVGElement;
   private readonly big: SVGElement;
+  private readonly crank: SVGElement;
   private readonly paintable: [SVGElement, 'fill' | 'stroke', string][] = [];
   private painted = true;
 
@@ -105,6 +112,7 @@ export class Contraption {
     this.spins = all('[data-spin]');
     this.belt = svg.querySelector('[data-belt]')!;
     this.big = svg.querySelector('[data-gear]')!;
+    this.crank = svg.querySelector('[data-crank]')!;
     for (const element of all('[data-paintable] *')) {
       for (const kind of ['fill', 'stroke'] as const) {
         const paint = element.getAttribute(kind);
@@ -133,6 +141,7 @@ export class Contraption {
     const { wheels, parts, scenery } = this.works;
     this.spins.forEach((spin, i) => spin.setAttribute('transform', `rotate(${-wrap(turns * (wheels[i]!.fast ? 2 : 1), 1) * 360})`));
     this.belt.setAttribute('stroke-dashoffset', (wrap(turns, 1) * 144).toFixed(1));
+    this.crank.setAttribute('transform', `rotate(${(wrap(turns, 1) * 360).toFixed(1)})`);
     const gearAt = wheels.reduce((most, wheel) => Math.max(most, wheel.x), 0);
     this.big.setAttribute('transform', `translate(${gearAt} ${AXLE}) rotate(${-wrap(turns, 1) * 360})`);
     const heights = parts.map((part) => height(part, cams[part.cam]!, wheels[part.cam]!.fast === true, turns));

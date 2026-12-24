@@ -108,7 +108,7 @@ export const FIGURES = {
       line('M-9 -10V2M9 -10V2', C.dark, 4), shape('M-28 -38L-58 -30L-32 -22Z', C.brown), ball(0, -42, 36, C.brown), shape('M-26 -52Q0 -76 26 -52Q34 -14 0 -8Q-34 -14 -26 -52Z', C.red), oval(0, -13, 16, 8, C.cream),
       shape('M-7 -54H7L0 -42Z', C.mustard), eyes(0, -59, 13, 4), ball(-14, -60.5, 1.3, C.white), ball(12, -60.5, 1.3, C.white), piece('wing', oval(-32, -36, 9, 21, C.dark, 12)), piece('wing2', oval(32, -36, 9, 21, C.dark, -12)), shine(-13, -70, 9, 3.5)),
     pose: (v, put) => {
-      put('all', { y: 60 - v * 104 });
+      put('all', { y: -14 - v * 100 });
       const flap = Math.max(0, v - 0.6) * 100;
       put('wing', { turn: flap, px: -28, py: -52 });
       put('wing2', { turn: -flap, px: 28, py: -52 });
@@ -289,7 +289,7 @@ export const SCENERY = {
     front: shape('M-88 -102Q0 -76 88 -102Q100 -22 34 -14H-34Q-100 -22 -88 -102Z', C.brown) + [[-52, -66], [-22, -46], [16, -62], [50, -50], [-44, -34], [36, -30], [-4, -76]].map(([x, y]) => oval(x!, y!, 6, 4.5, C.dark, 20)).join('') + shine(-60, -72, 6, 18, 10) + oval(0, -12, 118, 13, C.white) + oval(0, -15, 104, 8, '#dce7ea') + line('M-114 -11Q0 8 114 -11', C.blue, 3),
   },
   pond: {
-    back: back('#a8cfd0') + ball(180, -236, 30, C.cream) + shape('M-300 -70Q-200 -150 -90 -80Q40 -170 160 -90Q240 -130 300 -80V0H-300Z', C.white) + [-236, -196, 240].map((x, i) => shape(`M${x} -${176 + i * 8}L${x + 30} -84H${x - 30}Z`, C.green) + shape(`M${x} -${176 + i * 8}L${x + 13} -138H${x - 13}Z`, C.white)).join('') + oval(0, -12, 250, 22, '#d8ecf0'),
+    back: back('#a8cfd0') + ball(180, -236, 30, C.cream) + shape('M-300 -70Q-200 -150 -90 -80Q40 -170 160 -90Q240 -130 300 -80V0H-300Z', '#c3dbe2') + [-236, -196, 240].map((x, i) => shape(`M${x} -${176 + i * 8}L${x + 30} -84H${x - 30}Z`, C.green) + shape(`M${x} -${176 + i * 8}L${x + 13} -138H${x - 13}Z`, C.white)).join('') + oval(0, -12, 250, 22, '#9cc4d2'),
     front: shape('M-34 0L0 -58L34 0Z', C.red) + shape('M-20 0L0 -34L20 0Z', C.brick) + ball(0, -52, 9, C.mustard) + bush(-262, 20) + bush(258, 24),
   },
   roof: {

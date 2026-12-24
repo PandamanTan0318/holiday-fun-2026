@@ -1,4 +1,4 @@
-import { apart, both, climbsSlowly, downFor, drops, jumps, MOMENTS, neverEmpty, onlyDuring, pops, rises, shuts, sinksSlowly, upFor, wrap, type Link, type Motion, type Verdict } from './machine';
+import { apart, both, climbsSlowly, downFor, drops, jumps, MOMENTS, neverEmpty, onlyDuring, pops, rises, shuts, sinksSlowly, upFor, whileDown, wrap, type Link, type Motion, type Verdict } from './machine';
 import type { FigureId, SceneryId } from './figures';
 import type { TuneId } from './tunes';
 
@@ -71,7 +71,7 @@ export const TOYS: readonly Toy[] = [
     ],
     wishes: [
       { say: 'The mouse gets two goes at being up.', clue: 'The cam lifts the mouse’s end. Two bumps, two goes.', check: ([mouse]) => pops(mouse!, 2) },
-      { say: 'The goose is up for at least eight hours of the twelve.', clue: 'The goose is up whenever the rim is in. Keep both bumps narrow, one or two notches each.', check: ([, goose]) => upFor(goose!, 8) },
+      { say: 'The goose is up for at least seven hours of the twelve.', clue: 'The goose is up whenever the rim is in. Keep both bumps narrow, one or two notches each.', check: ([, goose]) => upFor(goose!, 7) },
       { say: 'At least once, the mouse comes down with a bump.', clue: 'Put a notch that is right out just before one that is right in.', check: ([mouse]) => drops(mouse!) },
     ],
     scenery: 'pond',
@@ -92,7 +92,7 @@ export const TOYS: readonly Toy[] = [
     wishes: [
       { say: 'He climbs from the bottom to the top slowly.', clue: 'Go out by no more than one ring from each notch to the next: 0, 1, 2, 3, 4.', check: ([father]) => climbsSlowly(father!) },
       { say: 'Then he drops all the way back at once.', clue: 'The notch after the highest one should be right in.', check: ([father]) => drops(father!) },
-      { say: 'The cat pops up to look, but only when he’s down.', clue: 'Look at which hours his cam is in, and pull the cat’s out for only those.', check: ([father, cat]) => both(pops(cat!, 1), apart(father!, cat!)) },
+      { say: 'The cat pops up to look, but only when he’s down.', clue: 'Look at which hours his cam is in, and pull the cat’s out for only those.', check: ([father, cat]) => both(pops(cat!, 1), whileDown(cat!, father!, 1.4)) },
     ],
     scenery: 'roof',
     paint: '#28527a',
@@ -154,7 +154,7 @@ export const TOYS: readonly Toy[] = [
     wishes: [
       { say: 'Grandad nods off slowly.', clue: 'In by one ring at a time: 4, 3, 2, 1, 0.', check: ([grandad]) => sinksSlowly(grandad!) },
       { say: 'He wakes up with a start.', clue: 'Straight from right in to right out, in one notch.', check: ([grandad]) => jumps(grandad!) },
-      { say: 'Biscuit goes for a sausage twice, and he never sees her.', clue: 'He has to be down long enough for two bumps. Let him sleep in, and make hers one notch wide.', check: ([grandad, dog]) => both(pops(dog!, 2), apart(grandad!, dog!)) },
+      { say: 'Biscuit goes for a sausage twice, and he never sees her.', clue: 'He has to be down long enough for two bumps. Let him sleep in, and make hers one notch wide.', check: ([grandad, dog]) => both(pops(dog!, 2), whileDown(dog!, grandad!, 2.1)) },
     ],
     scenery: 'parlour',
     paint: '#4b6b3c',
@@ -229,7 +229,7 @@ export const TOYS: readonly Toy[] = [
     from: 'The Mayor, in full regalia',
     letter: 'The clock on our town hall has a cuckoo, a bear with a hammer and, at my own suggestion, me. The doors are on a rocker, so the cam holds them shut. Nothing about last year is to be mentioned. The cuckoo has a new beak.',
     thanks: 'Magnificent. The hat is exactly right. I’ve declared a holiday, and there was one already.',
-    wheels: [{ name: 'Doors', x: 98, size: 56 }, { name: 'Cuckoo', x: 220, size: 56 }, { name: 'Bear', x: 342, size: 56 }, { name: 'Mayor', x: 464, size: 56 }],
+    wheels: [{ name: 'Doors', x: 108, size: 52 }, { name: 'Cuckoo', x: 226, size: 52 }, { name: 'Bear', x: 344, size: 52 }, { name: 'Mayor', x: 462, size: 52 }],
     parts: [
       { name: 'the doors', figure: 'doors', cam: 0, flip: true, x: 330 },
       { name: 'the cuckoo', figure: 'cuckoo', cam: 1, x: 330 },
@@ -240,7 +240,7 @@ export const TOYS: readonly Toy[] = [
       { say: 'The cuckoo comes out once, and only when the doors are open.', clue: 'The doors open when their cam is in. Open them an hour early, and shut them an hour late.', check: ([doors, cuckoo]) => both(pops(cuckoo!, 1), onlyDuring(cuckoo!, doors!)) },
       { say: 'The bear lifts the hammer three times, all while the cuckoo is out.', clue: 'Three bumps, an hour each with an hour between them, take five hours. The cuckoo has to stay out for all of it.', check: ([, cuckoo, bear]) => both(pops(bear!, 3), onlyDuring(bear!, cuckoo!)) },
       { say: 'The Mayor raises his hat for the first stroke, and not for the others.', clue: 'One bump for the Mayor, at the same hour as the first of the bear’s.', check: ([, cuckoo, bear, mayor]) => firstStroke(cuckoo!, bear!, mayor!) },
-      { say: 'The doors are shut for at least four hours.', clue: 'Pull the doors’ cam out for four or five hours, on the other side from the cuckoo.', check: ([doors]) => downFor(doors!, 4) },
+      { say: 'The doors are shut for at least four hours.', clue: 'Pull the doors’ cam right out for five notches, on the other side from the cuckoo.', check: ([doors]) => downFor(doors!, 4) },
     ],
     scenery: 'townhall',
     paint: '#96422f',
@@ -249,14 +249,21 @@ export const TOYS: readonly Toy[] = [
 ];
 
 function acrossTheSky(up: Motion, across: Motion): Verdict {
-  const once = rises(up).length === 1;
+  let risen = 0;
+  let set = 0;
   const wrong: number[] = [];
   for (let i = 0; i < MOMENTS; i++) {
     const next = wrap(i + 1, MOMENTS);
-    if (up[i]! < 1 && up[next]! >= 1 && across[next]! > 1.2) wrong.push(next);
-    if (up[i]! >= 1 && up[next]! < 1 && across[i]! < 2.8) wrong.push(i);
+    if (up[i]! < 1 && up[next]! >= 1) {
+      risen++;
+      if (across[next]! > 1.2) wrong.push(next);
+    }
+    if (up[i]! >= 1 && up[next]! < 1) {
+      set++;
+      if (across[i]! < 2.8) wrong.push(i);
+    }
   }
-  return { ok: once && wrong.length === 0, wrong };
+  return { ok: risen === 1 && set === 1 && wrong.length === 0, wrong };
 }
 
 function highestInTheMiddle(up: Motion, across: Motion): Verdict {
@@ -288,7 +295,7 @@ function firstStroke(cuckoo: Motion, bear: Motion, mayor: Motion): Verdict {
   const since = (i: number) => wrap(i - out + 2, MOMENTS);
   const first = [...strokes].sort((a, b) => since(a) - since(b))[0]!;
   const wrong = mayor.flatMap((v, i) => {
-    if (v <= 2.6) return [];
+    if (v <= 1.4) return [];
     const last = [...strokes].sort((a, b) => wrap(i - a + 1, MOMENTS) - wrap(i - b + 1, MOMENTS))[0]!;
     return bear[i]! > 2.6 && last !== first ? [i] : [];
   });

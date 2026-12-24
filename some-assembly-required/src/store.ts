@@ -1,4 +1,4 @@
-import { CAST, type FigureId } from './figures';
+import { CAST } from './figures';
 import { NOTCHES, plain, TOP, type Cam } from './machine';
 import { TOYS, type Part, type Toy } from './toys';
 import { TUNE_IDS } from './tunes';
@@ -96,7 +96,7 @@ export function build(own: Own): Toy {
     from: '',
     letter: '',
     thanks: '',
-    wheels: own.quarters.map(({ who, fast }, i) => ({ name: who ? CAST[who]![1] : `The ${PLACES[i]} place`, x: 98 + i * 122, size: 56, fast })),
+    wheels: own.quarters.map(({ who, fast }, i) => ({ name: who ? CAST[who]![1] : `The ${PLACES[i]} place`, x: 108 + i * 118, size: 52, fast })),
     parts,
     wishes: [],
     scenery: 'own',

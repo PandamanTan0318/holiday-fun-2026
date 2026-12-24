@@ -153,3 +153,12 @@
 - **Hints come from the same solver.** It looks from where the mouse stands now, so it can
   also say when there is no way on, and it runs beside the page because big rooms take
   a second.
+- **An order in Some Assembly Required is a list of wishes, not a shape to copy.** Each wish
+  looks at what the toy does through a whole turn, so any cams that do it will do, and
+  nobody is told that a toy which plainly works is wrong.
+- **A cam has twelve notches and five depths.** The notches are the hours on the handle's
+  dial, so "the cat comes up at six" is something you can point at, and a whole toy fits in a
+  short link.
+- **The drawn machinery is what moves the toy.** Every roller sits on its cam's rim, and
+  rockers and side rollers do what they look as if they do, so the harder orders can be
+  worked out by watching.

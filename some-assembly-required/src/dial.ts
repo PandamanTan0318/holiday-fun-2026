@@ -22,6 +22,7 @@ export class Dial {
   private rollers: readonly number[] = [];
   private pointer: number | null = null;
   private last: number | null = null;
+  private level = 0;
   private readonly sliders: HTMLInputElement[];
   private readonly rimPath: SVGElement;
   private readonly knobs: SVGElement[];
@@ -66,7 +67,8 @@ export class Dial {
     svg.addEventListener('pointerdown', (event) => {
       if (this.pointer !== null || event.button !== 0) return;
       const place = this.place(event);
-      if (place.r > 156) return;
+      // The hub and the numbers are not for cutting.
+      if (place.r < 30 || place.r > 131) return;
       event.preventDefault();
       this.pointer = event.pointerId;
       this.last = null;
@@ -117,9 +119,10 @@ export class Dial {
     const from = this.last ?? to;
     const way = wrap(to - from + NOTCHES / 2, NOTCHES) - NOTCHES / 2;
     if (Math.abs(way) > 1 && Math.abs(way) < 5 && r >= 34) {
-      for (let i = Math.sign(way); i !== way; i += Math.sign(way)) this.handlers.carve(wrap(from + i, NOTCHES), level);
+      for (let i = Math.sign(way); i !== way; i += Math.sign(way)) this.handlers.carve(wrap(from + i, NOTCHES), Math.round(this.level + ((level - this.level) * i) / way));
     }
     this.last = to;
+    this.level = level;
     this.handlers.carve(to, level);
   }
 
