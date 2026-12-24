@@ -47,6 +47,8 @@ import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
 import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
+import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
+import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
 import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
 import { read as readWinter, SAVED_AS as WINTER_AS } from '../../snow-on-snow/src/store';
@@ -273,4 +275,12 @@ export function growUpSoFastNote(read: Read): string | null {
   const years = readYears(read(YEARS_AS));
   if (!years.length) return null;
   return years.length === 1 ? 'One year brought up' : `${years.length} years brought up, ${kinds(years)} of ${YEARS.length} kinds`;
+}
+
+export function lostInTranslationNote(read: Read): string | null {
+  const book = readNotebook(read(REFRAINS_AS));
+  const sure = known(book).length;
+  if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
+  if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
+  return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
 }
