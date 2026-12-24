@@ -114,3 +114,5 @@
   so no box can be impossible, and the cat always has somewhere to bat a clip.
 - **A clip lying on a wire counts as tangled.** Otherwise wires could be hidden
   along one another and pass for untangled.
+- **The browser tests run in a subfolder.** GitHub Pages serves the site from
+  `/holiday-fun-2027/`, so a link that only works from the root fails a test.

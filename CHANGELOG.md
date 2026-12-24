@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Every merge to `main` publishes the site to GitHub Pages, once Pages is switched on.
 - Knot Before Christmas at `/knot-before-christmas/`: drag tangled fairy lights
   until no wires cross, and light a house one string at a time.
 - Has Anybody Seen Gerald? at `/seen-gerald/`: a Christmas market with nearly 800
