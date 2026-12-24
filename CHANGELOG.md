@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Snowball Panda and the Singing Street have a home button, as every other page
+  does. In the game it shows on the title, pause and game-over screens.
+- The home and sound buttons of the Grand Humbug show on wide screens again.
 - Knot Before Christmas at `/knot-before-christmas/`: drag tangled fairy lights
   until no wires cross, and light a house one string at a time.
 - Has Anybody Seen Gerald? at `/seen-gerald/`: a Christmas market with nearly 800

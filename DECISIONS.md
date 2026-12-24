@@ -114,3 +114,6 @@
   so no box can be impossible, and the cat always has somewhere to bat a clip.
 - **A clip lying on a wire counts as tangled.** Otherwise wires could be hidden
   along one another and pass for untangled.
+- **The panda game's home button hides during a run.** The whole screen is the game's
+  one button, so a hurried tap could otherwise throw a good run away. A run is short,
+  and the button is there as soon as it ends.
