@@ -6,6 +6,10 @@
   left on your doorstep, on a keyring. It’s a baby in January and an old man by December, and however you bring it up
   is how the year goes for the whole town behind it. It eats news, leaves Mondays on the carpet, and gets a job in
   August. Three games, a question every month, and sixteen kinds of year to have.
+- It’s Always Midnight Somewhere at `/midnight-somewhere/`: the first of the New Year’s pages. The New Year’s a baby, it has to
+  be there in person at midnight, everywhere, and you’re the stork. Pick your way west through 26 hours of real midnights
+  on a real globe, past storms and along warm winds. Loud parties cheer louder and upset the baby. There are presents to
+  pass on, a postcard for each of 83 places, a different night for every year, and a report that knows the best way round.
 - Fa La La Lost in Translation at `/lost-in-translation/`: you’re snowed in at a village where nobody speaks a word of English,
   and all they ever seem to say is the choruses of carols. Point at things to hear what they’re called, match the words to the
   drawings in your notebook, and say something back. There are seven places, 19 words to work out, a choir that sings every one of

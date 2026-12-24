@@ -56,6 +56,7 @@ import { NOTICED } from '../../every-day/src/day';
 import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every-day/src/store';
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
+import { PASSPORT_AS, passportNote } from '../../midnight-somewhere/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -275,6 +276,10 @@ export function growUpSoFastNote(read: Read): string | null {
   const years = readYears(read(YEARS_AS));
   if (!years.length) return null;
   return years.length === 1 ? 'One year brought up' : `${years.length} years brought up, ${kinds(years)} of ${YEARS.length} kinds`;
+}
+
+export function midnightSomewhereNote(read: Read): string | null {
+  return passportNote(read(PASSPORT_AS));
 }
 
 export function lostInTranslationNote(read: Read): string | null {
