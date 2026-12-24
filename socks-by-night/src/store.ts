@@ -46,7 +46,7 @@ export function next({ pages }: Book): number {
 
 /** Write down that a page was done. */
 export function wrote(book: Book, page: number, seconds: number): Book {
-  return { ...book, pages: book.pages.map((one, i) => (i === page ? { ...one, best: Math.min(one.best ?? Infinity, Math.round(seconds * 10) / 10) } : one)) };
+  return { ...book, pages: book.pages.map((one, i) => (i === page ? { ...one, best: Math.min(one.best ?? Infinity, Math.round(seconds * 100) / 100) } : one)) };
 }
 export function pegged(book: Book, page: number): Book {
   return { ...book, pages: book.pages.map((one, i) => (i === page ? { ...one, sock: true } : one)) };

@@ -18,6 +18,8 @@ export interface Sheep {
   vy: number;
   /** From 0, eating, to 1, running for it. */
   fear: number;
+  /** Seconds until it would go back where there has been a wolf. */
+  shy: number;
   /** Under the snow until somebody barks. */
   asleep: boolean;
   /** Which fold it is in, and where it stands there. */
@@ -53,7 +55,9 @@ export interface Dog {
 }
 
 export type News =
-  | { readonly what: 'folded' | 'woken' | 'caught' | 'spilled' | 'charging' | 'spooked' | 'gone'; readonly sheep: Sheep }
+  | { readonly what: 'woken' | 'caught' | 'charging' | 'spooked' | 'gone'; readonly sheep: Sheep }
+  /** `count` is how many are in once this one is, or how many have come out again. */
+  | { readonly what: 'folded' | 'spilled'; readonly sheep: Sheep; readonly count: number }
   | { readonly what: 'bark' | 'sock' | 'tumble' | 'broken' | 'butted' | 'done' }
   | { readonly what: 'cradle'; readonly held: Cradle['holds'] };
 
@@ -154,7 +158,7 @@ export class Flock {
   private add(one: Page['flock'][number], id: number): Sheep {
     const { x, y } = one;
     const sheep: Sheep = {
-      id, x, y, kind: one.kind ?? 'ewe', mark: one.mark ?? null, vx: 0, vy: 0, fear: 0, asleep: one.asleep ?? false,
+      id, x, y, kind: one.kind ?? 'ewe', mark: one.mark ?? null, vx: 0, vy: 0, fear: 0, shy: 0, asleep: one.asleep ?? false,
       fold: null, slot: 0, amble: { x, y }, bored: this.chance() * 3, onIce: false, walked: this.chance() * 50, temper: 'calm', spell: 0, home: { x, y }, cover: 2,
     };
     this.sheep.push(sheep);
@@ -209,7 +213,7 @@ export class Flock {
       const turn = Math.atan2(one.y - dog.y, one.x - dog.x) + (this.chance() - 0.5) * 1.6;
       one.vx += Math.cos(turn) * 95 * (0.4 + near);
       one.vy += Math.sin(turn) * 95 * (0.4 + near);
-      if (one.kind === 'wolf' && far < 125) {
+      if (one.kind === 'wolf' && one.cover > 0 && far < 125) {
         one.cover--;
         this.news.push({ what: one.cover > 0 ? 'spooked' : 'caught', sheep: one });
       }
@@ -357,7 +361,8 @@ export class Flock {
     }
 
     // A frightened sheep will take a way out if it's more or less the way it was going.
-    if (one.fear > 0.12)
+    one.shy = Math.max(0, one.shy - STEP);
+    if (one.fear > 0.12 && one.shy === 0)
       for (const gap of this.gaps) {
         if (gap.mark && gap.mark !== one.mark) continue;
         const dx = gap.x - one.x;
@@ -419,7 +424,7 @@ export class Flock {
   private keepOut(one: Sheep, slide = false): Barrier | 'edge' | null {
     let hit: Barrier | 'edge' | null = null;
     for (const barrier of this.barriers) {
-      if (!this.solid(barrier, one.mark)) continue;
+      if (!this.solid(barrier, one.mark) && !(one.shy > 0 && barrier.gate !== undefined)) continue;
       const at = nearest(one, barrier.line);
       const dx = one.x - at.x;
       const dy = one.y - at.y;
@@ -478,7 +483,7 @@ export class Flock {
     const far = dist(ram, dog);
     ram.spell = Math.max(0, ram.spell - STEP);
     if (ram.temper === 'calm') {
-      // Left alone, it goes back to its own bit of field, and doesn't get stuck in corners.
+      // Left alone, it comes back out of corners.
       const back = far > RAM_SEES ? dist(ram, ram.home) : 0;
       this.travel(ram, back > 12 ? ((ram.home.x - ram.x) / back) * 70 : 0, back > 12 ? ((ram.home.y - ram.y) / back) * 70 : 0, 5);
       if (far < RAM_SEES && ram.spell === 0 && dog.dizzy === 0 && !this.done) {
@@ -522,7 +527,6 @@ export class Flock {
     } else if (hit) {
       if (hit !== 'edge' && hit.hurdle !== undefined) {
         this.broken.add(hit.hurdle);
-        ram.home = { x: ram.x, y: ram.y };
         this.news.push({ what: 'broken' });
       } else this.news.push({ what: 'butted' });
       ram.temper = 'dizzy';
@@ -533,6 +537,8 @@ export class Flock {
       ram.temper = 'calm';
       ram.spell = 0.7;
     }
+    // It settles for wherever it ends up, as long as that isn't a corner.
+    if (ram.temper !== 'charging') ram.home = { x: clamp(ram.x, 130, WIDE - 130), y: clamp(ram.y, 130, HIGH - 130) };
   }
 
   /** At the dog, or at a gate or a fence if one is more or less behind the dog. Rams can't leave them alone. */
@@ -572,18 +578,20 @@ export class Flock {
   /** Whoever has walked into a fold belongs there. Nearly always. */
   private enter(): void {
     for (const one of this.sheep) {
-      if (one.fold !== null || one.asleep || (one.kind === 'wolf' && one.cover <= 0)) continue;
+      if (one.fold !== null || one.asleep || one.shy > 0 || (one.kind === 'wolf' && one.cover <= 0)) continue;
       const at = this.page.folds.findIndex(({ x, y, w, h }) => one.x > x + 6 && one.x < x + w - 6 && one.y > y + 6 && one.y < y + h - 6);
       if (at < 0) continue;
       const fold = this.page.folds[at]!;
       if (fold.mark && fold.mark !== one.mark) continue;
       if (one.kind === 'wolf') {
+        // Too late.
+        if (this.done) continue;
         this.spill(at, one);
         return;
       }
       one.fold = at;
       one.slot = this.filled[at]!++;
-      this.news.push({ what: 'folded', sheep: one });
+      this.news.push({ what: 'folded', sheep: one, count: this.counted });
     }
   }
 
@@ -601,12 +609,13 @@ export class Flock {
       one.vx = out.x * 260 + (this.chance() - 0.5) * 240;
       one.vy = out.y * 260 + (this.chance() - 0.5) * 240;
       one.fear = 1;
+      one.shy = 5;
       this.keepOut(one);
       i++;
     }
     this.filled[at] = 0;
     wolf.cover = 0;
-    this.news.push({ what: 'spilled', sheep: wolf });
+    this.news.push({ what: 'spilled', sheep: wolf, count: i });
   }
 }
 

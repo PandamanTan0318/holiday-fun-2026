@@ -74,6 +74,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Ding Dong Merrily on High Score**, a pinball table (`merrily-on-high/`).
 - [x] **Do You Hear What I Hear?**, a village telephone exchange (`do-you-hear/`).
 - [x] **You Better Watch Out**, driving lessons in a flying sleigh (`watch-out/`).
+- [x] **While Shepherds Washed Their Socks**, a sheepdog game in a manuscript (`socks-by-night/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)

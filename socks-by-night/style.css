@@ -535,7 +535,7 @@ h1 {
 }
 
 #done {
-  width: min(33rem, calc(100vw - 1.5rem));
+  width: min(37rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 1rem);
   padding: 1.4rem 1.7rem 1.5rem;
   overflow: auto;
@@ -622,6 +622,31 @@ h1 {
   }
   #foot {
     gap: 0.6rem;
+  }
+}
+@media (max-width: 40rem) and (orientation: portrait) {
+  /* No room for everybody. Whoever is talking stays. */
+  #story[data-says='tip'] :is(.folk, .heaven),
+  #story[data-says='folk'] .heaven,
+  #story[data-says='heaven'] .folk {
+    display: none;
+  }
+  #scroll {
+    margin: 0 0.6rem;
+  }
+  #miniature {
+    height: 8.6rem;
+  }
+  #miniature .folk {
+    width: 60%;
+  }
+  #miniature .heaven {
+    width: 38%;
+    padding-bottom: 0.4rem;
+  }
+  #miniature svg {
+    width: 100%;
+    height: auto;
   }
 }
 /* A phone on its side: the people go down the left. */

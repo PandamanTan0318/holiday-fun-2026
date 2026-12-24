@@ -174,13 +174,13 @@ export const PAGES: readonly Page[] = [
     folds: [{ x: 0, y: 250, w: 230, h: 290, gate: 'right', wide: 170, mark: 'cross' }, { x: 970, y: 250, w: 230, h: 290, gate: 'left', wide: 170, mark: 'ring' }],
     trees: [{ x: 390, y: 110, r: 26 }, { x: 840, y: 690, r: 24 }, { x: 330, y: 690, r: 22 }],
     sock: { x: 1060, y: 120 },
-    warm: 90,
+    warm: 100,
     before: [['coll', 'Mine have a red cross on.'], ['gib', 'Mine have a blue ring.'], ['daw', 'Which are mine?'], ['gib', 'You’ve got a sock, Daw.'], ['angel', 'Peace on earth, and goodwill…'], ['coll', 'Not till I’ve got my sheep back.']],
     after: [['angel', 'There. Peace on earth.'], ['gib', 'One of his is looking at me.']],
   },
   {
     title: 'Of the Large Sheep',
-    tip: 'One of these isn’t a sheep. Bark at it twice from close by. Don’t let it into the fold.',
+    tip: 'One of these isn’t a sheep. Bark at it twice, from close by, before it gets into the fold.',
     dog: { x: 110, y: 110 },
     flock: [...bunch(520, 450, 10), { x: 640, y: 590, kind: 'wolf' }],
     folds: [{ x: 900, y: 0, w: 300, h: 260, gate: 'bottom', wide: 140 }],
@@ -267,18 +267,18 @@ export function blank(seed: number, chance: () => number): Page {
   const flockY = between(220, 580);
   const ewes = bunch(between(230, 330), flockY, count);
   const extras: One[] = [];
-  if (chance() < 0.5) extras.push({ x: 110, y: flockY > 400 ? 130 : 680, kind: 'black' });
+  if (chance() < 0.5) extras.push({ x: 110, y: flockY > 400 ? 170 : 640, kind: 'black' });
   if (chance() < 0.4) extras.push({ x: 440, y: flockY > 400 ? 160 : 650, kind: 'wolf' });
   if (across === 'hurdle' || chance() < 0.3) extras.push({ x: middle - 140, y: across === 'hurdle' ? gap : flockY > 400 ? 90 : 710, kind: 'ram' });
   for (const [sx, sy] of [[440, 90], [760, 710], [770, 90], [90, 400]] as const) if (chance() < 0.4) extras.push({ x: sx, y: sy, asleep: true });
-  const foldY = pick([0, 500, between(120, 380)]);
+  const foldY = pick([0, 500, between(200, 300)]);
   const cut: Segment[] = [line(middle, 0, middle, gap - 85), line(middle, gap + 85, middle, 800)];
   const trees = [{ ...at(between(850, 1130), foldY > 250 ? 90 : 720), r: between(22, 28) }, { ...at(between(60, 150), flockY > 400 ? 90 : 730), r: between(22, 28) }];
   const flock = [...ewes, ...extras].map((one) => ({ ...one, x: x(one.x) }));
   const { before, after } = pick(ASIDES);
   return {
     title: 'Of a Blank Page',
-    tip: `Page ${seed}. Nobody has been here before you.`,
+    tip: `Blank page ${seed}. Nobody has written down how to do this one.`,
     dog: at(between(700, 800), between(300, 500)),
     flock,
     folds: [{ x: flip ? 0 : 950, y: foldY, w: 250, h: 300, gate: flip ? 'right' : 'left', wide: 170 }],

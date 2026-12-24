@@ -12,6 +12,8 @@ import { read as readShelf, SAVED_AS as SHELF_AS } from '../../elephant-in-the-r
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
 import { ALL_WORDS } from '../../first-no-l/src/rules';
 import { readBook as readWords, SAVED_AS as WORDS_AS } from '../../first-no-l/src/store';
+import { PAGES as FIELDS } from '../../socks-by-night/src/pages';
+import { folded, readBook as readFields, SAVED_AS as FIELDS_AS, socks } from '../../socks-by-night/src/store';
 import { STAY } from '../../grand-humbug/src/cases';
 import { MISER_IDS } from '../../more-of-gravy/src/misers';
 import { BOOK_AS as THAWED_AS, readBook as readThawed } from '../../more-of-gravy/src/store';
@@ -187,4 +189,12 @@ export function watchOutNote(read: Read): string | null {
   const count = lessonsPassed(record);
   if (count > 0) return licensed(record) ? 'Full licence holder' : `${count} of ${COURSE.length} lessons passed`;
   return record.drops > 0 ? `${record.drops} ${record.drops === 1 ? 'chimney' : 'chimneys'} on one drive` : null;
+}
+
+export function socksByNightNote(read: Read): string | null {
+  const book = readFields(read(FIELDS_AS));
+  const count = folded(book);
+  const found = socks(book);
+  if (count === 0) return found === 0 ? null : `${found} odd ${found === 1 ? 'sock' : 'socks'} found`;
+  return count === FIELDS.length && found === FIELDS.length ? 'Every sheep and every sock' : `${count} of ${FIELDS.length} flocks in the fold`;
 }

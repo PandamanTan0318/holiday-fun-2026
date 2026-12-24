@@ -58,7 +58,7 @@ const keep = (changed: Book): void => {
 };
 const clock = (seconds: number): string => {
   const whole = Math.max(1, Math.round(seconds));
-  return whole < 60 ? `${whole} seconds` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+  return whole === 1 ? '1 second' : whole < 60 ? `${whole} seconds` : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };
 
 // ---- What is said by the tub ----
@@ -69,6 +69,7 @@ let tipped = false;
 function utter([who, words]: Line): void {
   speech.textContent = words;
   speech.className = who === 'angel' ? 'from-angel' : '';
+  story.dataset.says = who === 'angel' ? 'heaven' : 'folk';
   const name = document.createElement('span');
   name.className = 'spoken';
   name.textContent = `${NAMES[who]}: `;
@@ -85,6 +86,7 @@ function tip(): void {
   hush();
   speech.textContent = page.tip;
   speech.className = 'tip';
+  story.dataset.says = 'tip';
   tipped = true;
 }
 /** Say something about what has just happened, unless somebody is in the middle of a story. */
@@ -179,8 +181,8 @@ function hear(news: News): void {
   const { dog } = flock;
   switch (news.what) {
     case 'folded':
-      field.say(yan(flock.counted), news.sheep, flock.counted % 5 === 0);
-      sound.folded(flock.counted, news.sheep.kind);
+      field.say(yan(news.count), news.sheep, news.count % 5 === 0);
+      sound.folded(news.count, news.sheep.kind);
       count();
       break;
     case 'bark':
@@ -207,7 +209,8 @@ function hear(news: News): void {
       field.say('Wolf!', news.sheep, true);
       sound.growl();
       count();
-      quip(['daw', 'They’ve all come out again.'], ['coll', 'It’ll be the smell of the big one.']);
+      if (news.count) quip(['daw', 'They’ve all come out again.'], ['coll', 'It’ll be the smell of the big one.']);
+      else quip(['gib', 'Big one’s been and gone.'], ['daw', 'It’s left its wool.']);
       break;
     case 'charging':
       sound.bleat('ram', 2.4);
@@ -271,6 +274,7 @@ function finish(): void {
     quiet = 2.4;
     speech.textContent = '';
     speech.className = '';
+    delete story.dataset.says;
     field.singing = LONG + 1;
     sound.sing();
   } else {
@@ -296,7 +300,7 @@ function card(): void {
       return line;
     }),
   );
-  const warm = time <= page.warm;
+  const warm = Math.round(time * 100) / 100 <= page.warm;
   let reckoning = `You took ${clock(time)}, and the water was ${warm ? 'still warm' : 'stone cold'}.`;
   if (singing) {
     const found = socks(book);
@@ -304,13 +308,13 @@ function card(): void {
     line.textContent =
       found === PAGES.length
         ? 'They gave the baby a pair of socks. You’d found all twelve odd ones, so they had plenty to choose from, and no two of them matched.'
-        : `They gave the baby a pair of socks. ${found === 0 ? 'There are twelve odd ones still out in the snow' : `You’ve found ${found} of the twelve odd ones`}, if you fancy looking.`;
+        : `They gave the baby a pair of socks. ${found === 0 ? 'There are twelve odd ones' : found === 11 ? 'There’s one odd one' : `There are ${PAGES.length - found} odd ones`} still out in the snow, if you fancy looking.`;
     words.append(line);
   } else if ('page' in place && page.sock && !book.pages[place.page]!.sock) reckoning += ' There’s still an odd sock out there somewhere.';
   find('#reckoning').textContent = reckoning;
   const last = 'page' in place && place.page === PAGES.length - 1;
   find('#on').textContent = last ? 'Try a blank page' : 'blank' in place ? 'Another blank page' : 'Turn the page';
-  held = performance.now() + 450;
+  hold();
   done.showModal();
   find<HTMLElement>('#done-name').focus();
 }
@@ -338,7 +342,7 @@ function contents(focus = false): void {
   const count = folded(book);
   const found = socks(book);
   find('#so-far').textContent =
-    count === 0 && found === 0 ? 'Start anywhere. There’s an odd sock hidden on every one.' : `${count} of ${PAGES.length} done, and ${found} of ${PAGES.length} odd socks found.`;
+    count === 0 && found === 0 ? 'Start anywhere. Every one with a number has an odd sock hidden on it.' : `${count} of ${PAGES.length} done, and ${found} of ${PAGES.length} odd socks found.`;
   const list = find('#pages');
   const buttons = PAGES.map(({ title, warm }, i) => {
     const { best, sock } = book.pages[i]!;
@@ -350,6 +354,7 @@ function contents(focus = false): void {
   find('#begin').textContent = count === 0 ? 'Begin' : count === PAGES.length ? 'Read it again' : `Go on to page ${roman(start + 1)}`;
   measure();
   if (!focus) return;
+  hold();
   const button = buttons[at && 'page' in at ? at.page : PAGES.length]!.button;
   button.focus({ preventScroll: true });
   button.scrollIntoView({ block: 'nearest' });
@@ -383,6 +388,9 @@ let finger: number | null = null;
 const keys = new Set<string>();
 /** Until when a press is only the end of a double click on something that has gone. */
 let held = 0;
+const hold = (): void => {
+  held = performance.now() + 450;
+};
 const early = (): boolean => performance.now() < held;
 const playing = (): boolean => flock !== null && !done.open && body.dataset.stage === 'field';
 const bark = (): void => {
@@ -449,14 +457,14 @@ addEventListener('keydown', (event) => {
   }
   // A button that was got to with the keyboard still wants its Space. One that was clicked doesn't.
   const on = document.activeElement;
-  const wanted = on instanceof HTMLElement && on !== canvas && on.matches('button:focus-visible, a:focus-visible');
+  const wanted = on instanceof HTMLElement && on !== canvas && typed && on.matches('button, a');
   if (event.code !== 'Space' || wanted) return;
   event.preventDefault();
   if (event.repeat || skip()) return;
   bark();
 });
 addEventListener('keyup', (event) => {
-  if (event.code === 'Space' && playing() && !(document.activeElement?.matches('button:focus-visible') ?? false)) event.preventDefault();
+  if (event.code === 'Space' && playing() && !typed) event.preventDefault();
   if (keys.delete(event.code)) steer();
 });
 const letGo = (): void => {
@@ -464,9 +472,20 @@ const letGo = (): void => {
     keys.clear();
     wish = null;
   }
+  if (finger !== null) wish = null;
   finger = null;
 };
 addEventListener('blur', letGo);
+// Macs don't say when a key comes up while this one is down.
+addEventListener('keydown', ({ key }) => key === 'Meta' && letGo());
+/** Whether the last thing pressed was a key. Browsers change their minds about which button is in focus because of one. */
+let typed = false;
+addEventListener('pointerdown', () => (typed = false), true);
+addEventListener('keydown', (event) => {
+  if (event.key === 'Tab') typed = true;
+  // One press of Enter is for one button.
+  if (event.key === 'Enter' && event.repeat) event.preventDefault();
+});
 
 const press = (selector: string, does: () => void): void =>
   find<HTMLElement>(selector).addEventListener('click', () => {
@@ -490,6 +509,10 @@ find('#bark').addEventListener('click', () => {
 done.addEventListener('cancel', (event) => {
   event.preventDefault();
   if (!early()) contents(true);
+});
+// Browsers only put up with being told not to close it so many times.
+done.addEventListener('close', () => {
+  if (body.dataset.stage === 'field' && flock?.done && ending === null) contents(true);
 });
 const speaker = find<HTMLButtonElement>('#sound');
 speaker.setAttribute('aria-pressed', String(sound.on));
@@ -561,6 +584,3 @@ find('#snail').innerHTML = snail();
 find('#rabbit').innerHTML = rabbit();
 contents();
 requestAnimationFrame(tick);
-
-/** For the browser tests, which can't herd sheep. */
-Object.assign(window, { nearlyThere: () => { if (flock) for (const one of flock.sheep.slice(1)) if (one.kind !== 'wolf') { one.asleep = false; one.x = page.folds[0]!.x + 60; one.y = page.folds[0]!.y + 60; } } });

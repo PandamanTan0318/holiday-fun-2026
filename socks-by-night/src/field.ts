@@ -536,6 +536,10 @@ export class Field {
     const fold = flock.page.folds[0]!;
     const p = this.on({ x: fold.x + fold.w / 2, y: fold.y + fold.h / 2 });
     pen.save();
+    // Everything the colour of gold leaf, and then lit.
+    pen.globalCompositeOperation = 'color';
+    pen.fillStyle = `rgba(226,170,50,${0.62 * glory})`;
+    pen.fillRect(0, 0, WIDE, WIDE);
     pen.globalCompositeOperation = 'soft-light';
     const light = pen.createRadialGradient(p.x, p.y, 20, p.x, p.y, 1200 * glory + 30);
     light.addColorStop(0, `rgba(255,226,130,${0.95 * glory})`);
