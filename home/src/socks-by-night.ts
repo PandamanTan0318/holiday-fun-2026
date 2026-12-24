@@ -83,13 +83,13 @@ export class SocksByNight implements Scene {
     }
 
     pen.save();
-    pen.translate(302, 372);
+    pen.translate(300, 358);
     pen.scale(1.75, 1.75);
     drawDog(pen, { face: -1, walked: 0, speed: 0, barking: scared > 0 || (passed % 1 > 0.7 && passed % 1 < 0.86), dizzy: false, time });
     pen.restore();
     // And an odd sock, which nobody has noticed.
     pen.save();
-    pen.translate(150, 372);
+    pen.translate(150, 352);
     pen.rotate(0.5);
     pen.beginPath();
     pen.moveTo(-8, -28);

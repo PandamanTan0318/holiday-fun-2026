@@ -18,20 +18,47 @@ async function spot(page: Page, x: number, y: number): Promise<[number, number]>
   const box = (await page.locator('#snow').boundingBox())!;
   return box.height > box.width ? [box.x + (y / 800) * box.width, box.y + (x / 1200) * box.height] : [box.x + (x / 1200) * box.width, box.y + (y / 800) * box.height];
 }
-/** Push the first flock along to the fold, going back for anybody left behind. */
+/** The middle of whatever wool there is to be seen outside the fold, and the bit of it furthest from the gate. */
+const wool = (page: Page) =>
+  page.locator('#snow').evaluate((snow: HTMLCanvasElement) => {
+    const { width, height } = snow;
+    const { data } = snow.getContext('2d')!.getImageData(0, 0, width, height);
+    const upright = height > width;
+    let last: { x: number; y: number } | null = null;
+    let far = 0;
+    for (let row = 0; row < height; row += 2)
+      for (let col = 0; col < width; col += 2) {
+        const i = (row * width + col) * 4;
+        // The colour of nothing else on the first page, but for a stripe on the sock.
+        if (data[i] !== 253 || data[i + 1] !== 248 || data[i + 2] !== 234) continue;
+        // Wool is above the feet, which on a phone is further from the gate than the sheep is.
+        const x = upright ? (row / height) * 1200 + 32 : (col / width) * 1200;
+        const y = upright ? (col / width) * 800 : (row / height) * 800;
+        const away = Math.hypot(x - 940, y - 395);
+        if (x > 935 || away < far || Math.hypot(x - 570, y - 645) < 45) continue;
+        far = away;
+        last = { x, y };
+      }
+    return last;
+  });
+
+/** Get behind whoever is furthest from the gate, again and again. */
 async function herd(page: Page): Promise<void> {
   const done = page.getByRole('dialog');
-  for (let go = 0; go < 8 && !(await done.isVisible()); go++) {
-    for (const [x, y] of [[250, 760], [40, 600], [120, [400, 330, 470][go % 3]!]] as const) {
-      await page.mouse.move(...(await spot(page, x, y)));
-      await page.waitForTimeout(650);
+  let dog = { x: 130, y: 640 };
+  for (let go = 0; go < 500 && !(await done.isVisible()); go++) {
+    const sheep = await wool(page);
+    if (sheep) {
+      const long = Math.hypot(940 - sheep.x, 395 - sheep.y) || 1;
+      const way = { x: (940 - sheep.x) / long, y: (395 - sheep.y) / long };
+      const ahead = (dog.x - sheep.x) * way.x + (dog.y - sheep.y) * way.y;
+      const side = (dog.x - sheep.x) * way.y - (dog.y - sheep.y) * way.x > 0 ? 1 : -1;
+      // Round them, not through them.
+      dog = ahead > -20 ? { x: sheep.x + way.y * 200 * side - way.x * 60, y: sheep.y - way.x * 200 * side - way.y * 60 } : { x: sheep.x - way.x * 80, y: sheep.y - way.y * 80 };
+      dog = { x: Math.max(20, Math.min(1180, dog.x)), y: Math.max(20, Math.min(780, dog.y)) };
+      await page.mouse.move(...(await spot(page, dog.x, dog.y)));
     }
-    const y = [400, 330, 470][go % 3]!;
-    for (let x = 140; x < 1000; x += 22) {
-      await page.mouse.move(...(await spot(page, x, y + (395 - y) * (x / 1000))));
-      await page.waitForTimeout(65);
-    }
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(90);
   }
   await expect(done).toBeVisible();
 }
@@ -51,6 +78,20 @@ test('herds the first flock in, and turns the page', async ({ page }) => {
   await page.reload();
   await expect(button(page, 'Go on to page ii')).toBeVisible();
   await expect(button(page, /Page i, Of the Flock, .*(second|:)/)).toBeVisible();
+});
+
+test('barks with one thumb while the other steers', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'Needs thumbs.');
+  await button(page, /Of the Flock/).tap();
+  await settle(page);
+  const [x, y] = await spot(page, 300, 700);
+  const box = (await page.locator('#bark').boundingBox())!;
+  const touch = await page.context().newCDPSession(page);
+  const first = { x, y, id: 1 };
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first] });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first, { x: box.x + 20, y: box.y + 20, id: 2 }] });
+  await expect(page.locator('body')).toHaveClass(/startled/);
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 });
 
 test('goes by keyboard, picks up a sock and hangs it out', async ({ page }) => {

@@ -235,6 +235,7 @@ export class Flock {
     this.moveDog(this.done ? null : wish);
     for (const one of this.sheep) {
       if (one.asleep) continue;
+      one.shy = Math.max(0, one.shy - STEP);
       if (one.fold !== null) this.rest(one);
       else if (one.kind === 'ram') this.moveRam(one);
       else if (one.kind === 'wolf' && one.cover <= 0) this.runAway(one);
@@ -361,7 +362,6 @@ export class Flock {
     }
 
     // A frightened sheep will take a way out if it's more or less the way it was going.
-    one.shy = Math.max(0, one.shy - STEP);
     if (one.fear > 0.12 && one.shy === 0)
       for (const gap of this.gaps) {
         if (gap.mark && gap.mark !== one.mark) continue;

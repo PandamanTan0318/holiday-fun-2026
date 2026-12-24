@@ -160,6 +160,15 @@ describe('the wolf', () => {
     expect(heard(news)).toContain('gone');
     expect(flock.sheep.map(({ kind }) => kind)).toEqual(['ewe', 'ewe', 'ewe']);
   });
+  it('doesn’t put anybody off for good, the ram included', () => {
+    const flock = new Flock(page({ flock: [{ x: 1000, y: 380, kind: 'ram' }, { x: 1040, y: 420 }, { x: 300, y: 300 }, { x: 960, y: 420, kind: 'wolf' }], dog: { x: 100, y: 700 } }));
+    run(flock, 6, null);
+    expect(flock.counted).toBe(0);
+    for (const { kind, ...rest } of flock.sheep) expect([kind, rest.shy]).toEqual([kind, 0]);
+    Object.assign(flock.sheep[0]!, { x: 1000, y: 400 });
+    flock.step(null);
+    expect(flock.counted).toBe(1);
+  });
   it('is found out by two barks, and only once', () => {
     const flock = one('wolf', 400, 400, { dog: { x: 330, y: 400 } });
     const news: News[] = [];

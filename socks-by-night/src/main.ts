@@ -503,8 +503,16 @@ press('#on', () => {
   if ('blank' in place) open({ blank: place.blank + 1 });
   else open(place.page + 1 < PAGES.length ? { page: place.page + 1 } : { blank: book.blanks + 1 });
 });
-find('#bark').addEventListener('click', () => {
-  if (!skip()) bark();
+// A second finger gets a pointerdown but never a click, and the first one is busy with the dog.
+const barker = find<HTMLElement>('#bark');
+let touched = false;
+barker.addEventListener('pointerdown', ({ pointerType }) => {
+  touched = pointerType !== 'mouse';
+  if (touched && !skip()) bark();
+});
+barker.addEventListener('click', ({ detail }) => {
+  if (!(touched && detail > 0) && !skip()) bark();
+  touched = false;
 });
 done.addEventListener('cancel', (event) => {
   event.preventDefault();
