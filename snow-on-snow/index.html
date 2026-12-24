@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Snow on Snow on Snow</title>
+    <meta name="description" content="The village of Little Shivering would like a white Christmas. Just a light dusting. You’re on the Snow Desk, you’ve got one snowflake, and it’s about to get out of hand." />
+    <meta name="theme-color" content="#16213f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2316213f'/><path stroke='%23eef6f9' stroke-width='8' stroke-linecap='round' fill='none' d='M50 14v72M19 32l62 36M81 32 19 68M39 20l11 10 11-10M39 80l11-10 11 10'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <section id="scene" aria-label="Little Shivering">
+        <canvas id="view" aria-hidden="true"></canvas>
+        <button id="sky" type="button" aria-label="Make a snowflake. Hold it down to keep going."></button>
+        <div id="top">
+          <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+          </a>
+          <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+          <div id="purse">
+            <p><strong id="flakes">0</strong> <span id="unit">snowflakes</span></p>
+            <p id="speed"></p>
+          </div>
+        </div>
+        <div id="intro">
+          <h1>Snow on Snow on Snow</h1>
+          <p>The village of Little Shivering would like a white Christmas. Just a light dusting, they said. You’re on the Snow Desk.</p>
+          <p class="cue">Tap the sky.</p>
+        </div>
+        <p id="bubble" hidden></p>
+        <div id="pairs"></div>
+        <article id="paper" hidden>
+          <p class="mast">The Little Shivering Gazette</p>
+          <p id="headline"></p>
+        </article>
+        <div id="depth">
+          <p><strong id="deep"></strong> <span id="over"></span></p>
+          <div id="bar" aria-hidden="true"><i></i></div>
+          <p id="next"></p>
+        </div>
+        <button id="gust" type="button" hidden><i aria-hidden="true"></i><span></span></button>
+      </section>
+
+      <section id="desk" aria-label="The Snow Desk">
+        <div id="tabs" role="tablist" aria-label="On the desk">
+          <button role="tab" type="button" id="tab-helpers" aria-controls="helpers">Helpers</button>
+          <button role="tab" type="button" id="tab-tricks" aria-controls="tricks">Tricks<b hidden></b></button>
+          <button role="tab" type="button" id="tab-letters" aria-controls="letters">Letters<b hidden></b></button>
+          <button role="tab" type="button" id="tab-carrots" aria-controls="carrots">Carrots<b hidden></b></button>
+        </div>
+        <div id="helpers" role="tabpanel" aria-labelledby="tab-helpers">
+          <div id="amount" role="group" aria-label="How many at a time">
+            <span>Hire</span>
+            <button type="button" data-many="1" aria-pressed="true">1</button>
+            <button type="button" data-many="10" aria-pressed="false">10</button>
+            <button type="button" data-many="max" aria-pressed="false">All I can</button>
+          </div>
+          <ul id="hire"></ul>
+        </div>
+        <div id="tricks" role="tabpanel" aria-labelledby="tab-tricks" hidden>
+          <ul id="teach"></ul>
+          <p id="no-tricks">Nothing to teach anybody just now. Helpers learn a trick when there are 10 of them, and more at 25 and 50. From 100 on, every fifty more makes twice the snow.</p>
+        </div>
+        <div id="letters" role="tabpanel" aria-labelledby="tab-letters" hidden>
+          <div id="letter"></div>
+          <details id="filed" hidden><summary>Letters you’ve answered</summary><ul></ul></details>
+          <details id="papers" hidden><summary>Old Gazettes</summary><ol></ol></details>
+        </div>
+        <div id="carrots" role="tabpanel" aria-labelledby="tab-carrots" hidden>
+          <p id="basket"></p>
+          <p id="about-carrots"></p>
+          <button class="big" id="thaw" type="button">Let it thaw</button>
+          <ul id="perks"></ul>
+          <label id="order" hidden><input type="checkbox" /> Standing order: hire helpers by themselves</label>
+          <p class="foot"><button class="plain" id="again" type="button" hidden>See the end again</button> <button class="plain" id="reset" type="button">Start all over</button></p>
+        </div>
+      </section>
+    </main>
+
+    <p id="aloud" class="unseen" role="status"></p>
+
+    <dialog id="ask" aria-labelledby="ask-title">
+      <h2 id="ask-title" tabindex="-1"></h2>
+      <p id="ask-text"></p>
+      <div class="choices">
+        <button class="big" id="yes" type="button"></button>
+        <button class="plain" id="no" type="button"></button>
+      </div>
+    </dialog>
+
+    <dialog id="end" aria-labelledby="end-title">
+      <canvas id="outside" aria-hidden="true"></canvas>
+      <div id="end-words">
+        <h2 id="end-title" tabindex="-1">It was glass</h2>
+        <p>It always had been. One village, one robin, and quite a small sky.</p>
+        <p>Somebody had picked it up and shaken it. That would have been you, on the way in.</p>
+        <p>It’s settling now. Two centimetres, about. <strong>A light dusting.</strong></p>
+        <p id="sum"></p>
+        <div class="choices">
+          <button class="big" id="go-on" type="button">Go on snowing</button>
+          <a class="plain" href="../">Put it back on the shelf</a>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
