@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The Aunts Go Marching at `/aunts-go-marching/`: tower defence, drawn in felt-tip on squared
+  paper. Aunts come up the carpet for a kiss, and mince pies, Uncle Norman, the good chair and
+  the cat make a fuss of them until they go home happy. Eight houses, thirteen visitors, seven
+  things to put in the way with two endings each, and a reunion that never ends. Its globe is
+  the nineteenth on the home page.
 - The First No L at `/first-no-l/`: a picture book of word puzzles. The angel's NOEL has
   lost its L, and two shepherds called Certain and Poor go to find another. Take the L out
   of a cold and it's a cod, put one in an adder and it's a ladder. Eleven pages, 103 words
