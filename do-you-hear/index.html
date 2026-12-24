@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Do You Hear What I Hear?</title>
+    <meta name="description" content="Christmas Eve, 1957. The village is snowed in, and you’re on the telephone exchange. Listen in, and put people through to whoever they really need." />
+    <meta name="theme-color" content="#16241f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%231f5a4c'/><path d='M22 96Q30 40 66 40' fill='none' stroke='%23d8412f' stroke-width='11'/><circle cx='66' cy='40' r='22' fill='%23e0ae48'/><circle cx='66' cy='40' r='11' fill='%2316241f'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="key wordy" id="open" type="button" hidden>Notebook</button>
+      <p id="time"></p>
+    </header>
+    <main>
+      <section id="picture-house">
+        <div id="film">
+          <div class="pane"></div>
+          <div class="pane"></div>
+          <div id="crowd"></div>
+          <svg id="split" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M56 0 44 100" /></svg>
+          <div id="grain" aria-hidden="true"></div>
+          <h1 tabindex="-1">Do You Hear <span>What I Hear?</span></h1>
+        </div>
+        <div id="wire">
+          <div id="words" aria-live="polite"></div>
+          <div id="buttons">
+            <button class="go" id="on" type="button">Put your headset on</button>
+            <button class="soft" id="again" type="button" hidden>Start the evening again</button>
+          </div>
+        </div>
+      </section>
+      <section id="board" aria-label="The switchboard">
+        <ul id="sockets"></ul>
+        <div id="desk" aria-hidden="true"><i></i><i></i></div>
+        <svg id="cords" aria-hidden="true"></svg>
+      </section>
+      <noscript><p>This one needs JavaScript.</p></noscript>
+    </main>
+    <dialog id="notebook" aria-labelledby="notebook-name">
+      <h2 id="notebook-name">What you’ve overheard</h2>
+      <p id="tally"></p>
+      <div id="notes"></div>
+      <p id="hint" role="status"></p>
+      <div class="foot">
+        <button class="go" id="shut" type="button">Back to the board</button>
+        <button class="soft" id="stuck" type="button">I’m stuck</button>
+        <button class="soft" id="restart" type="button">Start again</button>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
