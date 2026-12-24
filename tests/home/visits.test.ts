@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -347,4 +347,15 @@ describe('the Ten Lords A-Leaping tag', () => {
     expect(read({ dishes: { partridge: { in: 1023, best: 10, fewest: 1 }, doves: { in: 6, best: 2, fewest: 0 } } })).toBe('12 conclusions reached');
   });
   it.each([null, 7, {}, { dishes: 'x' }, { dishes: { partridge: { in: -3 } } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Fa La La tag', () => {
+  const read = (value: unknown) => lostInTranslationNote(saved('lost-in-translation:notebook', JSON.stringify(value)));
+  const heard = ['hey', 'nonny', 'fa', 'nowell'];
+  it('counts words heard, then words understood', () => {
+    expect(read({ heard: ['nonny'] })).toBe('1 word heard, and none understood');
+    expect(read({ heard, under: { hey: 'nonny' } })).toBe('4 words heard, and none understood');
+    expect(read({ heard, under: Object.fromEntries(heard.map((word) => [word, word])) })).toBe('4 of 19 words worked out');
+  });
+  it.each([null, 7, {}, { heard: 'hey' }, { heard: ['english'] }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
