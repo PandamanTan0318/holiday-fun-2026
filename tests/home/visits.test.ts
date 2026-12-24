@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, secondHandNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -347,4 +347,18 @@ describe('the Ten Lords A-Leaping tag', () => {
     expect(read({ dishes: { partridge: { in: 1023, best: 10, fewest: 1 }, doves: { in: 6, best: 2, fewest: 0 } } })).toBe('12 conclusions reached');
   });
   it.each([null, 7, {}, { dishes: 'x' }, { dishes: { partridge: { in: -3 } } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Second Hand tag', () => {
+  const clock = (best: number[], late = 0) => saved('second-hand:clock', JSON.stringify({ best, late }));
+
+  it('counts the new years, then the seconds after them', () => {
+    expect(secondHandNote(clock([5, 9]))).toBe('2 of 6 new years let in');
+    expect(secondHandNote(clock([10, 10, 10, 10, 10, 10]))).toBe('Every new year let in');
+    expect(secondHandNote(clock([10, 10, 10, 10, 10, 10], 24))).toBe('24 seconds after hours');
+  });
+
+  it.each(['', 'null', '[]', '{"best":[4]}'])('says nothing for %j', (value) => {
+    expect(secondHandNote(saved('second-hand:clock', value))).toBeNull();
+  });
 });

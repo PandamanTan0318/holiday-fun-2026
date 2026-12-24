@@ -31,7 +31,7 @@ import { TinselLine } from './tinsel-line';
 import { WatchOut } from './watch-out';
 import { WreckTheHalls } from './wreck-the-halls';
 import { YonderPeasant } from './yonder-peasant';
-import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from './visits';
+import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, secondHandNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -285,6 +285,7 @@ addEventListener('pageshow', () => {
   showNote('#snow-on-snow .note', snowOnSnowNote(read));
   showNote('#wreck-the-halls .note', wreckTheHallsNote(read));
   showNote('#lords-a-leaping .note', lordsALeapingNote(read));
+  showNote('#second-hand .note', secondHandNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

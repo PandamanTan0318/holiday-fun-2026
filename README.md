@@ -1,6 +1,6 @@
 # Holiday fun
 
-Thirty things to play with in the browser, and a home page to pick between them.
+Thirty-one things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
@@ -34,6 +34,7 @@ Thirty things to play with in the browser, and a home page to pick between them.
 | I Wished It Could Be Christmas Every Day, the same Christmas until it goes right | `/every-day/` | `every-day/` ([more](every-day/README.md)) |
 | Snow on Snow on Snow, a counting game that starts with one snowflake | `/snow-on-snow/` | `snow-on-snow/` ([more](snow-on-snow/README.md)) |
 | Wreck the Halls, a demolition game in which you’re the cat | `/wreck-the-halls/` | `wreck-the-halls/` ([more](wreck-the-halls/README.md)) |
+| The Second Hand, ten quick jobs before midnight on New Year’s Eve | `/second-hand/` | `second-hand/` ([more](second-hand/README.md)) |
 | Ten Lords A-Leaping to Conclusions, ten hopeless lords to get to a door | `/lords-a-leaping/` | `lords-a-leaping/` ([more](lords-a-leaping/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click

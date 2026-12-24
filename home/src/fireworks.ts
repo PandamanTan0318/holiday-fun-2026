@@ -33,7 +33,17 @@ export function path(corners: readonly (readonly [number, number])[], count: num
 }
 
 /** By the `id` of the link in index.html. A link with none gets a plain round one. */
-export const SHELLS: Readonly<Record<string, readonly Star[]>> = {};
+export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
+  // A clock, with the second hand ten seconds short.
+  'second-hand': [
+    ...ring(48, 0.97, '#ffc93c'),
+    ...ring(12, 0.79, '#fff6e3', 1.35),
+    ...path([[0, 0], [0, -0.4]], 7, '#ff6b5e', 1.1),
+    ...path([[0, 0], [-0.06, -0.6]], 10, '#8fb8ff', 1.1),
+    ...path([[0.13, 0.08], [-0.53, -0.31]], 14, '#ffffff', 0.9),
+    ...ring(7, 0.09, '#ffc93c', 0.9),
+  ],
+};
 
 export const PLAIN: readonly Star[] = [
   ...ring(30, 0.95, '#ffd66e'),

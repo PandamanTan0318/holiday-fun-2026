@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The Second Hand at `/second-hand/`: the first of the New Year’s pages. It’s ten seconds to midnight and nothing’s
+  ready, and you’re the hand on the town clock that goes round fastest. Every second is a quick little job: shake the
+  champagne, wake Grandad, zip up Aunt Beryl, let in the tall dark stranger, don’t press the button. There are
+  twenty-four of them, six New Year’s Eves from 1926 to 2027, a list afterwards of what went wrong, practice with
+  somebody to show you how, longer seconds for anybody who’d like them, and after hours that go on until you slip.
 - The home page has an outside: a night sky under the globes for New Year's pages, with a firework for each instead of
   a snow globe. It stays hidden until the first of them is there.
 - Ten Lords A-Leaping to Conclusions at `/lords-a-leaping/`: ten lords are loose on the good china, and they walk until

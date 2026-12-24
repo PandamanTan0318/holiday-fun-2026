@@ -1,3 +1,5 @@
+import { PARTIES as NEW_YEARS } from '../../second-hand/src/parties';
+import { letIn, readBook as readClock, SAVED_AS as CLOCK_AS } from '../../second-hand/src/store';
 import { lessonsPassed, licensed, readRecord, SAVED_AS as LESSONS_AS } from '../../watch-out/src/store';
 import { COURSE } from '../../watch-out/src/syllabus';
 import { VILLAGE } from '../../do-you-hear/src/people';
@@ -265,4 +267,12 @@ export function lordsALeapingNote(read: Read): string | null {
   const sum = reached(readMinutes(read(MINUTES_AS)));
   if (sum === 0) return null;
   return sum === COURSES.length * LORDS ? `All ${sum} conclusions, none of them sound` : `${sum} ${sum === 1 ? 'conclusion' : 'conclusions'} reached`;
+}
+
+export function secondHandNote(read: Read): string | null {
+  const clock = readClock(read(CLOCK_AS));
+  const years = letIn(clock);
+  if (clock.late) return `${clock.late} ${clock.late === 1 ? 'second' : 'seconds'} after hours`;
+  if (years === NEW_YEARS.length) return 'Every new year let in';
+  return years ? `${years} of ${NEW_YEARS.length} new years let in` : null;
 }

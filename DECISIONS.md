@@ -274,3 +274,11 @@
 - **Everything waits while your finger is on the dish.** Ten lords on a phone are too small and too quick otherwise.
 - **An honour that would be wasted is refused**, or kept, like Black Rod’s rod, for something it can do.
 - **Every dish can be cleared with all ten.** The orders are in the tests, which play them.
+- **The New Year’s pages are outside, under the house.** They’re a week later, so they get a sky of their own, and it
+  can’t be mistaken for another shelf. The top of the page has a way straight there, because the shelves are long.
+- **You’re a hand, so every job is done with one.** One pointer that moves and presses does for all of them, and the
+  arrow keys and Space move the same hand, so each job is written once.
+- **Every job has a guide**, a line that says what somebody good at it would do next. Practice uses it to show how it’s
+  done, and the tests use it to prove that every job can be done at every party at a person’s speed.
+- **Missing a second doesn’t stop the clock.** Midnight comes whether you’re ready or not, and the list of what went
+  wrong is half the fun.

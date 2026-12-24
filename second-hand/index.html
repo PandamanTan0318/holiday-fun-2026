@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Second Hand</title>
+    <meta name="description" content="It’s ten seconds to midnight and nothing’s ready. You’re the clock’s second hand: ten quick jobs, one for each second." />
+    <meta name="theme-color" content="#231942" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23fff6e3' stroke='%23231942' stroke-width='9'/><path stroke='%23231942' stroke-width='9' stroke-linecap='round' d='M50 50V22'/><path stroke='%23ee4b4b' stroke-width='9' stroke-linecap='round' d='M50 50 32 26'/><circle cx='50' cy='50' r='7' fill='%23ffc93c'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <canvas id="view" tabindex="-1" role="img" aria-label="A town clock, ten seconds before midnight"></canvas>
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="knob" id="stop" type="button" aria-label="Stop the clock" title="Stop the clock">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+      </button>
+    </header>
+    <main>
+      <div id="spot"></div>
+      <section id="title" aria-labelledby="name">
+        <h1 id="name">The Second Hand</h1>
+        <p>It’s ten seconds to midnight, and nothing’s ready. The little hand can’t be hurried and the big hand’s asleep. That leaves you.</p>
+        <button class="big" id="begin" type="button"></button>
+        <p id="about"></p>
+        <ol id="parties"></ol>
+        <div class="also">
+          <button class="plain" id="late" type="button" hidden>After hours</button>
+          <button class="plain" id="open-drawer" type="button">Practise</button>
+          <label><input id="slow" type="checkbox" /> Longer seconds</label>
+        </div>
+        <p class="keys">Mouse, finger, or arrow keys and Space.</p>
+      </section>
+      <section id="result" aria-labelledby="verdict" hidden>
+        <h2 id="verdict" tabindex="-1"></h2>
+        <p id="sum"></p>
+        <button class="big" id="next" type="button"></button>
+        <ul id="report"></ul>
+        <div class="also">
+          <button class="plain" id="again" type="button">Same again</button>
+          <button class="plain" id="back" type="button">Back to the clock</button>
+        </div>
+      </section>
+    </main>
+    <p id="news" class="unseen" role="status"></p>
+
+    <dialog id="stopped" aria-labelledby="stopped-name">
+      <h2 id="stopped-name" tabindex="-1">Time’s stopped</h2>
+      <p>You can do that. You’re a clock.</p>
+      <button class="big" id="carry-on" type="button">Carry on</button>
+      <button class="plain" id="give-up" type="button">Give up on this one</button>
+    </dialog>
+
+    <dialog id="drawer" aria-labelledby="drawer-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="drawer-name" tabindex="-1">Practise</h2>
+      <p id="drawer-about">Anything you’ve met at a party, you can try again here.</p>
+      <ul id="jobs"></ul>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
