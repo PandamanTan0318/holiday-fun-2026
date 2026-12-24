@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>While Shepherds Washed Their Socks</title>
+    <meta name="description" content="The shepherds are doing their washing. The angel can’t get a word in. You’re the dog, and somebody has to see to the sheep." />
+    <meta name="theme-color" content="#23408e" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%2323408e'/><path d='M32 12h34v42q26 4 24 20t-24 14H44q-16-3-14-22z' fill='%23c63d22' stroke='%23dfae37' stroke-width='5'/><path d='M34 24h30M34 38h30' stroke='%23fdf8ea' stroke-width='7'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="book">
+    <canvas id="vines" aria-hidden="true"></canvas>
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="key in-field" id="contents" type="button" aria-label="All the pages" title="All the pages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5Q8 4 3.5 5v13q4.5-1 8.5 1.5Q16 17 20.5 18V5Q16 4 12 6.5zM12 6.5V19.5" /></svg>
+      </button>
+      <button class="key in-field" id="again" type="button" aria-label="Start this page again" title="Start this page again">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5A7.5 7.5 0 1 1 4.5 13M5 4v5h5" /></svg>
+      </button>
+      <h2 class="in-field" id="page-name"></h2>
+    </header>
+
+    <main id="book">
+      <section id="first">
+        <div id="miniature" aria-hidden="true"><div class="folk"></div><div class="heaven"></div></div>
+        <div id="opening">
+          <div id="initial"></div>
+          <h1><span class="spoken">W</span>hile Shepherds Washed Their Socks</h1>
+          <p>The shepherds are doing their washing. The angel can’t get a word in. Somebody has to see to the sheep, and <b>you’re the dog.</b></p>
+          <button class="go" id="begin" type="button">Begin</button>
+        </div>
+      </section>
+      <section id="second" aria-labelledby="pages-name">
+        <h2 id="pages-name">The pages</h2>
+        <p id="so-far"></p>
+        <ol id="pages"></ol>
+      </section>
+    </main>
+
+    <main id="field" hidden>
+      <div id="story">
+        <div class="folk"></div>
+        <div id="scroll"><p id="speech" aria-live="polite"></p></div>
+        <div class="heaven"></div>
+      </div>
+      <div id="frame"><canvas id="snow" tabindex="0" role="img" aria-label="The field"></canvas></div>
+      <div id="foot">
+        <p id="tally" role="status"></p>
+        <div id="water"><span id="warmth">Washing water</span><i aria-hidden="true"><b></b></i></div>
+        <button class="go" id="bark" type="button">Bark</button>
+      </div>
+    </main>
+    <div class="droll" id="snail" aria-hidden="true"></div>
+    <div class="droll" id="rabbit" aria-hidden="true"></div>
+
+    <dialog id="done" aria-labelledby="done-name">
+      <h2 id="done-name" tabindex="-1"></h2>
+      <div id="last-words"></div>
+      <p id="reckoning"></p>
+      <div class="choices">
+        <button class="go" id="on" type="button">Turn the page</button>
+        <button class="soft" id="once-more" type="button">Once more</button>
+        <button class="soft" id="shut" type="button">All the pages</button>
+      </div>
+    </dialog>
+    <noscript><p>This one needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
