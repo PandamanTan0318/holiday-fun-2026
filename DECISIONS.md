@@ -274,3 +274,11 @@
 - **Everything waits while your finger is on the dish.** Ten lords on a phone are too small and too quick otherwise.
 - **An honour that would be wasted is refused**, or kept, like Black Rod’s rod, for something it can do.
 - **Every dish can be cleared with all ten.** The orders are in the tests, which play them.
+
+## They Grow Up So Fast (`grow-up-so-fast/`)
+
+- **It never dies. It flies.** If nobody looks after a year, a fortnight of it goes missing, because that’s what years do.
+- **Nothing happens while you’re choosing or playing**, and it waits when the page is hidden or shut. A year takes about
+  eight minutes, and it should be your eight minutes.
+- **The sixteen kinds of year come from how it was treated, not from luck.** Bots in the tests bring up a year each way.
+- **The menus are on the paper, not on the little screen**, so they can be read, and the toy’s three buttons pick from them.

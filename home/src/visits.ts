@@ -43,6 +43,8 @@ import { PROGRAMME } from '../../herald-angels-swing/src/programme';
 import { LANDMARKS } from '../../snow-on-snow/src/landmarks';
 import { count, spell } from '../../snow-on-snow/src/numbers';
 import { COURSES } from '../../lords-a-leaping/src/dishes';
+import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
+import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
 import { HALLS } from '../../wreck-the-halls/src/halls';
@@ -265,4 +267,10 @@ export function lordsALeapingNote(read: Read): string | null {
   const sum = reached(readMinutes(read(MINUTES_AS)));
   if (sum === 0) return null;
   return sum === COURSES.length * LORDS ? `All ${sum} conclusions, none of them sound` : `${sum} ${sum === 1 ? 'conclusion' : 'conclusions'} reached`;
+}
+
+export function growUpSoFastNote(read: Read): string | null {
+  const years = readYears(read(YEARS_AS));
+  if (!years.length) return null;
+  return years.length === 1 ? 'One year brought up' : `${years.length} years brought up, ${kinds(years)} of ${YEARS.length} kinds`;
 }

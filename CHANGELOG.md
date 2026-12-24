@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- They Grow Up So Fast at `/grow-up-so-fast/`, the first of the New Year's fireworks: a virtual pet. The new year’s been
+  left on your doorstep, on a keyring. It’s a baby in January and an old man by December, and however you bring it up
+  is how the year goes for the whole town behind it. It eats news, leaves Mondays on the carpet, and gets a job in
+  August. Three games, a question every month, and sixteen kinds of year to have.
 - The home page has an outside: a night sky under the globes for New Year's pages, with a firework for each instead of
   a snow globe. It stays hidden until the first of them is there.
 - Ten Lords A-Leaping to Conclusions at `/lords-a-leaping/`: ten lords are loose on the good china, and they walk until

@@ -33,7 +33,20 @@ export function path(corners: readonly (readonly [number, number])[], count: num
 }
 
 /** By the `id` of the link in index.html. A link with none gets a plain round one. */
-export const SHELLS: Readonly<Record<string, readonly Star[]>> = {};
+export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
+  // A toy on a keyring, with a small face on its screen.
+  'grow-up-so-fast': [
+    ...ring(40, 1, '#ff6f96').map((star) => ({ ...star, y: star.y * 0.86 + 0.1 })),
+    ...ring(8, 0.09, '#eef2ff', 0.7).map((star) => ({ ...star, y: star.y - 0.87 })),
+    ...path([[-0.5, -0.42], [0.5, -0.42], [0.5, 0.34], [-0.5, 0.34], [-0.5, -0.42]], 38, '#ffd23f'),
+    ...path([[-0.2, -0.24], [-0.2, -0.08]], 3, '#d6ff9e'),
+    ...path([[0.2, -0.24], [0.2, -0.08]], 3, '#d6ff9e'),
+    ...path([[-0.24, 0.06], [-0.12, 0.16], [0.12, 0.16], [0.24, 0.06]], 8, '#d6ff9e'),
+    { x: -0.32, y: 0.58, colour: '#6fd6ff', size: 2 },
+    { x: 0, y: 0.66, colour: '#ffd23f', size: 2 },
+    { x: 0.32, y: 0.58, colour: '#8fe57f', size: 2 },
+  ],
+};
 
 export const PLAIN: readonly Star[] = [
   ...ring(30, 0.95, '#ffd66e'),

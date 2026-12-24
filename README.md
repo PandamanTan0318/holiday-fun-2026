@@ -35,6 +35,7 @@ Thirty things to play with in the browser, and a home page to pick between them.
 | Snow on Snow on Snow, a counting game that starts with one snowflake | `/snow-on-snow/` | `snow-on-snow/` ([more](snow-on-snow/README.md)) |
 | Wreck the Halls, a demolition game in which you’re the cat | `/wreck-the-halls/` | `wreck-the-halls/` ([more](wreck-the-halls/README.md)) |
 | Ten Lords A-Leaping to Conclusions, ten hopeless lords to get to a door | `/lords-a-leaping/` | `lords-a-leaping/` ([more](lords-a-leaping/README.md)) |
+| They Grow Up So Fast, a new year to bring up on a keyring | `/grow-up-so-fast/` | `grow-up-so-fast/` ([more](grow-up-so-fast/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
