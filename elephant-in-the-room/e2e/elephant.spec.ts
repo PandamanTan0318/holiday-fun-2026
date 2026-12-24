@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { Move } from '../src/party';
+import { resume } from '../src/store';
 
 const problems: string[] = [];
 
@@ -76,16 +78,19 @@ test('plays a whole party, and brings something home', async ({ page }) => {
 });
 
 test('everybody looks at what you pick, and it can be taken from them', async ({ page }) => {
-  await goTo(page, 'Drinks next door');
-  await parcels(page).first().click();
-  await action(page, 'Unwrap it').click();
-  await action(page, 'Be polite').click();
-  await hurry(page);
-  const theirs = page.locator('.guest .thing:not(.safe)').first();
+  // A party that has got as far as the last go, with something to swap for.
+  const moves: Move[] = [{ do: 'open', thing: 0 }, { do: 'say', how: 'polite' }];
+  const seed = Array.from({ length: 200 }, (_, i) => i).find((i) => {
+    const party = resume({ party: 0, seed: i, moves });
+    return party?.stage === 'last' && party.things.filter((_, thing) => party.can({ do: 'take', thing })).length === 4;
+  })!;
+  await save(page, { unfinished: { party: 0, seed, moves } });
+  await button(page, 'Carry on at drinks next door').click();
+  const theirs = page.locator('.guest .thing').first();
   await theirs.click();
   await expect(page.locator('[data-feels]')).toHaveCount(4);
   await expect(page.locator('#detail .hearts')).toBeVisible();
-  await action(page, /^(Take it from|Swap with)/).click();
+  await action(page, 'Swap with').click();
   await expect(news(page)).toContainText('You take');
   await expect(page.locator('#lap .thing')).toHaveCount(1);
 });
