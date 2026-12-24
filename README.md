@@ -110,6 +110,31 @@ the Publish workflow says so and does nothing.
 5. Put its browser tests in `playwright.config.ts`, and its address in the table
    at the top of this file.
 
+### Or a New Year's page
+
+They have a sky of their own under the globes, `#new-year`, with a firework for
+each. Do the same as above, except for the globe:
+
+1. Add `<li><a>` to the `<ul>` in `#new-year` in `index.html`. The sky makes room:
+
+   ```html
+   <li>
+     <a id="your-page" href="./your-page/" aria-labelledby="your-page-name" aria-describedby="your-page-about">
+       <span class="burst"></span>
+       <b id="your-page-name">Your Page</b>
+       <span id="your-page-about"><span class="about">What it is, in a line.</span><strong class="note" hidden></strong></span>
+     </a>
+   </li>
+   ```
+
+2. Give it a shell in `SHELLS` in `home/src/fireworks.ts`, under the same `id`:
+   the picture it bursts into, as a list of stars. `ring` and `path` help. Without
+   one it's a plain round firework.
+3. For something from the last visit, write a note in `home/src/visits.ts` and add
+   `showNote('#your-page .note', …)` to `home/src/main.ts`.
+
+`node_modules/.bin/vitest run tests/home` checks that every shell fits.
+
 ## Develop
 
 | Command             | What it does                              |
