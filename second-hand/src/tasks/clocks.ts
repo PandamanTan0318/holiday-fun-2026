@@ -461,8 +461,8 @@ export const leap: Task = {
           said('There’s one second nobody was counting.', 58, 1.4, 11);
           said('It’s for you.', 73, 2.6, 12);
         } else {
-          fit(pen, 'And there’s a hand, my trusty fiere,', 0, -62, 12, 134);
-          fit(pen, 'and gie’s a hand o’ thine.', 0, 62, 12, 134);
+          fit(pen, 'And there’s a hand, my trusty fiere,', 0, -64, 12, 134);
+          fit(pen, 'and gie’s a hand o’ thine.', 0, -49, 12, 134);
         }
       },
     };
