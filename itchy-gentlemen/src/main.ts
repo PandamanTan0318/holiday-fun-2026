@@ -199,6 +199,7 @@ function go(to: Stage): void {
   scrollTo(0, 0);
 }
 function toRack(id?: string): void {
+  board.rest();
   who = null;
   go('rack');
   const place = id?.startsWith('cousin') ? GENTS.length : id === 'making' ? GENTS.length + 1 : GENTS.findIndex((one) => one.id === id);
@@ -242,6 +243,7 @@ const INTROS: Record<string, string> = {
 
 function knit(one: Gent): void {
   if (!open(book, one.id)) return;
+  board.rest();
   who = one;
   const { pattern } = one;
   const saved = book.going[one.id];
@@ -287,7 +289,7 @@ function showTools(): void {
 }
 toolRow.addEventListener('click', (event) => {
   const kind = (event.target as Element).closest<HTMLElement>('[data-kind]')?.dataset.kind;
-  if (kind === undefined) return;
+  if (kind === undefined || early()) return;
   board.tool = Number(kind) as Stitch;
   showTools();
   if (stage === 'make') showMaking();
@@ -312,6 +314,7 @@ function settled(): void {
   pointed = null;
   if (stage === 'make') {
     drawn();
+    whole = draft;
     return;
   }
   if (!who) return;
@@ -384,6 +387,8 @@ askButton.addEventListener('click', () => {
   board.paint();
   say(why(spot.line, spot.sure));
   pointed = spot.sure;
+  // The same button does it for you next, and that has to be meant.
+  since = performance.now();
   putDown(who);
   showTools();
 });
@@ -445,6 +450,7 @@ find('#on').addEventListener('click', () => {
 find('#shut').addEventListener('click', () => !early() && shut());
 // However it's shut, there is nothing left to do behind it.
 dialog.addEventListener('close', () => {
+  since = performance.now();
   if (!shown) return;
   const { one, before } = shown;
   shown = null;
@@ -475,9 +481,7 @@ for (const side of SIDES) {
     const { tool } = board;
     board.start(chart(side, stitches), draft.wools, stitches, true);
     board.tool = tool;
-    const before = whole;
     drawn();
-    whole = before;
   });
   label.append(input, ` ${side}`);
   find('#sides').append(label);
@@ -501,11 +505,11 @@ WOOLS.forEach(({ name, hex }, i) => {
 });
 
 function make(): void {
+  board.rest();
   who = null;
   ending++;
   go('make');
   find('#whose').textContent = 'Your own pattern';
-  whole = draft;
   board.start(chart(draft.side, draft.stitches), draft.wools, draft.stitches, true);
   nameBox.value = draft.name;
   find('#speech').textContent = '“Is this one for me?”';
@@ -518,8 +522,8 @@ function drawn(): void {
   draft = { ...draft, stitches: board.marks.map((mark: Mark) => mark ?? 0), name: tidy(nameBox.value) };
   store.set(DRAFT_AS, writeLetter(draft));
   linkRow.hidden = true;
-  whole = draft;
-  if (nan.textContent !== `Nan: ${DRAW}`) say(DRAW);
+  // The pins need what she said about them.
+  if (board.pins.length === 0 && nan.textContent !== `Nan: ${DRAW}`) say(DRAW);
   showMaking();
   showTools();
 }
@@ -533,7 +537,7 @@ function showMaking(): void {
 }
 nameBox.addEventListener('input', drawn);
 find('#clear').addEventListener('click', () => {
-  if (board.marks.some((mark) => mark !== 0)) {
+  if (!early() && board.marks.some((mark) => mark !== 0)) {
     sound.unpick();
     board.set(board.marks.map((_, at) => ({ at, stitch: 0 as const })));
   }
@@ -560,6 +564,7 @@ find('#making').addEventListener('submit', (event) => {
   linkRow.hidden = false;
   linkBox.focus();
   linkBox.select();
+  requestAnimationFrame(() => linkRow.scrollIntoView({ block: 'nearest' }));
   say('It can be worked out. Here’s the link to send.');
   void navigator.clipboard?.writeText(link).then(() => !linkRow.hidden && say('It can be worked out. The link’s copied, so send it to somebody cold.'), () => undefined);
 });

@@ -87,6 +87,15 @@ export class Board {
     this.changed();
     return true;
   }
+  /** Put the needles down, even with a finger still on them. */
+  rest(): void {
+    const { stroke } = this;
+    if (!stroke) return;
+    this.stroke = null;
+    if (stroke.count === 0) return;
+    this.undo.push(stroke.before);
+    this.hooks.settled();
+  }
   /** Change several squares at once, as one thing to undo. */
   set(changes: readonly { at: number; stitch: Mark }[]): void {
     if (this.stroke && this.stroke.count > 0) this.undo.push(this.stroke.before);
@@ -203,11 +212,7 @@ export class Board {
   private up(event: PointerEvent): void {
     const { stroke } = this;
     if (!stroke || event.pointerId !== stroke.id) return;
-    this.stroke = null;
-    if (stroke.count > 0) {
-      this.undo.push(stroke.before);
-      this.hooks.settled();
-    }
+    this.rest();
     this.paint();
   }
 

@@ -14,7 +14,8 @@ const BODY = 'M178 122Q210 142 242 122L282 136 346 214 306 246 282 214V336H138V2
 /** A jumper that knits itself, and then another, with a moth taking an interest. */
 export class ItchyGentlemen implements Scene {
   private time = 0;
-  private along = 0;
+  /** Finished to begin with, for those who'd rather nothing moved. */
+  private along = KNIT;
   private which = 0;
   private body: Path2D | null = null;
   /** The rows of stitches as they are drawn, by jumper. */

@@ -37,6 +37,21 @@ async function drag(page: Page, from: [number, number], to: [number, number]): P
   await page.mouse.up();
 }
 
+/** All of a picture, a run at a time. */
+async function knitAll(page: Page, id: string): Promise<void> {
+  const { wide, rows, stitches } = art(id);
+  for (const kind of [1, 2] as const) {
+    await page.locator(`[data-kind='${kind}']`).click();
+    for (let y = 0; y < rows.length; y++)
+      for (let x = 0; x < wide; x++) {
+        if (stitches[y * wide + x] !== kind) continue;
+        const from = x;
+        while (x + 1 < wide && stitches[y * wide + x + 1] === kind) x++;
+        await drag(page, [from, y], [x, y]);
+      }
+  }
+}
+
 test('knits the first jumper by hand', async ({ page }) => {
   await button(page, 'Start knitting').click();
   await expect(page.getByRole('heading', { name: 'Mr Albert Pudsey' })).toBeVisible();
@@ -104,6 +119,7 @@ test('Nan finds mistakes, says why, and only then does it', async ({ page }) => 
   await button(page, 'Ask Nan').click();
   await expect(page.locator('#nan')).toContainText(/(Row|Column) \d+ says/);
   // Holding it down is asking once.
+  await settle(page);
   await button(page, 'Let Nan do it').focus();
   await page.keyboard.down('Enter');
   for (let i = 0; i < 12; i++) await page.keyboard.down('Enter');
@@ -119,7 +135,7 @@ test('the last gentleman owns up, and then they sing', async ({ page }) => {
   await expect(page.locator('#speech')).toContainText('It was me');
   await settle(page);
   const done = page.getByRole('dialog');
-  for (let i = 0; i < 150 && !(await page.locator('#nan').textContent())!.includes('Casting off'); i++) await page.locator('#ask').click();
+  await knitAll(page, 'moth');
   await expect(done).toContainText('It’s a light bulb!');
   await settle(page);
   await button(page, 'Now have them sing').click();
@@ -156,6 +172,19 @@ test('a made up pattern goes in a link and comes out again', async ({ page }) =>
   await drag(page, [2, 2], [3, 2]);
   await drag(page, [3, 3], [3, 3]);
   await expect(page.getByRole('dialog')).toContainText('just what was wanted');
+});
+
+test('trying a smaller size loses nothing', async ({ page }) => {
+  await button(page, /Make one up/).click();
+  await settle(page);
+  await drag(page, [0, 4], [9, 4]);
+  const draft = () => page.evaluate(() => localStorage.getItem('itchy-gentlemen:draft')!.split('.').slice(0, 4).join('.'));
+  const before = await draft();
+  await page.getByLabel('8', { exact: true }).check();
+  await page.getByLabel('Who’s it for?').fill('Nan');
+  expect(await draft()).not.toBe(before);
+  await page.getByLabel('10', { exact: true }).check();
+  expect(await draft()).toBe(before);
 });
 
 test('a tangled link, or one that needs a guess, is turned away kindly', async ({ page }) => {
