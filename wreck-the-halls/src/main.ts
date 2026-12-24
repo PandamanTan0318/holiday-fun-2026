@@ -187,12 +187,8 @@ function fill(): void {
     if (did) item.append(Object.assign(document.createElement('span'), { className: 'unseen', textContent: ', done' }));
     return item;
   }));
-  const tail = document.createElement('li');
-  if (best.ruin > 0 && got > 0) {
-    tail.className = 'got';
-    tail.textContent = `${pounds(best.ruin)} in one pounce`;
-    find('#extras').append(tail);
-  }
+  find('#boast').hidden = best.ruin === 0;
+  text('#boast', `Best pounce: ${pounds(best.ruin)}`);
 
   const advert = find('#advert');
   const moving = got > 0 || before.paws > 0;

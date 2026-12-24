@@ -1,5 +1,5 @@
 import type { Hall } from './halls';
-import { GOLD, GREEN, INK, PAPER, RED, arc, chance, cut, disc, flat, leaf, line, nicks, shape, type Pen } from './ink';
+import { GOLD, INK, PAPER, RED, arc, chance, cut, disc, flat, leaf, line, nicks, shape, type Pen } from './ink';
 
 const W = 1200;
 const H = 900;

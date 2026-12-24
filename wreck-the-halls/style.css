@@ -30,7 +30,7 @@ main { display: flex; align-items: center; min-height: 100dvh; padding: env(safe
 #view:active { cursor: grabbing; }
 #view:focus-visible { outline-offset: -4px; }
 #hint {
-  position: absolute; right: 0; bottom: 9%; left: 0; width: fit-content; max-width: 86%; margin: 0 auto; padding: 7px 20px 8px;
+  position: absolute; top: 11%; right: 0; left: 0; width: fit-content; max-width: 86%; margin: 0 auto; padding: 7px 20px 8px;
   border-radius: 24px; background: var(--ink); color: var(--paper); font-weight: 800; line-height: 1.2; text-align: center; pointer-events: none; transition: opacity 0.25s;
 }
 #hint:empty { opacity: 0; }
@@ -117,6 +117,7 @@ dialog h2 { font-size: clamp(32px, 5vw, 48px); }
 @keyframes stamp { from { opacity: 0; scale: 2.4; } }
 #form dl:last-of-type { margin-bottom: 74px; }
 #verdict { font: 400 clamp(25px, 3vw, 34px)/1.05 Rakkas, serif; text-wrap: balance; }
+#boast { margin: -8px 0 18px; font-weight: 800; color: var(--gold); }
 #advert { padding: 16px 18px; background: var(--gold); color: var(--ink); rotate: 1.2deg; }
 #advert h3 { font-size: 25px; }
 #advert p { margin-top: 6px; text-wrap: pretty; }
