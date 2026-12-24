@@ -55,7 +55,7 @@ speaker button to turn the sound off.
 ## On the web
 
 Every merge to `main` publishes the site at
-<https://pandamantan0318.github.io/holiday-fun-2027/>, once GitHub Pages is
+<https://pandamantan0318.github.io/holiday-fun-2026/>, once GitHub Pages is
 switched on: under Settings, Pages, choose **GitHub Actions** as the source.
 GitHub offers Pages for public repositories, and for private ones on a paid plan.
 The site itself is open to anyone with the link either way. Until Pages is on,

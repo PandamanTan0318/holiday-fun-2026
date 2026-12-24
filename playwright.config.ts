@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
 /** The site is tested in a subfolder, because that is where GitHub Pages serves it. */
-const FOLDER = '/holiday-fun-2027';
+const FOLDER = '/holiday-fun-2026';
 const SITE = `http://localhost:${PORT}${FOLDER}`;
 
 const SCREENS = [

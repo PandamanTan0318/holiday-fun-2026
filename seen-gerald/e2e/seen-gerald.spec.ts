@@ -80,6 +80,8 @@ test('picks up where it was left', async ({ page }) => {
 
 test('asks people from the keyboard, and describes them', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'No keyboard');
+  // The market's greeting would talk over a description that is still to come.
+  await expect(page.locator('#news')).toHaveText(/^Lost somebody/);
   await page.locator('#market').focus();
   await page.keyboard.press('ArrowRight', { delay: 60 });
   await expect(page.locator('#news')).toHaveText(/Grown-up|Child|Nobody/);

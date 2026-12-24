@@ -115,7 +115,7 @@
 - **A clip lying on a wire counts as tangled.** Otherwise wires could be hidden
   along one another and pass for untangled.
 - **The browser tests run in a subfolder.** GitHub Pages serves the site from
-  `/holiday-fun-2027/`, so a link that only works from the root fails a test.
+  `/holiday-fun-2026/`, so a link that only works from the root fails a test.
 - **The plays at the shadow theatre wait for the puppeteer.** A line ends when what it
   asks for has happened on the stage, however long that takes and whatever else goes on
   meanwhile. Only the goose is impatient.
