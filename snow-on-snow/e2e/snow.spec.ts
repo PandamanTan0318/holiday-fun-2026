@@ -131,6 +131,9 @@ test('follows along when another window is being used', async ({ page, context }
   await other.locator('#hire .row').first().click();
   await expect(other.locator('#hire .row').first()).toContainText('× 2');
   await expect(page.locator('#hire .row').first()).toContainText('× 2');
+  // Using the first one again makes the other follow, and nothing is lost on the way.
+  await page.locator('#hire .row').first().click();
+  await expect(other.locator('#hire .row').first()).toContainText('× 3');
 });
 
 test('fits every screen', async ({ page }) => {

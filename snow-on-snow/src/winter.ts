@@ -84,15 +84,17 @@ const weather = (winter: Winter): number => (winter.gust > 0 ? GUST.times : 1) *
 /** Flakes a second right now. */
 export const perSecond = (winter: Winter): number => steady(winter) * weather(winter);
 
+/** What letters have done for your own snowflakes. */
+export const handiness = (winter: Winter): number => times(winter, (effect) => ('tap' in effect ? effect.tap : undefined));
 export function perTap(winter: Winter): number {
-  let one = times(winter, (effect) => ('tap' in effect ? effect.tap : undefined)) * everything(winter);
+  const more = handiness(winter);
+  let one = more * everything(winter);
   let share = 0;
   for (const knack of KNACKS) {
     if (!winter.tricks.includes(knack.id)) continue;
     if (knack.double) one *= 2;
     share += knack.share ?? 0;
   }
-  const more = times(winter, (effect) => ('tap' in effect ? effect.tap : undefined));
   return (one + steady(winter) * share * more) * weather(winter);
 }
 

@@ -8,9 +8,9 @@ import { covered, depthOf, LANDMARKS } from './landmarks';
 import { count, deep, rate, spell } from './numbers';
 import { Scene } from './scene';
 import { Sounds } from './sound';
-import { read, SAVED_AS, SOUND_AS, write } from './store';
+import { read, type Saved, SAVED_AS, SOUND_AS, write } from './store';
 import {
-  affordable, answer, atGlass, away, blow, carrotWorth, costOf, finish, fresh, gain, gustLong, has, hire, known, learn, lessons, match,
+  affordable, answer, atGlass, away, blow, carrotWorth, costOf, finish, fresh, gain, gustLong, handiness, has, hire, known, learn, lessons, match,
   pairWait, pass, perSecond, plant, rateOf, spare, startOver, steady, tap, thaw, waiting, windy, type Winter,
 } from './winter';
 
@@ -56,6 +56,16 @@ let under = 0;
 
 /** Whether this is the window that was used last. Only that one saves by itself. */
 let lead = true;
+/** When another window last saved. */
+let heard = 0;
+/** Up to when the snow has been counted, in milliseconds since 1970. */
+let counted = Date.now();
+/** This is the window being used now, whatever the others think. */
+function use(): void {
+  if (lead) return;
+  lead = true;
+  if (winter.total > 0) save();
+}
 function save(): void {
   savedAt = Date.now();
   keep(SAVED_AS, write(winter, savedAt));
@@ -255,13 +265,13 @@ function row(name: string, cost: string, about: string, does: string): HTMLButto
 }
 function trickDoes(id: string): string {
   const knack = KNACKS.find((one) => one.id === id);
-  if (knack) return knack.double ? 'Your own snowflakes count double' : `Your own snowflakes get ${Math.round(knack.share! * 100)}% of a second’s snow each`;
+  if (knack) return knack.double ? 'Your own snowflakes count double' : `Your own snowflakes get ${Math.round(knack.share! * handiness(winter) * 100)}% of a second’s snow each`;
   const helper = HELPERS.find((one) => id.startsWith(one.id))!;
   return `Three times the snow from your ${helper.many}`;
 }
 function showTricks(): void {
   const list = lessons(winter);
-  const ids = list.map((lesson) => lesson.id).join();
+  const ids = `${list.map((lesson) => lesson.id).join()}|${handiness(winter)}`;
   if (ids !== taught) {
     taught = ids;
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.trick : undefined;
@@ -568,6 +578,8 @@ function placePairs(): void {
 const end = find<HTMLDialogElement>('#end');
 const outside = find<HTMLCanvasElement>('#outside');
 let ending = 0;
+/** What another window saved while the end was being watched. */
+let news: Saved | null = null;
 function theEnd(): void {
   const first = winter.ended === null;
   finish(winter);
@@ -609,6 +621,8 @@ function showEnd(seconds: number): void {
 find('#go-on').addEventListener('click', () => end.close());
 find('#again').addEventListener('click', theEnd);
 end.addEventListener('close', () => {
+  if (news) adopt(news);
+  news = null;
   shut = performance.now();
   show(open);
   chirp('Same again next year?', 6);
@@ -687,13 +701,13 @@ let clock = 0;
 let slow = 0;
 let sinceSave = 0;
 let before = performance.now();
-let wall = Date.now();
 function frame(now: number): void {
   requestAnimationFrame(frame);
   const seconds = Math.min(0.25, Math.max(0, (now - before) / 1000));
   before = now;
-  const gap = (Date.now() - wall) / 1000;
-  wall = Date.now();
+  const gap = (Date.now() - counted) / 1000;
+  counted = Date.now();
+  if (held.length || (!lead && counted - heard > 15_000)) use();
   if (gap > 5 && !end.open) missed(gap);
   clock += seconds;
   if (end.open) return showEnd(seconds);
@@ -726,6 +740,7 @@ function frame(now: number): void {
   scene.draw({ depth: metres > 0 || shown > -3.9 ? 10 ** shown : 0, owned: winter.owned, falling: perSecond(winter), gust: winter.gust > 0, flurry: winter.flurry > 0, time: clock, still: calm.matches }, seconds);
   if (!bubble.hidden) {
     const { x, y, size } = scene.perch;
+    const floor = find('#depth').offsetTop - bubble.offsetHeight - 6;
     const over = y - size * (metres > 38_000 ? 1.6 : 1) - bubble.offsetHeight - 12;
     // Beside the robin when there’s no room above, so as not to cover the count.
     const beside = over < find('#purse').offsetHeight + 14;
@@ -733,7 +748,7 @@ function frame(now: number): void {
     bubble.style.maxWidth = beside ? `${Math.max(120, x - size * 0.6 - 16).toFixed(0)}px` : '';
     const wide = bubble.offsetWidth;
     const left = beside ? x - size * 0.6 - wide - 8 : Math.min(sky.clientWidth - wide - 8, x - wide / 2);
-    bubble.style.transform = `translate(${Math.max(8, left).toFixed(1)}px, ${(beside ? Math.max(find('#purse').offsetHeight + 14, y - size) : over).toFixed(1)}px)`;
+    bubble.style.transform = `translate(${Math.max(8, left).toFixed(1)}px, ${(beside ? Math.max(find('#purse').offsetHeight + 14, Math.min(floor, y - size)) : over).toFixed(1)}px)`;
   }
   tell();
   if ((slow -= seconds) <= 0) {
@@ -762,17 +777,22 @@ button.addEventListener('click', () => {
 function welcome(first: boolean): void {
   const saved = read(load(SAVED_AS));
   if (saved && (first || saved.at > savedAt)) {
-    winter = saved.winter;
-    savedAt = saved.at;
-    onDesk = onFile = '';
+    adopt(saved);
     answered = null;
   }
-  if (saved) begin(winter.taps > 0 || winter.total > 0);
+  lead = true;
+  if (winter.total <= 0) return;
+  missed((Date.now() - counted) / 1000);
+  counted = Date.now();
+  save();
+}
+function adopt(saved: Saved): void {
+  winter = saved.winter;
+  savedAt = counted = saved.at;
   told = winter.highest;
   under = covered(winter.total);
-  if (winter.total <= 0) return;
-  missed(savedAt ? (Date.now() - savedAt) / 1000 : 0);
-  save();
+  onDesk = onFile = '';
+  begin(winter.taps > 0 || winter.total > 0);
 }
 /** What fell while nobody was looking. */
 function missed(gone: number): void {
@@ -787,18 +807,21 @@ function missed(gone: number): void {
 }
 // Another window has been playing. This one follows along until it’s used again.
 addEventListener('storage', (event) => {
-  if (event.key !== SAVED_AS || end.open || ask.open) return;
+  if (event.key !== SAVED_AS) return;
   const saved = read(event.newValue);
   if (!saved) return;
   lead = false;
-  winter = saved.winter;
-  savedAt = saved.at;
-  told = winter.highest;
-  under = covered(winter.total);
-  onDesk = onFile = '';
-  begin(winter.taps > 0 || winter.total > 0);
+  heard = Date.now();
+  if (end.open) news = saved;
+  else {
+    ask.close();
+    adopt(saved);
+  }
 });
-for (const kind of ['pointerdown', 'keydown'] as const) addEventListener(kind, () => (lead = true), true);
+addEventListener('blur', () => {
+  if (lead && winter.total > 0) save();
+});
+for (const kind of ['pointerdown', 'keydown'] as const) addEventListener(kind, use, true);
 let left = false;
 const leave = (): void => {
   if (left) return;
@@ -812,7 +835,6 @@ const comeBack = (): void => {
   left = false;
   welcome(false);
   before = performance.now();
-  wall = Date.now();
   sounds.wake();
 };
 document.addEventListener('visibilitychange', () => (document.hidden ? leave() : comeBack()));

@@ -308,12 +308,14 @@ export class Scene {
   /** It’s the same robin all the way up. */
   private robin(f: Frame, { depth, time, still }: Showing, seconds: number): void {
     const { pen } = this;
-    const size = Math.max(Math.min(f.h * 0.115, 54), Math.min(f.h * 0.24, 0.14 * f.scale));
+    const big = Math.max(Math.min(f.h * 0.115, 54), Math.min(f.h * 0.24, 0.14 * f.scale));
+    // Not up into the cloud.
+    const size = Math.min(big, Math.max(34, (surface(f, depth, f.mid) - this.cloud) * 0.86));
     const x = f.mid + Math.min(f.w * 0.17, f.h * 0.3) * (1 - smooth(6.4, 7.8, Math.log10(Math.max(1, depth))) * 0.75);
     this.hop = Math.max(0, this.hop - seconds * 4);
     const lift = still ? 0 : Math.sin(Math.min(1, this.hop) * Math.PI) * size * 0.3;
     const y = surface(f, depth, x) + 2 - lift;
-    this.perch = { x, y, size };
+    this.perch = { x, y: y + lift, size };
     const u = size / 100;
     const nod = still ? 0 : Math.max(0, Math.sin(time * 1.1) - 0.8) * 20;
     pen.save();
