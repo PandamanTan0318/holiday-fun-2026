@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A Partridge in a Par Three at `/par-three/`: crazy golf with a hole for each of the
+  twelve days of Christmas. Hens pass the ball on, a swan ferries it over the water,
+  and the cows are on ice. One to four players, a scorecard, a commentating partridge
+  who can do every hole in one, and a nineteenth hole. Its globe is the thirteenth on
+  the home page.
 - Enter, Pursued by a Goose at `/pursued-by-a-goose/`: a shadow puppet theatre with
   14 jointed puppets, five very short plays in verse and an audience that reacts.
   What you do that is not in the script earns roses and gets into the review, and
