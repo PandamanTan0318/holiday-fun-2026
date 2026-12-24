@@ -282,3 +282,9 @@
   done, and the tests use it to prove that every job can be done at every party at a person’s speed.
 - **Missing a second doesn’t stop the clock.** Midnight comes whether you’re ready or not, and the list of what went
   wrong is half the fun.
+- **The village’s words had to make the real choruses mean something.** The refrains came first, and the grammar (say it once for
+  each, drag it out for big) is whatever makes them come out as sentences.
+- **Everything you say gets a true answer.** If no rule fits, they tell you what there is and how many, so being wrong still
+  teaches you a word.
+- **The notebook only goes in ink a page at a time**, but it does say how many are right. Guessing works, slowly.
+- **The people are cut from coloured paper as SVG**, and the same pieces draw on a canvas for the globe.

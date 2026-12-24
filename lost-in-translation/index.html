@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fa La La Lost in Translation</title>
+    <meta name="description" content="You’re snowed in at a village where nobody speaks a word of English. Work out what they’re saying, and say something back." />
+    <meta name="theme-color" content="#1f56c4" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M8 10h84v58H52L30 92V68H8z' fill='%23e23a2e'/><path d='M50 18q8 12 0 21q-8-9 0-21zM50 60q8-12 0-21q-8 9 0 21zM29 39q12-8 21 0q-9 8-21 0zM71 39q-12-8-21 0q9 8 21 0z' fill='%23f9c22b'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <header>
+        <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+        </a>
+        <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+        <nav class="village" aria-label="Places">
+          <button class="knob" id="before" type="button" aria-label="Back down the village"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
+          <h2 id="name" tabindex="-1"></h2>
+          <button class="knob" id="after" type="button" aria-label="Further up the village"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+        </nav>
+        <button class="tab village" id="open-notebook" type="button">Notes</button>
+      </header>
+
+      <div id="stage">
+        <svg id="scene" viewBox="0 0 800 560" role="group" aria-label="The village"></svg>
+        <div id="bubble" hidden><svg id="tail" viewBox="0 0 800 560" preserveAspectRatio="none" aria-hidden="true"><path /></svg><p></p></div>
+      </div>
+
+      <section id="title">
+        <h1>Fa La La <span>Lost in Translation</span></h1>
+        <p>You collect the choruses of carols, for the Society for the Preservation of Refrains. Your train’s stopped at the wrong village, it’s snowing, and nobody here speaks a word of English.</p>
+        <p>Your colleague Dr Pettigrew came last week, and hasn’t written. You’ve got his notes. They’re not good.</p>
+        <button class="big" id="begin" type="button">Get off the train</button>
+      </section>
+
+      <section id="talk" class="village" aria-label="Talking">
+        <div id="news" role="status"><span id="aloud" class="unseen"></span><p></p><p id="english"></p></div>
+        <button class="big" id="on" type="button" hidden></button>
+        <div id="saying">
+          <ol id="phrase" aria-label="What you’re about to say"></ol>
+          <button class="plain" id="stuck" type="button">I’m stuck</button>
+          <button class="knob" id="rub" type="button" aria-label="Take off the last word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13v14H8l-6-7zM11 9l6 6m0-6-6 6" /></svg></button>
+          <button class="big" id="say" type="button">Say it</button>
+        </div>
+        <ul id="words" aria-label="Words you’ve heard"></ul>
+      </section>
+    </main>
+
+    <dialog id="notebook" aria-labelledby="notebook-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="notebook-name" tabindex="-1">Notebook</h2>
+      <p>What goes with what? Choose a drawing, then the word for it. When a whole page is right, it goes in ink.</p>
+      <div id="pages"></div>
+      <div id="tray"><p id="verdict" role="status"></p><ul aria-label="Words to choose from"></ul></div>
+      <section>
+        <h3>Dr Pettigrew’s word list</h3>
+        <dl id="pettigrew"></dl>
+      </section>
+      <section>
+        <h3>Things nobody needed to say <span id="daft-count"></span></h3>
+        <ul id="daft"></ul>
+      </section>
+      <section id="keepsakes" hidden>
+        <button class="big" id="encore" type="button">Dinner again</button>
+        <button class="plain" id="afresh" type="button">Arrive all over again</button>
+      </section>
+    </dialog>
+
+    <dialog id="dinner" aria-labelledby="dinner-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="dinner-name" tabindex="-1"></h2>
+      <svg id="party" viewBox="0 0 800 330" aria-hidden="true"></svg>
+      <div id="card" aria-live="polite"></div>
+      <div class="choices">
+        <button class="big" id="next" type="button"></button>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
