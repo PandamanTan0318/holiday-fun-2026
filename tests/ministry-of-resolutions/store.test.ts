@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { close, deskNote, due, EMPTY, finished, readFile, unlocked } from '../../ministry-of-resolutions/src/store';
+import { close, deskNote, due, EMPTY, finished, leave, readFile, unlocked } from '../../ministry-of-resolutions/src/store';
 
 const mine = { year: 2027, name: 'A Clerk', line: 'I will drink it while it’s hot.', granted: true, kept: null };
 
@@ -9,15 +9,15 @@ describe('the file', () => {
   });
 
   it('comes back as it was saved', () => {
-    const file = { best: { 0: 7, 1: 5 }, stamped: { doreen: 'granted', marathon: 2 }, open: { shift: 2, verdicts: [7, 'granted'] }, mine, overtime: 12 } as const;
+    const file = { best: { 0: 7, 1: 5 }, stamped: { doreen: 'granted', marathon: 2 }, open: { 0: ['granted'], 2: [7, 'granted'] }, mine, overtime: 12 } as const;
     expect(readFile(JSON.stringify(file))).toEqual(file);
   });
 
   it('leaves out what can’t be right', () => {
-    const file = readFile(JSON.stringify({ best: { 0: 99, 1: -1, 2: 3 }, stamped: { nobody: 1, doreen: 12, enid: 3 }, open: { shift: 4, verdicts: [1] }, overtime: -3 }));
+    const file = readFile(JSON.stringify({ best: { 0: 99, 1: -1, 2: 3 }, stamped: { nobody: 1, doreen: 12, enid: 3 }, open: { 0: [77], 1: 'x', 4: [1] }, overtime: -3 }));
     expect(file.best).toEqual({ 2: 3 });
     expect(file.stamped).toEqual({ enid: 3 });
-    expect(file.open).toBeNull();
+    expect(file.open).toEqual({});
     expect(file.overtime).toBe(0);
   });
 
@@ -31,6 +31,13 @@ describe('the file', () => {
     expect(finished(file)).toBe(true);
   });
 
+  it('leaves one day open without shutting another', () => {
+    let file = leave(leave(EMPTY, 0, ['granted']), 2, [7]);
+    expect(file.open).toEqual({ 0: ['granted'], 2: [7] });
+    file = close(file, 0, 5);
+    expect(file.open).toEqual({ 2: [7] });
+  });
+
   it('asks about a resolution once its year’s over', () => {
     expect(due(mine, new Date(2027, 11, 25))).toBe(false);
     expect(due(mine, new Date(2027, 11, 26))).toBe(true);
@@ -40,7 +47,7 @@ describe('the file', () => {
 
   it('has something to say on the home page', () => {
     expect(deskNote(null)).toBeNull();
-    expect(deskNote(JSON.stringify({ open: { shift: 0, verdicts: ['granted'] } }))).toBe('There’s still a queue at your window');
+    expect(deskNote(JSON.stringify({ open: { 0: ['granted'] } }))).toBe('There’s still a queue at your window');
     expect(deskNote(JSON.stringify({ best: { 0: 7 } }))).toBe('1 of 5 days stamped');
     // Never what it says.
     expect(deskNote(JSON.stringify({ best: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 }, mine }))).toBe('Your own resolution’s on file');

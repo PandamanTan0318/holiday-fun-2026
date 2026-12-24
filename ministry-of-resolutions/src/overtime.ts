@@ -14,16 +14,15 @@ interface Wish {
   readonly with?: Look['holds'];
 }
 export const WISHES: readonly Wish[] = [
-  { line: 'I will eat no more than one biscuit a day.', vague: 'I will eat fewer biscuits.', again: 'A single biscuit daily, and then stop.' },
-  { line: 'I will give up biscuits for good.', vague: 'I will cut down on biscuits.', again: 'No biscuits ever again.', gives: true, with: 'biscuit' },
+  { line: 'I will give up biscuits for good.', vague: 'I will eat fewer biscuits.', again: 'No biscuits ever again.', gives: true, with: 'biscuit' },
   { line: 'I will never drink tea again.', vague: 'I will drink less tea.', again: 'I will give up tea for ever.', gives: true, with: 'cup' },
-  { line: 'I will give up the trumpet by March.', vague: 'I will play the trumpet more quietly.', again: 'I will have stopped playing the trumpet by spring.', gives: true, with: 'trumpet' },
-  { line: 'I will never eat ice cream in winter.', vague: 'I will eat ice cream sensibly.', again: 'No ice cream from December to February.', gives: true, with: 'ice' },
+  { line: 'I will give up the trumpet for good.', vague: 'I will play the trumpet less.', again: 'I will never play the trumpet again.', gives: true, with: 'trumpet' },
+  { line: 'I will never eat ice cream in winter.', vague: 'I will eat less ice cream in winter.', again: 'No ice cream from December to February.', gives: true, with: 'ice' },
   { line: 'I will never bring the cat to an office again.', vague: 'I will take the cat out less.', again: 'The cat will not come to offices with me, ever.', gives: true, with: 'cat' },
-  { line: 'I will never put up an umbrella indoors.', vague: 'I will be careful with umbrellas.', again: 'I will only open my umbrella outside.', gives: true, with: 'umbrella' },
+  { line: 'I will never put up an umbrella indoors.', vague: 'I will put up fewer umbrellas indoors.', again: 'I will only open my umbrella outside.', gives: true, with: 'umbrella' },
   { line: 'I will stop reading the paper in queues, for ever.', vague: 'I will read the paper less.', again: 'I will never read a newspaper while I’m waiting.', gives: true, with: 'paper' },
-  { line: 'I will never use the telephone while someone’s talking to me.', vague: 'I will be better about the telephone.', again: 'No telephoning in the middle of conversations, ever.', gives: true, with: 'phone' },
-  { line: 'I will stop knitting in public by February.', vague: 'I will knit in public less.', again: 'I will have given up knitting outdoors by the end of January.', gives: true, with: 'knitting' },
+  { line: 'I will never use the telephone while someone’s talking to me.', vague: 'I will telephone less while people are talking.', again: 'No telephoning in the middle of conversations, ever.', gives: true, with: 'phone' },
+  { line: 'I will never knit in public again.', vague: 'I will knit in public less.', again: 'No more knitting where people can see, ever.', gives: true, with: 'knitting' },
   { line: 'I will learn one new word a day.', vague: 'I will learn some words.', again: 'I will add a word to my vocabulary daily.' },
   { line: 'I will telephone my aunt every Sunday.', vague: 'I will telephone my aunt more.', again: 'I will ring my aunt once a week, on Sundays.' },
   { line: 'I will plant forty daffodils.', vague: 'I will plant lots of daffodils.', again: 'I will put in two score daffodils.' },
@@ -36,7 +35,7 @@ export const WISHES: readonly Wish[] = [
   { line: 'I will visit five lighthouses.', vague: 'I will visit some lighthouses.', again: 'I will go and see lighthouses. Five of them.' },
   { line: 'I will bake a loaf every Saturday.', vague: 'I will do more baking.', again: 'I will make bread once a week, on Saturdays.' },
   { line: 'I will give up gossip completely.', vague: 'I will gossip less.', again: 'I will never gossip again.', gives: true },
-  { line: 'I will never buy another garden gnome.', vague: 'I will be sensible about gnomes.', again: 'No more gnomes. Not one.', gives: true },
+  { line: 'I will never buy another garden gnome.', vague: 'I will buy fewer gnomes.', again: 'No more gnomes. Not one.', gives: true },
   { line: 'I will give up being sarcastic by June.', vague: 'I will be less sarcastic.', again: 'I will have stopped the sarcasm by summer.', gives: true },
   { line: 'I will stop talking to pigeons, for ever.', vague: 'I will talk to fewer pigeons.', again: 'I will never speak to a pigeon again.', gives: true },
   { line: 'I will never do another jigsaw.', vague: 'I will do fewer jigsaws.', again: 'I will give up jigsaws completely.', gives: true },
@@ -54,20 +53,21 @@ export const OTHERS: readonly string[] = [
   'My wife will laugh at one of my jokes.',
   'The people upstairs will take their shoes off by nine.',
 ];
+/** Everything in these is something to take up, so that nobody can argue about the stamp. */
 export const CLASHES: readonly (readonly [string, string])[] = [
-  ['I will get up at six every morning.', 'I will lie in until noon every Sunday.'],
-  ['I will never leave the house after dark.', 'I will go to the late show every Friday.'],
-  ['I will be silent all through March.', 'I will telephone my aunt every Sunday.'],
-  ['I will eat nothing but soup.', 'I will bake and eat one cake a week.'],
-  ['I will spend no money at all.', 'I will buy one new hat a month.'],
-  ['I will never speak to my sister again.', 'I will ring my sister on her birthday.'],
+  ['I will get up at six every morning.', 'I will stay in bed until noon every Sunday.'],
+  ['I will spend every evening at home.', 'I will go to the late show every Friday.'],
+  ['I will be at my mother’s for all of March.', 'I will be at the seaside for all of March.'],
+  ['I will save every penny I earn.', 'I will spend my wages on one new hat a month.'],
+  ['I will telephone my aunt at noon every day.', 'I will swim underwater from eleven to one every day.'],
+  ['I will grow a beard down to here by June.', 'I will shave every morning.'],
 ];
 /** Two that go together perfectly well. */
 export const PAIRS: readonly (readonly [string, string])[] = [
   ['I will get up at six every morning.', 'I will be in bed by ten every night.'],
   ['I will learn one new word a day.', 'I will use it by teatime.'],
-  ['I will never go out in the rain.', 'I will go for a walk every dry day.'],
-  ['I will spend nothing on Mondays.', 'I will buy one new hat a month.'],
+  ['I will go for a walk every dry day.', 'I will bake a loaf every wet one.'],
+  ['I will save one pound a month.', 'I will buy one new hat in December.'],
 ];
 
 const FIRST = ['Ada', 'Albert', 'Beryl', 'Clement', 'Dilys', 'Edgar', 'Flora', 'Gilbert', 'Hetty', 'Horace', 'Iris', 'Jasper', 'Kitty', 'Lionel', 'Mabel', 'Neville', 'Olive', 'Otto', 'Phyllis', 'Quentin', 'Rosa', 'Stanley', 'Thelma', 'Umberto', 'Winnie', 'Zelda'] as const;
@@ -113,7 +113,6 @@ export function next(count: number, dice: Dice = Math.random): Applicant {
   const other = pick(WISHES.filter((each) => each !== wish && each.with !== (wish.with ?? 'nothing')), dice);
   let someone = name;
   while (someone === name) someone = `${pick(FIRST, dice)} ${fault === 2 && dice() < 0.5 ? name.split(' ')[1]! : pick(LAST, dice)}`;
-  // Two at once are always things to take up, so there's no arguing about the stamp.
   const two = fault === 9 ? pick(CLASHES, dice) : fault === null && dice() < 0.2 ? pick(PAIRS, dice) : null;
   const gives = !two && fault !== 3 && !!wish.gives;
   // Anybody in order might be carrying something that's nothing to do with it.

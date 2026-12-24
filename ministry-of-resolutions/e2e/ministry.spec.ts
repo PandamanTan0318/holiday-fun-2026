@@ -22,11 +22,13 @@ async function visit(page: Page, done = 0): Promise<void> {
 async function start(page: Page, day: number): Promise<void> {
   await page.locator('.leaf').nth(day).click();
   await page.getByRole('button', { name: 'Open the window' }).click();
+  await expect(page.locator('#form')).toBeFocused();
 }
+// With Enter, which nobody can press twice by accident. Clicks wait a moment.
 async function refuse(page: Page, rule: number): Promise<void> {
-  if (!(await page.locator('#rules').isVisible())) await page.locator('#refuse').click();
+  if (!(await page.locator('#rules').isVisible())) await page.locator('#refuse').press('Enter');
   await page.locator(`.rule[data-rule="${rule}"]`).click();
-  await page.locator('#refuse').click();
+  await page.locator('#refuse').press('Enter');
 }
 const next = (page: Page) => page.locator('#next');
 
@@ -34,14 +36,14 @@ test('grants, refuses, and gets a pink slip for a mistake', async ({ page }) => 
   await visit(page);
   await start(page, 0);
   await expect(page.locator('#form')).toContainText('Doreen Platt');
-  await page.locator('#grant').click();
+  await page.locator('#grant').press('Enter');
   await expect(page.locator('#form .mark')).toContainText('Granted');
   await expect(page.locator('.pink')).toHaveCount(0);
-  await next(page).click();
+  await next(page).press('Enter');
   await expect(page.locator('#form')).toContainText('Norman Pugh');
   await refuse(page, 1);
   await expect(page.locator('.pink')).toContainText('not under regulation 1. Regulation 2: Nobody had signed it');
-  await next(page).click();
+  await next(page).press('Enter');
   await expect(page.locator('#queue')).toHaveText('3 of 7');
 });
 
@@ -53,22 +55,23 @@ test('every day can be stamped without a mistake, to the very end', async ({ pag
     for (const who of queue.slice(0, shift === 4 ? -1 : undefined)) {
       const [wrong] = faults(who, shift);
       if (wrong) await refuse(page, wrong);
-      else await page.locator('#grant').click();
+      else await page.locator('#grant').press('Enter');
       await expect(page.locator('.pink'), who.id).toHaveCount(0);
-      await next(page).click();
+      await next(page).press('Enter');
     }
     if (shift === 4) break;
     await expect(page.locator('#report-name')).toHaveText('Not one pink slip');
     await page.locator('#onward').click();
     await page.getByRole('button', { name: 'Open the window' }).click();
+    await expect(page.locator('#form')).toBeFocused();
   }
   // It's still five to midnight until it's let in.
   await expect(page.locator('#speech')).toContainText('I start in five minutes');
   await refuse(page, 4);
-  await next(page).click();
+  await next(page).press('Enter');
   await expect(page.locator('#speech')).toContainText('still five to midnight');
-  await page.locator('#grant').click();
-  await page.getByRole('button', { name: 'Midnight' }).click();
+  await page.locator('#grant').press('Enter');
+  await page.getByRole('button', { name: 'Midnight' }).press('Enter');
   await expect(page.locator('#figures')).toContainText('Stamped right9');
   await page.getByRole('button', { name: 'One more form' }).click();
   await page.locator('#own-grant').click();
@@ -83,11 +86,35 @@ test('every day can be stamped without a mistake, to the very end', async ({ pag
   await expect(page.locator('#overtime')).toBeVisible();
 });
 
+test('takes a double click for one', async ({ page }) => {
+  await visit(page);
+  await start(page, 0);
+  await page.waitForTimeout(350);
+  await page.locator('#grant').dblclick();
+  await expect(next(page)).toBeVisible();
+  await page.waitForTimeout(350);
+  await expect(page.locator('#queue')).toHaveText('1 of 7');
+  await next(page).dblclick();
+  await expect(page.locator('#queue')).toHaveText('2 of 7');
+  await expect(page.locator('#grant')).toBeVisible();
+});
+
+test('lets you change your mind about the regulation', async ({ page }) => {
+  await visit(page);
+  await start(page, 0);
+  const small = !(await page.locator('#rules').isVisible());
+  for (const rule of [1, 2]) {
+    if (small) await page.getByRole('button', { name: 'Rules' }).click();
+    await page.locator(`.rule[data-rule="${rule}"]`).click();
+  }
+  await expect(page.locator('#refuse')).toContainText('under 2');
+});
+
 test('keeps your place in the queue', async ({ page }) => {
   await visit(page, 2);
   await start(page, 2);
-  await page.locator('#grant').click();
-  await next(page).click();
+  await page.locator('#grant').press('Enter');
+  await next(page).press('Enter');
   await page.reload();
   await page.locator('.leaf.now').click();
   await expect(page.locator('#queue')).toHaveText('2 of 8');
@@ -96,7 +123,6 @@ test('keeps your place in the queue', async ({ page }) => {
 test('can be worked from the keyboard', async ({ page }) => {
   await visit(page);
   await start(page, 0);
-  await expect(page.locator('#form')).toBeFocused();
   await page.keyboard.press('g');
   await expect(next(page)).toBeFocused();
   await page.keyboard.press('Enter');
@@ -112,7 +138,7 @@ test('does overtime until there are three pink slips', async ({ page }) => {
   // Hardly anybody breaks regulation 1, so it soon goes wrong.
   for (let i = 0; i < 40 && !(await page.locator('#report').isVisible()); i++) {
     await refuse(page, 1);
-    if (await page.locator('.pink').count()) await next(page).click();
+    if (await page.locator('.pink').count()) await next(page).press('Enter');
     else await expect(page.locator('#grant')).toBeVisible();
   }
   await expect(page.locator('#report-text')).toContainText('Three pink slips');
@@ -148,7 +174,7 @@ test('works when the browser blocks storage', async ({ page }) => {
   });
   await page.goto('./');
   await start(page, 0);
-  await page.locator('#grant').click();
-  await next(page).click();
+  await page.locator('#grant').press('Enter');
+  await next(page).press('Enter');
   await expect(page.locator('#queue')).toHaveText('2 of 7');
 });

@@ -3,7 +3,7 @@ import { next as another } from './overtime';
 import { BACK_AGAIN, DAYS, LAST, NEW_YEAR, SHIFTS } from './people';
 import { comingYear, dated, inForce, right, slip, type Applicant, type RuleId, type Verdict } from './rules';
 import { Sound } from './sound';
-import { close, due, FILE_AS, finished, LONGEST, readFile, SOUND_AS, unlocked, type File } from './store';
+import { close, due, FILE_AS, finished, leave, LONGEST, readFile, SOUND_AS, unlocked, type File } from './store';
 
 const find = <T extends HTMLElement = HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
 function make(tag: string, kind: string, ...inside: (string | Node)[]): HTMLElement {
@@ -65,7 +65,12 @@ interface Desk {
   returns: number;
 }
 let desk: Desk | null = null;
+/** What was stamped last. It isn't on the list until the next one's called. */
+let verdictNow: Verdict = 'granted';
 let ring = 0;
+/** When the stamps and the bell last changed places. A click that was meant for the one shouldn't get the other. */
+let swapped = 0;
+const meant = (event: MouseEvent): boolean => event.detail === 0 || performance.now() - swapped > 300;
 
 // The window.
 const clockAt = (hour: number, minute: number): void => {
@@ -79,7 +84,7 @@ function clockThere(): boolean {
   const taken = SHIFTS[1]!.findIndex(({ id }) => id === 'nobby');
   const back = SHIFTS[4]!.findIndex(({ id }) => id === 'clock');
   if (desk.shift === 1) return at < taken || (at === taken && !desk.done);
-  if (desk.shift === 4) return at > back || (at === back && desk.done);
+  if (desk.shift === 4) return (desk.verdicts[back] ?? (at === back && desk.done ? verdictNow : null)) === 'granted';
   return desk.shift === 0;
 }
 function showWall(): void {
@@ -107,9 +112,14 @@ const HOLDING: Record<NonNullable<Look['holds']>, string> = {
   biscuit: 'eating a biscuit', shoe: 'with a shoe in its mouth', cup: 'with a cup of tea', trumpet: 'playing a trumpet', cat: 'with a cat', ice: 'with an ice cream', phone: 'on the telephone', umbrella: 'under an open umbrella', paper: 'reading a newspaper', clock: 'holding your clock', swag: 'with a sack marked swag', knitting: 'knitting',
 };
 const HATS: Record<NonNullable<Look['hat']>, string> = { bowler: 'a bowler hat', cap: 'a cap', grand: 'an enormous hat', captain: 'a captain’s hat', scarf: 'a headscarf', mask: 'a burglar’s mask' };
-function described(look: Look, name: string): string {
-  const wearing = [look.hat && HATS[look.hat], look.glasses && 'glasses'].filter(Boolean).join(' and ');
-  return [name, wearing && `in ${wearing}`, look.holds && HOLDING[look.holds]].filter(Boolean).join(', ');
+const HAIR: Record<NonNullable<Look['hair']>, string> = { short: 'short hair', side: 'a side parting', bald: 'a bald head', bun: 'hair in a bun', curls: 'curly hair', bob: 'a bob', waves: 'wavy hair', plaits: 'plaits', tuft: 'one tuft of hair', long: 'long hair' };
+const BEARDS: Record<NonNullable<Look['beard']>, string> = { tash: 'a small moustache', walrus: 'a walrus moustache', full: 'a full beard', long: 'a very long beard' };
+const GLASSES: Record<NonNullable<Look['glasses']>, string> = { round: 'round glasses', wing: 'winged glasses', half: 'half-moon glasses' };
+/** Everything that anybody looking could tell, for anybody listening. */
+function described(look: Look, name: string, photo = false): string {
+  if (look.dog) return [name, 'a brown and white dog', !photo && look.holds && HOLDING[look.holds]].filter(Boolean).join(', ');
+  const hair = look.hair && `${look.old && look.hair !== 'bald' ? 'grey, with ' : ''}${HAIR[look.hair]}`;
+  return [name, hair, look.beard && BEARDS[look.beard], look.glasses && GLASSES[look.glasses], look.hat && HATS[look.hat], !photo && look.holds && HOLDING[look.holds]].filter(Boolean).join(', ');
 }
 function speak(who: Applicant, text: string): void {
   find('#speech').textContent = say(text);
@@ -162,6 +172,8 @@ function showPapers(who: Applicant, shift: number): void {
   if (who.card) {
     const photo = make('div', 'photo');
     photo.innerHTML = portrait(who.card.look, true);
+    photo.setAttribute('role', 'img');
+    photo.setAttribute('aria-label', described(who.card.look, 'Photograph', true));
     card.className = 'paper';
     card.replaceChildren(make('h2', '', 'Identity card'), make('div', 'inside', photo, make('div', '', field('Name', say(who.card.name)), field('Born', say(who.card.born)))));
   } else {
@@ -209,9 +221,22 @@ function showPicked(): void {
   for (const button of document.querySelectorAll<HTMLButtonElement>('#rules .rule')) button.disabled = !!desk?.done;
 }
 const narrow = matchMedia('(max-width: 979px)');
+const lookingUp = (): boolean => document.body.classList.contains('looking-up');
+/** On a small screen, the regulations slide up over everything else. */
+function lookUp(up: boolean): void {
+  document.body.classList.toggle('looking-up', up);
+  for (const part of ['#wall', '#desk', '#stamps', 'header']) find(part).inert = up;
+}
+function openRules(): void {
+  if (!desk || desk.done) return;
+  lookUp(true);
+  (document.querySelector<HTMLElement>('#rules [aria-pressed="true"]') ?? find('#rules .rule')).focus();
+}
+narrow.addEventListener('change', () => lookUp(false));
+find('#open-rules').addEventListener('click', openRules);
 function shutRules(): void {
-  if (!document.body.classList.contains('looking-up')) return;
-  document.body.classList.remove('looking-up');
+  if (!lookingUp()) return;
+  lookUp(false);
   find('#refuse').focus({ preventScroll: true });
 }
 find('#shut-rules').addEventListener('click', shutRules);
@@ -227,8 +252,8 @@ function showTea(): void {
   teaDrawn = key;
   const top = 34 + (5 - desk.tea) * 8;
   const wide = 32 - (top - 34) * 0.19;
-  const steam = warm > 0.08 && desk.tea ? `<g class="steam" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="${(warm * 0.85).toFixed(2)}">${[36, 52, 68].map((x, i) => `<path d="M${x} 20q-6 -7 0 -14q6 -7 0 -14" style="animation-delay:${-i * 0.7}s"/>`).join('')}</g>` : '';
-  find('#tea').innerHTML = `<svg viewBox="0 -14 118 110" aria-hidden="true"><ellipse cx="52" cy="86" rx="50" ry="8" fill="#d9cfb8"/><ellipse cx="52" cy="83" rx="50" ry="8" fill="#fffaf0"/><path d="M83 40q26 -2 21 18q-4 14 -27 13" fill="none" stroke="#fffaf0" stroke-width="8"/><path d="M18 30H86L79 72Q74 82 52 82Q30 82 25 72Z" fill="#fffaf0"/><path d="M20 44L84 44L83 51L21 51Z" fill="#3d8f86"/><ellipse cx="52" cy="30" rx="34" ry="8" fill="#e9dfc8"/>${desk.tea ? `<ellipse cx="52" cy="${31 + (5 - desk.tea)}" rx="${wide - 2}" ry="${6.4 - (5 - desk.tea) * 0.9}" fill="${warm > 0.35 ? '#a8622a' : '#8a6244'}"/>` : ''}${steam}</svg>`;
+  const steam = warm > 0.08 && desk.tea ? `<g class="steam" fill="none" stroke="#c9d6cf" stroke-width="5" stroke-linecap="round" opacity="${(warm * 0.85).toFixed(2)}">${[36, 52, 68].map((x, i) => `<path d="M${x} 20q-6 -7 0 -14q6 -7 0 -14" style="animation-delay:${-i * 0.7}s"/>`).join('')}</g>` : '';
+  find('#tea').innerHTML = `<svg viewBox="0 -14 118 110" aria-hidden="true"><ellipse cx="52" cy="85" rx="50" ry="9" fill="#d9cfb8" stroke="#22303a" stroke-width="3"/><path d="M83 40q26 -2 21 18q-4 14 -27 13" fill="none" stroke="#22303a" stroke-width="12"/><path d="M83 40q26 -2 21 18q-4 14 -27 13" fill="none" stroke="#fffaf0" stroke-width="6"/><path d="M18 30H86L79 72Q74 82 52 82Q30 82 25 72Z" fill="#fffaf0" stroke="#22303a" stroke-width="3"/><path d="M20 44L84 44L83 51L21 51Z" fill="#3d8f86"/><ellipse cx="52" cy="30" rx="34" ry="8" fill="#e9dfc8" stroke="#22303a" stroke-width="3"/>${desk.tea ? `<ellipse cx="52" cy="${31 + (5 - desk.tea)}" rx="${wide - 2}" ry="${6.4 - (5 - desk.tea) * 0.9}" fill="${warm > 0.35 ? '#a8622a' : '#8a6244'}"/>` : ''}${steam}</svg>`;
   const how = !desk.tea ? 'All gone' : warm > 0.7 ? 'Tea, hot' : warm > 0.35 ? 'Tea, just right' : warm > 0 ? 'Tea, lukewarm' : 'Tea, stone cold';
   find('#tea').setAttribute('aria-label', desk.tea ? `${how}. Have some.` : how);
   find('#tea').title = how;
@@ -253,7 +278,7 @@ function teaReport(on: Desk): string {
 // Working through the queue.
 function begin(shift: number, overtime = false): void {
   clearTimeout(ring);
-  const verdicts = !overtime && file.open?.shift === shift ? [...file.open.verdicts] : [];
+  const verdicts = overtime ? [] : [...(file.open[shift] ?? [])];
   const queue = SHIFTS[shift]!;
   desk = {
     shift,
@@ -272,15 +297,17 @@ function begin(shift: number, overtime = false): void {
   };
   teaDrawn = '';
   document.body.dataset.stage = 'work';
-  document.body.classList.remove('looking-up');
+  lookUp(false);
   showRules();
   call();
+  document.querySelector('#rules .fresh:last-child')?.scrollIntoView({ block: 'nearest' });
 }
 /** Whoever's next comes up to the window. */
 function call(): void {
   if (!desk) return;
   desk.picked = null;
   desk.done = false;
+  swapped = performance.now();
   const { who, shift, returns } = desk;
   find('#slip').replaceChildren();
   find('#next').hidden = true;
@@ -290,7 +317,6 @@ function call(): void {
   showWall();
   showTea();
   find('#desk').scrollTop = 0;
-  find('#rules').scrollTop = 0;
   speak(who, returns ? BACK_AGAIN[(returns - 1) % BACK_AGAIN.length]! : who.says);
   sound.paper();
   find('#form').focus({ preventScroll: true });
@@ -299,7 +325,8 @@ function decide(verdict: Verdict): void {
   if (!desk || desk.done || document.querySelector('dialog[open]')) return;
   const { who, shift, overtime } = desk;
   desk.done = true;
-  document.body.classList.remove('looking-up');
+  verdictNow = verdict;
+  swapped = performance.now();
   sound.stamp(verdict === 'granted');
   const mark = find('#form .mark');
   mark.className = `mark ${verdict === 'granted' ? 'granted' : 'refused'}`;
@@ -318,8 +345,10 @@ function decide(verdict: Verdict): void {
     if (!overtime) save({ ...file, stamped: { ...file.stamped, [who.id]: verdict } });
   }
   speak(who, verdict === 'granted' ? (who.granted ?? 'Thank you very much.') : (who.refused ?? 'Oh. Oh, I see.'));
-  if (last) sendSlip(turnedAway ? 'Regulation 4. Perfectly correct. There’s nobody behind it in the queue, so it’ll be back. It’s still five to midnight. I’ve looked. – A. Tring' : 'It didn’t say how much better. Regulation 4. You knew that, and so did I. Happy New Year. – A. Tring', true);
+  if (last) sendSlip(turnedAway ? `${verdict === 4 ? 'Regulation 4. Perfectly correct.' : `It’s regulation 4, not ${verdict}, but never mind that now.`} There’s nobody behind it in the queue, so it’ll be back. It’s still five to midnight. I’ve looked. – A. Tring` : 'It didn’t say how much better. Regulation 4. You knew that, and so did I. Happy New Year. – A. Tring', true);
   else if (wrong) sendSlip(wrong, false);
+  // The clock's back on the wall, and not in two places.
+  if (who.id === 'clock' && verdict === 'granted') showPerson({ ...who.look, holds: undefined }, say(who.name), false);
   showPicked();
   showWall();
   const over = overtime && (desk.slips >= SLIPS || desk.spent >= desk.long);
@@ -329,10 +358,8 @@ function decide(verdict: Verdict): void {
   button.focus({ preventScroll: true });
   // There's no hanging about in overtime.
   if (overtime && !wrong && !over) ring = window.setTimeout(onward, calm.matches ? 900 : 750);
-  if (!overtime && !last) save({ ...file, open: desk.verdicts.length + 1 < SHIFTS[shift]!.length ? { shift, verdicts: [...desk.verdicts, verdict] } : file.open });
-  verdictNow = verdict;
+  if (!overtime && !last && desk.verdicts.length + 1 < SHIFTS[shift]!.length) save(leave(file, shift, [...desk.verdicts, verdict]));
 }
-let verdictNow: Verdict = 'granted';
 function sendSlip(text: string, kind: boolean): void {
   const paper = make('div', kind ? 'pink kind' : 'pink', make('h3', '', kind ? 'A note' : 'Pink slip'), make('p', '', text));
   find('#slip').replaceChildren(paper);
@@ -370,7 +397,7 @@ const VERDICTS: readonly (readonly [from: number, name: string, says: string])[]
   [0.5, 'More right than wrong', 'Which is the Ministry’s motto. It’s over the door, in Latin, with a mistake in it.'],
   [0, 'A lot of happy people', 'There’s a queue at the lift of people who can’t believe their luck. The Ministry’s out of pink paper.'],
 ];
-let after: () => void = showTitle;
+let after: () => void = goHome;
 function endShift(on: Desk): void {
   const people = SHIFTS[on.shift]!.length;
   // Whatever you did about the last one, it was right.
@@ -386,7 +413,7 @@ function endShift(on: Desk): void {
   after = end ? showOwn : () => showMemo(on.shift + 1);
   find('#again').hidden = false;
   if (end) sound.midnight();
-  open('#report', '#report-name', end ? showOwn : showTitle);
+  open('#report', '#report-name', end ? showOwn : goHome);
 }
 function endOvertime(on: Desk): void {
   const best = on.right > file.overtime;
@@ -408,7 +435,7 @@ function figures(rows: readonly (readonly [string, string])[]): void {
 let opened = 0;
 const DOUBLE = 400;
 let then: () => void = () => undefined;
-function open(which: string, focus: string, onClose: () => void = showTitle): void {
+function open(which: string, focus: string, onClose: () => void = goHome): void {
   const box = find<HTMLDialogElement>(which);
   then = onClose;
   if (!box.open) box.showModal();
@@ -436,8 +463,7 @@ for (const box of document.querySelectorAll('dialog')) {
 let memoFor = 0;
 function showMemo(shift: number): void {
   memoFor = shift;
-  document.body.dataset.stage = 'title';
-  desk = null;
+  showTitle();
   find('#memo-name').textContent = DAYS[shift]!.date;
   find('#memo-text').replaceChildren(...DAYS[shift]!.memo.map((text) => make('p', '', say(text))));
   find('#memo-rules').replaceChildren(...inForce(shift).filter(({ from }) => from === shift).map((rule) => make('li', '', make('i', '', String(rule.id)), make('b', '', `${rule.name}. `), say(rule.text))));
@@ -449,7 +475,7 @@ find('#again').addEventListener('click', () => {
   const shift = desk?.shift ?? 0;
   shut('#report', () => begin(shift));
 });
-find('#report-shut').addEventListener('click', () => shut('#report', showTitle));
+find('#report-shut').addEventListener('click', () => shut('#report', goHome));
 
 // Yours.
 function showOwn(): void {
@@ -458,7 +484,7 @@ function showOwn(): void {
   find<HTMLTextAreaElement>('#own-line').value = same ? mine.line : '';
   find<HTMLInputElement>('#own-signed').value = same ? mine.name : '';
   find('#own-says').textContent = '';
-  open('#own', '#own-name', finished(file) ? showLater : showTitle);
+  open('#own', '#own-name', finished(file) ? showLater : goHome);
 }
 function sign(granted: boolean): void {
   const line = find<HTMLTextAreaElement>('#own-line').value.replace(/\s+/g, ' ').trim();
@@ -506,27 +532,32 @@ function showLater(): void {
   desk = null;
   open('#later', '#later-name');
 }
-find('#later-shut').addEventListener('click', () => shut('#later', showTitle));
+find('#later-shut').addEventListener('click', () => shut('#later', goHome));
 find('#read-later').addEventListener('click', showLater);
 
 // The front desk.
+function goHome(): void {
+  showTitle();
+  (document.querySelector<HTMLElement>('#days .now') ?? find('#days button')).focus({ preventScroll: true });
+}
 function showTitle(): void {
   clearTimeout(ring);
   desk = null;
   document.body.dataset.stage = 'title';
-  document.body.classList.remove('looking-up', 'decided');
+  document.body.classList.remove('decided');
+  lookUp(false);
   teaDrawn = '';
   find('#days').replaceChildren(
     ...DAYS.map((day, shift) => {
       const [date] = day.date.split(' ');
       const best = file.best[shift];
-      const button = make('button', 'leaf', make('span', '', 'Dec'), make('b', '', date!), make('small', '', file.open?.shift === shift ? 'Carry on' : best !== undefined ? `${best} of ${SHIFTS[shift]!.length}` : unlocked(file, shift) ? 'Start' : 'Shut')) as HTMLButtonElement;
+      const button = make('button', 'leaf', make('span', '', 'Dec'), make('b', '', date!), make('small', '', file.open[shift] ? 'Carry on' : best !== undefined ? `${best} of ${SHIFTS[shift]!.length}` : unlocked(file, shift) ? 'Start' : 'Shut')) as HTMLButtonElement;
       button.type = 'button';
       button.disabled = !unlocked(file, shift);
-      button.classList.toggle('now', !button.disabled && (file.open ? file.open.shift === shift : best === undefined));
+      button.classList.toggle('now', !button.disabled && (file.open[shift] !== undefined || best === undefined));
       button.addEventListener('click', () => {
         sound.wake();
-        if (file.open?.shift === shift) begin(shift);
+        if (file.open[shift]) begin(shift);
         else showMemo(shift);
       });
       return make('li', '', button);
@@ -570,23 +601,23 @@ find('#overtime').addEventListener('click', () => {
   begin(LAST_DAY, true);
 });
 
-find('#grant').addEventListener('click', () => decide('granted'));
-find('#refuse').addEventListener('click', () => {
-  if (!desk || desk.done) return;
+find('#grant').addEventListener('click', (event) => meant(event) && decide('granted'));
+find('#refuse').addEventListener('click', (event) => {
+  if (!desk || desk.done || !meant(event)) return;
   if (desk.picked) return decide(desk.picked);
-  if (narrow.matches) {
-    document.body.classList.add('looking-up');
-    find('#rules .rule').focus({ preventScroll: true });
-  } else {
+  if (narrow.matches) openRules();
+  else {
     find('#rules-ask').textContent = 'Which one does it break? Pick it first.';
     if (!calm.matches) find('#rules').animate([{ translate: '0' }, { translate: '-7px' }, { translate: '7px' }, { translate: '0' }], { duration: 260 });
     find('#rules .rule').focus({ preventScroll: true });
   }
 });
-find('#next').addEventListener('click', onward);
+find('#next').addEventListener('click', (event) => {
+  if (meant(event)) onward();
+});
 find('#leave').addEventListener('click', () => {
-  showTitle();
-  find<HTMLButtonElement>('#days .now, #days button').focus({ preventScroll: true });
+  if (desk?.overtime && desk.right > file.overtime) save({ ...file, overtime: desk.right });
+  goHome();
 });
 addEventListener('keydown', (event) => {
   // Holding Enter down shouldn't stamp the whole queue.
@@ -594,6 +625,7 @@ addEventListener('keydown', (event) => {
   if (!desk || event.repeat || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return;
   if (event.key === 'Escape') shutRules();
   if (desk.done) return;
+  if (lookingUp() && /^[gr]$/i.test(event.key)) return;
   const rule = inForce(desk.shift).find(({ id }) => String(id) === event.key);
   if (rule) pick(rule.id);
   else if (event.key.toLowerCase() === 'g') decide('granted');

@@ -318,13 +318,14 @@ main {
 }
 #papers {
   display: grid;
-  grid-template-columns: 1.12fr 1fr;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   gap: 18px 20px;
   max-width: 720px;
   margin: 0 auto;
 }
 .paper {
   position: relative;
+  overflow-wrap: anywhere;
   box-shadow: 0 2px 0 #0002, 0 9px 18px #3a1c0a55;
 }
 #form {
@@ -636,7 +637,8 @@ main {
   outline-offset: -3px;
   box-shadow: none;
 }
-#shut-rules {
+#shut-rules,
+#open-rules {
   display: none;
 }
 
@@ -1215,6 +1217,12 @@ dialog h2 {
     border-top: 8px solid var(--deep);
     box-shadow: 0 0 0 100vh #1d2a24aa;
   }
+  body:not(.decided) #open-rules {
+    display: block;
+    align-self: center;
+    margin-top: 6px;
+    color: var(--cream);
+  }
   #shut-rules {
     display: block;
     margin: 6px auto 0;
@@ -1376,5 +1384,18 @@ dialog h2 {
   }
   #speech {
     font-size: 19px;
+  }
+}
+@media (width >= 980px) and (height <= 760px) {
+  #rules {
+    padding-top: 8px;
+  }
+  #rules h2 {
+    font-size: 21px;
+  }
+  .rule {
+    padding-block: 2px 3px;
+    font-size: 13px;
+    line-height: 1.12;
   }
 }

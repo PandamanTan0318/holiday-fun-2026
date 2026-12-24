@@ -17,12 +17,12 @@ export interface File {
   readonly best: Readonly<Record<string, number>>;
   /** What was last stamped on everybody's form, by applicant. */
   readonly stamped: Readonly<Record<string, Verdict>>;
-  /** A shift that was left in the middle: what's been stamped so far. */
-  readonly open: { readonly shift: number; readonly verdicts: readonly Verdict[] } | null;
+  /** Shifts that were left in the middle: what's been stamped so far. */
+  readonly open: Readonly<Record<string, readonly Verdict[]>>;
   readonly mine: Mine | null;
   readonly overtime: number;
 }
-export const EMPTY: File = { best: {}, stamped: {}, open: null, mine: null, overtime: 0 };
+export const EMPTY: File = { best: {}, stamped: {}, open: {}, mine: null, overtime: 0 };
 
 const object = (thing: unknown): Record<string, unknown> => (typeof thing === 'object' && thing !== null ? (thing as Record<string, unknown>) : {});
 const isVerdict = (thing: unknown): thing is Verdict => thing === 'granted' || RULES.some(({ id }) => id === thing);
@@ -48,14 +48,16 @@ export function readFile(text: string | null): File {
     const verdict = Object.hasOwn(old, id) ? old[id] : undefined;
     if (isVerdict(verdict)) stamped[id] = verdict;
   }
-  const open = object(saved.open);
-  const shift = count(open.shift, SHIFTS.length - 1);
-  const verdicts = Array.isArray(open.verdicts) ? (open.verdicts as unknown[]) : [];
+  const open: Record<string, readonly Verdict[]> = {};
+  SHIFTS.forEach((queue, shift) => {
+    const verdicts = object(saved.open)[shift];
+    if (Array.isArray(verdicts) && verdicts.length > 0 && verdicts.length < queue.length && verdicts.every(isVerdict) && unlocked({ best }, shift)) open[shift] = verdicts;
+  });
   const mine = object(saved.mine);
   return {
     best,
     stamped,
-    open: shift !== null && unlocked({ best }, shift) && verdicts.length > 0 && verdicts.length < SHIFTS[shift]!.length && verdicts.every(isVerdict) ? { shift, verdicts } : null,
+    open,
     mine:
       typeof mine.line === 'string' && mine.line.trim() && typeof mine.name === 'string' && Number.isInteger(mine.year)
         ? { year: mine.year as number, name: mine.name.slice(0, LONGEST.name), line: mine.line.slice(0, LONGEST.line), granted: mine.granted === true, kept: typeof mine.kept === 'boolean' ? mine.kept : null }
@@ -68,8 +70,13 @@ export function readFile(text: string | null): File {
 export const unlocked = ({ best }: Pick<File, 'best'>, shift: number): boolean => shift === 0 || best[shift - 1] !== undefined;
 export const finished = (file: File): boolean => file.best[SHIFTS.length - 1] !== undefined;
 
+/** Leaves a shift part of the way through. Nothing stamped means it isn't open any more. */
+export function leave(file: File, shift: number, verdicts: readonly Verdict[]): File {
+  const all: Record<string, readonly Verdict[]> = { ...file.open, [shift]: verdicts };
+  return { ...file, open: Object.fromEntries(Object.entries(all).filter(([, each]) => each.length)) };
+}
 export function close(file: File, shift: number, right: number): File {
-  return { ...file, open: null, best: { ...file.best, [shift]: Math.max(right, file.best[shift] ?? 0) } };
+  return { ...leave(file, shift, []), best: { ...file.best, [shift]: Math.max(right, file.best[shift] ?? 0) } };
 }
 
 /** For the home page. */
@@ -78,7 +85,7 @@ export function deskNote(text: string | null): string | null {
   const done = Object.keys(file.best).length;
   if (finished(file)) return file.overtime ? `${file.overtime} stamped right in overtime` : file.mine ? 'Your own resolution’s on file' : 'All five days stamped';
   if (done) return `${done} of ${SHIFTS.length} days stamped`;
-  return file.open ? 'There’s still a queue at your window' : null;
+  return Object.keys(file.open).length ? 'There’s still a queue at your window' : null;
 }
 
 /** Whether a resolution's year has gone far enough to ask how it went. */
