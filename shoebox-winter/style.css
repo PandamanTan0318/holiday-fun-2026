@@ -1,0 +1,539 @@
+@font-face {
+  font-family: 'Bagel Fat One';
+  src: url('./fonts/bagel-fat-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  src: url('./fonts/sofia-sans-extra-condensed-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  src: url('./fonts/sofia-sans-extra-condensed-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  --tissue: #f4b9c1;
+  --crease: #f7c6cc;
+  --ink: #2b2140;
+  --paper: #fffaf0;
+  --rule: #d9cdbb;
+  --card: #b9814c;
+  --card-dark: #8f5f34;
+  --red: #c8271c;
+  /* How thick the walls of the box are. */
+  --wall: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  height: 100%;
+}
+body {
+  min-height: 100%;
+  /* Tissue paper, folded once each way. */
+  background:
+    linear-gradient(101deg, transparent 62%, var(--crease) 62%),
+    linear-gradient(12deg, var(--crease) 31%, transparent 31%),
+    var(--tissue);
+  color: var(--ink);
+  font: 500 20px/1.2 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+}
+button,
+a,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+main {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 312px;
+  grid-template-areas: 'room head' 'room label';
+  gap: 0 34px;
+  height: 100svh;
+  min-height: 300px;
+  padding: max(24px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
+}
+
+/* The end of the box, with its label stuck on. */
+header {
+  grid-area: head;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 14px 10px 16px;
+  border-radius: 6px 6px 0 0;
+  background: var(--paper);
+}
+h1 {
+  font: 400 40px/0.92 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif;
+  letter-spacing: -0.01em;
+}
+#corner {
+  display: flex;
+  gap: 2px;
+}
+.key {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+}
+.key svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.key:hover {
+  background: #f1e6d3;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+#label {
+  grid-area: label;
+  align-self: start;
+  max-height: 100%;
+  overflow: auto;
+  padding: 0 14px 14px;
+  border-radius: 0 0 6px 6px;
+  background: var(--paper);
+}
+#tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--ink);
+}
+#tools label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 68px;
+  padding: 7px 2px 5px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 17px;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+}
+/* Fills the row. */
+#tools label:last-child {
+  grid-column: span 2;
+}
+#tools canvas {
+  width: 39px;
+  height: 30px;
+  image-rendering: pixelated;
+  /* Snow on a white label would not show. */
+  filter: drop-shadow(0 0 1px rgb(43 33 64 / 70%));
+}
+#tools input,
+#sizes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#tools label:hover {
+  background: #f6ecdb;
+}
+#tools label:has(:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+#tools label:has(:focus-visible),
+#sizes label:has(:focus-visible) {
+  z-index: 1;
+  outline: 3px solid var(--red);
+  outline-offset: 1px;
+}
+
+#sizes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 2px solid var(--ink);
+}
+#sizes span {
+  margin-right: auto;
+}
+#sizes label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+}
+#sizes i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+#sizes label:nth-of-type(2) i {
+  width: 20px;
+  height: 20px;
+}
+#sizes label:nth-of-type(3) i {
+  width: 30px;
+  height: 30px;
+}
+#sizes :checked + i {
+  background: var(--ink);
+}
+
+#deeds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 12px;
+}
+#deeds button,
+dialog form button {
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: none;
+  font-weight: 800;
+}
+#deeds button:hover,
+dialog form button:hover {
+  background: #f1e6d3;
+}
+#deeds [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#deeds [aria-pressed='true']:hover {
+  background: #453863;
+}
+#open-slip b {
+  color: var(--red);
+  white-space: nowrap;
+}
+
+/* The box itself, from above its open side. */
+#room {
+  grid-area: room;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  /* The canvas is measured to fit in what is left inside. */
+  margin: calc(var(--wall) + 10px) var(--wall) var(--wall);
+}
+#stage {
+  position: relative;
+  box-shadow:
+    0 0 0 var(--wall) var(--card),
+    0 calc(var(--wall) + 12px) 0 var(--wall) var(--card-dark);
+}
+#stage canvas {
+  display: block;
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#stage canvas:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: -3px;
+}
+/* Shade from the top and the left wall. */
+#stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 5px 9px 0 rgb(43 33 64 / 22%);
+  pointer-events: none;
+}
+/* The edge of the lid, propped up until it is put on. */
+#flap {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--wall) * -1 - 7px);
+  bottom: 100%;
+  left: calc(var(--wall) * -1 - 7px);
+  height: calc(var(--wall) + 12px);
+  border-bottom: 4px solid var(--card-dark);
+  border-radius: 3px;
+  background: #d99b5f;
+  transform: translateY(-10px) rotate(-1.4deg);
+  transform-origin: 100% 100%;
+  transition: transform 0.35s cubic-bezier(0.5, 0, 0.7, 1.6);
+}
+.lidded #flap {
+  transform: translateY(5px);
+}
+.shaken {
+  animation: shaken 0.6s;
+}
+@keyframes shaken {
+  15%,
+  55% {
+    transform: translate(-9px, 5px) rotate(-1.6deg);
+  }
+  35%,
+  75% {
+    transform: translate(9px, -6px) rotate(1.6deg);
+  }
+}
+
+#notice {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  width: fit-content;
+  max-width: calc(100% - 28px);
+  margin: 0 auto;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: var(--paper);
+  text-align: center;
+  text-wrap: balance;
+  visibility: hidden;
+  transform: translateY(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s;
+}
+#notice.shown {
+  visibility: visible;
+  transform: none;
+  opacity: 1;
+}
+#notice strong {
+  color: var(--red);
+}
+strong {
+  font-weight: 800;
+}
+
+dialog {
+  width: min(760px, calc(100vw - 28px));
+  max-height: calc(100svh - 28px);
+  margin: auto;
+  padding: 24px 26px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: rgb(43 33 64 / 55%);
+}
+h2 {
+  margin-bottom: 12px;
+  outline: none;
+  font: 400 32px/1 'Bagel Fat One', 'Arial Rounded MT Bold', sans-serif;
+}
+#slip ol {
+  columns: 2 280px;
+  column-gap: 30px;
+  padding: 0;
+  list-style: none;
+}
+#slip li {
+  position: relative;
+  padding: 7px 0 7px 34px;
+  border-bottom: 1px solid var(--rule);
+  break-inside: avoid;
+}
+#slip li::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+#slip .got::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 9px;
+  width: 9px;
+  height: 18px;
+  border: solid var(--red);
+  border-width: 0 4px 4px 0;
+  transform: rotate(40deg);
+}
+#slip li strong {
+  display: block;
+}
+#scenes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+#scenes button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 26px 14px 14px;
+  border: 0;
+  border-top: 12px solid #d99b5f;
+  border-radius: 3px;
+  background: #e8bd8c;
+  text-align: left;
+}
+#scenes button:hover {
+  background: #f0cb9f;
+}
+#scenes strong {
+  font-size: 25px;
+}
+dialog form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.noscript {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--tissue);
+}
+
+/* Taller screens have room for bigger swatches; shorter ones do without. */
+@media (max-height: 760px) and (min-width: 560px) {
+  main {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  #tools label {
+    min-height: 56px;
+    gap: 3px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+}
+@media (max-width: 1000px) and (orientation: landscape) {
+  :root {
+    --wall: 9px;
+  }
+  body {
+    font-size: 18px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr) 236px;
+    gap: 0 14px;
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-left: max(10px, env(safe-area-inset-left));
+  }
+  header {
+    padding: 8px 6px 6px 12px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  #label {
+    padding: 0 8px 8px;
+  }
+}
+@media (orientation: portrait) {
+  :root {
+    --wall: 9px;
+  }
+  main {
+    grid-template: auto auto 1fr / minmax(0, 1fr);
+    grid-template-areas: 'head' 'room' 'label';
+    gap: 0;
+    height: auto;
+    min-height: 100svh;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  header {
+    align-items: center;
+    padding: 0 0 4px 4px;
+    background: none;
+  }
+  h1 {
+    font-size: clamp(28px, 8.6vw, 52px);
+  }
+  #room {
+    aspect-ratio: 192 / 128;
+    max-height: 62svh;
+    margin-top: 22px;
+    justify-self: stretch;
+  }
+  #label {
+    justify-self: center;
+    width: min(100%, 640px);
+    margin-top: 24px;
+    padding: 0 10px 12px;
+    border-radius: 6px;
+    overflow: visible;
+  }
+  #tools {
+    grid-template-columns: repeat(5, 1fr);
+    border-top: 0;
+  }
+  #tools label {
+    min-height: 60px;
+  }
+  #deeds {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #deeds button {
+    padding: 4px;
+  }
+}
+@media (max-width: 1000px) {
+  #notice {
+    bottom: 6px;
+    max-width: calc(100% - 12px);
+    padding: 5px 10px;
+    font-size: 17px;
+    line-height: 1.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #flap,
+  #notice {
+    transition: none;
+  }
+}

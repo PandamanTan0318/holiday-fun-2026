@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
+import { FINDS as SHOEBOX_FINDS } from '../../shoebox-winter/src/finds';
 import { ENDINGS } from '../../stop-sending-birds/src/story';
 import { readPage, SONGBOOK } from '../../holiday/src/songs';
 
@@ -96,5 +97,16 @@ describe('the Please Stop Sending Birds tag', () => {
 
   it.each(['', '[]', '{}', '["nonsense"]'])('says nothing for %j', (value) => {
     expect(stopSendingBirdsNote(saved('stop-sending-birds:endings', value))).toBeNull();
+  });
+});
+
+describe('the Shoebox Winter tag', () => {
+  it('counts what has been found out', () => {
+    expect(shoeboxWinterNote(saved('shoebox-winter:found', 'pop thaw'))).toBe('2 of 24 things found out');
+    expect(shoeboxWinterNote(saved('shoebox-winter:found', SHOEBOX_FINDS.map(({ id }) => id).join(' ')))).toBe('Everything found out');
+  });
+
+  it.each(['', 'nonsense', '[]'])('says nothing for %j', (value) => {
+    expect(shoeboxWinterNote(saved('shoebox-winter:found', value))).toBeNull();
   });
 });

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Shoebox Winter</title>
+    <meta name="description" content="A whole winter in a shoebox. Pour in snow, cocoa, corn and coal, let some folk loose in it, and see what happens. Then put the lid on." />
+    <meta name="theme-color" content="#f4b9c1" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='%23b9814c' d='M10 38h80v50H10z'/><path fill='%238fc7d6' d='M18 46h64v34H18z'/><path fill='%23fff' d='M18 80V66q16-12 32-2t32-6v22z'/><path fill='%23d99b5f' d='M4 18h92v20H4z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Shoebox Winter</h1>
+        <div id="corner">
+          <a class="key" href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.500 10v9.5h11V10M10.500 19.5v-5h3v5" /></svg>
+          </a>
+          <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500V5.500L7.500 9.5z" /><path class="on" d="M15 9q2 3 0 6M17.800 6.500q4 5.500 0 11" /><path class="off" d="m15.500 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+        </div>
+      </header>
+      <section id="room" aria-label="The box">
+        <div id="stage">
+          <div id="flap" aria-hidden="true"></div>
+          <canvas tabindex="0" role="application" aria-label="The box. Pour with the arrow keys and Space."></canvas>
+          <p id="notice" role="status"></p>
+        </div>
+      </section>
+      <section id="label" aria-label="What to put in it">
+        <div id="tools" role="radiogroup" aria-label="Pour"></div>
+        <div id="sizes" role="radiogroup" aria-label="Handful">
+          <span aria-hidden="true">Handful</span>
+          <label><input type="radio" name="size" aria-label="Small" /><i aria-hidden="true"></i></label>
+          <label><input type="radio" name="size" aria-label="Medium" checked /><i aria-hidden="true"></i></label>
+          <label><input type="radio" name="size" aria-label="Large" /><i aria-hidden="true"></i></label>
+        </div>
+        <div id="deeds">
+          <button id="lid" type="button" aria-pressed="false" title="Lid (L)">Lid on</button>
+          <button id="shake" type="button" title="Shake (S)">Shake it</button>
+          <button id="snowing" type="button" aria-pressed="true">Snowfall</button>
+          <button id="pause" type="button" aria-pressed="false" title="Pause (P)">Pause</button>
+          <button id="open-boxes" type="button">Other boxes</button>
+          <button id="open-slip" type="button">Found <b id="found"></b></button>
+        </div>
+      </section>
+    </main>
+    <dialog id="slip" aria-labelledby="slip-title">
+      <h2 id="slip-title" tabindex="-1" autofocus>Things to find out</h2>
+      <ol></ol>
+      <form method="dialog"><button>Back to the box</button></form>
+    </dialog>
+    <dialog id="boxes" aria-labelledby="boxes-title">
+      <h2 id="boxes-title" tabindex="-1" autofocus>Other boxes</h2>
+      <p>Opening one takes the place of yours. You can swap back.</p>
+      <div id="scenes"></div>
+      <form method="dialog">
+        <button id="back" type="button" hidden>Bring back the last box</button>
+        <button>Keep this one</button>
+      </form>
+    </dialog>
+    <noscript><p class="noscript">The box needs JavaScript to open.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
