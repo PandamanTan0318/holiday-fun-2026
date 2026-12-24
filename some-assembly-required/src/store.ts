@@ -5,6 +5,8 @@ import { TUNE_IDS } from './tunes';
 
 export const SAVED_AS = 'some-assembly-required:toys';
 export const OWN_AS = 'some-assembly-required:own';
+/** Your own toy, as it was before you kept somebody else’s. */
+export const OLD_AS = 'some-assembly-required:old';
 export const MUTED_AS = 'some-assembly-required:muted';
 
 export interface Progress {

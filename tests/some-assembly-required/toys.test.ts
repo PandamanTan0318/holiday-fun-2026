@@ -46,3 +46,22 @@ describe.each(TOYS.map((toy) => [toy.id, toy] as const))('the order for %s', (id
     expect(spoiled).toEqual(toy.wishes.map(() => true));
   });
 });
+
+describe('answers that follow the clues', () => {
+  it.each([
+    ['pudding', ['400000400000']],
+    ['pudding', ['420002400000']],
+    ['seesaw', ['440000440000']],
+    ['star', ['012343210000', '000024444000']],
+    ['choir', ['444000000000', '000000444000']],
+  ])('%s takes %j', (id, texts) => {
+    const toy = TOYS.find((one) => one.id === id)!;
+    const all = met(toy, cams(texts));
+    expect(id === 'star' ? all[1] : all.every(Boolean)).toBe(true);
+  });
+
+  it('nothing is ticked before anything is cut, but what is true of a toy that stands still', () => {
+    const ticked = TOYS.flatMap((toy) => met(toy, toy.wheels.map(plain)).flatMap((ok, i) => (ok ? [`${toy.id} ${i}`] : [])));
+    expect(ticked).toEqual([]);
+  });
+});

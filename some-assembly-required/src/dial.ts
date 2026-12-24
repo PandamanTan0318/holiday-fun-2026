@@ -23,6 +23,8 @@ export class Dial {
   private pointer: number | null = null;
   private last: number | null = null;
   private level = 0;
+  /** The rim has been pushed in as far as the hub, and the press is still there or beyond. */
+  private through = false;
   private readonly sliders: HTMLInputElement[];
   private readonly rimPath: SVGElement;
   private readonly knobs: SVGElement[];
@@ -72,6 +74,7 @@ export class Dial {
       event.preventDefault();
       this.pointer = event.pointerId;
       this.last = null;
+      this.through = false;
       svg.setPointerCapture(event.pointerId);
       handlers.begin();
       this.cut(place);
@@ -87,6 +90,13 @@ export class Dial {
     svg.addEventListener('pointerup', done);
     svg.addEventListener('pointercancel', done);
     svg.addEventListener('lostpointercapture', done);
+  }
+
+  /** Let go of the rim without another word. */
+  cancel(): void {
+    const { pointer } = this;
+    this.pointer = null;
+    if (pointer !== null && this.svg.hasPointerCapture(pointer)) this.svg.releasePointerCapture(pointer);
   }
 
   get busy(): boolean {
@@ -106,19 +116,27 @@ export class Dial {
   }
 
   private cut({ notch, r }: { notch: number; r: number }): void {
+    const away = (): number => Math.abs(wrap(notch - this.last! + NOTCHES / 2, NOTCHES) - NOTCHES / 2);
+    if (this.last !== null && (r < 20 || away() > 4.6)) this.through = true;
+    if (this.last !== null && this.through) {
+      // Coming out on the far side is not a cut over there.
+      if (r < 30 || away() > 2) {
+        this.level = 0;
+        this.handlers.carve(this.last, 0);
+        return;
+      }
+      this.through = false;
+    }
     let to = wrap(Math.round(notch), NOTCHES);
-    // Close to the hub every notch is close by, so stay with the one being pushed.
-    if (this.last !== null && r < 34) to = this.last;
     // Near the line between two notches, a pull straight in or out stays on its own.
     if (this.last !== null && to !== this.last) {
-      const off = Math.abs(wrap(notch - this.last + NOTCHES / 2, NOTCHES) - NOTCHES / 2);
-      if (off < 0.68) to = this.last;
+      if (away() < 0.68) to = this.last;
     }
     const level = Math.max(0, Math.min(TOP, Math.round(((r / SIZE - 0.36) / 0.64) * TOP)));
     // A quick sweep skips notches. Cut those as well, the short way round.
     const from = this.last ?? to;
     const way = wrap(to - from + NOTCHES / 2, NOTCHES) - NOTCHES / 2;
-    if (Math.abs(way) > 1 && Math.abs(way) < 5 && r >= 34) {
+    if (Math.abs(way) > 1 && Math.abs(way) < 5) {
       for (let i = Math.sign(way); i !== way; i += Math.sign(way)) this.handlers.carve(wrap(from + i, NOTCHES), Math.round(this.level + ((level - this.level) * i) / way));
     }
     this.last = to;

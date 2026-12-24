@@ -152,8 +152,9 @@ export const FIGURES = {
       block(-27, -160, 54, 25, C.white, 5) + ball(-18, -166, 17, C.white) + ball(18, -166, 17, C.white) + ball(0, -174, 20, C.white) + block(-27, -146, 54, 5, C.stone, 2),
     pose: (v, put) => {
       const seen = Math.cos((1 - v) * Math.PI);
-      put('front', { wide: Math.max(0, seen) });
-      put('back', { wide: Math.max(0, -seen) });
+      // Never quite edge on, or for a moment there would be nobody under the hat.
+      put('front', { wide: seen >= 0 ? Math.max(0.35, seen) : 0 });
+      put('back', { wide: seen < 0 ? Math.max(0.35, -seen) : 0 });
       put('look', { x: v * 5 });
     },
   },
@@ -346,12 +347,13 @@ export function poseScenery(scenery: SceneryId, heights: readonly number[], put:
   }
 }
 
-/** The same thing before it has been painted: bare wood, as light or as dark as the paint. */
-export function bare(paint: string): string {
+/** The same thing before it has been painted: bare wood, as light or as dark as the paint. What stands behind is paler. */
+export function bare(paint: string, behind = false): string {
   const digits = paint.slice(1);
   if (digits.length !== 6) return paint;
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16) / 255) as [number, number, number];
-  const light = Math.sqrt(0.3 * r * r + 0.59 * g * g + 0.11 * b * b);
+  const dark = Math.sqrt(0.3 * r * r + 0.59 * g * g + 0.11 * b * b);
+  const light = behind ? 0.42 + dark * 0.58 : dark;
   const mix = (dark: number, pale: number) => Math.round(between(dark, pale, light));
   return `rgb(${mix(128, 246)} ${mix(84, 220)} ${mix(44, 172)})`;
 }

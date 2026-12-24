@@ -112,7 +112,7 @@ export const TOYS: readonly Toy[] = [
     wishes: [
       { say: 'The baker turns round to look three times.', clue: 'Three bumps in twelve hours is one every four.', check: ([baker]) => pops(baker!, 3) },
       { say: 'The goose comes up for a pie three times.', clue: 'The goose needs three bumps as well.', check: ([, goose]) => pops(goose!, 3) },
-      { say: 'She is never up while he’s looking.', clue: 'Two hours out and two hours in for him, and the other way about for her.', check: ([baker, goose]) => apart(baker!, goose!) },
+      { say: 'She is never up while he’s looking.', clue: 'Two hours out and two hours in for him, and the other way about for her.', check: ([baker, goose]) => (rises(baker!).length && rises(goose!).length ? apart(baker!, goose!) : no) },
     ],
     scenery: 'bakery',
     paint: '#d08b2c',
@@ -132,7 +132,7 @@ export const TOYS: readonly Toy[] = [
       { name: 'the dog', figure: 'dog', cam: 1, x: 510 },
     ],
     wishes: [
-      { say: 'The singers sing one at a time, each once in a turn.', clue: 'Each singer’s roller is a quarter of the way round from the next, so they are three hours apart. One bump, three notches wide or less.', check: ([a, b, c]) => both(pops(b!, 1), apart(a!, b!, c!)) },
+      { say: 'The singers sing one at a time, each once in a turn.', clue: 'Each singer’s roller is a quarter of the way round from the next, so they are three hours apart. Make one bump, three notches wide or less, and push the rest right in.', check: ([a, b, c]) => both(pops(b!, 1), apart(a!, b!, c!)) },
       { say: 'The dog only howls when all three have stopped.', clue: 'The three of them take nine hours. Watch the handle’s dial for the three when nobody sings.', check: ([a, b, c, dog]) => both(pops(dog!, 1), apart(a!, dog!), apart(b!, dog!), apart(c!, dog!)) },
       { say: 'There’s never a silence.', clue: 'Make the singers’ bump exactly three notches wide, and the dog’s as well.', check: (all) => neverEmpty(...all) },
     ],
@@ -216,7 +216,7 @@ export const TOYS: readonly Toy[] = [
     ],
     wishes: [
       { say: 'Every reindeer jumps once in a turn.', clue: 'Derek jumps when the rim goes in and the others when it goes out, so the cam needs one bump and one dip.', check: (all) => all.every((m) => pops(m, 1).ok) ? { ok: true, wrong: [] } : no },
-      { say: 'Never two in the air together.', clue: 'When nobody should be jumping, stay on the middle ring. That’s halfway for everybody, Derek included.', check: (all) => apart(...all) },
+      { say: 'Never two in the air together.', clue: 'When nobody should be jumping, stay on the middle ring. That’s halfway for everybody, Derek included.', check: (all) => (all.some((m) => rises(m).length) ? apart(...all) : no) },
       { say: 'Brenda, Keith, Moss, and then Derek.', clue: 'Derek goes three hours after Moss, and Moss three hours after Keith. So put the dip straight across from the bump.', check: (all) => inOrder([all[3]!, all[2]!, all[1]!, all[0]!]) },
     ],
     scenery: 'runway',
@@ -268,8 +268,8 @@ function acrossTheSky(up: Motion, across: Motion): Verdict {
 
 function highestInTheMiddle(up: Motion, across: Motion): Verdict {
   const top = Math.max(...up);
-  const wrong = up.flatMap((v, i) => (v > 3.6 && Math.abs(across[i]! - 2) > 1.05 ? [i] : []));
-  return { ok: top > 3.6 && wrong.length === 0, wrong };
+  const wrong = up.flatMap((v, i) => (v > 3.7 && Math.abs(across[i]! - 2) > 1.05 ? [i] : []));
+  return { ok: top > 3.7 && wrong.length === 0, wrong };
 }
 
 function backUnseen(up: Motion, across: Motion): Verdict {

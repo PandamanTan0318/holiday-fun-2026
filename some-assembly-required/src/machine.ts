@@ -90,10 +90,11 @@ export const pops = (m: Motion, times: number): Verdict => verdict(rises(m).leng
 export function shuts(m: Motion): Verdict {
   const ups = rises(m);
   if (ups.length === 0) return verdict(false);
-  const wrong = ups.filter((from, i) => {
-    const to = ups[i + 1] ?? ups[0]! + MOMENTS;
-    for (let j = from; j < to; j++) if (at(m, j) < 0.1) return false;
-    return true;
+  // Where it doesn’t shut, the place to push in is where it is lowest already.
+  const wrong = ups.flatMap((from, i) => {
+    const between = Array.from({ length: (ups[i + 1] ?? ups[0]! + MOMENTS) - from }, (_, j) => wrap(from + j, MOMENTS));
+    const lowest = Math.min(...between.map((j) => at(m, j)));
+    return lowest < 0.1 ? [] : between.filter((j) => at(m, j) < lowest + 0.1);
   });
   return verdict(true, wrong);
 }

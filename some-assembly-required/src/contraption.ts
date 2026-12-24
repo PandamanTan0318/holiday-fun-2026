@@ -125,7 +125,7 @@ export class Contraption {
   paint(on: boolean): void {
     if (on === this.painted) return;
     this.painted = on;
-    for (const [element, kind, paint] of this.paintable) element.style[kind] = on ? '' : bare(paint);
+    for (const [element, kind, paint] of this.paintable) element.style[kind] = on ? '' : bare(paint, element.closest('[data-back]') !== null);
   }
 
   carve(cams: readonly Cam[]): void {

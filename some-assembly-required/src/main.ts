@@ -3,7 +3,7 @@ import { Contraption, HANDLE } from './contraption';
 import { Dial } from './dial';
 import { CAST } from './figures';
 import { height, MOMENTS, motion, NOTCHES, plain, wrap, type Cam, type Motion } from './machine';
-import { blankOwn, build, finished, MUTED_AS, OWN_AS, read, readOwn, SAVED_AS, write, writeOwn, type Own, type Quarter, type Saved } from './store';
+import { blankOwn, build, finished, MUTED_AS, OLD_AS, OWN_AS, read, readOwn, SAVED_AS, write, writeOwn, type Own, type Quarter, type Saved } from './store';
 import { motionsOf, TOYS, type Toy } from './toys';
 import { drum, TUNE_IDS, TUNES, type Drum } from './tunes';
 
@@ -65,7 +65,7 @@ let own: Own = readOwn(keep.get(OWN_AS)) ?? blankOwn();
 /** Somebody else's toy, from a link. Nothing done to it is saved until it is kept. */
 let guest: Own | null = null;
 /** Your own toy, as it was before somebody else’s took its place. */
-let before: Own | null = null;
+let before: Own | null = readOwn(keep.get(OLD_AS));
 
 const camsOf = (toy: Toy): readonly Cam[] => (toy.id === 'own' ? (guest ?? own).quarters.map(({ cam }) => cam) : (saved[toy.id]?.cams ?? toy.wheels.map(plain)));
 
@@ -231,8 +231,14 @@ function latest(): Saved {
 }
 addEventListener('storage', (event) => {
   if (event.key === SAVED_AS) saved = latest();
-  else if (event.key === OWN_AS) own = readOwn(event.newValue) ?? own;
-  else return;
+  else if (event.key === OLD_AS) before = readOwn(event.newValue);
+  else if (event.key === OWN_AS && !(job?.toy.id === 'own' && dial.busy)) {
+    own = readOwn(event.newValue) ?? own;
+    if (job?.toy.id === 'own' && !guest) {
+      job = null;
+      openBench(build(own));
+    }
+  } else return;
   if (!job) showShelf();
 });
 
@@ -275,11 +281,17 @@ function check(): void {
 function blame(wrong: readonly number[], motions: readonly Motion[]): Set<number> {
   const notches = new Set<number>();
   if (!job) return notches;
-  const { toy, wheel } = job;
+  const { toy, wheel, cams } = job;
   for (const moment of wrong) {
     const mine = toy.parts.flatMap((part, i) => (part.cam === wheel ? [{ part, high: motions[i]![moment]! }] : []));
     const up = mine.filter(({ high }) => high > 2.6);
-    for (const { part } of up.length ? up : mine) notches.add(wrap(Math.floor(toy.wheels[wheel]!.fast ? moment : moment / 2) + (part.ahead ?? 0), NOTCHES));
+    for (const { part } of up.length ? up : mine) {
+      const place = (toy.wheels[wheel]!.fast ? moment : moment / 2) + (part.ahead ?? 0);
+      const [a, b] = [wrap(Math.floor(place), NOTCHES), wrap(Math.ceil(place), NOTCHES)];
+      // On a half hour, it’s the notch that sends the figure further up.
+      const further = cams[wheel]![b]! > cams[wheel]![a]! !== (part.flip === true);
+      notches.add(further ? b : a);
+    }
   }
   return notches;
 }
@@ -328,13 +340,15 @@ function showUndo(): void {
   dom.blank.setAttribute('aria-disabled', String(!job || job.cams[job.wheel]!.every((v) => v === 2)));
 }
 dom.undo.addEventListener('click', undo);
+const sameQuarter = (a: Quarter, b: Quarter): boolean => a.who === b.who && a.fast === b.fast && a.flip === b.flip;
 function undo(): void {
   if (!job || dial.busy) return;
   const snapshot = job.undos.pop();
   if (!snapshot) return;
   const { cams } = snapshot;
   // Go to the cam it changes, or it would look as if nothing happened.
-  const changed = cams.findIndex((cam, i) => cam !== job!.cams[i]);
+  const now = guest ?? own;
+  const changed = cams.findIndex((cam, i) => cam !== job!.cams[i] || (job!.toy.id === 'own' && !sameQuarter(snapshot.own.quarters[i]!, now.quarters[i]!)));
   if (changed >= 0) job.wheel = changed;
   if (job.toy.id === 'own') {
     setOwn(snapshot.own);
@@ -495,11 +509,10 @@ function openBench(toy: Toy): void {
   job.model.carve(job.cams);
   job.model.paint(isDone);
   labelHandle();
-  dom.bench.classList.toggle('finished', isDone);
   dom.bench.classList.toggle('own', isOwn);
   dom.name.textContent = guest && isOwn ? 'Somebody made you this' : toy.name;
   dom.post.hidden = isOwn;
-  if (!same) dom.post.open = innerWidth > 760 && innerHeight > 860;
+  if (!same) dom.post.open = innerWidth > 1000 && innerHeight > 860;
   find('summary', dom.post).textContent = `The letter from ${toy.from.split(/, (?!in )/)[0]!.replace(/^(A|The|Three|Everybody) /, (word) => word.toLowerCase())}`;
   dom.letter.textContent = toy.letter;
   dom.from.textContent = toy.from;
@@ -519,12 +532,13 @@ function openBench(toy: Toy): void {
   }));
   dom.wheels.hidden = toy.wheels.length < 2;
   dom.keep.hidden = !(isOwn && (guest || before));
-  dom.keep.textContent = guest ? 'Keep it as mine' : 'Put my old one back';
+  dom.keep.textContent = guest ? 'Keep it as mine' : 'Swap for my old one';
   dom.copy.hidden = !isOwn;
   dom.choices.hidden = !isOwn;
   dial.trouble(new Set());
   say('');
   check();
+  dom.bench.classList.toggle('finished', isOwn || (isDone && job.right));
   if (isDone && !isOwn && job.right) say(toy.thanks, true);
   else if (isOwn) say(guest ? 'Turn the handle. Change what you like: it’s only yours if you keep it.' : '');
   else if (!job.right) say('');
@@ -566,13 +580,16 @@ dom.keep.addEventListener('click', () => {
   const mine = guest ?? before;
   if (!mine) return;
   const swapped = guest !== null;
-  before = swapped && works(build(own)) ? own : null;
+  if (!swapped || writeOwn(own) !== writeOwn(blankOwn())) {
+    before = own;
+    keep.set(OLD_AS, writeOwn(own));
+  }
   guest = null;
   setOwn(mine);
   history.replaceState(null, '', '#own');
   job = null;
   openBench(build(own));
-  say(swapped ? 'It’s yours. It’ll be on the shelf.' : 'There it is, just as you left it.');
+  say(swapped ? 'It’s yours. It’ll be on the shelf.' : 'There it is, just as you left it. The other one is being kept for you.');
   dom.name.focus();
 });
 dom.copy.addEventListener('click', () => {
@@ -607,6 +624,7 @@ let last = '';
 function route(): void {
   // Somebody may leave in the middle of a cut.
   if (job && dial.busy) save();
+  dial.cancel();
   let to = location.hash.slice(1);
   guest = to.startsWith('own=') ? readOwn(to.slice(4)) : null;
   const broken = to.startsWith('own=') && !guest;
@@ -636,7 +654,6 @@ function route(): void {
   wind();
 }
 addEventListener('popstate', route);
-addEventListener('hashchange', route);
 dom.leave.addEventListener('click', () => go(''));
 
 function showSound(): void {

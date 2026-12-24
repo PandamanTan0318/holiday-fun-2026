@@ -91,6 +91,27 @@ test('drag the rim, turn the handle by hand, and undo', async ({ page, hasTouch 
   await expect(handle).toHaveAttribute('aria-valuetext', '3 o’clock');
 });
 
+test('leaving in the middle of a cut leaves the next toy alone', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Playwright cannot drag by touch');
+  await open(page);
+  await button(page, 'Start with the robin').click();
+  const dial = page.locator('#dial svg');
+  await dial.scrollIntoViewIfNeeded();
+  const box = (await dial.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y - 70);
+  await page.mouse.down();
+  // Right through the hub and out at six o’clock, which is still only twelve.
+  await page.mouse.move(x, y + 90, { steps: 12 });
+  await page.goBack();
+  await page.evaluate(() => (location.hash = 'seesaw'));
+  await expect(page.getByRole('heading', { name: 'A fair go on the see-saw' })).toBeVisible();
+  await page.mouse.move(x + 80, y, { steps: 6 });
+  await page.mouse.up();
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('some-assembly-required:toys')!) as unknown);
+  expect(kept).toEqual({ pudding: { cams: ['022222222222'], done: false } });
+});
+
 test('every order can be done on the page', async ({ page }) => {
   test.slow();
   await open(page);
@@ -117,6 +138,9 @@ test('a toy that works can be broken and mended', async ({ page }) => {
   await expect(status(page)).toContainText('quite a turn');
   await cut(page, '444444444444');
   await expect(button(page, 'A clue')).toBeVisible();
+  // Also after leaving it like that.
+  await page.reload();
+  await expect(status(page)).toBeEmpty();
   await cut(page, SOLUTIONS.pudding![0]!);
   await wholeTurn(page);
   await expect(status(page)).toContainText('quite a turn');
@@ -146,6 +170,9 @@ test('make one of your own, and send it', async ({ page, context }) => {
   expect(await mine()).toBe(`0${'10444444444444'.repeat(4)}`);
   await button(friend, 'Keep it as mine').click();
   expect(await mine()).toContain('400000000000');
+  await friend.reload();
+  await button(friend, 'Swap for my old one').click();
+  expect(await mine()).toBe(`0${'10444444444444'.repeat(4)}`);
   await friend.close();
 });
 
@@ -153,6 +180,9 @@ test('a broken link says so, and a strange address is the shelf', async ({ page 
   await open(page, '#own=123');
   await expect(status(page)).toContainText('lost a piece');
   await expect(page).toHaveURL(/#own$/);
+  await page.evaluate(() => (location.hash = 'own=456'));
+  await expect(page).toHaveURL(/#own$/);
+  await expect(status(page)).toContainText('lost a piece');
   await open(page, '#%');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Some Assembly Required' })).toBeVisible();
