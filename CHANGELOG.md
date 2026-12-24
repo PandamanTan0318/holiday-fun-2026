@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Yonder Peasant, Who Is He? at `/yonder-peasant/`: a text adventure from 1983, more or less. Good
+  King Wenceslas looked out, and you're the page. Type what you do next, or press any word that's lit
+  up. Fifteen places with pixel pictures that draw themselves, a map in biro, a hundred points, a
+  minstrel who sings the hints, and an answer to the King's question. Its globe is the twenty-fifth on
+  the home page.
 - God Rest Ye Itchy Gentlemen at `/itchy-gentlemen/`: the moths have eaten the carol singers'
   jumpers, and twelve gentlemen are on the doorstep in their vests. Every jumper is a picture
   puzzle (a nonogram) to knit, first in one wool, then two, then from patterns with holes eaten in

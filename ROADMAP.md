@@ -76,6 +76,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **You Better Watch Out**, driving lessons in a flying sleigh (`watch-out/`).
 - [x] **While Shepherds Washed Their Socks**, a sheepdog game in a manuscript (`socks-by-night/`).
 - [x] **God Rest Ye Itchy Gentlemen**, picture puzzles in knitting (`itchy-gentlemen/`).
+- [x] **Yonder Peasant, Who Is He?**, a text adventure (`yonder-peasant/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)

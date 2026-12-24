@@ -24,7 +24,8 @@ import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
 import { WatchOut } from './watch-out';
-import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from './visits';
+import { YonderPeasant } from './yonder-peasant';
+import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -68,6 +69,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#watch-out'), new Globe(find('#watch-out canvas'), new WatchOut())),
   bring(find<HTMLAnchorElement>('#socks-by-night'), new Globe(find('#socks-by-night canvas'), new SocksByNight())),
   bring(find<HTMLAnchorElement>('#itchy-gentlemen'), new Globe(find('#itchy-gentlemen canvas'), new ItchyGentlemen())),
+  bring(find<HTMLAnchorElement>('#yonder-peasant'), new Globe(find('#yonder-peasant canvas'), new YonderPeasant())),
 ];
 
 // Written once in the page, on the plate. On phones the tag says it in a size that can be read.
@@ -254,6 +256,7 @@ addEventListener('pageshow', () => {
   showNote('#watch-out .note', watchOutNote(read));
   showNote('#socks-by-night .note', socksByNightNote(read));
   showNote('#itchy-gentlemen .note', itchyGentlemenNote(read));
+  showNote('#yonder-peasant .note', yonderPeasantNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

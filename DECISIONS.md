@@ -224,3 +224,11 @@
 - **Nan says why.** Her hints come from the same solver, and name one line and the reason it gives
   something away. She only does it for you if you ask again.
 - **Mistakes aren't pointed out unless you ask.** The first jumper is the exception.
+- **Nobody can get stuck in Yonder Peasant, Who Is He?.** Nothing useful can be dropped, spent early
+  or lost, and nobody dies. The tests make a muddle at random 150 times and then follow the minstrel's
+  hints to the end from there, which also checks that the hints are true.
+- **Everything typed can also be pressed.** Lit-up words offer lines to type, and a test finishes the
+  story with those alone. The lines go through the same parser as typing.
+- **The parser owns up.** It says which word it doesn't know, and says so when it has guessed at a slip.
+- **Pictures are made of shapes, not files.** They are drawn in a few colours and dots, a shape at a
+  time, and drawn again when something in the room changes.

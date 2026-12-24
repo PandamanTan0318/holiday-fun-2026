@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -286,4 +286,15 @@ describe('the God Rest Ye Itchy Gentlemen tag', () => {
   it.each([null, 7, {}, { done: 'x' }, { done: { albert: -1 }, cousins: 0.5 }])('says nothing for %j', (value) => {
     expect(read(value)).toBeNull();
   });
+});
+
+describe('the Yonder Peasant, Who Is He? tag', () => {
+  const read = (value: unknown) => yonderPeasantNote(saved('yonder-peasant:tape', JSON.stringify(value)));
+  it('says how the story is going, then the best there has been', () => {
+    const state = { at: 'hall', held: [], gone: [], flags: ['told'], points: ['told'], seen: ['solar', 'hall'], turns: 2 };
+    expect(read({ state })).toBe('3 out of 100 so far');
+    expect(read({ state, best: 76 })).toBe('Best score 76 out of 100');
+    expect(read({ best: 100 })).toBe('The Best Page in the Book');
+  });
+  it.each([null, 7, {}, { best: 'x' }, { state: { at: 'nowhere', turns: 3 } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
