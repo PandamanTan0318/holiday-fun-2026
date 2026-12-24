@@ -1,0 +1,339 @@
+@font-face {
+  font-family: Shrikhand;
+  src: url('./fonts/shrikhand-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Karla;
+  src: url('./fonts/karla-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --pine: #123c34;
+  --pine-dark: #0b2923;
+  --cream: #fbf0d9;
+  --ink: #2a1a16;
+  --amber: #ffc232;
+  --berry: #c3313c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  height: 100%;
+}
+body {
+  min-height: 100%;
+  background: repeating-linear-gradient(90deg, var(--pine) 0 44px, #143f37 44px 88px);
+  color: var(--cream);
+  font: 500 17px/1.35 Karla, system-ui, sans-serif;
+}
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.unseen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+main {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 300px;
+  grid-template-areas: 'floor head' 'floor tally' 'floor side';
+  gap: 14px 28px;
+  height: 100svh;
+  min-height: 320px;
+  padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+header {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+h1 {
+  color: var(--amber);
+  font: 400 40px/1.05 Shrikhand, Georgia, serif;
+  text-shadow: 0 4px 0 var(--pine-dark);
+}
+#corner {
+  display: flex;
+  gap: 10px;
+}
+.key {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pine-dark);
+  color: var(--cream);
+}
+.key svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+/* The label off the lid of the box. */
+#tally {
+  grid-area: tally;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--pine-dark);
+}
+#box-name {
+  font: 400 24px/1.2 Shrikhand, Georgia, serif;
+  color: var(--berry);
+}
+#caught {
+  margin-right: 8px;
+}
+
+#floor {
+  grid-area: floor;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#board {
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 8px 0 var(--pine-dark);
+  /* Every drag on the board is for the knot. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+#board:focus-visible {
+  outline-offset: -3px;
+}
+#board:active {
+  cursor: grabbing;
+}
+
+#side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px;
+}
+#deeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#deeds button,
+#card button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--pine-dark);
+}
+#peek {
+  flex: none;
+  padding: 0;
+  border: 4px solid var(--cream);
+  border-radius: 8px;
+  background: #0d1033;
+  line-height: 0;
+}
+#peek canvas {
+  width: 100%;
+  aspect-ratio: 10 / 7;
+}
+
+dialog {
+  width: min(640px, calc(100vw - 24px), calc((100svh - 200px) * 1.43 + 40px));
+  min-width: min(300px, calc(100vw - 24px));
+  max-height: calc(100svh - 16px);
+  margin: auto;
+  padding: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+}
+dialog::backdrop {
+  background: rgb(5 12 20 / 72%);
+}
+h2 {
+  color: var(--berry);
+  font: 400 30px/1.2 Shrikhand, Georgia, serif;
+}
+h2:focus {
+  outline: none;
+}
+dialog canvas {
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+dialog div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+#card #next {
+  background: var(--berry);
+  color: var(--cream);
+}
+
+/* Held upright: the board takes the width, with everything else above and below. */
+@media (orientation: portrait) {
+  main {
+    grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    grid-template-areas: 'head' 'tally' 'floor' 'side';
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  }
+  header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 {
+    font-size: clamp(20px, 6vw, 40px);
+  }
+  #tally {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 12px;
+    padding: 6px 12px;
+  }
+  #box-name {
+    font-size: 19px;
+  }
+  #side {
+    overflow: visible;
+  }
+  /* The house sits small beside the words. */
+  #peek {
+    align-self: center;
+    width: min(180px, 40vw, 20svh);
+  }
+  #rules,
+  #nails {
+    text-align: center;
+    font-size: 15px;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  #peek {
+    width: 96px;
+  }
+  #rules {
+    display: none;
+  }
+}
+
+/* A phone on its side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 244px;
+    gap: 8px 14px;
+    padding-block: 8px;
+  }
+  header {
+    gap: 6px;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  .key {
+    width: 36px;
+    height: 36px;
+  }
+  #tally {
+    padding: 4px 10px;
+    font-size: 15px;
+  }
+  #box-name {
+    font-size: 17px;
+  }
+  #deeds button {
+    min-height: 36px;
+    padding: 4px 10px;
+  }
+}
+
+/* On its side the card is short and wide: picture on the left, words on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  dialog[open] {
+    display: grid;
+    grid-template: auto auto auto / minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas: 'house title' 'house words' 'house buttons';
+    align-content: center;
+    gap: 6px 14px;
+    width: min(760px, calc(100vw - 24px));
+    padding: 12px;
+  }
+  dialog canvas {
+    grid-area: house;
+    align-self: center;
+    margin: 0;
+  }
+  h2 {
+    grid-area: title;
+    font-size: 24px;
+  }
+  #card-words {
+    grid-area: words;
+    font-size: 15px;
+  }
+  dialog div {
+    grid-area: buttons;
+    margin: 0;
+  }
+}

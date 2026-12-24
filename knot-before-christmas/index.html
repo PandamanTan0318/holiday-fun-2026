@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Knot Before Christmas</title>
+    <meta name="description" content="The lights came out of the box in a knot. Drag the clips until no wires cross, and watch the house light up, one string at a time." />
+    <meta name="theme-color" content="#123c34" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23123c34'/><path stroke='%237fd39a' stroke-width='6' fill='none' d='M18 24 80 76M82 26 20 74M18 24h64'/><circle cx='50' cy='50' r='11' fill='%23ffc232'/><circle cx='34' cy='24' r='9' fill='%23ff5148'/><circle cx='68' cy='24' r='9' fill='%234ab8ff'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Knot Before Christmas</h1>
+        <div id="corner">
+          <a class="key" href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.500 19.5v-5h3v5" /></svg>
+          </a>
+          <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+        </div>
+      </header>
+      <section id="tally" aria-label="This box">
+        <p id="box-name"></p>
+        <p id="box-for"></p>
+        <p id="counts"><strong id="caught"></strong> <span id="tugs"></span></p>
+      </section>
+      <section id="floor" aria-label="The knot">
+        <canvas id="board" tabindex="0" role="application" aria-label="The knot. Space picks a clip, the arrow keys move it, and no two wires may cross."></canvas>
+      </section>
+      <section id="side" aria-label="Help">
+        <div id="deeds">
+          <button id="cat" type="button" title="Ask the cat (H)">Ask the cat</button>
+          <button id="restart" type="button">Knot it again</button>
+        </div>
+        <button id="peek" type="button" aria-label="Look at the house"><canvas aria-hidden="true"></canvas></button>
+        <p id="rules">Drag the clips until no wires cross. A wire lights when it is free.</p>
+        <p id="nails" hidden>Grey clips are nailed to the floor.</p>
+      </section>
+    </main>
+    <p id="status" role="status" class="unseen"></p>
+    <dialog id="card" aria-labelledby="card-title">
+      <h2 id="card-title" tabindex="-1" autofocus></h2>
+      <canvas aria-hidden="true"></canvas>
+      <p id="card-words"></p>
+      <div>
+        <button id="next" type="button"></button>
+        <button id="again" type="button" hidden>Take it all down and start again</button>
+      </div>
+    </dialog>
+    <noscript><p class="noscript">The knot needs JavaScript to be undone.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

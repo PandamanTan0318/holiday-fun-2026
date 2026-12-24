@@ -89,7 +89,7 @@ export class Globe {
     pen.rotate(this.pull * 0.16);
     pen.translate(-WIDE / 2, -(TALL - 6));
     this.drawGlass(pen, width / WIDE);
-    drawStand(pen);
+    drawStand(pen, this.scene.nicks ?? 0);
     pen.restore();
   }
 
@@ -146,7 +146,7 @@ export class Globe {
 }
 
 /** A turned walnut stand with a brass collar, and a brass plate for the name. */
-function drawStand(pen: Pen): void {
+function drawStand(pen: Pen, nicks: number): void {
   const wood = pen.createLinearGradient(24, 0, 216, 0);
   wood.addColorStop(0, '#3b1c15');
   wood.addColorStop(0.3, '#82492c');
@@ -165,6 +165,8 @@ function drawStand(pen: Pen): void {
   pen.fill();
   pen.fillStyle = 'rgb(255 214 170 / 22%)';
   pen.fillRect(26, 247.5, 188, 1.6);
+  pen.fillStyle = 'rgb(22 8 5 / 48%)';
+  for (let i = 0; i < nicks; i++) pen.fillRect(55 + (i * 128) / Math.max(1, nicks - 1), 256.2, 1.5, 2.8);
 
   const brass = pen.createLinearGradient(40, 0, 200, 0);
   brass.addColorStop(0, '#a8752c');

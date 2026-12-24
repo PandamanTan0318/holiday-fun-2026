@@ -1,6 +1,7 @@
 import { Fireside } from './fireside';
 import { Globe } from './globe';
 import { GrandHumbug } from './grand-humbug';
+import { KnotBeforeChristmas } from './knot-before-christmas';
 import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
 import { Room } from './room';
@@ -8,7 +9,7 @@ import { ShoeboxWinter } from './shoebox-winter';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { bulbs, firesideNote, grandHumbugNote, knotNote, strings, pandaNote, paperSnowNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -26,6 +27,7 @@ const room = new Room(find('#room'), find('#wall'), find('#lights'));
 const street = new Street();
 const fireside = new Fireside();
 const paperSnow = new PaperSnow();
+const knot = new KnotBeforeChristmas();
 const globes = [
   bring(find<HTMLAnchorElement>('#panda'), new Globe(find('#panda canvas'), new Mountain())),
   bring(find<HTMLAnchorElement>('#street'), new Globe(find('#street canvas'), street)),
@@ -35,6 +37,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#tinsel-line'), new Globe(find('#tinsel-line canvas'), new TinselLine())),
   bring(find<HTMLAnchorElement>('#stop-sending-birds'), new Globe(find('#stop-sending-birds canvas'), new StopSendingBirds())),
   bring(find<HTMLAnchorElement>('#shoebox-winter'), new Globe(find('#shoebox-winter canvas'), new ShoeboxWinter())),
+  bring(find<HTMLAnchorElement>('#knot-before-christmas'), new Globe(find('#knot-before-christmas canvas'), knot)),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -144,6 +147,8 @@ addEventListener('pageshow', () => {
   showNote('#tinsel-line .note', tinselLineNote(read));
   showNote('#stop-sending-birds .note', stopSendingBirdsNote(read));
   showNote('#shoebox-winter .note', shoeboxWinterNote(read));
+  knot.hung = strings(read);
+  showNote('#knot-before-christmas .note', knotNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

@@ -7,6 +7,8 @@ export type Pen = CanvasRenderingContext2D;
 export interface Scene {
   /** Colour of what floats in the water. Snow, unless it says otherwise. */
   readonly flakes?: string;
+  /** Nicks cut along the foot of this globe's stand. */
+  readonly nicks?: number;
   /** Top of the snow at `x`, both in scene units. */
   ground(x: number): number;
   /** `lively` while someone points at the globe or has it focused. */

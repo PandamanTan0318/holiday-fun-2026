@@ -125,6 +125,9 @@ nav a {
 #stop-sending-birds-name {
   font-size: calc(var(--globe) * 0.05);
 }
+#knot-before-christmas-name {
+  font-size: calc(var(--globe) * 0.055);
+}
 
 .tag {
   display: flex;
@@ -276,6 +279,9 @@ body:has(.entering) #flurry {
   }
   #stop-sending-birds-name {
     font-size: calc(var(--globe) * 0.05);
+  }
+  #knot-before-christmas-name {
+    font-size: calc(var(--globe) * 0.055);
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {

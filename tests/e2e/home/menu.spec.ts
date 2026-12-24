@@ -72,8 +72,15 @@ test('opens Shoebox Winter', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'Shoebox Winter' })).toBeVisible();
 });
 
+test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
+  const knot = page.getByRole('link', { name: 'Knot Before Christmas' });
+  await (hasTouch ? knot.tap() : knot.click());
+  await expect(page).toHaveURL(/\/knot-before-christmas\/$/);
+  await expect(page.getByRole('heading', { name: 'Knot Before Christmas' })).toBeVisible();
+});
+
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas']) {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#knot-before-christmas canvas']) {
     await page.locator(globe).scrollIntoViewIfNeeded();
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Knot Before Christmas at `/knot-before-christmas/`: drag tangled fairy lights
+  until no wires cross, and light a house one string at a time.
 - Shoebox Winter at `/shoebox-winter/`: pour a winter into a box and see how it reacts.
 - Please Stop Sending Birds at `/stop-sending-birds/`: a comic story in letters.
   Your true love sends all twelve days of Christmas, everything that comes moves

@@ -99,3 +99,8 @@
   soot, and ice keeps them until it melts. It is a toy, and people will try.
 - **Coal burns for ever, and wood does not.** A fire that lasts is needed for most
   experiments, and water puts it out.
+- **Every knot in Knot Before Christmas is laid flat before it is tangled.** The
+  clips are scattered, wired without crossings and only then thrown into a ring,
+  so no box can be impossible, and the cat always has somewhere to bat a clip.
+- **A clip lying on a wire counts as tangled.** Otherwise wires could be hidden
+  along one another and pass for untangled.

@@ -13,11 +13,13 @@ Eight things to play with in the browser, and a home page to pick between them.
 | The Tinsel Line, a toy train set to build and ride | `/tinsel-line/` | `tinsel-line/` ([more](tinsel-line/README.md)) |
 | Please Stop Sending Birds, a comic story in letters | `/stop-sending-birds/` | `stop-sending-birds/` ([more](stop-sending-birds/README.md)) |
 | Shoebox Winter, a box where everything reacts to everything | `/shoebox-winter/` | `shoebox-winter/` ([more](shoebox-winter/README.md)) |
+| Knot Before Christmas, fairy lights to untangle | `/knot-before-christmas/` | `knot-before-christmas/` ([more](knot-before-christmas/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
 how many surprises you have found by the fire, how many snowflakes you have cut,
-how many pudding thieves you have caught, how many toys have had a ride, how
+many endings you have found, what you have found out about the shoebox and how
+many strings of lights are up.
 many endings you have found and what you have found out about the shoebox.
 
 ## Snowball Panda

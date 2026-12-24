@@ -1,5 +1,7 @@
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
 import { STAY } from '../../grand-humbug/src/cases';
+import { BOXES } from '../../knot-before-christmas/src/knots';
+import { HOUSE_AS, readProgress } from '../../knot-before-christmas/src/store';
 import { BOOK_AS, nightsSolved, readBook } from '../../grand-humbug/src/store';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
@@ -71,4 +73,14 @@ export function shoeboxWinterNote(read: Read): string | null {
   const count = readFinds(read(FOUND_AS)).length;
   if (count === 0) return null;
   return count === SHOEBOX_FINDS.length ? 'Everything found out' : `${count} of ${SHOEBOX_FINDS.length} things found out`;
+}
+
+/** Strings of lights the player has put up on the house. */
+export const strings = (read: Read): number => readProgress(read(HOUSE_AS)).hung;
+
+export function knotNote(read: Read): string | null {
+  const { hung, shed } = readProgress(read(HOUSE_AS));
+  if (hung === 0) return null;
+  if (hung < BOXES.length) return `${hung} of ${BOXES.length} strings up`;
+  return shed === 0 ? 'The whole house is lit' : `House lit, and ${shed} more untangled`;
 }
