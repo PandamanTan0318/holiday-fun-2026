@@ -98,7 +98,9 @@ function count(): void {
   }));
   pips.setAttribute('aria-label', `${home} in, ${gone} gone, ${LORDS - home - gone} to come`);
   find('#tally').textContent = home >= quorum ? `${home} in. That’s a quorum.` : `${home} in, ${quorum} wanted`;
-  find('#rise').hidden = home < quorum || house.over;
+  const rise = find('#rise');
+  rise.hidden = home < quorum && !house.over;
+  rise.textContent = house.over ? 'Read the result' : 'The House will rise';
 }
 function honours(): void {
   if (chosen && house.left[chosen] <= 0) chosen = null;
@@ -143,6 +145,7 @@ function serve(which: number, speech = true): void {
   canvas.setAttribute('aria-label', `${course().name}: a dish with ten lords on it`);
   const offered = TITLES.filter(({ id }) => course().titles[id]);
   chosen = offered[0]!.id;
+  const lost = find('#honours').contains(document.activeElement);
   find('#honours').replaceChildren(...offered.map(({ id, short }) => {
     const item = make('li');
     const button = make('button', '', 'honour');
@@ -153,9 +156,8 @@ function serve(which: number, speech = true): void {
     item.append(button);
     return item;
   }));
-  // On a phone the cards share the room there is.
-  for (const item of find('#honours').children) (item as HTMLElement).style.display = 'contents';
-  tell('');
+  if (lost) canvas.focus({ preventScroll: true });
+  tell('Choose an honour, then tap a lord.');
   honours();
   count();
   clock();
@@ -176,6 +178,7 @@ function serve(which: number, speech = true): void {
   }));
   find('#wanted').textContent = `${course().quorum} of the ten make a quorum.`;
   show('#opening');
+  find('#serve').focus({ preventScroll: true });
 }
 function begin(): void {
   if (playing) return;
@@ -223,7 +226,7 @@ function takeBack(seconds: number): void {
 }
 
 function rise(): void {
-  if (risen) return;
+  if (risen) return show('#result');
   risen = true;
   stage.target = null;
   held = null;
@@ -287,7 +290,13 @@ find('#rethink').addEventListener('click', () => {
   tell('Ten seconds struck from the record. Press play when you’re ready.');
 });
 // Escape is the same as wanting to look at the dish a bit longer.
-find('#result').addEventListener('close', () => canvas.focus({ preventScroll: true }));
+find('#result').addEventListener('close', () => {
+  if (!house.over) {
+    risen = false;
+    endsIn = 1.2;
+  }
+  canvas.focus({ preventScroll: true });
+});
 find('#fold').addEventListener('click', () => !early() && shut('#letter'));
 find('#letter').addEventListener('close', () => {
   minutes = { ...minutes, letter: true, hats: true };
@@ -311,6 +320,15 @@ const sound = (): void => {
   press('#sound', noises.playing);
   write(SOUND_AS, noises.playing ? 'on' : 'off');
 };
+// After a press with a finger or a mouse, the keys belong to the dish again.
+find('#sitting').addEventListener('click', (event) => {
+  if (event.detail > 0 && !busy()) canvas.focus({ preventScroll: true });
+});
+addEventListener('storage', ({ key, newValue }) => {
+  if (key !== SAVED_AS) return;
+  minutes = merge(minutes, readMinutes(newValue));
+  stage.paper = minutes.hats;
+});
 find('#sound').addEventListener('click', () => {
   noises.playing = !noises.playing;
   sound();
@@ -368,8 +386,9 @@ find('#open-minutes').addEventListener('click', () => {
 for (const id of ['#dishes', '#minutes']) {
   const dialog = find<HTMLDialogElement>(id);
   dialog.querySelector('.shut')!.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('pointerdown', (event) => {
-    if (event.target !== dialog) return;
+  dialog.addEventListener('click', (event) => {
+    // Pressing a button with a key counts as a click in the corner of the window.
+    if (event.target !== dialog || early()) return;
     const { left, right, top, bottom } = dialog.getBoundingClientRect();
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
   });
@@ -441,7 +460,7 @@ addEventListener('keydown', (event) => {
   if (document.body.dataset.stage !== 'sitting' || event.repeat) return;
   if (/^[1-8]$/.test(key)) document.querySelectorAll<HTMLButtonElement>('.honour')[Number(key) - 1]?.click();
   else if (key === 'arrowright' || key === 'arrowleft') step(key === 'arrowright' ? 1 : -1);
-  else if (key === 'enter' && !button) {
+  else if (key === 'enter' && (!button || (byKeys && button.matches('.honour')))) {
     const lord = stage.target === null ? undefined : house.lords[stage.target];
     if (lord && present(lord)) give(lord);
   } else if (key === ' ' && !button) find('#pause').click();
@@ -461,7 +480,10 @@ function live(): void {
       if (what === 'fell' || what === 'wet' || what === 'singed' || what === 'over') tell(`${PEERS[happening.lord]!.name} ${WOES[what]}`);
     }
   }
-  if (house.news.some(({ what }) => what === 'home' || what in WOES)) count();
+  if (house.news.some(({ what }) => what === 'home' || what in WOES)) {
+    count();
+    if (document.body.dataset.stage === 'sitting' && house.home === course().quorum && house.news.some(({ what }) => what === 'home')) tell(`${house.home} in. That’s a quorum.`);
+  }
   house.news = [];
 }
 let last = 0;
@@ -484,7 +506,7 @@ function frame(now: number): void {
       endsIn -= seconds;
       if (endsIn <= 0) {
         if (title) house = new House(COURSES[0]!);
-        else rise();
+        else if (!risen) rise();
         if (title) endsIn = 1.2;
       }
     }

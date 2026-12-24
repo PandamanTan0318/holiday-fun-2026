@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -338,4 +338,13 @@ describe('the Wreck the Halls tag', () => {
     expect(read({ total: 1234567, claims: 20, halls: { last: { paws: 1, ruin: 5000, mischief: [] } } })).toBe('Settled at last, after £1,234,567 of damage');
   });
   it.each([null, 7, {}, { total: 'x' }, { total: -4 }, { halls: 3 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Ten Lords A-Leaping tag', () => {
+  const read = (value: unknown) => lordsALeapingNote(saved('lords-a-leaping:minutes', JSON.stringify(value)));
+  it('counts what they’ve concluded', () => {
+    expect(read({ dishes: { partridge: { in: 1, best: 1, fewest: 0 } } })).toBe('1 conclusion reached');
+    expect(read({ dishes: { partridge: { in: 1023, best: 10, fewest: 1 }, doves: { in: 6, best: 2, fewest: 0 } } })).toBe('12 conclusions reached');
+  });
+  it.each([null, 7, {}, { dishes: 'x' }, { dishes: { partridge: { in: -3 } } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

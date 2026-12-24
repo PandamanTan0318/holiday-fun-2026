@@ -61,7 +61,8 @@ export interface Lord {
 }
 export interface Thing {
   readonly x: number;
-  readonly y: number;
+  /** Goes down if somebody digs underneath. */
+  y: number;
 }
 export interface Candle extends Thing {
   lit: boolean;
@@ -124,7 +125,8 @@ export class House {
     if (lord.state === 'sealed') return 'Busy with a seal. Tap it to send it home.';
     if (LASTING.includes(title)) return lord[title as 'robes' | 'bath' | 'rod'] || (title === 'rod' && lord.state === 'knocking') ? 'Has one already.' : null;
     if (lord.state === 'bathing') return 'In the bath.';
-    if (lord.next === title) return 'Has one already.';
+    if (lord.next) return 'Has one coming, on landing.';
+    if (title === 'rolls' && lord.state === 'walking' && this.blocked(lord.x + lord.way * 4, lord.y - 2, 0)) return 'No room for stairs here.';
     return (title === 'rolls' && lord.state === 'baking') || (title === 'tin' && lord.state === 'mining') ? 'Already at it.' : null;
   }
   give(id: number, title: TitleId): boolean {
@@ -151,6 +153,7 @@ export class House {
   step(): void {
     if (this.over) return;
     this.tick++;
+    for (const thing of [...this.stools, ...this.sacks]) if (thing.y < HIGH + 40 && !this.ground.floor(thing.x, thing.y)) thing.y++;
     for (const lord of this.lords) {
       lord.since++;
       switch (lord.state) {
@@ -240,6 +243,12 @@ export class House {
     return false;
   }
 
+  /** Gold in the way. The rod’s kept for something it can do. */
+  private gilded(x: number, y: number): boolean {
+    for (let up = 1; up <= TALL; up++) if (this.ground.at(x, y - up) === GILT) return true;
+    return false;
+  }
+
   private walk(lord: Lord): void {
     if (!this.ground.floor(lord.x, lord.y)) {
       // Somebody has had the floor away.
@@ -255,7 +264,7 @@ export class House {
     let y = lord.y;
     while (this.ground.floor(x, y - 1) && lord.y - y <= STEP) y--;
     if (lord.y - y > STEP || this.blocked(x, y, 0)) {
-      if (lord.rod) {
+      if (lord.rod && !this.gilded(x, lord.y)) {
         lord.rod = false;
         return this.become(lord, 'knocking');
       }
@@ -319,6 +328,10 @@ export class House {
       return this.leap(lord, 0, -1.3);
     }
     if (!lord.robes && fell > FALL) return this.leave(lord, 'fell');
+    this.arrive(lord);
+  }
+  /** On dry land, and ready for whatever was promised on the way. */
+  private arrive(lord: Lord): void {
     this.become(lord, 'walking');
     const { next } = lord;
     lord.next = null;
@@ -335,7 +348,7 @@ export class House {
     lord.x = x;
     if (y < lord.y) {
       lord.y = y;
-      this.become(lord, 'walking');
+      this.arrive(lord);
     }
   }
   private pool(x: number, y: number): Pool | undefined {
@@ -422,7 +435,6 @@ export class House {
       if (!lord.bath) return this.leave(lord, 'wet');
       lord.y = pool.top;
       this.become(lord, 'bathing');
-      lord.next = null;
       this.say('splash', lord);
     }
     for (const candle of this.candles) {

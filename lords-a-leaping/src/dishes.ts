@@ -131,7 +131,7 @@ export const COURSES: readonly Course[] = [
     quorum: 7,
     opening: 'They’re shut in a gilded ballroom with one soft spot in the floor. Which way you leave matters.',
     hint: 'Dig from the right hand end of the soft spot, facing left. Whoever digs can have the bath, the rod and the stool as well.',
-    shapes: [box(0, 60, 384, 82, 'gilt'), box(150, 60, 202, 82), box(0, 130, 180, 148), box(50, 82, 66, 134), box(36, 130, 60, 148), box(0, 130, 36, 148, 'hole'), box(0, 178, 200, HIGH), box(248, 178, 384, HIGH), box(196, 200, 252, HIGH)],
+    shapes: [box(0, 60, 150, 82, 'gilt'), box(202, 60, 384, 82, 'gilt'), box(150, 60, 202, 82), box(36, 130, 180, 148), box(50, 82, 66, 134), box(0, 178, 200, HIGH), box(248, 178, 384, HIGH), box(196, 200, 252, HIGH)],
     tureen: { x: 60, y: 20, way: 1 },
     door: { x: 340, y: 178 },
     pools: [{ left: 200, right: 248, top: 184, bottom: 200 }],

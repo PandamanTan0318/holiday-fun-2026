@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Ten Lords A-Leaping to Conclusions at `/lords-a-leaping/`: ten lords are loose on the good china, and they walk until
+  something stops them. You can’t steer them, but you can give them honours, and they take their titles literally. The
+  Master of the Rolls lays a staircase of bread, the Lord Privy Seal sits down with a seal, and the Lord Chancellor
+  brings something soft to land on. There are twelve dishes, five seconds to take back whenever you like, and 120
+  conclusions for them to leap to. Its globe is the thirtieth on the home page.
 - Wreck the Halls at `/wreck-the-halls/`: a demolition game. Everybody’s decked the halls, and you’re the cat. Drag back
   and let go to pounce, nine times, one for every fa and la. Tap in the air to puff up. Knock over trees, topple
   suits of armour, take the tablecloth with you and bring down the chandelier, and then look innocent while somebody

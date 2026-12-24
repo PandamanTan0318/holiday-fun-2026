@@ -42,6 +42,9 @@ import { SAVED_AS as SWING_AS, readBook as readSwing, swinging } from '../../her
 import { PROGRAMME } from '../../herald-angels-swing/src/programme';
 import { LANDMARKS } from '../../snow-on-snow/src/landmarks';
 import { count, spell } from '../../snow-on-snow/src/numbers';
+import { COURSES } from '../../lords-a-leaping/src/dishes';
+import { LORDS } from '../../lords-a-leaping/src/house';
+import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
 import { HALLS } from '../../wreck-the-halls/src/halls';
 import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
 import { read as readWinter, SAVED_AS as WINTER_AS } from '../../snow-on-snow/src/store';
@@ -256,4 +259,10 @@ export function wreckTheHallsNote(read: Read): string | null {
   if (file.total === 0) return null;
   // Where she ends up is a surprise.
   return bestIn(file, HALLS[HALLS.length - 1]!).paws > 0 ? `Settled at last, after ${pounds(file.total)} of damage` : `${pounds(file.total)} of damage so far`;
+}
+
+export function lordsALeapingNote(read: Read): string | null {
+  const sum = reached(readMinutes(read(MINUTES_AS)));
+  if (sum === 0) return null;
+  return sum === COURSES.length * LORDS ? `All ${sum} conclusions, none of them sound` : `${sum} ${sum === 1 ? 'conclusion' : 'conclusions'} reached`;
 }

@@ -277,7 +277,8 @@ export class Stage {
     const { tureen } = this.course;
     const next = 50 + house.lords.filter(({ state }) => state !== 'waiting').length * 42;
     const soon = house.lords[LORDS - 1]!.state === 'waiting' ? Math.max(0, 1 - Math.abs(house.tick - next + 6) / 14) : 0;
-    drawTureen(pen, tureen.x, tureen.y, soon);
+    // Never so high that the lid’s off the dish.
+    drawTureen(pen, tureen.x, Math.max(30, tureen.y), soon);
     this.aim(house, time);
     this.loose(seconds);
     pen.restore();

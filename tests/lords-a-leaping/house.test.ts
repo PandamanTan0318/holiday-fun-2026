@@ -139,3 +139,34 @@ describe('the minutes', () => {
     expect(reached(readMinutes(text))).toBe(0);
   });
 });
+
+describe('honours that would be wasted', () => {
+  it('has room for one in mid-air, and no more', () => {
+    const house = new House(flat());
+    wait(house, () => house.lords[0]!.state === 'leaping');
+    expect(house.give(0, 'rolls')).toBe(true);
+    expect(house.give(0, 'seal')).toBe(false);
+    expect(house.left.seal).toBe(9);
+  });
+  it('keeps the rod for something softer than gold', () => {
+    const house = new House(flat({ shapes: [box(0, 150, 384, HIGH), box(120, 90, 130, 150, 'gilt'), box(20, 90, 30, 150)] }));
+    landed(house);
+    house.give(0, 'rod');
+    wait(house, () => house.lords[0]!.way === -1);
+    expect(house.lords[0]!.rod).toBe(true);
+    wait(house, () => house.lords[0]!.x < 15);
+  });
+  it('has no stairs where there’s no room for them', () => {
+    const house = new House(flat({ shapes: [box(0, 150, 384, HIGH), box(120, 90, 130, 150)] }));
+    wait(house, () => house.lords[0]!.x >= 117);
+    expect(house.give(0, 'rolls')).toBe(false);
+  });
+  it('lets a stool down when somebody digs under it', () => {
+    const house = new House(flat());
+    wait(house, () => house.lords[0]!.x > 120);
+    house.give(0, 'stool');
+    wait(house, () => house.lords[1]!.x > house.stools[0]!.x - 4 && house.lords[1]!.state === 'walking');
+    house.give(1, 'tin');
+    wait(house, () => house.stools[0]!.y > 150);
+  });
+});
