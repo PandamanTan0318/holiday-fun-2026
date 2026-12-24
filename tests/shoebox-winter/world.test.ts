@@ -131,7 +131,7 @@ describe('the box', () => {
     const world = box();
     world.snowing = true;
     run(world, 60 * 60 * 4);
-    expect(world.count(M.snow)).toBeLessThan(WIDE * HIGH * 0.18);
+    expect(world.count(M.snow)).toBeLessThan(WIDE * HIGH * 0.08);
   });
 
   it('puts everything back down after a shake', () => {
@@ -170,6 +170,23 @@ describe('the box', () => {
     slab(world, 90, FLOOR - 1, 100, FLOOR - 1, M.marshmallow);
     run(world, 1800);
     expect(world.count(M.toasted)).toBe(0);
+  });
+
+  it('keeps everybody in when it is solid to the top', () => {
+    const world = box();
+    slab(world, 80, 0, 100, FLOOR - 1, M.ice);
+    for (const species of ['rocket', 'snowman'] as const) world.add(species, 90, 10);
+    run(world, 200);
+    for (const { y } of world.beings) expect(y).toBeGreaterThan(3);
+  });
+
+  it('does not let a reindeer fly through a thin wall', () => {
+    const world = box();
+    slab(world, 120, 0, 121, FLOOR - 1, M.felt);
+    const reindeer = world.add('reindeer', 90, 50)!;
+    reindeer.flying = 1000;
+    run(world, 900, () => reindeer.x > 118);
+    expect(reindeer.x).toBeLessThan(118);
   });
 
   it('lets a reindeer turn round at the side', () => {
@@ -234,6 +251,19 @@ describe('the boxes to start from', () => {
     const world = build('valley', 5);
     run(world, 60 * 20);
     expect(world.finds.filter((id) => !['ski', 'snowball', 'snowman'].includes(id))).toEqual([]);
+  });
+
+  it('keeps the first fire going in the snow', () => {
+    for (const seed of [1, 2, 3]) {
+      const world = build('valley', seed);
+      run(world, 60);
+      for (let i = 0; i < 30; i++) {
+        world.pour(80, 98, 4, M.fire);
+        world.step();
+      }
+      run(world, 60 * 60);
+      expect(world.heatAt(80, 98), `seed ${seed}`).toBeGreaterThan(0.3);
+    }
   });
 
   it('launches all seven rockets once the string has a star', () => {

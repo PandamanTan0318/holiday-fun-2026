@@ -15,7 +15,7 @@ export const CROWD = 40;
 export const SAPLINGS = 24;
 const MOST_BITS = 1200;
 /** Falling snow stops at this share of the box, so that it never fills up. */
-const SNOWED_IN = 0.17;
+const SNOWED_IN = 0.07;
 /** Ticks between the pulses of a star, and between the steps of a pulse. */
 const PULSE = 54;
 const BLINK = 3;
@@ -315,7 +315,7 @@ export class World {
         }
         return true;
       case M.water:
-        if (heat > 0.9 && this.random() < 0.006) {
+        if (heat > 0.2 && this.random() < heat * 0.012) {
           this.set(i, M.steam, 90 + this.random() * 60);
           return false;
         }
@@ -401,14 +401,13 @@ export class World {
       if (this.at(x + dx, y + dy) !== M.water) continue;
       this.put(x + dx, y + dy, M.steam, 90 + this.random() * 60);
       this.noise('hiss');
-      if (this.random() < 0.6) {
+      if (this.random() < 0.35) {
         this.aux[i] = 0;
         return;
       }
     }
-    // With no air it goes out, unless whatever is beside it keeps lighting it again.
-    const airless = [this.at(x, y - 1), this.at(x, y + 1), this.at(x - 1, y), this.at(x + 1, y)].every((other) => kindOf(other) !== 'gas');
-    if (airless && this.random() < 0.01) {
+    // The wet gets through one layer, to what no water can touch.
+    if (this.random() < 0.02 && this.at(x, y - 2) === M.water && this.at(x, y - 1) === matter && !this.alight(x, y - 1)) {
       this.aux[i] = 0;
       return;
     }

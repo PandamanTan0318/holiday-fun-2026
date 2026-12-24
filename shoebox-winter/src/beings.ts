@@ -136,7 +136,7 @@ export class Being {
   /** Buried, or built over: work up to the surface, whatever is on top. */
   private climbOut(world: World, x: number): void {
     if (!world.firm(x, this.foot) && !world.firm(x, this.foot - 1)) return;
-    if (this.foot > 0) this.y = this.foot - 1;
+    if (this.foot >= this.tall) this.y = this.foot - 1;
   }
 
   /** Touching fire hurts nobody here, but nobody stays. */
@@ -171,7 +171,7 @@ export class Being {
       // A bank low enough to climb, or back the other way.
       // Everybody tries harder each time, so that nobody is stuck in a mug for good.
       let up = 2;
-      while (up < 3 + this.tries && world.firm(nx, this.foot - up)) up++;
+      while (up < 3 + this.tries && up <= this.foot && world.firm(nx, this.foot - up)) up++;
       if (!world.firm(nx, this.foot - up) && !deep) {
         this.y -= up;
         this.x += this.vx;
@@ -401,8 +401,9 @@ export class Being {
     const nx = this.x + this.vx;
     if (this.facing === 1 ? nx > 185 : nx < 6) {
       this.facing = this.facing === 1 ? -1 : 1;
-    } else if (world.firm(Math.round(nx) + this.facing * 3, this.foot - 3) && this.flying % 12 === 0) {
-      this.facing = this.facing === 1 ? -1 : 1;
+    } else if (world.firm(Math.round(nx) + this.facing * 3, this.foot - 3)) {
+      // Not on every tick, or it would only shiver where there is no room.
+      if (this.flying % 12 === 0) this.facing = this.facing === 1 ? -1 : 1;
       this.vx = this.facing * 0.2;
     } else this.x = nx;
     if (!world.firm(Math.round(this.x), Math.round(this.y + this.vy))) this.y += this.vy;
@@ -417,7 +418,7 @@ export class Being {
     if (this.vy < 0 || !world.firm(x, this.foot + 1)) this.drop(world);
     else {
       this.vx = this.vy = 0;
-      if (world.firm(x, this.foot)) this.y = this.foot - 1;
+      if (world.firm(x, this.foot) && this.foot >= this.tall) this.y = this.foot - 1;
     }
     if (world.heatAt(x, this.foot - 3) > 0.1 || world.heatAt(x, this.foot) > 0.1) this.going++;
     if (this.going < 160) return;
@@ -432,7 +433,7 @@ export class Being {
       if (this.vy < 0 || !world.firm(x, this.foot + 1)) this.drop(world);
       else {
         this.vx = this.vy = 0;
-        if (world.firm(x, this.foot)) this.y = this.foot - 1;
+        if (world.firm(x, this.foot) && this.foot >= this.tall) this.y = this.foot - 1;
       }
       const spark = this.fuse(world, x);
       if (!spark) return;

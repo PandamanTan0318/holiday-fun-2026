@@ -66,8 +66,9 @@ function valley(world: World): void {
   house(world, 152, top(166));
   world.raise(104, top(104) + 2, 31);
   swag(world, 106, top(104) - 31, 149, top(166) - 14, 7);
-  fill(world, 78, top(78) + 1, 83, top(78) + 3, M.felt);
-  fill(world, 78, top(78) - 1, 83, top(78), M.coal);
+  // In a grate, clear of the snow, or the thaw would put it out.
+  fill(world, 77, top(78) - 4, 84, top(78) + 3, M.felt);
+  fill(world, 78, top(78) - 4, 83, top(78) - 3, M.coal);
   for (const x of [12, 24, 62, 92, 170]) world.add('folk', x, top(x));
 }
 
@@ -107,7 +108,6 @@ function works(world: World): void {
   fill(world, 138, 98, 172, 99, M.felt);
   fill(world, 142, 92, 168, 97, M.kernel);
   fill(world, 148, 117, 162, 119, M.coal);
-  world.star(20, 40);
   swag(world, 23, 40, 100, 34, 14);
   swag(world, 100, 34, 150, 91, 6);
   for (const x of [100, 110, 122, 130]) world.add('folk', x, 90);
@@ -129,7 +129,7 @@ function eve(world: World): void {
 export const SCENES: readonly Scene[] = [
   { id: 'valley', name: 'The valley', about: 'A hill, a pond, a house, a cold fire and a tree without a star.', build: valley },
   { id: 'piste', name: 'The black run', about: 'Three slopes, one way down.', build: piste },
-  { id: 'works', name: 'The cocoa works', about: 'A mug, some mallows, and corn over cold coals.', build: works },
+  { id: 'works', name: 'The cocoa works', about: 'A mug, some mallows, and corn over cold coals. The lights are missing a star.', build: works },
   { id: 'eve', name: 'New Year’s Eve', about: 'Seven rockets on one string of lights. No star, yet.', build: eve },
   { id: 'empty', name: 'An empty box', about: 'Just the felt.', build: (world) => void ground(world, [[0, 122], [191, 122]], 0) },
 ];
