@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -329,4 +329,13 @@ describe('the Snow on Snow on Snow tag', () => {
     expect(read({ total: 5, highest: 30, ended: { time: 3300, number: 5, taps: 9 } })).toBe('As deep as it goes, in 55 minutes');
   });
   it.each([null, 7, {}, { total: 'x' }, { at: 5 }, { total: -1 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Wreck the Halls tag', () => {
+  const read = (value: unknown) => wreckTheHallsNote(saved('wreck-the-halls:claims', JSON.stringify(value)));
+  it('says what it all came to', () => {
+    expect(read({ total: 662, claims: 1, halls: { front: { paws: 2, ruin: 662, mischief: ['dear'] } } })).toBe('£662 of damage so far');
+    expect(read({ total: 1234567, claims: 20, halls: { last: { paws: 1, ruin: 5000, mischief: [] } } })).toBe('Settled at last, after £1,234,567 of damage');
+  });
+  it.each([null, 7, {}, { total: 'x' }, { total: -4 }, { halls: 3 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

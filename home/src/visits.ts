@@ -42,6 +42,8 @@ import { SAVED_AS as SWING_AS, readBook as readSwing, swinging } from '../../her
 import { PROGRAMME } from '../../herald-angels-swing/src/programme';
 import { LANDMARKS } from '../../snow-on-snow/src/landmarks';
 import { count, spell } from '../../snow-on-snow/src/numbers';
+import { HALLS } from '../../wreck-the-halls/src/halls';
+import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
 import { read as readWinter, SAVED_AS as WINTER_AS } from '../../snow-on-snow/src/store';
 import { NOTICED } from '../../every-day/src/day';
 import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every-day/src/store';
@@ -247,4 +249,11 @@ export function snowOnSnowNote(read: Read): string | null {
   const deepest = LANDMARKS[winter.highest - 1];
   if (deepest) return `Snowed over ${deepest.name}`;
   return winter.total >= 1 ? `${count(winter.total)} ${Math.floor(winter.total) === 1 ? 'snowflake' : 'snowflakes'} so far` : null;
+}
+
+export function wreckTheHallsNote(read: Read): string | null {
+  const file = readFile(read(CLAIMS_AS));
+  if (file.total === 0) return null;
+  // Where she ends up is a surprise.
+  return bestIn(file, HALLS[HALLS.length - 1]!).paws > 0 ? `Settled at last, after ${pounds(file.total)} of damage` : `${pounds(file.total)} of damage so far`;
 }

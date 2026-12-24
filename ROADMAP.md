@@ -80,6 +80,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Hark! The Herald Angels Swing**, a rhythm game (`herald-angels-swing/`).
 - [x] **I Wished It Could Be Christmas Every Day**, a time loop (`every-day/`).
 - [x] **Snow on Snow on Snow**, a counting game (`snow-on-snow/`).
+- [x] **Wreck the Halls**, a demolition game (`wreck-the-halls/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
