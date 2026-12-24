@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -307,4 +307,15 @@ describe('the Hark! The Herald Angels Swing tag', () => {
     expect(read({ late: 31 })).toBe('31 kept in time after hours');
   });
   it.each([null, 7, {}, { best: 3 }, { best: { clap: { points: 'x' } } }, { late: -2 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the I Wished It Could Be Christmas Every Day tag', () => {
+  const read = (value: unknown) => everyDayNote(saved('every-day:diary', JSON.stringify(value)));
+  it('says how the best Christmas went', () => {
+    expect(read({ count: 1 })).toBe('Christmas number 1');
+    expect(read({ count: 4, album: [{ count: 1, wrong: ['teeth', 'pym'], daft: ['missing'] }] })).toBe('Christmas number 4');
+    expect(read({ count: 4, album: [{ count: 1, wrong: ['teeth', 'tree', 'pym'], daft: [] }] })).toBe('5 of 7 put right in one day');
+    expect(read({ count: 20, out: 14 })).toBe('Boxing Day, after 14 Christmases');
+  });
+  it.each([null, 7, {}, { count: 'x' }, { count: -1 }, { out: 3 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

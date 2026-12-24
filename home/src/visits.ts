@@ -40,6 +40,8 @@ import { ENDINGS } from '../../stop-sending-birds/src/story';
 import { CARRIED_AS, readCarried } from '../../tinsel-line/src/store';
 import { SAVED_AS as SWING_AS, readBook as readSwing, swinging } from '../../herald-angels-swing/src/store';
 import { PROGRAMME } from '../../herald-angels-swing/src/programme';
+import { NOTICED } from '../../every-day/src/day';
+import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every-day/src/store';
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
 
@@ -225,4 +227,12 @@ export function heraldAngelsSwingNote(read: Read): string | null {
   if (good > 0) return `${good} of ${PROGRAMME.length} swinging`;
   if (Object.keys(book.best).length > 0) return 'Toes have been tapped';
   return book.late > 0 ? `${book.late} kept in time after hours` : null;
+}
+
+export function everyDayNote(read: Read): string | null {
+  const diary = readDiary(read(DIARY_AS));
+  if (diary.out !== null) return `Boxing Day, after ${diary.out === 1 ? 'one Christmas' : `${diary.out} Christmases`}`;
+  if (diary.count === 0) return null;
+  const least = leastWrong(diary);
+  return least === null || least === NOTICED.length ? `Christmas number ${diary.count}` : `${NOTICED.length - least} of ${NOTICED.length} put right in one day`;
 }
