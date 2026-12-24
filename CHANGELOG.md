@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Gingerbread Bakery at `/gingerbread-bakery/`: a queue of customers and an icing
+  bag. Choose a cookie, pipe the right icing, scatter the right sprinkles, then
+  serve it before they lose patience. Its globe is the ninth on the home page.
 - Shoebox Winter at `/shoebox-winter/`: pour a winter into a box and see how it reacts.
 - Please Stop Sending Birds at `/stop-sending-birds/`: a comic story in letters.
   Your true love sends all twelve days of Christmas, everything that comes moves
