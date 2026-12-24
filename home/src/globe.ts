@@ -90,6 +90,7 @@ export class Globe {
     pen.translate(-WIDE / 2, -(TALL - 6));
     this.drawGlass(pen, width / WIDE);
     drawStand(pen, this.scene.nicks ?? 0);
+    this.scene.stamp?.(pen);
     pen.restore();
   }
 

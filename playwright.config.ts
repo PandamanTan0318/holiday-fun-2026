@@ -18,6 +18,7 @@ const PAGES = [
   { page: 'tinsel-line', testDir: 'tinsel-line/e2e', path: '/tinsel-line/' },
   { page: 'stop-sending-birds', testDir: 'stop-sending-birds/e2e', path: '/stop-sending-birds/' },
   { page: 'shoebox-winter', testDir: 'shoebox-winter/e2e', path: '/shoebox-winter/' },
+  { page: 'gingerbread-bakery', testDir: 'gingerbread-bakery/e2e', path: '/gingerbread-bakery/' },
   { page: 'knot-before-christmas', testDir: 'knot-before-christmas/e2e', path: '/knot-before-christmas/' },
 ];
 

@@ -17,4 +17,6 @@ export interface Scene {
   jolt(): void;
   /** `scale` is device pixels to a scene unit, for scenes that keep a picture. */
   draw(pen: Pen, scale: number): void;
+  /** Marks on the stand's base, drawn in its units after the wood. */
+  stamp?(pen: Pen): void;
 }

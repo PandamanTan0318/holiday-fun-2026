@@ -1,4 +1,5 @@
 import { Fireside } from './fireside';
+import { GingerbreadBakery } from './gingerbread-bakery';
 import { Globe } from './globe';
 import { GrandHumbug } from './grand-humbug';
 import { KnotBeforeChristmas } from './knot-before-christmas';
@@ -37,6 +38,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#tinsel-line'), new Globe(find('#tinsel-line canvas'), new TinselLine())),
   bring(find<HTMLAnchorElement>('#stop-sending-birds'), new Globe(find('#stop-sending-birds canvas'), new StopSendingBirds())),
   bring(find<HTMLAnchorElement>('#shoebox-winter'), new Globe(find('#shoebox-winter canvas'), new ShoeboxWinter())),
+  bring(find<HTMLAnchorElement>('#gingerbread-bakery'), new Globe(find('#gingerbread-bakery canvas'), new GingerbreadBakery())),
   bring(find<HTMLAnchorElement>('#knot-before-christmas'), new Globe(find('#knot-before-christmas canvas'), knot)),
 ];
 

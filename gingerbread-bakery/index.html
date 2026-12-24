@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gingerbread Bakery</title>
+    <meta name="description" content="Ice gingerbread for a queue of customers. Pick a cookie, pipe the right icing, scatter the right sprinkles, and serve it before they lose patience." />
+    <meta name="theme-color" content="#7a4321" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='%23c98a4b' d='M50 6l12 30 32 2-25 20 9 31-28-18-28 18 9-31-25-20 32-2z'/><path fill='%23ff7aa8' d='M50 30l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Gingerbread Bakery</h1>
+        <a class="key" href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+        </a>
+      </header>
+
+      <section id="queue" aria-label="The customer" aria-live="polite">
+        <p id="customer"></p>
+        <p id="wants"></p>
+        <div id="patience" role="meter" aria-label="How long the customer will wait" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
+      </section>
+
+      <section id="counter" aria-label="Your cookie">
+        <div id="stage">
+          <canvas id="board" width="400" height="400" tabindex="0" role="application" aria-label="Your cookie. Pipe with the mouse, or with the arrow keys and Space. Sprinkle with S."></canvas>
+          <p id="notice" role="status"></p>
+        </div>
+      </section>
+
+      <section id="tray" aria-label="Choose and decorate">
+        <div id="cookies" role="radiogroup" aria-label="Cookie">
+          <button type="button" role="radio" aria-checked="true" data-shape="star">Star</button>
+          <button type="button" role="radio" aria-checked="false" data-shape="tree">Tree</button>
+          <button type="button" role="radio" aria-checked="false" data-shape="bauble">Bauble</button>
+          <button type="button" role="radio" aria-checked="false" data-shape="man">Gingerbread man</button>
+        </div>
+        <div id="icings" role="radiogroup" aria-label="Icing">
+          <button type="button" role="radio" aria-checked="true" data-icing="pink" style="--ice: #ff7aa8">Pink</button>
+          <button type="button" role="radio" aria-checked="false" data-icing="white" style="--ice: #fff7ec">White</button>
+          <button type="button" role="radio" aria-checked="false" data-icing="green" style="--ice: #6fcf8a">Green</button>
+          <button type="button" role="radio" aria-checked="false" data-icing="blue" style="--ice: #6fb8ff">Blue</button>
+        </div>
+        <div id="actions">
+          <button type="button" id="sprinkle" aria-pressed="false">Sprinkles</button>
+          <button type="button" id="clear">Wipe clean</button>
+          <button type="button" id="serve">Serve</button>
+        </div>
+      </section>
+
+      <section id="shift" aria-label="The shift" hidden>
+        <h2>Shift over</h2>
+        <p id="summary"></p>
+        <button type="button" id="again">Another shift</button>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
