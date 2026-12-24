@@ -123,7 +123,8 @@ nav a {
   font-size: calc(var(--globe) * 0.061);
 }
 #stop-sending-birds-name,
-#seen-gerald-name {
+#seen-gerald-name,
+#pursued-by-a-goose-name {
   font-size: calc(var(--globe) * 0.05);
 }
 #knot-before-christmas-name {
@@ -279,7 +280,8 @@ body:has(.entering) #flurry {
     font-size: calc(var(--globe) * 0.061);
   }
   #stop-sending-birds-name,
-  #seen-gerald-name {
+  #seen-gerald-name,
+  #pursued-by-a-goose-name {
     font-size: calc(var(--globe) * 0.05);
   }
   #knot-before-christmas-name {
