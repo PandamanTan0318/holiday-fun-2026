@@ -19,13 +19,13 @@ export interface House {
   readonly paper: number;
 }
 
-const SHE = 'If anybody has something tasty, she walks over, eats it and stays with them. Whoever had her gets another go.';
+const SHE = 'If anybody has something tasty, she walks over, eats it and stays with them. Whoever had her gets another go. You’d get no hearts for her.';
 
 export const HOUSES: readonly House[] = [
   {
     name: 'Drinks next door',
     about: 'Four guests and a bowl of nuts. A gentle one to begin with.',
-    rule: 'House rules: once a present has been taken twice, it’s safe, and whoever has it keeps it.',
+    rule: 'No house rules, no tricks and no elephant.',
     guests: ['okafor', 'nana', 'desmond', 'ted'], elephants: 0, food: 2, pass: 0, limit: 2, paper: 0,
   },
   {
@@ -43,7 +43,7 @@ export const HOUSES: readonly House[] = [
   {
     name: 'Nana Joan’s',
     about: 'She has a clock, and she has views about sharing.',
-    rule: 'After every third turn the clock strikes, and everybody hands their present to the left. No elephant. Nana checked.',
+    rule: 'After every third turn the clock strikes, and everybody hands their present to the left, even the safe ones. No elephant. Nana checked.',
     guests: ['nana', 'sylvia', 'ted', 'panda', 'desmond', 'okafor'], elephants: 0, food: 2, pass: 3, limit: 2, paper: 3,
   },
   {
@@ -72,7 +72,7 @@ export function house(number: number): House {
   const limit = roll() < 0.3 ? Infinity : 2;
   const rules = [
     elephants === 0 ? 'No elephants, as far as anybody knows.' : elephants === 1 ? 'There’s an elephant, and she’s hungry.' : 'There are two elephants, and they’re hungry.',
-    pass ? 'After every third turn, everybody passes to the left.' : '',
+    pass ? 'After every third turn, everybody passes to the left, even what’s safe.' : '',
     limit === Infinity ? 'Nothing is ever safe.' : '',
   ];
   return {

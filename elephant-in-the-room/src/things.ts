@@ -163,7 +163,7 @@ export function parcel(number: number): string {
     { x: 26, y: 46, w: 48, h: 48 },
   ][(number * 3) % 4]!;
   const { x, y, w, h } = shape;
-  const id = `paper-${number}`;
+  const id = `paper-${drawn++}`;
   const marks = [
     many([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], (i) => l(print, 5, `M${x - 40 + i * 14} ${y + h}l${h} ${-h}`)),
     many([0, 1, 2, 3, 4], (row) => many([0, 1, 2, 3, 4, 5], (col) => c(print, x + 6 + col * 17 + (row % 2) * 8, y + 8 + row * 16, 5.500) + c(base, x + 6 + col * 17 + (row % 2) * 8, y + 8 + row * 16, 2.500))),

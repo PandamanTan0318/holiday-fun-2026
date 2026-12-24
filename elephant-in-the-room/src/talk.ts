@@ -1,4 +1,4 @@
-import { capital, isElephant, the, type Gift, type Tag } from './gifts';
+import { isElephant, the, type Gift, type Tag } from './gifts';
 import type { GuestId } from './guests';
 import type { Mood } from './party';
 
@@ -23,7 +23,7 @@ const VOICES: Readonly<Record<GuestId, Voice>> = {
       meh: ['Lovely. I’ll put it with the others.', 'Well. It’s the wrapping that counts.'],
       ugh: ['I’ve buried better.', 'Is there a receipt in the box, dear?'],
     },
-    takes: ['I’m eighty-six. Hand it over.', 'You weren’t using {it}, were you, love.'],
+    takes: ['I’m eighty-six. Hand it over.', 'You weren’t using {it}, were you, love?'],
     robbed: ['I shall remember this. I remember everything.', 'Take it. I’ve changed the will.'],
     elephant: ['We had one of these in the scullery.', 'Feet off the rug, madam.'],
     freed: ['She was better company than most of you.'],
@@ -98,7 +98,7 @@ const VOICES: Readonly<Record<GuestId, Voice>> = {
     opens: {
       wow: ['(It has started eating the wrapping paper.)', '(It holds it up to the light, and sighs.)'],
       smile: ['(It nods, once.)', '(It pats the present. Then it pats you.)'],
-      meh: ['(It looks inside. It looks underneath.)', '(It tries a corner. It isn’t food.)'],
+      meh: ['(It looks inside. It looks underneath.)', '(It tries a corner. It has had better.)'],
       ugh: ['(It puts it gently on the floor and looks away.)', '(It has turned its chair to face the wall.)'],
     },
     takes: ['(It simply walks over and picks up {it}.)', '(It doesn’t ask.)'],
@@ -178,6 +178,6 @@ export function verdict(won: boolean, hearts: number, gift: Gift): string {
   if (isElephant(gift)) return won ? 'You went home with an elephant, and so, in a way, did everybody.' : 'She followed you home. She’s very sorry about the front door.';
   if (won) return hearts === 5 ? 'It’s exactly what you wanted, and you only had to upset your whole family.' : 'It isn’t perfect, but nobody else’s is any better, and that’s the main thing.';
   if (hearts >= 4) return 'A lovely present. Somebody else’s is lovelier. You’re not going to mention it.';
-  if (hearts >= 2) return `${capital(the(gift))} it is, then. You said thank you, and you nearly sounded as if you meant it.`;
+  if (hearts >= 2) return `You went home with ${the(gift)}. You said thank you, and you nearly sounded as if you meant it.`;
   return 'You’ve hidden it in the hedge. You’ll come back for it in spring, or you won’t.';
 }

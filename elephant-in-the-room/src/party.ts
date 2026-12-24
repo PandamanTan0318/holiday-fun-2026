@@ -142,6 +142,8 @@ export class Party {
   }
 
   can(move: Move): boolean {
+    // What was saved can be anything.
+    if ('thing' in move && !Number.isInteger(move.thing)) return false;
     switch (move.do) {
       case 'say':
         return this.stage === 'say';

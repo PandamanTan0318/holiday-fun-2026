@@ -23,11 +23,12 @@ function load(key: string): string | null {
   }
 }
 
-function store(key: string, value: string): void {
+function store(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch {
-    // Then it lasts as long as the page does.
+    return false; // Then it lasts as long as the page does.
   }
 }
 
@@ -60,21 +61,22 @@ const invitation = find<HTMLDialogElement>('#invitation');
 const results = find<HTMLDialogElement>('#results');
 const shelf = find<HTMLDialogElement>('#shelf');
 
-/** Kept here too, for when storage is blocked. */
+/** Kept here too, for when storage is blocked or full. */
 let saved: Saved = read(load(SAVED_AS));
+let isStored = true;
 let evening: Evening | null = null;
 let picked: Picked = null;
 /** Something is being shown, so the player has to wait. */
 let busy = false;
 let hurried = false;
-/** Ends the wait that is going on. */
-let wakeUp: (() => void) | null = null;
+/** Each ends a wait that is going on. */
+const waits = new Set<() => void>();
 
 function save(change: (was: Saved) => Saved): void {
   // Another tab may have been to a party in the meantime.
-  const stored = load(SAVED_AS);
+  const stored = isStored ? load(SAVED_AS) : null;
   saved = change(stored === null ? saved : read(stored));
-  store(SAVED_AS, JSON.stringify(saved));
+  isStored = store(SAVED_AS, JSON.stringify(saved));
 }
 
 function wait(ms: number): Promise<void> {
@@ -82,12 +84,31 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
     const done = (): void => {
       clearTimeout(timer);
-      wakeUp = null;
+      waits.delete(done);
       resolve();
     };
     const timer = setTimeout(done, ms);
-    wakeUp = done;
+    waits.add(done);
   });
+}
+
+function stopWaiting(): void {
+  for (const done of [...waits]) done();
+}
+
+/** Nothing goes on behind the house rules, or while nobody can see it. */
+async function untilWatched(): Promise<void> {
+  while (invitation.open || document.hidden) {
+    await new Promise<void>((resolve) => {
+      const done = (): void => {
+        invitation.removeEventListener('close', done);
+        document.removeEventListener('visibilitychange', done);
+        resolve();
+      };
+      invitation.addEventListener('close', done);
+      document.addEventListener('visibilitychange', done);
+    });
+  }
 }
 
 /** Long enough to read it. */
@@ -164,6 +185,7 @@ function openInvitation(): void {
 }
 
 function showRules(party: House, dealt: Party): void {
+  find('#last-go').textContent = `You go first, which is the worst go. So you get the last go too, and may swap with anybody${party.limit === Infinity ? '.' : ' whose present isn’t safe. Once a present’s been taken twice, it’s safe.'}`;
   find('#host').textContent = party.name;
   find('#rule').textContent = party.rule;
   find('#wants').innerHTML = `This year, ${wish(dealt)}`;
@@ -221,7 +243,7 @@ function drawGuest(guest: GuestId, seat: number): HTMLElement {
   const item = document.createElement('li');
   item.className = 'guest';
   item.dataset.guest = guest;
-  item.innerHTML = `<button type="button" class="person">${figure(guest, guest === 'ted' ? 'away' : 'calm')}<span class="name"></span></button><div class="lap"></div><span class="badge" aria-hidden="true"></span><p class="bubble" hidden></p>`;
+  item.innerHTML = `<button type="button" class="person" aria-label="${capital(CAST[guest].name)}">${figure(guest, guest === 'ted' ? 'away' : 'calm')}<span class="name"></span></button><div class="lap"></div><span class="badge" aria-hidden="true"></span><p class="bubble" hidden></p>`;
   const [, kin = '', short = ''] = /^(Uncle |Aunt |Cousin |Grandad |the |Nana )?(.*)$/.exec(CAST[guest].name)!;
   find('.name', item).innerHTML = `<span class="kin">${capital(kin)}</span><span class="short">${short}</span>`;
   find('.person', item).addEventListener('click', () => pick({ seat }));
@@ -499,6 +521,7 @@ async function show(happening: Happening): Promise<void> {
         await Promise.race([things[food]!.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.7) rotate(8deg)', opacity: 1, offset: 0.5 }, { transform: 'scale(0)', opacity: 0 }], { duration: 900, fill: 'forwards' }).finished.catch(() => undefined), wait(920)]);
         if (gone()) return;
       }
+      if (document.activeElement === things[food]) news.focus({ preventScroll: true });
       things[food]!.remove();
       dress(elephant);
       if (picked && 'thing' in picked && picked.thing === food) picked = null;
@@ -551,7 +574,6 @@ async function act(choice: Move): Promise<void> {
   // A parcel that has been shaken is still the one in hand.
   if (choice.do !== 'feel') picked = null;
   const { party, moves, number, seed } = here;
-  const hadFocus = actions.contains(document.activeElement);
   let next: Move = choice;
   for (;;) {
     const mine = party.actor === YOU;
@@ -561,12 +583,15 @@ async function act(choice: Move): Promise<void> {
     if (party.stage === 'over') save((was) => bringHome(was, number, party));
     else if (mine) save((was) => ({ ...was, unfinished: { party: number, seed, moves: [...moves] } }));
     update();
-    if (hadFocus && !actions.contains(document.activeElement)) news.focus({ preventScroll: true });
     for (const happening of happenings) {
+      await untilWatched();
+      if (evening !== here) return;
       await show(happening);
       if (evening !== here) return;
-      drawLap();
+      update();
     }
+    await untilWatched();
+    if (evening !== here) return;
     if (party.stage === 'over') {
       busy = false;
       finish();
@@ -637,7 +662,7 @@ function describe(): HTMLElement[] {
   const { party, house: here } = evening!;
   if (!busy && party.stage === 'say' && !picked) {
     const deaf = party.seats.flatMap(({ guest }) => (guest && !CAST[guest].believes ? [CAST[guest].name] : []));
-    return [paragraph(`Everybody’s looking at you. Rave, and they’ll want it more. Be polite, and they’ll want it less.${deaf.length ? ` ${capital(and(deaf))} won’t be fooled.` : ''}`)];
+    return [paragraph(`Rave, and they’ll want it more. Be polite, and they’ll want it less.${deaf.length ? ` ${capital(and(deaf))} won’t be fooled.` : ''}`)];
   }
   if (!picked) {
     if (busy) return [];
@@ -665,7 +690,8 @@ function describe(): HTMLElement[] {
   const state = party.isSafe(thing) ? 'It’s been taken twice, so it’s safe.' : taken && here.limit !== Infinity ? 'It’s been taken once. After the next time, it’s safe.' : '';
   return [
     paragraph(`${capital(gift.name)} ${heartsOf(hearts(party.seats[YOU]!, gift))}`, 'headline'),
-    paragraph(`${gift.about} ${gift.tags.map((tag) => `<b class="tag ${party.seats[YOU]!.loves.includes(tag) ? 'love' : party.seats[YOU]!.dislikes === tag ? 'hate' : ''}">${tag}</b>`).join(' ')}`),
+    // Her tags would promise what she isn't worth.
+    paragraph(isElephant(gift) ? `${gift.about} Worth nothing to anybody, unless they’ve always wanted one.` : `${gift.about} ${gift.tags.map((tag) => `<b class="tag ${party.seats[YOU]!.loves.includes(tag) ? 'love' : party.seats[YOU]!.dislikes === tag ? 'hate' : ''}">${tag}</b>`).join(' ')}`),
     paragraph(`${wanted || 'Nobody else wants it.'} ${state}`),
   ];
 }
@@ -685,9 +711,8 @@ function drawActions(): void {
   if (busy) {
     if (!hurried) add('Hurry along', () => {
       hurried = true;
-      wakeUp?.();
+      stopWaiting();
       update();
-      news.focus({ preventScroll: true });
     }, true);
   } else if (party.stage === 'say') {
     add('Rave about it', go({ do: 'say', how: 'rave' }));
@@ -706,7 +731,11 @@ function drawActions(): void {
     }
     if (last) add(`Keep ${the(giftOf(heldAt(YOU)!))}`, go({ do: 'keep' }), buttons.length > 0);
   }
+  // The button that was pressed is often gone, and focus must not go with it.
+  const focused = actions.contains(document.activeElement) ? document.activeElement!.textContent : null;
   actions.replaceChildren(...buttons);
+  if (focused === null) return;
+  (buttons.find((button) => button instanceof HTMLButtonElement && button.textContent === focused) ?? news).focus({ preventScroll: true });
 }
 
 /** Something said among the buttons. */
@@ -719,6 +748,7 @@ function note(text: string): HTMLElement {
 // Afterwards
 
 function finish(): void {
+  invitation.close();
   const { party, number } = evening!;
   const { result, won } = party;
   hurried = false;
@@ -759,7 +789,8 @@ function goHome(): void {
   picked = null;
   busy = false;
   hurried = false;
-  wakeUp?.();
+  invitation.close();
+  stopWaiting();
   drawHall();
   find('#title h1').focus({ preventScroll: true });
   scrollTo(0, 0);
@@ -839,7 +870,7 @@ addEventListener('keydown', (event) => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) sound.rest();
-  else if (evening) sound.wake();
+  else sound.again();
 });
 addEventListener('pagehide', () => sound.rest());
 addEventListener('pageshow', (event) => {

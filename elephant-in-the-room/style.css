@@ -317,7 +317,7 @@ header .plain {
   transition: transform 0.15s;
 }
 #invitations li:nth-child(4n + 1) button {
-  --stripe: #d9452e;
+  --stripe: #c93a24;
 }
 #invitations li:nth-child(4n + 2) button {
   --stripe: #1f7a75;
@@ -650,7 +650,7 @@ header .plain {
   padding: 0 20px 24px;
   color: var(--soft);
   text-align: center;
-  content: 'Nothing in your lap yet';
+  content: 'Nothing in your lap';
 }
 #lap .thing {
   width: 138px;
@@ -848,6 +848,13 @@ dialog > p + p {
     --wide: min(calc((56vw - 24px) / 4), 20.500svh);
     padding-top: 12px;
   }
+  .guest:nth-child(even) {
+    top: 0;
+  }
+  .name {
+    padding: 1px 9px;
+    line-height: 1.2;
+  }
   .lap {
     top: 40%;
   }
@@ -930,26 +937,37 @@ dialog > p + p {
     --wide: min(calc((100vw - 20px) / var(--count)), 21svh);
     padding-top: 54px;
   }
-  #guests[data-count='5'] {
-    --wide: min(calc((100vw - 20px) / 3), 17svh);
+  /* Two rows of guests, two of parcels and the panel all have to fit. */
+  #guests:not([data-count='4']) {
+    --room: calc((47svh - 156px) / 2);
+    --wide: min(calc((100vw - 20px) / 4), var(--room));
+    padding-top: 34px;
   }
-  #guests:is([data-count='6'], [data-count='7']) {
-    --wide: min(calc((100vw - 20px) / 4), 17svh);
+  #guests[data-count='5'] {
+    --wide: min(calc((100vw - 20px) / 3), var(--room));
+    padding-inline: calc((100vw - 3.200 * var(--wide)) / 2);
+  }
+  .name {
+    padding: 1px 9px;
+    line-height: 1.2;
   }
   .guest:nth-child(even) {
     top: 0;
   }
   #heap {
-    --size: min(calc((100vw - 60px) / 6), 9.500svh);
+    --size: min(calc((100vw - 60px) / 6), 7svh);
     width: calc(100vw - 60px);
     min-height: calc(var(--size) * 2);
     padding: 14px 0 8px;
+  }
+  #party {
+    min-height: 0;
   }
   #me {
     grid-template-columns: 104px minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 10px 14px;
-    height: min(330px, 43svh);
+    height: min(330px, 40svh);
     padding-top: 12px;
   }
   #lap {
@@ -970,7 +988,11 @@ dialog > p + p {
 @media (max-width: 860px), (max-height: 560px) {
   /* There is only room for the present that is being looked at. */
   #words:has(.headline) #news {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   #heap::before {
     inset-inline: -24px;
@@ -988,7 +1010,10 @@ dialog > p + p {
     padding: 0 4px 6px;
     font-size: 13px;
   }
-  #wish,
+  #wish {
+    font-size: 14px;
+    line-height: 1.45;
+  }
   #detail {
     font-size: 15px;
     line-height: 1.3;
@@ -1007,8 +1032,18 @@ dialog > p + p {
   }
 }
 @media (max-width: 520px) {
-  #where {
-    visibility: hidden;
+  [data-scene='party'] #where {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #rules {
+    margin-left: auto;
+  }
+}
+@media (max-width: 359px) {
+  header {
+    gap: 6px !important;
+    padding-inline: 10px !important;
   }
 }
 @media (max-width: 420px) {

@@ -46,6 +46,11 @@ export class Sound {
     if (!this.timer) this.timer = window.setInterval(() => this.play(), 200);
   }
 
+  /** Carry on after a rest, if it had ever started. */
+  again(): void {
+    if (this.context) this.wake();
+  }
+
   set(on: boolean): void {
     this.on = on;
     if (on) this.wake();

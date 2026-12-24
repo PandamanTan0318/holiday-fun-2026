@@ -46,6 +46,7 @@ describe('a party somebody slipped out of', () => {
   it('is forgotten if it can’t have happened', () => {
     expect(resume({ party: 0, seed: 1, moves: [{ do: 'keep' }] })).toBeNull();
     expect(resume({ party: 0, seed: 1, moves: [{ do: 'open', thing: 99 }] })).toBeNull();
+    expect(resume({ party: 0, seed: 1, moves: [{ do: 'open', thing: '1' as unknown as number }] })).toBeNull();
     expect(read(JSON.stringify({ ...NOTHING, unfinished: { party: 0, seed: 1, moves: ['x', null] } })).unfinished).toBeNull();
   });
 });
