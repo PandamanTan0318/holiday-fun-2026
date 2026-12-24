@@ -26,6 +26,8 @@ async function carryOn(page: Page, lull: Partial<Lull>, held: Record<string, num
   }, [lull, held] as const);
   await page.reload();
   await page.getByRole('button', { name: /^Carry on/ }).click();
+  // Any sooner and a tap on the plan would be half of a double click.
+  await page.waitForTimeout(450);
 }
 /** Where a tile is on the screen, from the size of the plan. */
 async function tile(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
@@ -43,6 +45,7 @@ test('puts something down, makes it better and puts it away', async ({ page, has
   await expect(page.locator('.plan:not(:disabled)')).toHaveCount(1);
   await page.getByRole('button', { name: /Our hall/ }).click();
   await expect(purse(page)).toHaveText('150p');
+  await page.waitForTimeout(450);
   await page.getByRole('button', { name: /^Mince pies/ }).click();
   await press(page, hasTouch, await tile(page, 2, 2));
   await expect(page.locator('#note')).toContainText('Not on the carpet');
@@ -102,6 +105,16 @@ test('holds a house, and opens the next', async ({ page }) => {
   await expect(purse(page)).toHaveText('180p');
   await page.getByRole('link', { name: 'Back to the home page' }).click();
   await expect(page.locator('#aunts-go-marching .note')).toHaveText('1 of 8 houses held');
+});
+
+test('does not offer an older evening once a new one has begun', async ({ page }) => {
+  await carryOn(page, { wave: 4, purse: 777 });
+  await page.getByRole('button', { name: 'Houses' }).click();
+  await page.locator('[data-house="hall"]').click();
+  await expect(purse(page)).toHaveText('150p');
+  await page.getByRole('button', { name: 'Let them in' }).click();
+  await page.getByRole('button', { name: 'Houses' }).click();
+  await expect(page.locator('#carry')).toBeHidden();
 });
 
 test('gets kissed to bits, and has another go at the same wave', async ({ page }) => {

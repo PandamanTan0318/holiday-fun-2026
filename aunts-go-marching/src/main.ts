@@ -58,6 +58,8 @@ let aside: { text: string; until: number } | null = null;
 let clock = 0;
 /** When what is under the pointer last turned into something else. */
 let changed = -1e4;
+/** When this evening started. */
+let opened = -1e4;
 
 type Child = Node | string;
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, about: { class?: string; text?: string; type?: string } = {}, ...inside: Child[]): HTMLElementTagNameMap[K] {
@@ -185,7 +187,7 @@ function drawParade(time: number): void {
 // ---- An evening ----
 
 function begin(house: House, from?: Battle): void {
-  changed = performance.now();
+  changed = opened = performance.now();
   rested = null;
   battle = from ?? new Battle(house);
   armed = picked = over = cursor = aside = null;
@@ -421,6 +423,8 @@ function refresh(): void {
 
 function letIn(): void {
   if (!battle) return;
+  // A new evening takes the place of the last one here.
+  if (battle.wave === 0) forget(battle.house);
   if (!battle.letIn()) return;
   paused = false;
   aside = null;
@@ -602,9 +606,10 @@ function grab(event: PointerEvent, kind: ThingId): void {
   pressed = { id: event.pointerId, kind, x: event.clientX, y: event.clientY };
 }
 canvas.addEventListener('pointerdown', (event) => {
-  if (pressed || event.button !== 0) return;
+  // The second half of the double click that opened the door.
+  if (pressed || event.button !== 0 || performance.now() - opened < 400) return;
   dragged = false;
-  cursor = null;
+  cursor = rested = null;
   pressed = { id: event.pointerId, kind: null, x: event.clientX, y: event.clientY };
   over = board.tileAt(event.clientX, event.clientY)?.spot ?? null;
 });
@@ -646,6 +651,9 @@ addEventListener('pointercancel', (event) => {
 addEventListener('blur', () => (pressed = null));
 
 const ARROWS: Readonly<Record<string, Spot>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+canvas.addEventListener('focus', () => {
+  if (canvas.matches(':focus-visible')) cursor ??= rested;
+});
 canvas.addEventListener('blur', () => {
   rested = cursor ?? rested;
   cursor = null;
@@ -662,7 +670,6 @@ canvas.addEventListener('keydown', (event) => {
     announce(describe(cursor));
   } else if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
-    cursor ??= rested;
     if (event.repeat || !cursor) return;
     if (armed) return putDown(cursor);
     const thing = battle.thingAt(...cursor);

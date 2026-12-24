@@ -164,7 +164,7 @@ dialog > p { margin-bottom: 10px; }
 }
 
 /* ---- Short windows, and phones on their side ---- */
-@media (max-height: 680px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 680px) and (min-aspect-ratio: 1001/1000) {
   .playing header { padding-top: 4px; padding-bottom: 2px; }
   #play { grid-template-columns: 1fr clamp(212px, 34vw, 300px); }
   #side { gap: 5px; padding: 4px calc(6px + env(safe-area-inset-right)) 6px 6px; }
