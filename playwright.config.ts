@@ -32,6 +32,7 @@ const PAGES = [
   { page: 'first-no-l', testDir: 'first-no-l/e2e', path: '/first-no-l/' },
   { page: 'aunts-go-marching', testDir: 'aunts-go-marching/e2e', path: '/aunts-go-marching/' },
   { page: 'merrily-on-high', testDir: 'merrily-on-high/e2e', path: '/merrily-on-high/' },
+  { page: 'do-you-hear', testDir: 'do-you-hear/e2e', path: '/do-you-hear/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */

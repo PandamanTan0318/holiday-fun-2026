@@ -72,6 +72,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **The First No L**, a picture book of puzzles about one letter (`first-no-l/`).
 - [x] **The Aunts Go Marching**, tower defence against being kissed (`aunts-go-marching/`).
 - [x] **Ding Dong Merrily on High Score**, a pinball table (`merrily-on-high/`).
+- [x] **Do You Hear What I Hear?**, a village telephone exchange (`do-you-hear/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)

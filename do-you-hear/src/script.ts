@@ -112,7 +112,7 @@ either('ted', 'joan',
   ted:) Get your coat on. We'll do the whole village.`,
   { when: (s) => after('pig')(s) && before('plough')(s), does: 'plough', notes: [['joan', 'Her plough is out, on the front of the tractor. The village roads are open.'], ['ted', 'Out ploughing with Joan, and Duchess riding behind.']] });
 
-either('desmond', 'gale',
+const lostSister = [
   `
   gale: Muffling Halt. If it's about the 6.14, it's in a snowdrift.
   desmond: I didn't ask for you, sir. I'm trying to find a ship. My sister was coming today.`,
@@ -128,9 +128,15 @@ either('desmond', 'gale',
   gale: She's had my whistle off me, and she's playing for the clock. Madam! MADAM! It's for you!
   * Somebody takes the telephone, firmly.
   desmond:) Pearl? PEARL! No, it isn't always like this! I don't know who told you that! I told you that!
-  desmond:) Mr. Gale, don't let her out of your sight. I've a black cake here that's been in rum since August, and thirty loaves nobody's fetched.
+  desmond:) Mr. Gale, don't let her out of your sight. I've a black cake here that's been in rum since August, and thirty loaves nobody's fetched.`,
+] as const;
+either('desmond', 'gale', lostSister[0], lostSister[1], `${lostSister[2]}
   gale:( We'd be glad of any of it. But there's four foot of snow between us.`,
-  { when: before('pearl'), does: 'pearl', notes: [['desmond', "Pearl's safe at the Halt. He has thirty loaves and a black cake for the passengers, and no way through the snow."], ['gale', 'His nineteen passengers are hungry. Desmond has bread, but the road is under four foot of snow.']] });
+  { when: before('pearl', 'plough'), does: 'pearl', notes: [['desmond', "Pearl's safe at the Halt. He has thirty loaves and a black cake for the passengers, and no way through the snow."], ['gale', 'His nineteen passengers are hungry. Desmond has bread, but the road is under four foot of snow.']] });
+either('desmond', 'gale', lostSister[0], lostSister[1], `${lostSister[2]}
+  gale:( We'd be glad of any of it. We're down to one mint. Have you anything that would get here?
+  desmond:( I've a bread van with no wheels showing.`,
+  { when: (s) => after('plough')(s) && before('pearl')(s), does: 'pearl', notes: [['desmond', "Pearl's safe at the Halt. He has thirty loaves and a black cake for the passengers, and his van's stuck."], ['gale', 'His nineteen passengers are hungry. Desmond has bread, but no way to bring it.']] });
 
 const loaded: Extra = { when: (s) => after('plough', 'pearl')(s) && before('supper')(s), does: 'supper', notes: [['gale', 'Everybody at the Halt has had supper. Somebody has put a paper hat on the signal.']] };
 talk('desmond', 'joan', `
@@ -200,7 +206,7 @@ either('tripp', 'queenie',
   queenie:( Win?
   tripp:( Yes?
   queenie:) I've still got the bowl. Come and have some trifle.`,
-  { when: (s) => after('baby')(s) && before('sisters')(s), does: 'sisters', notes: [['tripp', 'Gone to the Fox with the shawl. Mother would have been pleased.'], ['queenie', 'She and Winifred are speaking. Neither of them has stopped yet.']] });
+  { when: (s) => after('baby')(s) && before('sisters')(s), does: 'sisters', notes: [['tripp', 'She’s taking the shawl round to the Fox, as soon as she’s shut the Post Office. Mother would have been pleased.'], ['queenie', 'She and Winifred are speaking. Neither of them has stopped yet.']] });
 
 talk('dunnock', 'pym', `
   * You put him through to somebody who isn't a clock.
@@ -266,9 +272,9 @@ either('vicar', 'pym',
   vicar:( Miss Pym, it's Loft. I'm ringing round to say there'll be no carols.`,
   `
   vicar:( The Vicarage. If it's about the carols, I'm so sorry.
-  pym: It's about the children. They're stuck here in their costumes, and they won't stop.`,
+  pym: It's about the children. They're all still here in their costumes, and they won't stop.`,
   `
-  vicar:( I can't get to the church, nobody can get to me, and the organ's got a frog in it.
+  vicar:( I can't get into the church, the shovel's broken, and the organ's got a frog in it.
   pym: You could have these. They've been singing at me since three o'clock.
   vicar:( How I'd love to hear them.
   pym: Well, that's easily done. Children! Sing to the Vicar! Not you, Michael, you're a sheep.
@@ -284,12 +290,21 @@ either('vicar', 'pym',
 talk('tripp', 'vicar', `
   vicar: The Vicarage.
   tripp: It's only Winifred, Vicar. What time are the carols?
-  vicar:( There aren't any, Mrs. Tripp. The lane's six foot deep, and I've broken the shovel. I hit a font.
+  vicar:( There aren't any, Mrs. Tripp. The church has snow up to the pulpit, and I've broken the shovel. I hit a font.
   tripp:o No carols? On Christmas Eve?
   vicar:( I've nobody to sing them, and nowhere to do it. I'm sitting here in my cassock with a boiled egg.
   tripp: Well, I shan't tell a soul.
   * She's going to tell everybody.`,
-  { notes: [['vicar', "The church is snowed in. He's nobody to sing the carols."]] });
+  { when: before('carols'), notes: [['vicar', "The church is full of snow. He's nobody to sing the carols."]] });
+talk('tripp', 'vicar', `
+  vicar:) The Vicarage!
+  tripp: It's only Winifred, Vicar. What time are the carols?
+  vicar:) Midnight, Mrs. Tripp! By telephone!
+  tripp:o By TELEPHONE?
+  vicar:) Everybody at home, and everybody together. But not a word. I'd like it to be a surprise.
+  tripp: Well, I shan't tell a soul.
+  * She's going to tell everybody.`,
+  { when: after('carols') });
 talk('tripp', 'dunnock', `
   dunnock: Police House.
   tripp: Constable, there's a light on at Abel Pocket's.
@@ -297,7 +312,15 @@ talk('tripp', 'dunnock', `
   tripp: He never puts it on! He's sat in the dark since Elsie went. And he was such a lovely Father Christmas at the infants' party. That red suit! That laugh!
   dunnock: Would you like me to arrest him?
   tripp:< I'd like somebody to talk to him.`,
-  { notes: [['pocket', "Used to be Father Christmas at the infants' party. He still has the red suit."]] });
+  { when: before('santa'), notes: [['pocket', "Used to be Father Christmas at the infants' party. He still has the red suit."]] });
+talk('tripp', 'dunnock', `
+  dunnock: Police House.
+  tripp: Constable, there's a man in red on Abel Pocket's step, waving at the houses.
+  dunnock: That IS Abel Pocket, Mrs. Tripp.
+  tripp:o He's got the suit on? He's got the SUIT on?
+  dunnock: Shall I have a word?
+  tripp:) Don't you dare. I'm waving back.`,
+  { when: after('santa') });
 talk('tripp', 'pocket', `
   pocket: Pocket.
   tripp: Abel, it's Winifred. Queenie's had a baby. I mean, not HER. In her stable.
@@ -484,17 +507,26 @@ talk('pym', 'dunnock', `
   { when: before('engaged'), notes: [['pym', 'She asks the constable to look at her locks. There’s nothing wrong with her locks.']] });
 talk('pym', 'tripp', `
   tripp: Post Office.
-  pym: Mrs. Tripp, would you tell eleven mothers that I've still got them all? We're snowed in at the school.
+  pym: Mrs. Tripp, would you tell eleven mothers that I've still got them all, and they're quite safe?
   tripp: Are they behaving?
   pym:( They're singing. It was charming at three o'clock. They've done every carol there is. I'd pay somebody to come and listen instead of me.
   tripp: And has the constable been?
   pym:( He asked about my locks.
   tripp: Oh, that daft man.`,
-  { notes: [['pym', "Snowed in at the school with eleven children, who won't stop singing. She wishes somebody else could hear them."]] });
+  { when: before('carols'), notes: [['pym', "Keeping eleven children safe at the school. They won't stop singing. She wishes somebody else could hear them."]] });
+talk('pym', 'tripp', `
+  tripp: Post Office.
+  pym: Mrs. Tripp, would you tell eleven mothers to stay by the telephone at midnight?
+  tripp: I told them at ten past. Is there a solo?
+  pym: There's a camel.
+  tripp: And has the constable been?
+  pym:( He asked about my locks.
+  tripp: Oh, that daft man.`,
+  { when: after('carols') });
 talk('pym', 'desmond', `
   desmond: Clarke's Bakery.
   pym: Mr. Clarke, I've eleven children in costume here. Could one play a shepherd on a mince pie?
-  desmond: A mince pie each, and one over for the camel, as soon as anybody can get down the road.
+  desmond: A mince pie each, and one over for the camel. I'll put them by with your name on.
   pym:o How did you know about the camel?
   desmond:) Miss Pym, I can hear the camel.`, {});
 
@@ -510,7 +542,14 @@ talk('gale', 'augusta', `
   augusta: How very sensible of him. Is she comfortable?
   gale: She's sat on the mail. We've had no supper, my lady. There's nineteen of us, and a tin of mints.
   augusta: I'd send something down, but it's all been eaten.`,
-  { when: before('baby'), notes: [['gale', "One of his passengers is a gentleman with a black bag, who knows about ankles."]] });
+  { when: before('baby', 'supper'), notes: [['gale', "One of his passengers is a gentleman with a black bag, who knows about ankles."]] });
+talk('gale', 'augusta', `
+  augusta: Muffling Hall.
+  gale:) Mr. Gale at the Halt, my lady. We've your cook here, and she's had a very good supper. She says the crust wanted another minute.
+  augusta: She always does. How is she?
+  gale: She's turned her ankle, but there's a gentleman with a black bag off the train who's seen to it.
+  augusta: How very sensible of him.`,
+  { when: (s) => after('supper')(s) && before('baby')(s), notes: [['gale', "One of his passengers is a gentleman with a black bag, who knows about ankles."]] });
 talk('gale', 'tripp', `
   tripp: Post Office.
   gale:( Have you anything to eat over there, Mrs. Tripp?
@@ -773,7 +812,7 @@ export const ASKS: Partial<Record<Who, readonly Ask[]>> = {
   ],
   ted: [
     ask('dunnock', "ted:( Police. I want to report a missing person. She's called Duchess.", before('pig')),
-    ask('gale', "ted:( Try the Railway Halt. She might have got on a train. She's cleverer than you'd think.", before('pig')),
+    ask('gale', "ted:( Try the Railway Halt. She might have got on a train. She's cleverer than you'd think.", before('pig', 'baby', 'pearl')),
     ask('surgery', "ted:( Get me the doctor. It's my tractor. She's gone all cold.", (s) => after('pig')(s) && before('plough')(s)),
   ],
   pym: [

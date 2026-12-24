@@ -56,10 +56,16 @@ let stage: Stage = 'title';
 let night: Night = readNight(load(SAVED_AS)) ?? evening();
 let caller: Who | null = null;
 /** The call going on, how far it has got, and when it turns out well. */
-let call: { to: Who; heard: Heard; at: number; turns: number; from: Night } | null = null;
+let call: { to: Who; heard: Heard; at: number; turns: number } | null = null;
 let singers: Who[] = [];
 let mouse: Point | null = null;
 let hinted: Turn | null = null;
+/** Until when a press is only the end of a double click on something that has gone. */
+let held = 0;
+const hold = (long = 450): void => {
+  held = performance.now() + long;
+};
+const early = (): boolean => performance.now() < held;
 
 // ---- The switchboard ----
 
@@ -69,7 +75,7 @@ for (const who of SOCKETS) {
   const button = make('button', 'socket');
   button.type = 'button';
   button.dataset.who = who;
-  button.append(make('span', 'lamp'), make('span', 'hole'), make('span', 'plate', PEOPLE[who].label), make('span', 'unseen'));
+  button.append(make('span', 'lamp'), make('span', 'hole'), make('span', 'plate', PEOPLE[who].label));
   button.addEventListener('click', () => press(who));
   item.append(button);
   find('#sockets').append(item);
@@ -100,7 +106,7 @@ function paintBoard(): void {
   const midnight = stage === 'gather' || stage === 'carol' || stage === 'end';
   if (midnight) glad.add('vicar');
   for (const [who, button] of sockets) {
-    const lit = stage === 'board' ? night.lit.includes(who) : stage === 'gather' ? glad.has(who) && !singers.includes(who) : false;
+    const lit = stage === 'board' ? night.lit.includes(who) : stage === 'gather' ? (singers.length ? glad.has(who) && !singers.includes(who) : who === 'vicar') : false;
     const waiting = (stage === 'asking' || stage === 'talking') && night.lit.includes(who) && who !== caller;
     const live = who === caller || who === call?.to || (midnight && singers.includes(who));
     button.classList.toggle('lit', lit);
@@ -109,7 +115,7 @@ function paintBoard(): void {
     button.classList.toggle('glad', glad.has(who));
     const open = stage === 'asking' ? true : lit;
     button.setAttribute('aria-disabled', String(!open));
-    button.querySelector('.unseen')!.textContent = lit || waiting ? ', ringing' : live ? ', on the line' : '';
+    button.setAttribute('aria-label', PEOPLE[who].label + (lit || waiting ? ', ringing' : live ? ', on the line' : ''));
   }
   body.dataset.stage = stage;
   const time = find('#time');
@@ -130,6 +136,9 @@ function show(pane: HTMLElement, who: Who, mood: Mood, done: ReadonlySet<Turn>, 
     pane.append(make('span', 'where', PEOPLE[who].label));
     drawn.set(pane, key);
   }
+  pane.classList.remove('speaking');
+  // So that the mouth starts again, and not only when the face changes.
+  void pane.offsetWidth;
   pane.classList.toggle('speaking', speaking);
   pane.classList.toggle('colour', happy(done).includes(who));
 }
@@ -198,13 +207,14 @@ function toBoard(first = false): void {
   ]);
   choices(null);
   find<HTMLElement>('#open').hidden = false;
-  sound.buzz();
+  void sound.wake().then(() => sound.buzz());
   socket(night.lit[0]!).focus({ preventScroll: true });
 }
 function answer(who: Who): void {
   caller = who;
   call = null;
   stage = 'asking';
+  hold();
   const ask = request(night, who);
   sound.plug();
   sound.speak(ask.line);
@@ -220,23 +230,26 @@ function answer(who: Who): void {
 }
 function putThrough(to: Who): void {
   if (!caller) return;
+  held = 0;
   const heard = connect(night, caller, to);
   const { lines } = heard;
   const glad = lines.findIndex((line, i) => line.mood === 'glad' && i >= lines.length * 0.55);
-  call = { to, heard, at: 0, turns: heard.does ? (glad < 0 ? lines.length - 1 : glad) : Infinity, from: night };
+  call = { to, heard, at: 0, turns: heard.does ? (glad < 0 ? lines.length - 1 : glad) : Infinity };
   stage = 'talking';
   save(SAVED_AS, writeNight(heard.night));
   sound.hush();
   sound.plug();
   sound.ring();
-  step();
+  step(0.95);
+  // On a small phone the board is a scroll away from what they say.
+  scrollTo({ top: 0 });
   plugIn();
   on.focus({ preventScroll: true });
 }
 /** What has been put right, as far as this conversation has got. */
 const progress = (): ReadonlySet<Turn> => (call && call.at >= call.turns ? call.heard.night.done : night.done);
 
-function step(): void {
+function step(wait = 0): void {
   if (!call || !caller) return;
   const { heard, at, to } = call;
   const line = heard.lines[at]!;
@@ -247,11 +260,12 @@ function step(): void {
   show(panes[0], caller, face(caller), done, line.who === caller);
   show(panes[1], to, face(to), done, line.who === to);
   if (at === call.turns) sound.bloom();
-  sound.speak(line);
+  sound.speak(line, wait);
   const last = at === heard.lines.length - 1;
+  if (last) hold(300);
   const extra: HTMLElement[] = [];
   if (last && heard.does) {
-    const now = happy(heard.night.done).filter((who) => !happy(call!.from.done).includes(who));
+    const now = happy(heard.night.done).filter((who) => !happy(night.done).includes(who));
     if (now.length) extra.push(make('p', 'slip gladly', `${names(now)} will be by the telephone at midnight.`));
   }
   if (last && heard.learnt.length && !heard.does) extra.push(make('p', 'slip', 'You’ve put that in your notebook.'));
@@ -265,12 +279,14 @@ function names(who: readonly Who[]): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 function onward(): void {
+  if (early()) return;
   if (stage === 'title') {
     void sound.wake();
     toBoard(true);
   } else if (stage === 'talking' && call) {
     if (call.at < call.heard.lines.length - 1) {
       call.at++;
+      sound.hush();
       step();
     } else {
       night = call.heard.night;
@@ -292,6 +308,8 @@ function onward(): void {
 
 const invited = (): Who[] => VILLAGE.filter((who) => who === 'vicar' || happy(night.done).includes(who));
 function gather(): void {
+  hold();
+  scrollTo({ top: 0 });
   caller = null;
   call = null;
   singers = [];
@@ -313,16 +331,20 @@ function gather(): void {
   on.focus({ preventScroll: true });
 }
 function gatherMore(): void {
+  hold();
   const left = invited().length - singers.length;
   gathered(false);
   paintBoard();
   plugIn();
-  say(null, [tell(left === 0 ? "That's everybody who's still up. You could hear a pin drop, and it would be heard in fifteen places." : singers.length === 1 ? 'One voice, all by itself. Now plug in everybody else whose lamp is lit.' : `${left === 1 ? 'One more lamp' : `${left} more lamps`} lit.`)]);
+  say(null, [tell(left === 0 ? (singers.length === 1 ? 'Only the one voice, this year.' : `That's everybody who's still up. If you dropped a pin, they'd hear it in ${singers.length} places.`) : singers.length === 1 ? 'One voice, all by itself. Now plug in everybody else whose lamp is lit.' : `${left === 1 ? 'One more lamp' : `${left} more lamps`} lit.`)]);
   choices(left === 0 ? 'Silent Night' : 'Put the rest through');
 }
 function carol(): void {
   for (const who of invited()) if (!singers.includes(who)) singers.push(who);
   stage = 'carol';
+  hold(1200);
+  scrollTo({ top: 0 });
+  sound.hush();
   gathered(true);
   paintBoard();
   plugIn();
@@ -355,6 +377,8 @@ function carol(): void {
 }
 function finish(): void {
   stage = 'end';
+  hold();
+  sound.rests();
   const count = singers.length;
   save(BEST_AS, String(Math.max(count, readBest(load(BEST_AS)))));
   save(SAVED_AS, '');
@@ -380,6 +404,7 @@ function restart(): void {
   save(SAVED_AS, '');
   cords.clear();
   sound.hush();
+  sound.rests();
   void sound.wake();
   toBoard(true);
 }
@@ -392,8 +417,8 @@ function press(who: Who): void {
     if (night.lit.includes(who)) answer(who);
     else say(null, [tell(`Nobody's ringing from ${PEOPLE[who].label.replace(/^The /, 'the ')}. Answer one of the lamps that's lit.`)]);
   } else if (stage === 'asking') {
-    if (who === caller) wait();
-    else putThrough(who);
+    if (who !== caller) putThrough(who);
+    else if (!early()) wait();
   } else if (stage === 'gather') {
     if (!invited().includes(who) || singers.includes(who) || (who !== 'vicar' && !singers.length)) return;
     singers.push(who);
@@ -416,9 +441,33 @@ on.addEventListener('click', onward);
 film.addEventListener('click', () => {
   if (stage === 'talking') onward();
 });
+/** Ask twice before a whole evening goes. */
+function twice(button: HTMLButtonElement, then: () => void): () => void {
+  let sure = 0;
+  return () => {
+    if (performance.now() < sure) {
+      sure = 0;
+      then();
+      return;
+    }
+    if (sure) return;
+    const was = button.textContent;
+    button.textContent = 'Lose this evening?';
+    // Not at once, or a double click would be a yes.
+    setTimeout(() => (sure = performance.now() + 4000), 450);
+    setTimeout(() => {
+      if (button.textContent === 'Lose this evening?') button.textContent = was;
+      sure = 0;
+    }, 4450);
+    sure = -1;
+  };
+}
+const sureAgain = twice(again, restart);
 again.addEventListener('click', () => {
-  if (stage === 'asking') wait();
-  else restart();
+  if (stage === 'asking') {
+    if (!early()) wait();
+  } else if (stage === 'title') sureAgain();
+  else if (!early()) restart();
 });
 // A held key says one thing, not the whole conversation.
 addEventListener('keydown', (event) => {
@@ -449,8 +498,13 @@ document.addEventListener('visibilitychange', () => (document.hidden ? sound.res
 // ---- The notebook ----
 
 const hint = find<HTMLElement>('#hint');
+/** The evening as far as you have heard it. */
+function latest(): Pick<Night, 'done' | 'notes'> {
+  if (!call || stage !== 'talking') return night;
+  return call.at === call.heard.lines.length - 1 ? call.heard.night : { notes: night.notes, done: progress() };
+}
 function openNotebook(): void {
-  const known = call && stage === 'talking' ? call.from : night;
+  const known = latest();
   const glad = happy(known.done);
   find('#tally').textContent = `${known.done.size} of ${TURNS.length} things put right. At midnight you’ll want everybody happy, and by a telephone.`;
   const cards = SOCKETS.flatMap((who) => {
@@ -470,10 +524,12 @@ function openNotebook(): void {
 find('#open').addEventListener('click', openNotebook);
 find('#shut').addEventListener('click', () => notebook.close());
 notebook.addEventListener('click', (event) => {
-  if (event.target === notebook) notebook.close();
+  // Not the padding, which is the notebook's too.
+  const { left, right, top, bottom } = notebook.getBoundingClientRect();
+  if (event.target === notebook && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)) notebook.close();
 });
 find('#stuck').addEventListener('click', () => {
-  const turn = next(night.done);
+  const turn = next(latest().done);
   if (!turn) hint.textContent = 'There’s nothing left to put right. Well done, you.';
   else {
     const [nudge, shove] = HINTS[turn];
@@ -481,10 +537,11 @@ find('#stuck').addEventListener('click', () => {
     hinted = turn;
   }
 });
-find('#restart').addEventListener('click', () => {
+const sureRestart = twice(find('#restart'), () => {
   notebook.close();
   restart();
 });
+find('#restart').addEventListener('click', sureRestart);
 
 // ---- Before anybody rings ----
 

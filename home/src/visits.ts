@@ -1,3 +1,5 @@
+import { VILLAGE } from '../../do-you-hear/src/people';
+import { BEST_AS as VOICES_AS, readBest } from '../../do-you-hear/src/store';
 import { readTower, SAVED_AS as TOWER_AS } from '../../merrily-on-high/src/store';
 import { HOUSES } from '../../aunts-go-marching/src/houses';
 import { heldCount, readPlans, SAVED_AS as PLANS_AS } from '../../aunts-go-marching/src/store';
@@ -171,4 +173,9 @@ export function auntsGoMarchingNote(read: Read): string | null {
 export function merrilyOnHighNote(read: Read): string | null {
   const { best } = readTower(read(TOWER_AS));
   return best === 0 ? null : `Best score ${best.toLocaleString('en-GB')}`;
+}
+
+export function doYouHearNote(read: Read): string | null {
+  const best = readBest(read(VOICES_AS));
+  return best === 0 ? null : `${best} of ${VILLAGE.length} singing at midnight`;
 }

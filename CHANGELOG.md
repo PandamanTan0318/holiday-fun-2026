@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Do You Hear What I Hear? at `/do-you-hear/`: a snowed-in village telephone exchange, Christmas
+  Eve 1957. Answer the lamps, listen in on a split-screen film, and put people through to
+  whoever they really need. Ten evenings to put right, about 80 conversations to overhear, and
+  everyone you have helped sings Silent Night down the line at midnight. Its globe is the
+  twenty-first on the home page.
 - Ding Dong Merrily on High Score at `/merrily-on-high/`: a pinball table from Christmas 1962.
   Gloria the bell has dropped her clapper, and it is the ball. Put right the seven floors of
   her tower, spell DING and DONG for three balls at once, and sing a whole Gloria by hitting

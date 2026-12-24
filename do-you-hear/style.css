@@ -43,14 +43,6 @@
 [hidden] {
   display: none !important;
 }
-.unseen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 html,
 body {
   height: 100%;
@@ -150,10 +142,9 @@ main {
 /* The film */
 #film {
   position: relative;
-  flex: 0 1 auto;
+  flex: 1 1 0;
   width: 100%;
   min-height: 0;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 0.5rem 0.5rem 0 0;
   background: #000;
@@ -178,6 +169,8 @@ main {
 .pane,
 .cell {
   filter: grayscale(1) contrast(1.1) sepia(0.14);
+}
+.two .pane {
   transition: filter 1.6s;
 }
 .pane.colour,
@@ -200,11 +193,12 @@ main {
   left: 44%;
   clip-path: polygon(21.43% 0, 100% 0, 100% 100%, 0 100%);
 }
-.two .pane:nth-child(1) svg {
-  left: -9%;
+/* Wider than its half, so that whoever it is stands clear of the split. */
+.two .pane svg {
+  width: 120%;
 }
-.two .pane:nth-child(2) svg {
-  left: 9%;
+.two .pane:nth-child(1) svg {
+  left: -20%;
 }
 .two #split {
   display: block;
@@ -285,10 +279,10 @@ body:not([data-stage='title']) h1 {
 /* What they say */
 #wire {
   display: flex;
-  flex: 1 0 auto;
+  flex: none;
   align-items: center;
   gap: 1rem;
-  min-height: 9.2rem;
+  min-height: 10.5rem;
   padding: 0.8rem 1.1rem;
   border-radius: 0 0 0.5rem 0.5rem;
   color: var(--ink);
@@ -458,7 +452,8 @@ dialog :focus-visible {
 .glad .plate {
   background: var(--brass);
 }
-.glad::after {
+
+.socket.glad::after {
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
@@ -542,10 +537,7 @@ h2 {
   margin: 0.15rem 0 0;
   padding-left: 1.1rem;
 }
-#hint:empty {
-  display: none;
-}
-#hint {
+#hint:not(:empty) {
   padding: 0.6rem 0.8rem;
   border-radius: 0.4rem;
   background: #ecd9a2;
@@ -559,6 +551,15 @@ h2 {
 @keyframes talk {
   50% {
     opacity: 0;
+  }
+}
+@keyframes gab {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
   }
 }
 @keyframes sway {
@@ -608,14 +609,14 @@ h2 {
   .speaking .open,
   .singing .open {
     display: inline;
-    animation: talk 0.26s steps(1) 8;
-    animation-fill-mode: forwards;
+    animation: gab 0.26s steps(1) 8 forwards;
   }
   .speaking .shut {
-    animation: talk 0.26s steps(1) reverse 8;
+    animation: talk 0.26s steps(1) 8;
   }
   .singing .open {
-    animation: talk 1.8s ease-in-out var(--late, 0s) infinite;
+    animation: gab 1.8s ease-in-out var(--late, 0s) infinite;
+    animation-direction: normal;
   }
   .singing .shut {
     display: none;
@@ -638,7 +639,7 @@ h2 {
   .lit .lamp {
     animation: none;
   }
-  .pane {
+  .two .pane {
     transition: none;
   }
   .singing .open {
@@ -650,27 +651,27 @@ h2 {
 }
 
 /* Held upright: the film, what they say, and the board under it. */
-@media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 760px) and (orientation: portrait), (max-width: 560px) and (min-height: 481px) {
   main {
-    grid-template: auto minmax(20rem, 1fr) / minmax(0, 1fr);
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     gap: 0.6rem;
     padding-top: 0.5rem;
   }
   body {
     height: auto;
-    min-height: 100%;
+    min-height: 100dvh;
     font-size: 1rem;
   }
   #film {
     flex: none;
-    aspect-ratio: 16 / 8.4;
+    aspect-ratio: 16 / 8;
   }
   #wire {
     flex-direction: column;
     align-items: stretch;
     justify-content: space-between;
     gap: 0.5rem;
-    min-height: 11.6rem;
+    min-height: 11.2rem;
     padding: 0.7rem 0.8rem;
   }
   #words {
@@ -694,7 +695,8 @@ h2 {
   }
   #time span {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
   }
   #time b {
     margin: 0;
@@ -703,6 +705,55 @@ h2 {
     bottom: 0.3rem;
     left: 0.3rem;
     font-size: 0.72rem;
+  }
+}
+/* Not much height: the names go beside the sockets. */
+@media (max-width: 760px) and (max-height: 800px) and (orientation: portrait) {
+  .socket {
+    grid-template: 1fr / auto 1fr;
+    gap: 0.3rem;
+    min-height: 2.5rem;
+    padding: 0.15rem 0.3rem;
+  }
+  .hole {
+    width: 1.5rem;
+    border-width: 0.25rem;
+  }
+  .lamp {
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 0.7rem;
+  }
+  .lit .hole {
+    background: var(--lamp);
+  }
+  .plate {
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+  .socket.glad::after {
+    display: none;
+  }
+  #film {
+    aspect-ratio: 16 / 6.5;
+  }
+  #wire {
+    min-height: 10.4rem;
+    padding: 0.5rem 0.8rem;
+  }
+  .go,
+  .soft {
+    min-height: 2.7rem;
+  }
+  .key.wordy {
+    padding: 0 0.6rem;
+  }
+  #sockets {
+    gap: 0.25rem;
+  }
+  #desk {
+    margin-top: 0.35rem;
+    padding-block: 0.35rem;
   }
 }
 /* A phone on its side. */
@@ -723,19 +774,45 @@ h2 {
     padding-top: 0.3rem;
     padding-bottom: 0.4rem;
   }
+  /* Nobody's ringing yet, so the title can have the board's half. */
+  [data-stage='title'] #board {
+    display: none;
+  }
+  [data-stage='title'] main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-stage='title'] #picture-house {
+    flex-direction: row;
+  }
+  [data-stage='title'] #wire {
+    width: 48%;
+  }
+  h1 {
+    font-size: clamp(2rem, 6.4vw, 3.4rem);
+  }
   #film {
-    flex: 1 1 0;
-    aspect-ratio: auto;
+    min-height: 5rem;
   }
   #wire {
-    flex: none;
-    gap: 0.5rem;
-    min-height: 6.4rem;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 7.6rem;
     padding: 0.35rem 0.6rem;
   }
   .speech {
     font-size: 1rem;
     line-height: 1.2;
+  }
+  #words {
+    flex: none;
+  }
+  #buttons {
+    flex-direction: row;
+  }
+  #buttons button {
+    flex: 1;
   }
   .slip,
   .aside + .aside {
@@ -772,11 +849,14 @@ h2 {
     left: 0.15rem;
     width: 0.65rem;
   }
+  .lit .hole {
+    background: var(--lamp);
+  }
   .plate {
     font-size: 0.72rem;
     line-height: 1.1;
   }
-  .glad::after {
+  .socket.glad::after {
     display: none;
   }
   #desk {

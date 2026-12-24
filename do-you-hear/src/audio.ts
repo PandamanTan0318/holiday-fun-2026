@@ -26,6 +26,8 @@ export class Sound {
   private wire: AudioNode | null = null;
   private hiss: AudioBuffer | null = null;
   private saying: GainNode | null = null;
+  /** Everything that isn't somebody's voice, so that it can be cut short. */
+  private desk: GainNode | null = null;
   private choir: GainNode | null = null;
 
   constructor(public on: boolean) {}
@@ -57,13 +59,39 @@ export class Sound {
   set(on: boolean): void {
     this.on = on;
     if (on) void this.wake();
-    else this.rest();
+    else {
+      // Gone for good, or half a bar would be waiting when the sound came back.
+      this.hush();
+      this.rests();
+      this.rest();
+    }
   }
   rest(): void {
     if (this.context?.state === 'running') void this.context.suspend().catch(() => undefined);
   }
   again(): void {
     if (this.context) void this.wake();
+  }
+  private get counter(): GainNode | null {
+    if (!this.live) return null;
+    if (!this.desk) {
+      this.desk = this.live.context.createGain();
+      this.desk.connect(this.live.out);
+    }
+    return this.desk;
+  }
+  /** Let go of whatever is going through this. */
+  private cut(through: GainNode | null): void {
+    if (!through || !this.context) return;
+    if (this.context.state !== 'running' || !this.on) return through.disconnect();
+    through.gain.cancelScheduledValues(0);
+    through.gain.setTargetAtTime(0, this.context.currentTime, 0.02);
+    setTimeout(() => through.disconnect(), 250);
+  }
+  /** The choir stops. */
+  rests(): void {
+    this.cut(this.choir);
+    this.choir = null;
   }
   private get live(): { context: AudioContext; out: GainNode; wire: AudioNode } | null {
     const { context, out, wire } = this;
@@ -72,7 +100,8 @@ export class Sound {
 
   private tone(pitch: number, long: number, loud: number, wait = 0, type: OscillatorType = 'sine', slide = 1): void {
     const live = this.live;
-    if (!live) return;
+    const counter = this.counter;
+    if (!live || !counter) return;
     const start = live.context.currentTime + wait;
     const voice = live.context.createOscillator();
     const gain = live.context.createGain();
@@ -82,13 +111,14 @@ export class Sound {
     gain.gain.setValueAtTime(0, start);
     gain.gain.linearRampToValueAtTime(loud, start + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + long);
-    voice.connect(gain).connect(live.out);
+    voice.connect(gain).connect(counter);
     voice.start(start);
     voice.stop(start + long + 0.02);
   }
   private noise(long: number, loud: number, pitch: number, wait = 0): void {
     const live = this.live;
-    if (!live || !this.hiss) return;
+    const counter = this.counter;
+    if (!live || !counter || !this.hiss) return;
     const start = live.context.currentTime + wait;
     const source = live.context.createBufferSource();
     source.buffer = this.hiss;
@@ -99,7 +129,7 @@ export class Sound {
     const gain = live.context.createGain();
     gain.gain.setValueAtTime(loud, start);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + long);
-    source.connect(filter).connect(gain).connect(live.out);
+    source.connect(filter).connect(gain).connect(counter);
     source.start(start);
     source.stop(start + long + 0.02);
   }
@@ -127,8 +157,9 @@ export class Sound {
   }
 
   /** Not words, but you can tell who it is. */
-  speak({ who, mood, text }: Line): void {
-    this.hush();
+  speak({ who, mood, text }: Line, wait = 0): void {
+    this.cut(this.saying);
+    this.saying = null;
     if (!who) return this.happens(text);
     const live = this.live;
     if (!live) return;
@@ -150,7 +181,7 @@ export class Sound {
       return filter;
     });
     mouth.gain.value = 0;
-    let at = context.currentTime + 0.04;
+    let at = context.currentTime + 0.04 + wait;
     voice.start(at);
     words.forEach((word, w) => {
       const beats = Math.min(3, Math.max(1, Math.round(word.replace(/[^a-z]/gi, '').length / 3)));
@@ -170,11 +201,10 @@ export class Sound {
     voice.stop(at + 0.1);
   }
   hush(): void {
-    if (this.saying && this.context) {
-      this.saying.gain.cancelScheduledValues(0);
-      this.saying.gain.setTargetAtTime(0, this.context.currentTime, 0.01);
-    }
+    this.cut(this.saying);
+    this.cut(this.desk);
     this.saying = null;
+    this.desk = null;
   }
   /** Things that aren't somebody talking. */
   private happens(text: string): void {

@@ -352,7 +352,7 @@ export function room(who: Who, mood: Mood, done: ReadonlySet<Turn>): string {
 }
 /** Just the back wall, for before anyone has rung. */
 export const lonely = (): string =>
-  `<svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${box(0, 0, 480, 270, '#1d2b52')}${row(60, (i) => dot((i * 83) % 480, (i * 47) % 200, 0.8 + (i % 3) * 0.6, '#fff'))}${dot(392, 52, 22, '#fff3c9')}${shape('M0 190q90 -60 190 -26t170 -14t120 10v110H0z', '#a9b9de')}
+  `<svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${box(0, 0, 480, 270, '#1d2b52')}${row(60, (i) => dot((i * 83) % 480, (i * 47) % 200, 0.8 + (i % 3) * 0.6, '#fff'))}${dot(378, 48, 20, '#fff3c9')}${shape('M0 190q90 -60 190 -26t170 -14t120 10v110H0z', '#a9b9de')}
   ${row(9, (i) => at(40 + i * 50, 188 + ((i * 17) % 22), box(-15, -18, 30, 24, '#2a2338') + shape('M-20 -17l20 -20l20 20z', '#fff') + box(-9, -12, 7, 9, '#ffd97a') + box(3, -12, 7, 9, (i % 3) ? '#ffd97a' : '#3b3350') + box(8, -36, 5, 12, '#2a2338')))}
-  ${at(262, 170, box(-9, -44, 18, 50, '#2a2338') + shape('M-12 -43l12 -34l12 34z', '#fff') + box(-3, -36, 6, 10, '#ffd97a'))}
+  ${at(352, 176, box(-9, -44, 18, 50, '#2a2338') + shape('M-12 -43l12 -34l12 34z', '#fff') + box(-3, -36, 6, 10, '#ffd97a'))}
   ${shape('M0 214q120 -26 240 0t240 -4v60H0z', '#f3f6ff')}${row(5, (i) => line(`M${30 + i * 105} 262v-66M${18 + i * 105} 202h24`, '#2a2338', 4))}${line('M-75 202q52 22 105 0t105 0t105 0t105 0t105 0t105 0', '#2a2338', 1.6)}</svg>`;
