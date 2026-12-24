@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Enter, Pursued by a Goose</title>
+    <meta name="description" content="A shadow puppet theatre, and you are backstage. Put on five very short Christmas plays, please the audience, and get everybody off before the goose does." />
+    <meta name="theme-color" content="#2b1236" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23ffc060'/><path fill='%231d0a11' d='M12 58l12 3-5 8 11-2c13-8 28-9 34-4 3-9-3-19 0-30 3-9 14-10 18-2l14 5-15 4c-4 12 6 24 1 36-7 13-40 12-54 0z'/><path fill='%23e02a1f' d='M63 45h13l1 7H63z'/><path stroke='%231d0a11' stroke-width='4' d='M48 80v13h7M60 80v13h7'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-scene="foyer">
+    <main>
+      <div id="corner">
+        <a class="key" href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+        </a>
+        <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+      </div>
+
+      <section id="foyer" aria-labelledby="title">
+        <header>
+          <h1 id="title" tabindex="-1"><small>Enter, Pursued by a</small> Goose</h1>
+          <p>Five very short plays, in shadows. You work the puppets.</p>
+        </header>
+        <ul id="bills"></ul>
+      </section>
+
+      <section id="theatre" aria-label="The theatre" hidden>
+        <div id="house"><canvas id="stage" role="img" aria-label="The stage. Drag the puppets, or use the buttons of the cast: Enter to bring one on or make it act, and the arrow keys to move it. S shushes the audience."></canvas></div>
+        <div id="desk">
+          <div id="book" role="status">
+            <p id="say"></p>
+            <p id="direction"></p>
+          </div>
+          <div id="bench">
+            <div id="cast" role="group" aria-label="The cast"></div>
+            <div id="levers">
+              <div id="lamps" role="group" aria-label="The lamp">
+                <button type="button" data-light="amber" aria-pressed="true" aria-label="Amber lamp" title="Amber lamp"></button>
+                <button type="button" data-light="blue" aria-pressed="false" aria-label="Blue lamp" title="Blue lamp"></button>
+                <button type="button" data-light="rose" aria-pressed="false" aria-label="Rose lamp" title="Rose lamp"></button>
+              </div>
+              <div id="noises" role="group" aria-label="Noises off">
+                <button type="button" data-noise="bell" aria-label="Ring the bell" title="Bell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17q2-2 2-7a5 5 0 0 1 10 0q0 5 2 7zM10 20q2 1.500 4 0M12 5V3" /></svg></button>
+                <button type="button" data-noise="thunder" aria-label="Roll the thunder" title="Thunder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.300 1A3.500 3.500 0 0 1 17 14M12.500 10 10 15h4l-2.500 5.500" /></svg></button>
+                <button type="button" data-noise="drum" aria-label="Roll the drum" title="Drum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v7c0 4 16 4 16 0v-7M4 10c0 4 16 4 16 0s-16-4-16 0zM8 8 4 3M16 8l4-5" /></svg></button>
+              </div>
+            </div>
+            <div id="exits">
+              <button id="scenery" type="button" hidden>Change the scenery</button>
+              <button id="ring-down" type="button">Bring down the curtain</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="paper" aria-labelledby="headline">
+      <p id="masthead"><span>The Morning Goose</span></p>
+      <h2 id="headline" tabindex="-1" autofocus></h2>
+      <p id="notice"></p>
+      <div id="column"></div>
+      <p id="tally"></p>
+      <form method="dialog">
+        <button id="next" type="button"></button>
+        <button id="watch" type="button" class="plain">Watch it from the stalls</button>
+        <button id="again" type="button" class="plain">Put it on again</button>
+        <button class="plain">Back to the foyer</button>
+      </form>
+    </dialog>
+    <noscript><p class="noscript">The theatre needs JavaScript to open.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

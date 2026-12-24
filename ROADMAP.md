@@ -62,6 +62,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Please Stop Sending Birds**, a comic story in letters (`stop-sending-birds/`).
 - [x] **Shoebox Winter**, a box where everything reacts to everything (`shoebox-winter/`).
 - [x] **Has Anybody Seen Gerald?**, a crowded picture to find people in (`seen-gerald/`).
+- [x] **Enter, Pursued by a Goose**, a shadow puppet theatre (`pursued-by-a-goose/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 
