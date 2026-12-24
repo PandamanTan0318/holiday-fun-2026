@@ -109,3 +109,11 @@
   poking people is half the fun.
 - **An evening is only its number.** The crowd follows from it, so only who has been
   found needs saving.
+- **The plays at the shadow theatre wait for the puppeteer.** A line ends when what it
+  asks for has happened on the stage, however long that takes and whatever else goes on
+  meanwhile. Only the goose is impatient.
+- **Roses are for what nobody asked for.** Following the script gets the play finished,
+  and the seven liberties are the reason to do it again. The review names one that was
+  missing, so there is no list to tick off.
+- **Puppets are paths, pinned together.** Each part swings on its own spring, so one
+  drag makes a whole performance, and no movement had to be drawn.

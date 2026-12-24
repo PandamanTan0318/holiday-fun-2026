@@ -1,0 +1,656 @@
+@font-face {
+  font-family: Ultra;
+  src: url('./fonts/ultra-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  src: url('./fonts/old-standard-tt-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  src: url('./fonts/old-standard-tt-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  src: url('./fonts/old-standard-tt-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* The same paints as src/house.ts. */
+:root {
+  --plum: #2b1236;
+  --deep: #1b0a24;
+  --card: #1d0a11;
+  --gold: #e9b04a;
+  --lamp: #ffc060;
+  --page: #fbeccb;
+  --red: #b3202c;
+  --fat: Ultra, Rockwell, 'Arial Black', serif;
+  --book: 'Old Standard TT', Georgia, serif;
+  --edge: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--plum);
+  color: var(--page);
+  font: 400 18px/1.35 var(--book);
+}
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+h1:focus,
+h2:focus {
+  outline: none;
+}
+
+#corner {
+  position: absolute;
+  z-index: 2;
+  top: max(var(--edge), env(safe-area-inset-top));
+  right: max(var(--edge), env(safe-area-inset-right));
+  display: flex;
+  gap: 6px;
+}
+.key {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--deep);
+  color: var(--gold);
+}
+.key:hover {
+  background: var(--gold);
+  color: var(--deep);
+}
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+/* The foyer: a wall of playbills. */
+#foyer {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(18px, 4vh, 44px) clamp(16px, 3vw, 40px) 48px;
+}
+#foyer header {
+  max-width: 900px;
+  margin: 0 auto clamp(20px, 4vh, 40px);
+  text-align: center;
+}
+h1 {
+  padding-top: 26px;
+  color: var(--lamp);
+  font: 400 clamp(70px, 13vw, 168px)/0.82 var(--fat);
+  letter-spacing: -0.02em;
+}
+h1 small {
+  display: block;
+  margin-bottom: 0.3em;
+  color: var(--page);
+  font: italic 400 clamp(26px, 3.6vw, 46px)/1 var(--book);
+  letter-spacing: 0;
+}
+#foyer header p {
+  margin-top: 18px;
+  font-size: clamp(18px, 1.8vw, 22px);
+}
+#bills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(18px, 2.4vw, 34px);
+  padding: 0;
+  list-style: none;
+}
+#bills li:nth-child(3n + 1) {
+  rotate: -0.8deg;
+}
+#bills li:nth-child(3n) {
+  rotate: 0.7deg;
+}
+.bill {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  width: 100%;
+  height: 100%;
+  padding: 16px 16px 18px;
+  background: var(--page);
+  color: var(--card);
+  text-align: center;
+  box-shadow: 0 8px 0 -2px rgb(0 0 0 / 28%);
+  transition: translate 0.18s;
+}
+.bill:not(:disabled):hover {
+  translate: 0 -5px;
+}
+.bill strong {
+  display: grid;
+  place-items: center;
+  min-height: 2.2em;
+  padding-bottom: 12px;
+  color: var(--red);
+  font: 400 clamp(20px, 2.1vw, 28px)/1.08 var(--fat);
+}
+.bill canvas {
+  display: block;
+  width: 100%;
+  background: radial-gradient(circle at 50% 45%, #fff0bd, var(--lamp) 50%, #d86a2a 120%);
+}
+#bill-star canvas,
+#bill-roof canvas {
+  background: radial-gradient(circle at 50% 45%, #d9eeff, #7fb0dc 50%, #2a4a8c 120%);
+}
+#bill-nutcracker canvas {
+  background: radial-gradient(circle at 50% 45%, #ffe9e2, #ff9fb0 50%, #b93466 120%);
+}
+.bill span {
+  padding-top: 11px;
+  font-size: 18px;
+  font-style: italic;
+}
+.bill em {
+  position: absolute;
+  right: -7px;
+  bottom: 62px;
+  padding: 5px 12px 6px;
+  background: var(--red);
+  color: #fff;
+  font: 700 17px/1.2 var(--book);
+  rotate: -5deg;
+}
+.bill:disabled {
+  cursor: default;
+}
+.bill:disabled canvas {
+  opacity: 0.45;
+}
+.bill:disabled strong {
+  color: #6b5046;
+}
+
+/* The theatre: the stage, and a desk with the prompt book beside it or below. */
+#theatre {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(228px, 28vw, 380px);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--deep);
+}
+#house {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding-left: env(safe-area-inset-left);
+  background: var(--plum);
+}
+#stage {
+  display: block;
+  width: min(100%, 100dvh * var(--shape));
+  aspect-ratio: var(--shape);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+#stage:active {
+  cursor: grabbing;
+}
+#desk {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 2vh, 20px);
+  min-height: 0;
+  padding: calc(max(var(--edge), env(safe-area-inset-top)) + 54px) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 16px;
+}
+#book {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow: auto;
+  min-height: 0;
+  padding: clamp(10px, 2.4vh, 26px) clamp(12px, 1.5vw, 24px);
+  background: var(--page);
+  color: var(--card);
+}
+#say {
+  font-size: calc(clamp(16px, min(1.75vw, 3.1vh), 24px) * var(--fit, 1));
+  line-height: 1.32;
+}
+#say span {
+  display: block;
+  padding-left: 1em;
+  text-indent: -1em;
+}
+#say.title span {
+  padding: 0;
+  text-indent: 0;
+}
+#say.title {
+  color: var(--red);
+  font: 400 calc(clamp(22px, min(2.6vw, 5vh), 36px) * var(--fit, 1))/1.1 var(--fat);
+  text-align: center;
+}
+#direction {
+  margin-top: clamp(8px, 2.2vh, 20px);
+  color: var(--red);
+  font-size: calc(clamp(17px, min(1.7vw, 3.2vh), 23px) * var(--fit, 1));
+  font-style: italic;
+  line-height: 1.25;
+}
+#direction:empty {
+  display: none;
+}
+#direction:not(:empty)::before {
+  content: '[';
+}
+#direction:not(:empty)::after {
+  content: ']';
+}
+#bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1.8vh, 16px);
+}
+#cast {
+  display: grid;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  gap: 6px;
+}
+#cast button {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  padding: 5px 2px 5px;
+  background: var(--lamp);
+  color: var(--card);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+#cast canvas {
+  width: min(66px, 100%, 10vh);
+  aspect-ratio: 1;
+}
+#cast span {
+  font-size: clamp(13px, 1.15vw, 15px);
+  line-height: 1.1;
+}
+#cast [data-on='true'] {
+  background: #a87238;
+}
+#cast [data-on='true'] canvas {
+  opacity: 0.4;
+}
+#cast.many {
+  gap: 4px;
+}
+#cast.many span {
+  display: none;
+}
+#cast button:hover {
+  background: #ffd894;
+}
+#levers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+#levers > div {
+  display: flex;
+  gap: 8px;
+}
+#levers button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+#noises button {
+  background: var(--page);
+  color: var(--card);
+}
+#noises button:hover {
+  background: #fff;
+}
+#lamps button {
+  border: 5px solid var(--deep);
+  outline: 2px solid #7a5b86;
+  outline-offset: -2px;
+}
+#lamps button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+#lamps [aria-pressed='true'] {
+  outline: 3px solid var(--page);
+  outline-offset: -3px;
+}
+[data-light='amber'] {
+  background: #ffc060;
+}
+[data-light='blue'] {
+  background: #6ea6db;
+}
+[data-light='rose'] {
+  background: #ff8ba3;
+}
+.wanted {
+  animation: wanted 1s ease-in-out infinite alternate;
+}
+@keyframes wanted {
+  from {
+    box-shadow: 0 0 0 0 #fff;
+  }
+  to {
+    box-shadow: 0 0 0 6px #fff;
+  }
+}
+#exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+#exits button {
+  min-height: 40px;
+  padding: 0;
+  background: none;
+  color: #d9bfd6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#exits button:hover {
+  color: #fff;
+}
+[data-scene='film'] :is(#cast, #levers) {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  #theatre {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #house {
+    padding-top: calc(max(8px, env(safe-area-inset-top)) + 50px);
+  }
+  #stage {
+    width: min(100%, 50dvh * var(--shape));
+  }
+  #corner {
+    top: max(6px, env(safe-area-inset-top));
+  }
+  #desk {
+    width: min(100%, 720px);
+    margin: auto;
+    height: 100%;
+    padding-top: 14px;
+  }
+  #say {
+    font-size: calc(clamp(16px, 4.6vw, 28px) * var(--fit, 1));
+  }
+  #say.title {
+    font-size: calc(clamp(22px, 6.4vw, 40px) * var(--fit, 1));
+  }
+  #direction {
+    font-size: calc(clamp(17px, 4.8vw, 27px) * var(--fit, 1));
+  }
+}
+@media (orientation: portrait) and (max-width: 560px) {
+  #bills {
+    grid-template-columns: 1fr;
+  }
+}
+/* Small phones: the way out goes up beside the way home. */
+@media (orientation: portrait) and (max-height: 700px) {
+  #house {
+    padding-top: calc(max(6px, env(safe-area-inset-top)) + 46px);
+  }
+  #desk {
+    gap: 8px;
+    padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+  }
+  #book {
+    padding: 6px 10px;
+  }
+  #say,
+  #direction {
+    font-size: calc(15px * var(--fit, 1));
+    line-height: 1.2;
+  }
+  #direction {
+    margin-top: 5px;
+  }
+  #cast span {
+    display: none;
+  }
+  #cast button {
+    padding: 2px;
+  }
+  #cast canvas {
+    width: min(44px, 100%);
+  }
+  #levers {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  #levers > div {
+    gap: 4px;
+  }
+  #exits {
+    position: absolute;
+    top: max(6px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    gap: 0 14px;
+    max-width: calc(100% - 124px);
+    font-size: 16px;
+  }
+  #exits button {
+    min-height: 24px;
+  }
+  #exits button:only-of-type,
+  #exits [hidden] + button {
+    min-height: 44px;
+  }
+}
+@media (min-width: 561px) and (max-width: 860px) {
+  #bills {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* Phones held sideways. */
+@media (orientation: landscape) and (max-height: 480px) {
+  :root {
+    --edge: 6px;
+  }
+  .key {
+    width: 40px;
+    height: 40px;
+  }
+  #desk {
+    gap: 6px;
+    padding: calc(max(6px, env(safe-area-inset-top)) + 44px) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) 8px;
+  }
+  #book {
+    padding: 6px 9px;
+  }
+  #say {
+    font-size: calc(clamp(14px, 2vw, 17px) * var(--fit, 1));
+    line-height: 1.2;
+  }
+  #direction {
+    margin-top: 4px;
+    font-size: calc(clamp(14px, 2vw, 17px) * var(--fit, 1));
+    line-height: 1.15;
+  }
+  #bench {
+    gap: 5px;
+  }
+  #cast {
+    gap: 4px;
+  }
+  #cast button {
+    padding: 2px;
+  }
+  #cast canvas {
+    width: 38px;
+  }
+  #cast span {
+    display: none;
+  }
+  #cast.many canvas {
+    width: 100%;
+    max-width: 30px;
+  }
+  #levers {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  #levers > div {
+    gap: 3px;
+  }
+  #levers button {
+    width: 32px;
+    height: 34px;
+    border-radius: 16px;
+  }
+  #levers svg {
+    width: 20px;
+    height: 20px;
+  }
+  #exits button {
+    min-height: 26px;
+    font-size: 15px;
+  }
+}
+
+/* What the critics said. */
+dialog {
+  width: min(560px, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(18px, 4vh, 34px) clamp(20px, 5vw, 44px);
+  border: 0;
+  overflow: auto;
+  background: #f3ead6;
+  color: var(--card);
+}
+dialog::backdrop {
+  background: rgb(20 6 26 / 72%);
+}
+#masthead {
+  border-bottom: 3px double var(--card);
+  font: 700 22px/1.6 var(--book);
+  text-align: center;
+}
+#headline {
+  margin: 18px 0 10px;
+  font: 400 clamp(28px, 6.4vw, 44px)/1.05 var(--fat);
+  text-wrap: balance;
+}
+#notice {
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+#column p + p {
+  text-indent: 1.4em;
+}
+#column {
+  font-size: 19px;
+}
+#tally {
+  margin: 16px 0 20px;
+  color: var(--red);
+  font-size: 22px;
+  font-weight: 700;
+}
+dialog form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+dialog form button {
+  min-height: 44px;
+  padding: 0;
+}
+#next {
+  width: 100%;
+  padding: 11px 18px 12px;
+  background: var(--red);
+  color: #fff;
+  font: 400 19px/1.2 var(--fat);
+}
+#next:hover {
+  background: #8f1522;
+}
+.plain {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.plain:hover {
+  color: var(--red);
+}
+dialog :focus-visible {
+  outline-color: var(--card);
+}
+.noscript {
+  padding: 40px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wanted {
+    animation: none;
+    box-shadow: 0 0 0 5px #fff;
+  }
+  .bill {
+    transition: none;
+  }
+}

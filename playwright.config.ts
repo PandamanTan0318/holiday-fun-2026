@@ -20,6 +20,7 @@ const PAGES = [
   { page: 'shoebox-winter', testDir: 'shoebox-winter/e2e', path: '/shoebox-winter/' },
   { page: 'gingerbread-bakery', testDir: 'gingerbread-bakery/e2e', path: '/gingerbread-bakery/' },
   { page: 'seen-gerald', testDir: 'seen-gerald/e2e', path: '/seen-gerald/' },
+  { page: 'pursued-by-a-goose', testDir: 'pursued-by-a-goose/e2e', path: '/pursued-by-a-goose/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */
