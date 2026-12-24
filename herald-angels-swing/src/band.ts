@@ -5,6 +5,13 @@ const hertz = (pitch: number): number => 440 * 2 ** ((pitch - 69) / 12);
 /** Seconds ahead that the band is told what to play. */
 const AHEAD = 0.3;
 
+export interface Shown {
+  readonly at: number;
+  /** Beats, for a note that is held. */
+  readonly long: number;
+  readonly hit: Hit;
+}
+
 type Shape = readonly (readonly [after: number, level: number])[];
 
 /**
@@ -21,7 +28,9 @@ export class Band {
   private score: Score | null = null;
   /** `performance.now()` at beat 0. */
   private began = 0;
-  private next = { note: 0, sign: 0, click: 0 };
+  private next = { note: 0, sign: 0, click: 0, shown: 0 };
+  /** What you'd be playing, where it's being played for you. */
+  private shown: readonly Shown[] = [];
   private skew = 0;
   private slide: { voice: OscillatorNode; level: GainNode } | null = null;
   constructor(public on: boolean) {}
@@ -91,7 +100,7 @@ export class Band {
   }
 
   /** Strikes up from `beat`, with `began` the moment of beat 0. */
-  play(score: Score, began: number, beat: number, lead: number): void {
+  play(score: Score, began: number, beat: number, lead: number, shown: readonly Shown[] = []): void {
     this.clear();
     this.score = score;
     this.began = began;
@@ -104,7 +113,8 @@ export class Band {
       const found = list.findIndex(({ at }) => at >= beat - 1e-6);
       return found < 0 ? list.length : found;
     };
-    this.next = { note: after(score.notes), sign: after(score.signs), click: beat - lead };
+    this.shown = shown;
+    this.next = { note: after(score.notes), sign: after(score.signs), click: beat - lead, shown: after(shown) };
     this.last = beat;
   }
   private last = 0;
@@ -145,6 +155,10 @@ export class Band {
     for (; this.next.sign < score.signs.length && score.signs[this.next.sign]!.at <= until; this.next.sign++) {
       const sign = score.signs[this.next.sign]!;
       if (time(sign.at) > past) this.sign(sign, time(sign.at), sign.long * score.tempo.each(sign.at));
+    }
+    for (; this.next.shown < this.shown.length && this.shown[this.next.shown]!.at <= until; this.next.shown++) {
+      const { at, long, hit } = this.shown[this.next.shown]!;
+      if (time(at) > past) this.yours(hit.act, hit.pitch, time(at), long * score.tempo.each(at));
     }
   }
 
@@ -359,6 +373,10 @@ export class Band {
       this.hiss(at, 0.06, 0.12, 'lowpass', 700);
       return;
     }
+    this.yours(act, pitch, at, null);
+  }
+  /** `long` is how many seconds a trombone note lasts, or null to go on until it's let go. */
+  private yours(act: Act, pitch: number, at: number, long: number | null): void {
     switch (act) {
       case 'clap':
         this.clap(at, 0.62);
@@ -381,6 +399,10 @@ export class Band {
         break;
       }
       case 'kings':
+        if (long !== null) {
+          this.trombone(at, pitch, long, 0.32);
+          break;
+        }
         this.letGo();
         this.slide = this.trombone(at, pitch, null, 0.32);
         break;

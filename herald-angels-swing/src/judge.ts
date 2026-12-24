@@ -150,3 +150,22 @@ export type Rating = 'square' | 'tapping' | 'swinging' | 'halo';
 export function rate(points: number, flawless: boolean): Rating {
   return flawless ? 'halo' : points >= 80 ? 'swinging' : points >= 55 ? 'tapping' : 'square';
 }
+
+/** Two whole goes in a row without a slip, not counting the ones that were `shown`. */
+export function ready(judge: Judge, shown: (hit: Hit) => boolean = ({ go }) => go <= 1): boolean {
+  const { score, results, strays } = judge;
+  const goes = new Map<number, Result[]>();
+  for (const one of results) if (!shown(one.hit)) goes.set(one.hit.go, [...(goes.get(one.hit.go) ?? []), one]);
+  const done = [...goes.values()].filter((go) => go.every(({ mark }) => mark));
+  return (
+    done.length > 1 &&
+    done.slice(-2).every((go) => {
+      if (go.some(({ mark }) => mark === 'missed')) return false;
+      // Pressing when there was nothing to press counts too, from the start of its first bar.
+      const cue = Math.min(...go.map(({ hit }) => hit.cue));
+      const from = score.tempo.seconds([...score.bars].reverse().find((bar) => bar <= cue + 1e-6) ?? 0) - 0.2;
+      const to = go.at(-1)!.time + 0.3;
+      return !strays.some((stray) => stray > from && stray < to);
+    })
+  );
+}

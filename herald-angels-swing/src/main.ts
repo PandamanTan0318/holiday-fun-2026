@@ -1,5 +1,5 @@
 import { Band } from './band';
-import { Judge, SPOT, middle, pickUp, rate, type News } from './judge';
+import { Judge, SPOT, middle, pickUp, rate, ready, type News } from './judge';
 import { afterHours, number, rehearsal } from './numbers';
 import { ACTS, PROGRAMME, type Act, type Id } from './programme';
 import { SCENES, type View } from './scenes';
@@ -115,6 +115,8 @@ interface Run {
   readonly judge: Judge;
   /** `performance.now()` at beat 0. */
   began: number;
+  /** What was being allowed for when it began. */
+  nudge: number;
   /** The beat it was last picked up from. */
   from: number;
   /** The last time that was got to, in seconds. */
@@ -134,7 +136,7 @@ let run: Run | null = null;
 let timer = 0;
 
 const LIVES = 3;
-const clock = (stamp: number, { began }: Run): number => (stamp - began - book.nudge) / 1000;
+const clock = (stamp: number, { began, nudge }: Run): number => (stamp - began - nudge) / 1000;
 /** The first go of a rehearsal is shown to you. */
 const shown = (show: Show, hit: Hit): boolean => show.kind === 'rehearse' && hit.go <= 1;
 
@@ -149,11 +151,11 @@ const sheets = (open: '#paused' | '#over' | null): void => {
   document.body.toggleAttribute('data-sheet', open !== null);
 };
 
-async function start(show: Show): Promise<void> {
+async function start(show: Show, round = false): Promise<void> {
   clearTimeout(timer);
   band.clear();
   const score = show.kind === 'late' ? afterHours(Math.random) : show.kind === 'show' ? number(show.id) : rehearsal(show.id);
-  const mine: Run = { show, score, judge: new Judge(score), began: Infinity, from: 0, now: -99, last: null, held: null, paused: false, over: false, lives: LIVES, lost: -9, ready: false };
+  const mine: Run = { show, score, judge: new Judge(score), began: Infinity, nudge: 0, from: 0, now: -99, last: null, held: null, paused: false, over: false, lives: LIVES, lost: -9, ready: false };
   run = mine;
   go('play');
   sheets(null);
@@ -161,10 +163,11 @@ async function start(show: Show): Promise<void> {
   find('#now').textContent = show.kind === 'late' ? 'After hours' : `${show.kind === 'rehearse' ? 'Rehearsal: ' : ''}${BILL[show.id].title}`;
   find('#rule').hidden = show.kind !== 'rehearse';
   find('#lives').hidden = show.kind !== 'late';
+  // Going round again by itself shouldn't move anybody off the button they were on.
+  if (!round || document.activeElement !== find('#skip')) stage.focus({ preventScroll: true });
   stage.setAttribute('aria-label', show.kind === 'late' ? 'The stage. Press Space in time.' : `The stage. ${BILL[show.id].rule}`);
   explain(mine);
   tellLives(mine);
-  stage.focus({ preventScroll: true });
   // The sound card may never answer. The show goes on without it.
   await Promise.race([band.wake(), new Promise((done) => setTimeout(done, 500))]);
   if (run === mine && !mine.paused) cueIn(mine, 0, 600);
@@ -172,13 +175,20 @@ async function start(show: Show): Promise<void> {
 /** Counts in, and starts from `beat`. */
 function cueIn(it: Run, beat: number, wait: number): void {
   const lead = it.score.lead;
-  it.began = performance.now() + wait - it.score.tempo.seconds(beat - lead) * 1000 - book.nudge;
+  it.nudge = book.nudge;
+  // Late speakers need telling sooner.
+  it.began = performance.now() + wait + Math.max(0, it.nudge) + band.lag - it.score.tempo.seconds(beat - lead) * 1000 - it.nudge;
   it.from = beat;
   it.now = clock(performance.now(), it);
   it.last = null;
   it.held = null;
-  band.play(it.score, it.began, beat, lead);
-  stage.dataset.began = String(it.began + book.nudge);
+  const { results } = it.judge;
+  const own = results.filter(({ hit }) => !hit.up && shown(it.show, hit)).map(({ hit, index }) => {
+    const end = results[index + 1]?.hit;
+    return { at: hit.at, long: end?.up ? end.at - hit.at : 0, hit };
+  });
+  band.play(it.score, it.began, beat, lead, own);
+  stage.dataset.began = String(it.began + it.nudge);
 }
 
 const said = { text: '' };
@@ -279,7 +289,8 @@ function press(it: Run, time: number, by: string): void {
   const good = news.kind === 'hit';
   it.last = { beat, good, count: (it.last?.count ?? 0) + 1 };
   if (good && it.judge.holding === news.result) it.held = by;
-  band.answer(act, good ? news.result.hit : null, good);
+  // The band has the shown ones in its own part, on time for these speakers.
+  if (by !== 'robot') band.answer(act, good ? news.result.hit : null, good);
   if (!good) slip(it, time);
   tellLives(it);
 }
@@ -376,20 +387,7 @@ function robot(it: Run, time: number): void {
     if (!one.mark && !one.hit.up) press(it, one.time, 'robot');
   }
 }
-/** Two whole goes in a row without a slip, and you're on. */
-function rehearsed(it: Run): boolean {
-  const goes = new Map<number, boolean | null>();
-  for (const { hit, mark } of it.judge.results) {
-    if (shown(it.show, hit)) continue;
-    const so = goes.get(hit.go);
-    // Pressing when there was nothing to press counts against it.
-    const [from, to] = [hit.cue, hit.at].map((beat) => it.score.tempo.seconds(beat)) as [number, number];
-    const clean = mark !== 'missed' && !it.judge.strays.some((stray) => stray > from - 0.3 && stray < to + 0.3);
-    goes.set(hit.go, !mark || so === null ? null : clean && so !== false);
-  }
-  const done = [...goes.values()].filter((one) => one !== null);
-  return done.length > 1 && done.slice(-2).every(Boolean);
-}
+const rehearsed = (it: Run): boolean => ready(it.judge, (hit) => shown(it.show, hit));
 
 function step(it: Run, stamp: number): void {
   const time = clock(stamp, it);
@@ -404,7 +402,7 @@ function step(it: Run, stamp: number): void {
       timer = window.setTimeout(() => void start({ kind: 'show', id }), 2200);
     }
     explain(it);
-    if (!it.ready && time > it.score.tempo.seconds(it.score.end)) void start(it.show);
+    if (!it.ready && time > it.score.tempo.seconds(it.score.end)) void start(it.show, true);
   } else if (time > it.score.tempo.seconds(it.score.end) + 0.4) finish(it);
 }
 
@@ -526,7 +524,8 @@ function drawRun(it: Run): void {
   const place = room(stage, short ? 30 : 64, (strips ? (short ? 50 : 88) : 14) + card);
   if (!place) return;
   const beat = Number.isFinite(it.began) ? it.score.tempo.beat(it.now) : -8;
-  const act = actAt(it.score, beat);
+  // The ding at the end of a silence is seen through before the next act comes on.
+  const act = it.judge.results.some(({ hit }) => hit.act === 'hush' && beat >= hit.at && beat < hit.at + 0.6) ? 'hush' : actAt(it.score, beat);
   const which = it.score.stops.findIndex(({ to }) => to >= beat - 0.1);
   show(place, act, { beat, score: it.score, judge: it.judge, last: it.last, held: it.held !== null, easy: it.show.kind === 'rehearse' || (it.show.kind === 'show' && it.show.id === 'hush' && which < 4), calm: still.matches });
   const { pen } = place;

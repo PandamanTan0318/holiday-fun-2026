@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Judge, NEAR, pickUp, rate } from '../../herald-angels-swing/src/judge';
+import { Judge, NEAR, pickUp, rate, ready } from '../../herald-angels-swing/src/judge';
 import { afterHours, number, rehearsal } from '../../herald-angels-swing/src/numbers';
 import { ACTS, PROGRAMME } from '../../herald-angels-swing/src/programme';
 import type { Score } from '../../herald-angels-swing/src/score';
@@ -127,6 +127,30 @@ describe('the judge', () => {
     expect(NEAR).toBeLessThan(0.2);
   });
   it('rates', () => expect([[100, true], [100, false], [60, false], [10, false]].map(([points, halo]) => rate(points as number, halo as boolean))).toEqual(['halo', 'swinging', 'tapping', 'square']));
+});
+
+describe('a rehearsal', () => {
+  /** Plays a rehearsal until it's happy, and says at which go that was. */
+  const learn = (act: (typeof ACTS)[number], extra: (judge: Judge, time: number) => void): number | null => {
+    const judge = new Judge(rehearsal(act));
+    for (const { hit, time } of judge.results) {
+      extra(judge, time);
+      if (hit.up) judge.release(time);
+      else judge.press(time);
+      if (hit.go > 1 && ready(judge)) return hit.go;
+    }
+    return null;
+  };
+  it.each(ACTS)('of %s is over as soon as you have the hang of it', (act) => {
+    const go = learn(act, () => undefined);
+    expect(go).not.toBeNull();
+    // At the third or fourth, once the first has been shown.
+    expect(go).toBeLessThanOrEqual(4);
+  });
+  it('isn’t fooled by clapping on every beat', () => {
+    const { tempo } = rehearsal('clap');
+    expect(learn('clap', (judge, time) => tempo.beat(time) % 1 < 0.01 && judge.press(time - tempo.each(0)))).toBeNull();
+  });
 });
 
 describe('after hours', () => {
