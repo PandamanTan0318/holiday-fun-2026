@@ -10,7 +10,7 @@ const STEP = 4;
 /** Width of the icing line, in board units. */
 const TIP = 26;
 /** How many sprinkles a shake of the jar scatters. */
-const SHAKE = 10;
+const SHAKE = 5;
 /** Most sprinkles a cookie can take. */
 const MOST_SPRINKLES = 60;
 const TAN = '#c98a4b';
@@ -60,6 +60,7 @@ let samples: number[] = [];
 /** The keyboard's cursor on the board. */
 const cursor = { x: BOARD / 2, y: BOARD / 2 };
 let drawing: { x: number; y: number } | null = null;
+let pointer: number | null = null;
 
 let orders: Order[] = [];
 let index = 0;
@@ -123,6 +124,23 @@ function ink(from: { x: number; y: number }, to: { x: number; y: number }): void
   brush.moveTo(from.x, from.y);
   brush.lineTo(to.x, to.y);
   brush.stroke();
+  // Icing piped over another colour covers it, so only the top colour counts.
+  for (const other of ICINGS) {
+    if (other === icing) continue;
+    const under = layerPen(other);
+    under.save();
+    under.globalCompositeOperation = 'destination-out';
+    under.lineWidth = TIP;
+    under.lineCap = 'round';
+    under.beginPath();
+    under.arc(from.x, from.y, TIP / 2, 0, Math.PI * 2);
+    under.fill();
+    under.beginPath();
+    under.moveTo(from.x, from.y);
+    under.lineTo(to.x, to.y);
+    under.stroke();
+    under.restore();
+  }
 }
 
 /** Shake the sprinkle jar over a point. Only the ones that land on the cookie stay. */
@@ -224,19 +242,22 @@ function showOrder(): void {
   wants.textContent = `Wants a ${SHAPE_NAMES[order.shape]} with ${order.icing} icing, ${COVER_TEXT[order.cover]}, and ${SPRINKLE_TEXT[order.sprinkles]}.`;
   patience = 1;
   patienceBar.style.transform = 'scaleX(1)';
+  find('#patience').setAttribute('aria-valuenow', '100');
 }
 
 /** Move to the next customer, or close the shop once the shift is done. */
 function next(): void {
   busy = false;
+  drawing = null;
+  pointer = null;
   wipe();
   index++;
+  say('');
   if (index >= SHIFT) {
     endShift();
     return;
   }
   showOrder();
-  say('');
 }
 
 function endShift(): void {
@@ -244,6 +265,7 @@ function endShift(): void {
   customer.textContent = 'The shop is shut.';
   wants.textContent = '';
   patienceBar.style.transform = 'scaleX(0)';
+  find('#patience').setAttribute('aria-valuenow', '0');
   const best = bestCoins();
   if (coins > best) saveBest(coins);
   summary.textContent = `You served ${served} of ${SHIFT} customers and took ${coins} coins. Best shift: ${Math.max(coins, best)}.`;
@@ -290,7 +312,7 @@ function serve(): void {
 
 /** Customers wait while the shop has the shift going. */
 function tick(): void {
-  if (busy || shiftOver) return;
+  if (busy || shiftOver || document.hidden) return;
   patience = Math.max(0, patience - 0.1 / WAIT);
   patienceBar.style.transform = `scaleX(${patience})`;
   find('#patience').setAttribute('aria-valuenow', String(Math.round(patience * 100)));
@@ -323,6 +345,8 @@ function chooseShape(name: ShapeName): void {
 
 board.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || busy || shiftOver) return;
+  if (pointer !== null) return; // A second finger waits for the first to lift.
+  pointer = event.pointerId;
   board.setPointerCapture(event.pointerId);
   const at = position(event);
   Object.assign(cursor, at);
@@ -335,9 +359,10 @@ board.addEventListener('pointerdown', (event) => {
 });
 
 board.addEventListener('pointermove', (event) => {
+  if (event.pointerId !== pointer) return;
   const at = position(event);
   Object.assign(cursor, at);
-  if (drawing && !sprinkling) {
+  if (drawing && !sprinkling && !busy && !shiftOver) {
     ink(drawing, at);
     drawing = at;
     render();
@@ -345,12 +370,15 @@ board.addEventListener('pointermove', (event) => {
 });
 
 for (const type of ['pointerup', 'pointercancel'] as const) {
-  board.addEventListener(type, () => {
+  board.addEventListener(type, (event) => {
+    if (event.pointerId !== pointer) return;
     drawing = null;
+    pointer = null;
   });
 }
 
 board.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
   const step = event.shiftKey ? 4 : 10;
   const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
   const move = moves[event.key];

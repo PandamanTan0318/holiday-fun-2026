@@ -120,7 +120,7 @@ canvas:focus-visible {
 button[aria-checked='true'],
 button[aria-pressed='true'] {
   background: var(--frill);
-  color: #fff;
+  color: var(--cocoa);
   border-color: #b24e78;
   box-shadow: 0 3px 0 #b24e78;
 }
@@ -188,7 +188,7 @@ button[aria-pressed='true'] {
   border-radius: 999px;
   background: rgb(74 38 22 / 86%);
   color: #fff7ec;
-  white-space: nowrap;
+  max-width: 92%;
   font-weight: 800;
   pointer-events: none;
 }
