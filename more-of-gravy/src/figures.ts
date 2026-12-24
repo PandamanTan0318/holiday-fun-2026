@@ -245,12 +245,12 @@ export function ghost(mood: Mood, links: number): string {
     return `<ellipse cx="${(-76 + t * 152).toFixed(1)}" cy="${(176 + Math.sin(t * Math.PI) * 36).toFixed(1)}" rx="8" ry="5" transform="rotate(${((0.5 - t) * -50 + (i % 2) * 60).toFixed(0)} ${(-76 + t * 152).toFixed(1)} ${(176 + Math.sin(t * Math.PI) * 36).toFixed(1)})" fill="none" stroke="${INK}" stroke-width="3.6"/>`;
   }).join('') : '';
   return (
+    shape('M40 112Q110 124 150 96Q158 78 146 74Q152 60 138 64Q124 62 122 76Q96 86 40 70Z', '#9cc7b5', 3.4) +
     shape('M-22 50V66Q-78 74 -88 190Q-104 270 -84 330Q-74 316 -62 336Q-50 316 -36 342Q-20 318 -2 344Q16 318 34 340Q48 316 62 334Q76 314 88 326Q104 260 88 190Q78 74 22 66V50Z', '#a9d3c1', 4) +
     shape('M-26 70L0 176L26 70Q0 84 -26 70Z', '#e2f6ea', 3) +
     line('M0 104v1M0 124v1M0 144v1', 7) +
     line(hatch(34, 120, 12, 36, 12) + hatch(-78, 210, 8, 24, 13), 2, 'opacity=".4"') +
     shape('M-70 98Q-108 150 -84 192Q-60 204 -46 190Q-60 160 -52 130Z', '#9cc7b5', 3.4) +
-    shape('M70 98Q124 120 150 96Q158 78 146 74Q152 60 138 64Q124 62 122 76Q96 86 70 72Z', '#9cc7b5', 3.4) +
     beads +
     boxes +
     head('marley', mood, 1)
