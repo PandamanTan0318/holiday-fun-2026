@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The First No L at `/first-no-l/`: a picture book of word puzzles. The angel's NOEL has
+  lost its L, and two shepherds called Certain and Poor go to find another. Take the L out
+  of a cold and it's a cod, put one in an adder and it's a ladder. Eleven pages, 103 words
+  with a picture and a meaning each. Its globe is the eighteenth on the home page.
 - More of Gravy Than of Grave at `/more-of-gravy/`: a card game. You are Jacob Marley,
   with one candle and one night to haunt a street of misers until they thaw. Fright
   makes every kind word warmer, unless they faint. Three spirits to bring along, 46

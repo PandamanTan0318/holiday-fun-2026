@@ -1,5 +1,6 @@
 import { ElephantInTheRoom } from './elephant-in-the-room';
 import { Fireside } from './fireside';
+import { FirstNoL } from './first-no-l';
 import { GingerbreadBakery } from './gingerbread-bakery';
 import { Globe } from './globe';
 import { GrandHumbug } from './grand-humbug';
@@ -17,7 +18,7 @@ import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, elephantInTheRoomNote, firesideNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { bulbs, elephantInTheRoomNote, firesideNote, firstNoLNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -54,6 +55,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#not-even-a-mouse'), new Globe(find('#not-even-a-mouse canvas'), new NotEvenAMouse())),
   bring(find<HTMLAnchorElement>('#some-assembly-required'), new Globe(find('#some-assembly-required canvas'), new SomeAssemblyRequired())),
   bring(find<HTMLAnchorElement>('#more-of-gravy'), new Globe(find('#more-of-gravy canvas'), new MoreOfGravy())),
+  bring(find<HTMLAnchorElement>('#first-no-l'), new Globe(find('#first-no-l canvas'), new FirstNoL())),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -172,6 +174,7 @@ addEventListener('pageshow', () => {
   showNote('#not-even-a-mouse .note', notEvenAMouseNote(read));
   showNote('#some-assembly-required .note', someAssemblyRequiredNote(read));
   showNote('#more-of-gravy .note', moreOfGravyNote(read));
+  showNote('#first-no-l .note', firstNoLNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

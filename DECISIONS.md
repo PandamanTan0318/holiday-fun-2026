@@ -171,3 +171,10 @@
 - **A robot haunter set the numbers.** It plays whole nights without looking far ahead, and
   wins about three in four ordinary ones. The tests check that each spirit can still win
   and can still lose.
+- **Ls are never made or lost on a page of The First No L.** What comes out of one word has
+  to go into another, so every page is a small economy, and every move can be taken back.
+- **Locks in The First No L work both ways.** If a thing can only change once something else
+  has, that something cannot change back first. The story then never contradicts itself, and
+  no page has a dead end. The tests walk every state of every page to check.
+- **A gap is as wide as half the letters beside it.** On a phone the gaps themselves are too
+  thin to tap, and a wrong guess costs nothing.

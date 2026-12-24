@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The First No L</title>
+    <meta name="description" content="The angel’s NOEL has lost its L. Take the L out of a cold and it’s a cod. Put one in an adder and it’s a ladder. A picture book of puzzles about one letter." />
+    <meta name="theme-color" content="#1a1c4b" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f9b934'/><path d='M22 16h36v14h-9v38h17V54h14v30H22V70h9V30h-9z' fill='%23ee5a3a'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="key wordy" id="book" type="button">Words <b id="tally">0</b></button>
+    </header>
+    <main id="cover">
+      <h1 aria-label="The First No L"><span>The First</span> <span class="big">No<i>L</i></span></h1>
+      <p>The angel’s sign said NOEL when it left. The L’s come off, somewhere over the fields, and two shepherds have gone to find another one.</p>
+      <p>There’s an L in all sorts of things. Take it out and they turn into something else.</p>
+      <div class="ways">
+        <button class="go" id="start" type="button">Begin</button>
+        <button class="soft" id="chapters" type="button" hidden>Choose a page</button>
+      </div>
+      <noscript><p>This one needs JavaScript.</p></noscript>
+    </main>
+    <main id="page" hidden>
+      <section id="stage" aria-labelledby="name">
+        <div id="title"><h2 id="name" tabindex="-1"></h2><p id="task"></p></div>
+        <div id="sheet"></div>
+      </section>
+      <section id="desk" aria-label="The word in hand">
+        <p id="speech"></p>
+        <div id="word" role="group" aria-label="Letters"></div>
+        <p id="means"></p>
+        <div id="pocket" role="img"></div>
+        <div id="tools">
+          <button class="soft" id="undo" type="button">Undo</button>
+          <button class="soft" id="again" type="button">Restart</button>
+          <button class="soft" id="ask" type="button">Ask Poor</button>
+          <button class="go" id="on" type="button" hidden>Go on</button>
+        </div>
+      </section>
+    </main>
+    <p id="said" class="unseen" role="status"></p>
+    <dialog id="paper" aria-labelledby="paper-name"></dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
