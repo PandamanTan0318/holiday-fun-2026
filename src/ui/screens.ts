@@ -1,5 +1,6 @@
 import { goalProgress, medalFor, nextMedal, rankFor, type GameState } from '../core';
 import { medalIcon } from './medal';
+import { createWardrobe, type WardrobeOptions } from './wardrobe';
 import { causeText, MEDAL_NAMES, rankProgress } from './view';
 
 export interface Screens {
@@ -17,7 +18,7 @@ export function screenFor(state: GameState): ScreenName {
   return 'none';
 }
 
-export function createScreens(root: HTMLElement): Screens {
+export function createScreens(root: HTMLElement, wardrobe: WardrobeOptions): Screens {
   let shown: ScreenName = 'none';
   const layer = document.createElement('div');
   layer.setAttribute('role', 'status');
@@ -58,7 +59,7 @@ export function createScreens(root: HTMLElement): Screens {
       best.append(`Best ${state.best}`);
       screen.append(best);
     }
-    screen.append(...goals(state), make('p', 'screen-press', 'Press Space or tap to roll'));
+    screen.append(...goals(state), createWardrobe(state.goalsDone.length, wardrobe), make('p', 'screen-press', 'Press Space or tap to roll'));
     return screen;
   }
 
@@ -93,7 +94,7 @@ export function createScreens(root: HTMLElement): Screens {
       stats.append(make('div', '', '', make('dt', '', label), make('dd', '', value)));
     }
     card.append(stats, ...goals(state));
-    return make('section', 'screen', '', card, make('p', 'screen-press', 'Press Space or tap to roll again'));
+    return make('section', 'screen', '', card, createWardrobe(state.goalsDone.length, wardrobe, true), make('p', 'screen-press', 'Press Space or tap to roll again'));
   }
 
   function paused(): HTMLElement {

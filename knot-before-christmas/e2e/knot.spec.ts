@@ -149,3 +149,53 @@ test('does not take a double-click for a second thought', async ({ page }) => {
   await expect(card(page)).toBeVisible();
   await expect(page.locator('#box-name')).toHaveText('From the shed, no. 3');
 });
+
+test('turns a string gold by going back to its box, and keeps the half-done one', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('knot-before-christmas:house', '{"hung":3,"shed":0}'));
+  await page.reload();
+  await board(page).focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#tugs')).toHaveText('1 tug');
+  await page.getByRole('button', { name: 'Look at the house' }).click();
+  await expect(card(page).getByRole('button', { name: 'Box 5, the garden fence, not yet' })).toBeDisabled();
+  await card(page).getByRole('button', { name: 'Box 1, the porch rail' }).click();
+  await expect(page.locator('#box-name')).toHaveText('Box 1 of 12');
+  await solve(page, 0);
+  await expect(card(page).getByRole('heading')).toHaveText('Gold!');
+  await expect(card(page).getByRole('button', { name: 'Box 1, the porch rail, gold' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to where you were' }).click();
+  await expect(page.locator('#box-name')).toHaveText('Box 4 of 12');
+  await expect(page.locator('#tugs')).toHaveText('1 tug');
+});
+
+test('undoes a tug', async ({ page }) => {
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeDisabled();
+  await board(page).focus();
+  await page.keyboard.press('Space');
+  // However many steps it takes, moving one clip is one tug.
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#tugs')).toHaveText('1 tug');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowRight');
+  await undo.click();
+  await expect(undo).toBeEnabled();
+  await undo.click();
+  await expect(undo).toBeDisabled();
+  await expect(page.locator('#tugs')).toHaveText('2 tugs');
+});
+
+test('leaves an old box without finishing it', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('knot-before-christmas:house', '{"hung":12,"shed":2}'));
+  await page.reload();
+  const look = page.getByRole('button', { name: 'Look at the house' });
+  const back = card(page).getByRole('button', { name: 'Back to where you were' });
+  await look.click();
+  await expect(back).toBeHidden();
+  await card(page).getByRole('button', { name: /^Box 3,/ }).click();
+  await look.click();
+  await back.click();
+  await expect(page.locator('#box-name')).toHaveText('From the shed, no. 3');
+});

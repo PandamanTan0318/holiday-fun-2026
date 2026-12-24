@@ -1,5 +1,7 @@
 import { HOUSES } from '../../aunts-go-marching/src/houses';
 import { heldCount, readPlans, SAVED_AS as PLANS_AS } from '../../aunts-go-marching/src/store';
+import { latest, readStars } from '../../gingerbread-bakery/src/days';
+import { BEST_AS as SHIFT_AS, DAYS_AS } from '../../gingerbread-bakery/src/store';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
 import { read as readShelf, SAVED_AS as SHELF_AS } from '../../elephant-in-the-room/src/store';
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
@@ -96,6 +98,13 @@ export function seenGeraldNote(read: Read): string | null {
   const count = everFound(readEvenings(read(GERALD_AS)));
   if (count === 0) return null;
   return count === 1 ? '1 lost soul found' : `${count.toLocaleString('en')} lost souls found`;
+}
+
+export function gingerbreadBakeryNote(read: Read): string | null {
+  const best = Number(read(SHIFT_AS));
+  const day = latest(readStars(read(DAYS_AS)));
+  if (day > 1) return `Open for day ${day}`;
+  return Number.isSafeInteger(best) && best > 0 ? `Best shift: ${best} coins` : null;
 }
 
 /** Strings of lights the player has put up on the house. */

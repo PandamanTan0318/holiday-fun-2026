@@ -64,8 +64,9 @@ let queue: Promise<void> = Promise.resolve();
 /** How many lines of each kind have been said, and how many cards since the last answer. */
 const spoke = new Map<readonly string[], number>();
 let quiet = 1;
-/** When this screen opened, and what last pressed it. */
+/** When this screen opened, when the last click or run of clicks began, and what pressed. */
 let opened = 0;
+let began = 0;
 let pointer = '';
 
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, calm.matches ? Math.min(ms, 120) : ms));
@@ -567,8 +568,10 @@ function open(html: string): void {
 function act(what: string, value: string, event: MouseEvent): void {
   const byKeys = event.detail === 0;
   const touch = !byKeys && pointer === 'touch';
-  // The second half of a double click is not meant for a screen that has only just opened.
-  if (event.detail > 1 && performance.now() - opened < 500) return;
+  // The second half of a double click is not meant for a screen that the first half opened.
+  if (event.detail > 1) {
+    if (began <= opened) return;
+  } else began = performance.now();
   switch (what) {
     case 'resume':
       kept = read(NIGHT_AS);

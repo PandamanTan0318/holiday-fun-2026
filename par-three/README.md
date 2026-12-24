@@ -17,6 +17,7 @@ globe on the home page.
   Everybody finishes a hole before the next one starts, and a round can be left and
   carried on later. Any hole can also be played by itself.
 - **After eight strokes** the partridge picks the ball up.
+- **A hole in one** gets fireworks.
 - **Stuck?** After a hole, the partridge will show you how to do it in one.
 
 The nineteenth hole opens once all twelve have been played. The best score at each hole,

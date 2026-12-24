@@ -484,7 +484,9 @@ function celebrate(hole: Hole, where: { x: number; y: number }): void {
   view.cheer();
   sound.cheer(strokes === 1 && hole.par > 1);
   sound.verse(hole.day);
+  if (strokes === 1) view.say('Hole in one!', where, 9);
   if (calm.matches) return;
+  if (strokes === 1) view.salute(CONFETTI);
   view.burst(where, strokes <= 2 ? 90 : 34, CONFETTI, strokes === 1 ? 46 : 32, 2, 0.6);
 }
 

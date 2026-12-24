@@ -18,6 +18,7 @@ globe on the home page.
 - **Undo** (Z), **Unfold** (U), **sound** (M).
 - **In the window**, drag a snowflake to move it. Pick one to cut more, copy a
   link, print a pattern for real paper, save a picture or take it down. Twelve fit.
+  With none picked, **Save a picture** takes in the whole window.
 
 A link holds the whole snowflake, still folded, for someone else to open. What is
 on the table and in the window is kept in the browser.

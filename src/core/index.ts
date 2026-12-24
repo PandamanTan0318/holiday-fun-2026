@@ -5,6 +5,8 @@ export { createGame, pause, step } from './game';
 export type { NewGame } from './game';
 export { GOAL_COUNT, goalProgress, rankFor } from './goals';
 export type { Rank } from './goals';
+export { chooseOutfit, OUTFITS, outfitWorn } from './outfits';
+export type { Outfit, OutfitId } from './outfits';
 export { burstPoints, canRollThrough, crushPoints, medalFor, MEDALS, nextMedal } from './scoring';
 export type { Medal } from './scoring';
 export { createSession } from './session';

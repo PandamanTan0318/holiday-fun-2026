@@ -137,8 +137,15 @@ button.plain:hover {
 #tinsel {
   right: 6px;
 }
+/* Between the title and the invitations. */
 [data-scene='hall'] #lamp {
-  left: 27vw;
+  left: 43vw;
+}
+/* Over the middle of the room, clear of everybody's faces. */
+[data-scene='party'] #starburst {
+  top: 6px;
+  right: calc(50% - 56px);
+  width: 112px;
 }
 [data-scene='hall'] #window {
   display: none;

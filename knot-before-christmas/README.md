@@ -9,6 +9,10 @@ shed has as many as you like.
 - Grey clips are nailed down. The cat (H) bats one clip to where it belongs.
 - With the board focused, Space or Enter picks a clip, and the arrow keys move
   it (Shift for small steps).
+- Undo (Z) puts the last clip back. The tug still counts.
+- A box done without the cat, in no more tugs than it has loose clips, makes a gold
+  string. The house's card opens any box again, to try for one. A box done over is not
+  saved half way, so the one you were on is still there afterwards.
 
 ## Code
 

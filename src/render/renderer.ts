@@ -1,7 +1,8 @@
-import { canRollThrough, CONFIG, type GameEvent, type GameState, type Phase, zoneAt } from '../core';
+import { canRollThrough, CONFIG, type GameEvent, type GameState, type OutfitId, type Phase, zoneAt } from '../core';
 import { Effects, labelX } from './effects';
 import { framingFor } from './framing';
 import { drawFurthestFlag, drawGap, drawPickup, drawRock } from './hazards';
+import { OUTFIT_LOOKS } from './outfits';
 import { PALETTE, skyAt } from './palette';
 import { drawPanda, type Pose } from './panda';
 import { ellipse } from './shapes';
@@ -27,7 +28,8 @@ const POSES: Record<Exclude<Phase, 'rolling'>, Pose> = {
   wrecked: 'dizzy',
 };
 
-export function createRenderer(canvas: HTMLCanvasElement): Renderer {
+/** `outfit` says what the panda wears just now. */
+export function createRenderer(canvas: HTMLCanvasElement, outfit: () => OutfitId = () => 'red-scarf'): Renderer {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('This browser does not support the 2D canvas.');
   const ctx: CanvasRenderingContext2D = context;
@@ -251,12 +253,12 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
       }
       drawSnowball(ctx, radius, state.roll, SLOPE_ANGLE, tension, Math.min(1, state.goldenSeconds));
       ctx.rotate(state.roll);
-      drawPanda(ctx, CONFIG.pandaRadius, { pose: 'tucked', joy: state.snow / CONFIG.maxSnow, time });
+      drawPanda(ctx, CONFIG.pandaRadius, { pose: 'tucked', joy: state.snow / CONFIG.maxSnow, time, outfit: OUTFIT_LOOKS[outfit()] });
     } else {
       const lean = state.phase === 'airborne' ? state.verticalSpeed * 0.0004 : 0;
       ctx.rotate(tumble.angle - SLOPE_ANGLE - lean);
       const pose = POSES[state.phase];
-      drawPanda(ctx, CONFIG.pandaRadius, { pose, joy: pose === 'flying' ? 1 : 0.5, time });
+      drawPanda(ctx, CONFIG.pandaRadius, { pose, joy: pose === 'flying' ? 1 : 0.5, time, outfit: OUTFIT_LOOKS[outfit()] });
     }
     ctx.restore();
   }

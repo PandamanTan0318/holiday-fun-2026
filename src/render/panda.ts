@@ -9,15 +9,27 @@ export interface PandaLook {
   readonly joy: number;
   /** Seconds, used for blinking, flapping and the scarf. */
   readonly time: number;
+  /** What it wears. The red scarf, unless told otherwise. */
+  readonly outfit?: OutfitLook;
 }
+
+export interface OutfitLook {
+  readonly scarf: string;
+  readonly scarfDark: string;
+  readonly stripe: string;
+  /** Draws what goes on its head, for a panda of radius `r` around the origin. */
+  readonly hat?: (ctx: CanvasRenderingContext2D, r: number, time: number) => void;
+}
+
+const RED_SCARF: OutfitLook = { scarf: PALETTE.scarf, scarfDark: PALETTE.scarfDark, stripe: '#ffd9c9' };
 
 /** Eyes are shut for a moment every few seconds. */
 export function isBlinking(time: number): boolean {
   return time % 3.4 > 3.27;
 }
 
-function drawScarfTail(ctx: CanvasRenderingContext2D, r: number, time: number): void {
-  ctx.strokeStyle = PALETTE.scarfDark;
+function drawScarfTail(ctx: CanvasRenderingContext2D, r: number, time: number, colour: string): void {
+  ctx.strokeStyle = colour;
   ctx.lineWidth = r * 0.26;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -91,11 +103,12 @@ function drawMouth(ctx: CanvasRenderingContext2D, r: number, look: PandaLook): v
 export function drawPanda(ctx: CanvasRenderingContext2D, radius: number, look: PandaLook): void {
   const r = radius;
   const { pandaBlack, pandaWhite, cheek } = PALETTE;
+  const { scarf, scarfDark, stripe, hat } = look.outfit ?? RED_SCARF;
   const flying = look.pose === 'flying';
   const reach = flying ? 1.12 : look.pose === 'dizzy' ? 1 : 0.85;
   const flap = flying ? Math.sin(look.time * 22) * 0.18 : 0;
 
-  if (look.pose !== 'tucked') drawScarfTail(ctx, r, look.time);
+  if (look.pose !== 'tucked') drawScarfTail(ctx, r, look.time, scarfDark);
 
   for (const side of [-1, 1]) {
     // Arm, leg, foot pad, ear.
@@ -123,13 +136,13 @@ export function drawPanda(ctx: CanvasRenderingContext2D, radius: number, look: P
   ctx.clip();
   ellipse(ctx, '#e4eaf6', 0, r * 1.12, r * 1.1, r * 0.52);
   // Scarf, wrapped around the body and clipped to it.
-  ctx.strokeStyle = PALETTE.scarf;
+  ctx.strokeStyle = scarf;
   ctx.lineWidth = r * 0.2;
   ctx.beginPath();
   ctx.ellipse(0, r * 0.35, r * 1.02, r * 0.38, 0, 0, Math.PI);
   ctx.stroke();
   // Cream stripe along the scarf.
-  ctx.strokeStyle = '#ffd9c9';
+  ctx.strokeStyle = stripe;
   ctx.lineWidth = r * 0.04;
   ctx.stroke();
   ctx.restore();
@@ -139,6 +152,7 @@ export function drawPanda(ctx: CanvasRenderingContext2D, radius: number, look: P
   ellipse(ctx, pandaBlack, 0, r * 0.12, r * 0.13, r * 0.09);
   ellipse(ctx, '#6d6878', -r * 0.03, r * 0.09, r * 0.05, r * 0.025);
   drawMouth(ctx, r, look);
+  hat?.(ctx, r, look.time);
 
   if (look.pose === 'dizzy') {
     for (let i = 0; i < 4; i++) {
