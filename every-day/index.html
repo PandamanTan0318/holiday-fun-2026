@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>I Wished It Could Be Christmas Every Day</title>
+    <meta name="description" content="It’s 1973. You wished it could be Christmas every day, and now it is: the same one. Live it again and again until it goes right, in a doll’s house full of people who don’t know." />
+    <meta name="theme-color" content="#4a1f14" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%238a3b16'/><circle cx='50' cy='50' r='38' fill='%23f3c35a'/><circle cx='50' cy='50' r='27' fill='%23c9551c'/><path fill='none' stroke='%23fff6e0' stroke-width='7' stroke-linecap='round' d='M50 50V26M50 50l14 10'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="eve">
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <span class="gap"></span>
+      <button class="tab" id="open-diary" type="button">Diary</button>
+      <button class="tab" id="open-album" type="button">Album</button>
+    </header>
+
+    <main>
+      <div id="left">
+        <div id="house">
+          <canvas id="view" aria-hidden="true"></canvas>
+          <nav id="rooms" aria-label="Rooms"></nav>
+        </div>
+        <div id="line" class="living">
+          <div id="sky" aria-hidden="true"></div>
+          <input id="when" type="range" min="0" max="60" step="1" value="0" aria-label="Time of day. Slide back to live today again up to then." />
+          <div id="back" hidden>
+            <button class="big" id="relive" type="button"></button>
+            <button class="plain" id="never" type="button">Never mind</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="eve" class="paper">
+        <h1>I Wished It Could Be Christmas <span>Every Day</span></h1>
+        <p>It’s Christmas Eve, 1973. You’re Robin, and you’re nine. Before bed you wished on the fairy on top of the tree, which you’re not supposed to touch.</p>
+        <p>You wished it could be Christmas every day.</p>
+        <p>You didn’t say it could be a <em>different</em> one.</p>
+        <button class="big" id="begin" type="button">Go to sleep</button>
+        <p class="small">Pick a room to walk to it. Everything you do takes ten minutes, and the clock only moves when you do.</p>
+      </section>
+
+      <section id="day" class="paper living" aria-labelledby="place">
+        <div id="top">
+          <p id="clock"></p>
+          <p id="count"></p>
+          <div id="hands" role="img"></div>
+        </div>
+        <div id="said" role="log" aria-live="polite"></div>
+        <h2 id="place" tabindex="-1"></h2>
+        <ul id="people"></ul>
+        <div id="options"></div>
+        <div id="waits">
+          <button class="plain" id="wait" type="button">Wait ten minutes</button>
+          <button class="plain" id="linger" type="button">Wait for something to happen</button>
+        </div>
+      </section>
+
+      <section id="picture" class="paper" aria-labelledby="verdict">
+        <figure>
+          <canvas id="print" role="img"></canvas>
+          <figcaption id="dated"></figcaption>
+        </figure>
+        <div id="under">
+          <h2 id="verdict" tabindex="-1"></h2>
+          <p id="story"></p>
+          <ul id="outcomes"></ul>
+          <p id="fresh"></p>
+          <div class="choices">
+            <button class="big" id="again" type="button">Go to bed</button>
+            <button class="plain" id="see-album" type="button">Look through the album</button>
+          </div>
+          <p class="small" id="tip">Or slide the clock back, and live today again from any time you like.</p>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="diary" aria-labelledby="diary-name">
+      <button class="shut" type="button" aria-label="Close the diary">✕</button>
+      <h2 id="diary-name">My diary, private</h2>
+      <h3>What goes wrong</h3>
+      <ul id="wrongs"></ul>
+      <h3>Where everybody goes</h3>
+      <div id="chart" tabindex="0" role="region" aria-label="Where everybody goes"></div>
+      <h3>What I know happens</h3>
+      <ol id="notes"></ol>
+    </dialog>
+    <dialog id="album" aria-labelledby="album-name">
+      <button class="shut" type="button" aria-label="Close the album">✕</button>
+      <h2 id="album-name">Christmas 1973, and Christmas 1973, and Christmas 1973</h2>
+      <ul id="prints"></ul>
+      <h3>Daft ones</h3>
+      <ul id="daft"></ul>
+      <button class="plain" id="forget" type="button">Forget every Christmas and start again</button>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
