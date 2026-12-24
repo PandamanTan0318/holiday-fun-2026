@@ -27,6 +27,8 @@ h1, h2, h3, .big, .word { font-family: 'Oi', 'Andika', sans-serif; font-weight: 
 dialog :focus-visible { outline-color: var(--blue); }
 h2:focus { outline: none; }
 
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 main {
   display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 10px; min-height: 100dvh;
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
@@ -80,16 +82,16 @@ h1 span { display: block; margin-top: 0.15em; font-size: 0.48em; color: var(--pa
 #talk { display: grid; gap: 10px; width: 100%; max-width: 860px; }
 #news { min-height: 3em; text-align: center; text-wrap: pretty; }
 #english:not(:empty) { color: var(--yellow); }
-#saying { display: flex; align-items: center; gap: 8px; }
-#phrase { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; min-height: 52px; border-radius: 6px; padding: 4px; background: #3a352c; }
+#saying { position: sticky; z-index: 1; bottom: 0; background: var(--ink); padding: 4px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+#phrase { display: flex; flex: 1 0 min(100%, 250px); flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; min-width: 0; min-height: 52px; border-radius: 6px; padding: 4px; background: #3a352c; }
 #phrase:empty::before { content: 'Tap some words'; padding-left: 10px; color: #c9c0b0; }
+#phrase.wordless:empty::before { content: 'You don’t know any words yet'; }
 #phrase button { min-height: 44px; border: 0; border-radius: 5px; padding: 4px 10px; background: var(--yellow); color: var(--ink); font: 400 17px/1 'Oi', 'Andika', sans-serif; }
 #phrase button:hover { background: #ffd763; }
 #words { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .chip { display: grid; justify-items: center; align-content: center; min-width: 58px; min-height: 50px; border: 0; border-radius: 6px; padding: 6px 10px 3px; background: var(--paper); color: var(--ink); font: 400 17px/1.05 'Oi', 'Andika', sans-serif; }
 .chip:hover { background: #ffe7a3; }
 .chip:active { translate: 0 2px; }
-#ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 #on { justify-self: center; background: var(--green); box-shadow: 0 4px 0 #0a4d29; }
 #on:hover { background: #1c9d57; }
 
@@ -113,7 +115,7 @@ dialog h3 { margin: 26px 0 10px; font-size: 20px; }
 .inked .drawing b { color: var(--green); }
 #tray { position: sticky; z-index: 2; bottom: -26px; margin: 14px -6px 0; border-radius: 8px; padding: 10px; background: var(--ink); color: var(--paper); }
 #tray p { min-height: 1.45em; margin-bottom: 6px; text-align: center; font-size: 15px; }
-#tray ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#tray ul { max-height: 34dvh; overflow: auto; padding: 4px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 #tray .chip { min-width: 48px; min-height: 44px; padding: 6px 8px; font-size: 15px; }
 #tray .chip.used { background: #a9a294; }
 #pettigrew { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: baseline; }
@@ -159,6 +161,9 @@ dialog h3 { margin: 26px 0 10px; font-size: 20px; }
   #talk { gap: 6px; }
   #news { min-height: 0; }
   .word { font-size: 15px; }
+  #saying { gap: 6px; }
+  #saying .big { min-height: 44px; padding: 6px 12px; font-size: 16px; }
+  #saying .plain { padding: 4px 10px; }
 }
 @media (max-width: 480px) {
   #name { min-width: 0; flex: 1; font-size: 14px; }
@@ -170,6 +175,15 @@ dialog h3 { margin: 26px 0 10px; font-size: 20px; }
   .word small, .chip small { font-size: 12px; }
   .chip { min-width: 48px; min-height: 46px; padding: 5px 7px 2px; font-size: 15px; }
   #bubble p { gap: 0 8px; padding: 5px 10px 3px; }
+}
+
+@media (max-width: 379px) {
+  header { flex-wrap: wrap; justify-content: space-between; }
+  header nav { order: 1; flex: 1 0 100%; }
+}
+@media (max-aspect-ratio: 5 / 4) {
+  [data-stage='title'] main { --taken: 460px; }
+  [data-stage='title'] #stage { min-width: 130px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

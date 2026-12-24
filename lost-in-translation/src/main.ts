@@ -40,6 +40,9 @@ let phrase: { word: Word; long: boolean }[] = [];
 /** The drawing in the notebook that’s waiting for a word. */
 let chosen: Word | null = null;
 let hinted = '';
+/** Whoever spoke last, for when the bubble has to move. */
+let speaker = '';
+let asked = -Infinity;
 
 const el = {
   scene: find<SVGSVGElement>('#scene'),
@@ -48,6 +51,7 @@ const el = {
   tail: find<SVGPathElement>('#tail path'),
   news: find('#news p'),
   english: find('#english'),
+  aloud: find('#aloud'),
   phrase: find('#phrase'),
   say: find<HTMLButtonElement>('#say'),
   rub: find<HTMLButtonElement>('#rub'),
@@ -137,17 +141,21 @@ function step(): void {
   if (words.some((word) => !book.heard.includes(word))) {
     keep(hear(book, words));
     showWords();
+    el.phrase.classList.remove('wordless');
   }
   el.news.textContent = line.act ?? '';
   const sure = known(book);
   el.english.textContent = words.length && words.every((word) => sure.includes(word)) ? `“${english(line.say!)}”` : '';
+  // A bubble’s only a picture, so this is where it’s said out loud.
+  el.aloud.textContent = tokens.map((token) => spell(token) + token.after).join(' ');
   let long = 0;
   el.bubble.hidden = tokens.length === 0;
   if (tokens.length && line.who) {
     choir.say(tokens, line.who);
     const spans = tokens.map(spoken);
     el.words.replaceChildren(...spans);
-    aim(line.who);
+    speaker = line.who;
+    aim(speaker);
     const talker = propAt(line.who);
     talker?.classList.add('talking');
     tokens.forEach((token, i) => {
@@ -176,9 +184,7 @@ function aim(who: string): void {
   el.tail.setAttribute('d', top > bottom + 4 ? `M${from - 15} ${bottom - 6}H${from + 15}L${prop?.x ?? 400} ${Math.min(top, bottom + 90)}z` : '');
 }
 addEventListener('resize', () => {
-  const talker = el.scene.querySelector('.talking')?.getAttribute('data-prop');
-  if (talker) aim(talker);
-  else el.bubble.hidden = true;
+  if (!el.bubble.hidden) aim(speaker);
 });
 
 function showWords(): void {
@@ -198,6 +204,7 @@ function showWords(): void {
   if (inside && at) el.chips.querySelector<HTMLElement>(`[data-word="${at}"]`)?.focus();
 }
 function showPhrase(): void {
+  el.phrase.classList.toggle('wordless', !book.heard.length);
   const items = [...el.phrase.querySelectorAll('button')];
   const at = items.indexOf(document.activeElement as HTMLButtonElement);
   el.phrase.replaceChildren(
@@ -227,7 +234,7 @@ el.chips.addEventListener('click', (event) => {
   phrase = [...phrase, { word, long: false }];
   showPhrase();
   // Somebody else may be halfway through a sentence.
-  if (!queue.length) choir.say([{ word, long: false, after: '' }], 'you');
+  if (!el.scene.querySelector('.talking')) choir.say([{ word, long: false, after: '' }], 'you');
 });
 el.rub.addEventListener('click', () => {
   phrase = phrase.slice(0, -1);
@@ -239,9 +246,13 @@ el.say.addEventListener('click', () => {
   phrase = [];
   showPhrase();
   hinted = '';
+  lookUp();
   const was = isDone(book, book.at);
-  const { set, lines, daft } = answer(place(), stateOf(book, book.at), said);
-  const places = set ? { ...book.places, [place().id]: { ...stateOf(book, book.at), ...set } } : book.places;
+  const before = stateOf(book, book.at);
+  const { set, lines: plain, daft, from } = answer(place(), before, said);
+  // Nothing’s changed until they get to the bit where it does.
+  const lines = set ? plain.map((line, i) => (line.look || i >= (from ?? plain.length - 1) ? line : { ...line, look: before })) : plain;
+  const places = set ? { ...book.places, [place().id]: { ...before, ...set } } : book.places;
   keep({ ...book, places, daft: daft && !book.daft.includes(daft) ? [...book.daft, daft] : book.daft });
   const now = isDone(book, book.at);
   perform(now && !was ? [...lines, ...place().leave] : lines, now && !was ? showWays : null);
@@ -249,6 +260,10 @@ el.say.addEventListener('click', () => {
   showWays();
 });
 
+/** Back to whoever’s about to answer, if they’re off the top of a small screen. */
+function lookUp(): void {
+  if (el.scene.getBoundingClientRect().top < 0) scrollTo(0, 0);
+}
 function point(id: string): void {
   const lines = place().taps(stateOf(book, book.at))[id];
   if (!lines) return;
@@ -268,6 +283,10 @@ el.scene.addEventListener('keydown', (event) => {
 });
 
 find('#stuck').addEventListener('click', () => {
+  // Held down, it would tell you everything.
+  if (performance.now() - asked < 600) return;
+  asked = performance.now();
+  lookUp();
   const state = stateOf(book, book.at);
   const key = `${place().id} ${JSON.stringify(state)}`;
   const { nudge, answer: exactly } = place().done(state) ? { nudge: 'There’s nothing left to sort out here. You can go on, or stay and talk.', answer: 'There’s nothing left to sort out here. You can go on, or stay and talk.' } : place().hint(state);
@@ -275,7 +294,9 @@ find('#stuck').addEventListener('click', () => {
   draw(state);
   el.bubble.hidden = true;
   el.english.textContent = '';
-  el.news.textContent = hinted === key ? exactly : `${nudge}${nudge === exactly ? '' : ' (Ask again to be told.)'}`;
+  el.aloud.textContent = '';
+  const strange = read(exactly.replace(/[“”]/g, ' ')).some(({ word }) => word !== 'in' && !book.heard.includes(word));
+  el.news.textContent = strange ? 'You haven’t heard all the words you’ll need. Point at everybody and everything first.' : hinted === key ? exactly : `${nudge}${nudge === exactly ? '' : ' (Ask again to be told.)'}`;
   hinted = key;
 });
 
@@ -303,10 +324,15 @@ function visit(at: number): void {
   showPhrase();
   showWords();
   showWays();
+  settle();
+}
+/** Nobody’s talking, and this is how things are. */
+function settle(): void {
   el.bubble.hidden = true;
   el.english.textContent = '';
-  draw(stateOf(book, at));
-  el.news.textContent = isDone(book, at) ? 'You’ve sorted things out here. They’re always pleased to see you, though.' : place().arrive;
+  el.aloud.textContent = '';
+  draw(stateOf(book, book.at));
+  el.news.textContent = isDone(book, book.at) ? 'You’ve sorted things out here. They’re always pleased to see you, though.' : place().arrive;
 }
 find('#begin').addEventListener('click', () => {
   visit(book.at);
@@ -348,12 +374,11 @@ for (const dialog of [el.notebook, el.dinner]) {
     if (document.body.dataset.stage !== 'village') return;
     showWords();
     showWays();
-    // The words in the bubble may mean something now.
-    el.bubble.hidden = true;
-    draw(stateOf(book, book.at));
+    settle();
   });
 }
 
+const ask = (): void => void (el.verdict.textContent = chosen ? `Which word goes with “${MEANS[chosen]}”?` : '');
 const picture = (word: Word): string => `<svg viewBox="-60 -60 120 120" aria-hidden="true">${svg(drawing(word))}</svg>`;
 function showNotebook(): void {
   const focused = (document.activeElement as HTMLElement | null)?.dataset;
@@ -380,7 +405,7 @@ function showNotebook(): void {
           button.addEventListener('click', () => {
             if (isInked(book, i)) return;
             chosen = chosen === word ? null : word;
-            el.verdict.textContent = chosen ? 'Which word is it?' : '';
+            ask();
             showNotebook();
           });
           item.append(button);
@@ -424,7 +449,7 @@ function write(word: Word): void {
   if (!chosen) {
     // Tapping a word that’s been used shows you where. Otherwise there’s nowhere to put it.
     const at = guess(book, word);
-    el.verdict.textContent = at ? `You’ve put “${word}” under the drawing of ${MEANS[at] === 'goat' || MEANS[at] === 'goose' ? `a ${MEANS[at]}` : `“${MEANS[at]}”`}.` : 'Choose a drawing first.';
+    el.verdict.textContent = at ? `You’ve put “${word}” with “${MEANS[at]}”.` : 'Choose a drawing first.';
     if (at) {
       chosen = at;
       showNotebook();
@@ -447,7 +472,7 @@ function write(word: Word): void {
     const drawings = PAGES[page]!;
     const from = drawings.findIndex((one) => one.word === at);
     chosen = book.under[at] ? ([...drawings.slice(from + 1), ...drawings.slice(0, from)].find((one) => !book.under[one.word])?.word ?? null) : at;
-    el.verdict.textContent = chosen ? 'Which word is it?' : '';
+    ask();
   }
   showNotebook();
 }
@@ -455,7 +480,7 @@ find('#open-notebook').addEventListener('click', () => {
   // Start at the first page there’s something to do on.
   const page = PAGES.findIndex((drawings, i) => !isInked(book, i) && drawings.some(({ word }) => book.heard.includes(word)));
   chosen = page < 0 ? null : (PAGES[page]!.find(({ word }) => !book.under[word])?.word ?? null);
-  el.verdict.textContent = chosen ? 'Which word is it?' : '';
+  ask();
   showNotebook();
   open(el.notebook);
   if (page > 0) find('#pages').children[page]?.scrollIntoView({ block: 'start' });
@@ -472,7 +497,9 @@ function openDinner(): void {
   showCard();
   open(el.dinner);
 }
+let turned = 0;
 function showCard(): void {
+  turned = performance.now();
   const card = find('#card');
   const next = find('#next');
   const name = find('#dinner-name');
@@ -503,6 +530,8 @@ make('p', '', `The Society has asked for your report. You’ve worked out ${sure
   next.textContent = told ? (verse === VERSES.length - 1 ? 'Sit back down' : 'Sing another') : 'And in English?';
 }
 find('#next').addEventListener('click', () => {
+  // A second tap was meant for the last card.
+  if (performance.now() - turned < 350) return;
   if (verse >= VERSES.length) {
     el.dinner.close();
     return;
@@ -521,16 +550,19 @@ find('#encore').addEventListener('click', () => {
   openDinner();
 });
 let sure = 0;
+let warned = 0;
 find('#afresh').addEventListener('click', (event) => {
   const button = event.currentTarget as HTMLButtonElement;
   if (!sure) {
     button.textContent = 'Press again to forget everything';
+    warned = performance.now();
     sure = window.setTimeout(() => {
       sure = 0;
       button.textContent = 'Arrive all over again';
     }, 4000);
     return;
   }
+  if (performance.now() - warned < 600) return;
   clearTimeout(sure);
   sure = 0;
   button.textContent = 'Arrive all over again';
@@ -542,6 +574,24 @@ find('#afresh').addEventListener('click', (event) => {
 });
 
 // ——— The rest ———
+
+// Holding Enter down would press things again and again.
+addEventListener('keydown', (event) => {
+  if (event.repeat && event.key === 'Enter' && event.target instanceof HTMLButtonElement) event.preventDefault();
+}, true);
+// The same notebook, open in another window.
+addEventListener('storage', (event) => {
+  if (event.key !== SAVED_AS && event.key !== null) return;
+  const at = book.at;
+  const theirs = readNotebook(load(SAVED_AS));
+  book = { ...theirs, at: isOpen(theirs, at) ? at : 0 };
+  if (el.notebook.open) showNotebook();
+  if (document.body.dataset.stage !== 'village' || el.dinner.open) return;
+  hushed();
+  showWords();
+  showWays();
+  settle();
+});
 
 const soundButton = find<HTMLButtonElement>('#sound');
 const showSound = (): void => soundButton.setAttribute('aria-pressed', String(choir.playing));

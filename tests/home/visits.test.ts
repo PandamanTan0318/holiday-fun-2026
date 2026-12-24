@@ -356,6 +356,10 @@ describe('the Fa La La tag', () => {
     expect(read({ heard: ['nonny'] })).toBe('1 word heard, and none understood');
     expect(read({ heard, under: { hey: 'nonny' } })).toBe('4 words heard, and none understood');
     expect(read({ heard, under: Object.fromEntries(heard.map((word) => [word, word])) })).toBe('4 of 19 words worked out');
+    const all = ['hey', 'nonny', 'fa', 'nowell', 'ding', 'dong', 'pan', 'pat', 'tra', 'ho', 'la', 'fum', 'wassail', 'lully', 'lullay', 'gloria', 'hosanna', 'in', 'excelsis'];
+    const under = Object.fromEntries(all.map((word) => [word, word]));
+    expect(read({ heard: all, under })).toBe('All 19 words worked out');
+    expect(read({ heard: all, under, dined: true })).toBe('Fluent, and stayed for dinner');
   });
   it.each([null, 7, {}, { heard: 'hey' }, { heard: ['english'] }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

@@ -274,3 +274,9 @@
 - **Everything waits while your finger is on the dish.** Ten lords on a phone are too small and too quick otherwise.
 - **An honour that would be wasted is refused**, or kept, like Black Rod’s rod, for something it can do.
 - **Every dish can be cleared with all ten.** The orders are in the tests, which play them.
+- **The village’s words had to make the real choruses mean something.** The refrains came first, and the grammar (say it once for
+  each, drag it out for big) is whatever makes them come out as sentences.
+- **Everything you say gets a true answer.** If no rule fits, they tell you what there is and how many, so being wrong still
+  teaches you a word.
+- **The notebook only goes in ink a page at a time**, but it does say how many are right. Guessing works, slowly.
+- **The people are cut from coloured paper as SVG**, and the same pieces draw on a canvas for the globe.

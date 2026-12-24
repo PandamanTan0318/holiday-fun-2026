@@ -14,6 +14,8 @@ export interface Answer {
   readonly set?: State;
   readonly lines: readonly Line[];
   readonly daft?: Daft;
+  /** Which line things change on. It’s the last one, unless this says so. */
+  readonly from?: number;
 }
 interface Rule {
   readonly when?: (state: State) => boolean;
@@ -33,6 +35,8 @@ export interface Place {
   readonly host: string;
   /** What there is to talk about, and how many. */
   readonly has: (state: State) => Partial<Record<Word, number>>;
+  /** Patterns that are so, beyond how many there are of anything. */
+  readonly so: (state: State) => readonly string[];
   /** What you get for pointing at something. */
   readonly taps: (state: State) => Readonly<Record<string, readonly Line[]>>;
   readonly rules: readonly Rule[];
@@ -53,9 +57,10 @@ const halt: Place = {
   id: 'halt',
   name: 'The halt',
   start: { found: 0 },
-  arrive: 'It’s the wrong stop, and the train’s gone. A child has three pens, and is upset about the third.',
+  arrive: 'It’s the wrong stop, and the train’s gone. A child has three pens, and is upset about the third. Tap anything to ask about it.',
   host: 'child',
   has: ({ found }) => ({ nonny: 2 + found!, nowell: 1 }),
+  so: () => [],
   taps: ({ found }) => ({
     child: [found ? say('child', 'nonny nonny nonny!', 'The child counts the pens on three fingers.') : say('child', 'nonny. nonny. fa nonny!', 'The child points at the first pen, and the second pen, and wails at the third.')],
     'goat-1': [say('child', 'hey nonny.', 'The child points.')],
@@ -97,6 +102,7 @@ const bakery: Place = {
   arrive: 'The child’s given you a slate with some shopping drawn on it. The bakery has other ideas.',
   host: 'baker',
   has: ({ open }): Partial<Record<Word, number>> => (open ? { pan: 3, pat: 3 } : {}),
+  so: ({ open }) => (open ? ['ding', 'fa dong'] : ['dong', 'fa ding']),
   taps: ({ open, done }) => ({
     'window-1': [say('baker', 'ding.', open ? 'The baker leans over and shows you it swinging.' : 'A voice from inside. The cat looks out.')],
     'window-2': [say('baker', 'dong.', open ? 'The baker rattles it. It doesn’t move.' : 'A voice from inside. You push, and nothing moves.')],
@@ -132,9 +138,9 @@ const bakery: Place = {
     { when: ({ open }) => open === 1, say: ['pan+', 'pat+', 'pan+ pat+'], then: (_, saying) => ({ lines: [say('baker', `hey ${[times('pan', Math.min(3, of(saying, 'pan'))), times('pat', Math.min(3, of(saying, 'pat')))].filter(Boolean).join(' ')}!`, 'The baker’s glad you’ve noticed, and doesn’t give you any.')] }) },
   ],
   done: ({ done }) => done === 1,
-  hint: ({ open }) =>
+  hint: ({ open, pan, pat }) =>
     open
-      ? { nudge: 'Point at the customer, and listen to how it’s done. Then look at your slate.', answer: 'Say “tra pan pan pat”.' }
+      ? { nudge: pan || pat ? 'Look at the slate, and then in your basket. Ask for what’s missing.' : 'Point at the customer, and listen to how it’s done. Then look at your slate.', answer: `Say “tra ${[times('pan', WANTED.pan - pan!), times('pat', WANTED.pat - pat!)].filter(Boolean).join(' ')}”.` }
       : { nudge: 'One window’s open and one isn’t. Point at both, then tell the door which you’d like it to be.', answer: 'Say “ding”.' },
   leave: [say('baker', 'hey! ho ho ho!', 'The baker takes you to the window and points at the chimney, and then at you, and raises both eyebrows.')],
 };
@@ -146,6 +152,7 @@ const hill: Place = {
   arrive: 'Everything that can go into the snow has. Two people have brought a rope, and they’d like to be told what to pull.',
   host: 'team',
   has: () => ({ nonny: 2, nowell: 1 }),
+  so: ({ sledge, goat, legs }) => ['nonny fa ho', ...(goat ? ['nonny nonny fa ho', 'nonny nonny fa ho ho'] : []), ...(goat && legs === 2 ? ['fa ho+'] : []), ...(sledge && !goat && !legs ? ['ho ho ho'] : [])],
   taps: ({ sledge, goat, legs }) => ({
     team: [say('team', 'ho…?', goat && legs ? 'They’re almost disappointed.' : 'They hold up the rope, and look round for something to pull.')],
     sledge: [sledge ? say('sledge', 'fa ho!', 'It goes back and forth. It’s a joy to watch.') : say('sledge', 'ho!', 'It won’t go back or forth.')],
@@ -169,13 +176,13 @@ const hill: Place = {
       say: 'ho',
       then: (state): Answer => {
         if (!state.sledge) return { set: { sledge: 1 }, lines: [say('team', 'ho!', 'They go for the nearest thing, which is the sledge.'), say('sledge', 'fa ho!', 'Off it goes.')] };
-        if (state.legs! < 2) return { set: { legs: state.legs! + 1 }, lines: [say('team', 'ho!', 'They pull out one person.'), ...(state.legs ? [] : [say('legs', 'ho!', 'There’s still somebody in there.')])] };
+        if (state.legs! < 2) return { from: 0, set: { legs: state.legs! + 1 }, lines: [say('team', 'ho!', 'They pull out one person.'), ...(state.legs ? [] : [say('legs', 'ho!', 'There’s still somebody in there.')])] };
         return state.goat ? { lines: [say('team', 'fa ho!', 'They’ve checked. Everything moves.')] } : { lines: [say('team', 'ho…?', 'They turn round twice. They can’t see anything.')] };
       },
     },
     { when: ({ sledge, legs }) => !sledge && !legs, say: 'ho ho ho', then: () => ({ set: { sledge: 1, legs: 2 }, lines: [say('team', 'ho. ho. ho!', 'A sledge, and two people. They count them out as they go.')] }) },
     { when: ({ legs }) => !legs, say: 'ho ho ho ho', then: () => ({ lines: [say('team', 'fa ho ho ho ho. ho ho.', 'They don’t count boots. They count people.')] }) },
-    { when: ({ goat, legs }) => !goat || legs! < 2, say: ['fa ho', 'fa ho ho', 'fa ho ho ho'], then: () => ({ daft: 'nothing-stuck', lines: [say('team', 'fa ho?', 'They start to roll up the rope. A pair of boots waves at them, and they stop.')] }) },
+    { when: ({ goat, legs }) => !goat || legs! < 2, say: ['fa ho', 'fa ho ho', 'fa ho ho ho'], then: () => ({ daft: 'nothing-stuck', lines: [say('team', 'fa ho?', 'They start to roll up the rope. Something thumps, somewhere out of sight, and they stop.')] }) },
     { say: ['nowell ho', 'nowell ho~'], then: () => ({ daft: 'snow-stuck', lines: [say('team', 'nowell ho…?', 'They give it a pull. A great deal of it comes down on all three of you.'), say('team', 'nowell fa ho.')] }) },
     { say: 'ho~', then: () => ({ daft: 'very-stuck', lines: [say('team', 'ho~?', 'They send for a longer rope.')] }) },
   ],
@@ -198,6 +205,7 @@ const square: Place = {
   arrive: 'The choir’s out. So are the braziers, or one of them is. Somebody’s watching from a window with a pillow over each ear.',
   host: 'conductor',
   has: ({ lit }) => ({ fum: 2 + lit!, la: 3, wassail: 1, nowell: 1 }),
+  so: () => [],
   taps: ({ lit, sung }) => ({
     'fire-1': [say('keeper', 'fum.')],
     'fire-2': [say('keeper', 'fum.')],
@@ -206,7 +214,7 @@ const square: Place = {
     cold: [lit ? say('cold', 'fum!', 'Thawing nicely.') : say('cold', 'fa fum…', 'Too cold to ask for anything. Perhaps you could.')],
     singer: [say('singer', 'la.', 'And very well done too.')],
     duet: [say('duet', 'la. la.', 'One each. Neither was listening to the other.')],
-    conductor: [say('conductor', sung! >= 2 ? 'la la!' : 'tra la la!', sung! >= 2 ? 'The conductor bows to you, twice.' : 'The conductor points the stick at you, and holds up two fingers.')],
+    conductor: [sung! >= 2 ? say('conductor', 'la la!', 'The conductor bows to you, twice.') : sung ? say('conductor', 'la! tra la!', 'That’s one down. The conductor holds up one more finger.') : say('conductor', 'tra la la!', 'The conductor points the stick at you, and holds up two fingers.')],
     barrel: [say('keeper', 'wassail.', 'It’s hot, and it’s mostly apples.')],
     window: [say('window', 'fa la!', 'Then the window shuts. Then it opens again, to see if that worked.')],
   }),
@@ -230,9 +238,9 @@ const square: Place = {
     { say: ['fa la', 'fa la+', 'fa la~'], then: () => ({ daft: 'hush', lines: [say('conductor', 'fa la…?', 'The choir stops. Snow lands on things. It’s beautiful.'), say('window', 'hey! tra wassail!', 'You’re pointed at from the window. That’s a drink for you.')] }) },
   ],
   done: ({ lit, sung }) => lit === 1 && sung! >= 2,
-  hint: ({ lit }) =>
+  hint: ({ lit, sung }) =>
     lit
-      ? { nudge: 'The conductor’s asking you for something, twice. Whatever it is, just do it.', answer: 'Say “la la”.' }
+      ? { nudge: 'The conductor’s asking you for something. Count the fingers, and then just do it.', answer: `Say “${sung ? 'la' : 'la la'}”.` }
       : { nudge: 'Somebody has a fire that’s out, and somebody has a torch. Ask, the way the customer asked at the bakery.', answer: 'Say “tra fum”.' },
   leave: [say('keeper', 'fum fum fum. ho ho ho!', 'You’re shown the three fires, and then the chimney that hasn’t got one.')],
 };
@@ -244,6 +252,7 @@ const nursery: Place = {
   arrive: 'It’s long past bedtime for one of these two. There’s a choir under the window, and you’ve got a fair idea who joined it.',
   host: 'parent',
   has: ({ shut }): Partial<Record<Word, number>> => ({ lullay: 2, ...(shut ? {} : { la: 3 }) }),
+  so: ({ shut, up }) => [shut ? 'dong' : 'ding', shut ? 'fa ding' : 'fa dong', 'lully', ...(up ? ['fa lully', 'lullay fa lully'] : ['lullay lullay lully', 'lullay lullay lully lully', 'lully lully']), ...(up! < 2 ? ['lullay lully'] : ['lullay lullay fa lully', 'lullay lullay fa lully lully', 'fa lully lully'])],
   taps: ({ shut, up }) => ({
     window: [shut ? say('parent', 'dong.', 'You can still see their mouths going.') : say('parent', 'ding…', 'It’s been open since the hinge froze. In comes the choir.'), ...(shut ? [] : [say('window', 'la! la! la!')])],
     child: [up ? say('child', 'tra la!', shut ? 'The child sits up straight, and waits.' : 'The child’s asking you. You couldn’t be heard over that lot.') : say('parent', 'lullay lully.', 'Out like a candle.')],
@@ -252,7 +261,7 @@ const nursery: Place = {
     parent: [up ? say('parent', up > 1 ? 'lullay lullay fa lully.' : 'lullay lully. lullay fa lully.', up > 1 ? 'Both of them. The parent slides down the wall.' : 'A nod at the cradle, and a long look at the bed.') : say('parent', 'lullay lullay lully.')],
   }),
   rules: [
-    { when: ({ shut }) => !shut, say: ['dong', 'tra dong', 'fa ding', 'dong~'], then: () => ({ set: { shut: 1 }, lines: [say('parent', 'dong!', 'You both lean on it, and it shuts. It’s suddenly very quiet.'), say('child', 'tra la!')] }) },
+    { when: ({ shut }) => !shut, say: ['dong', 'tra dong', 'fa ding', 'dong~'], then: () => ({ from: 0, set: { shut: 1 }, lines: [say('parent', 'dong!', 'You both lean on it, and it shuts. It’s suddenly very quiet.'), say('child', 'tra la!')] }) },
     { when: ({ shut }) => !shut, say: ['la*'], then: () => ({ lines: [say('child', 'la…?', 'The child cups an ear. You can’t be heard over the choir.')] }) },
     { when: ({ shut }) => !shut, say: 'fa la*', then: () => ({ lines: [say('parent', 'fa la!', 'You shout it out of the window together. They think it’s a request.'), say('window', 'la! la! la!')] }) },
     {
@@ -268,7 +277,7 @@ const nursery: Place = {
     { when: ({ up }) => !up, say: 'la+', then: () => ({ lines: [say('parent', 'fa la!', 'It’s said without any sound at all, from very close to your face.')] }) },
     { when: ({ shut }) => shut === 1, say: ['ding', 'ding~'], then: (state) => ({ daft: 'draught', lines: [{ who: 'window', say: 'la la la la la la la!', act: 'They’ve been waiting out there with their mouths open.', look: { ...state, shut: 0 } }, say('parent', 'dong! dong!')] }) },
     { when: ({ shut }) => shut === 1, say: 'la~', then: () => ({ daft: 'lullaby', lines: [say('parent', 'fa la~…', 'You sing all nineteen verses. The parent’s asleep standing up. The cat hasn’t moved. The child knows all the words now.')] }) },
-    { say: ['nonny+', 'nonny+ lully+', 'nonny+ fa lully+', 'fa nonny+ lully+'], then: (_, saying) => ({ daft: 'goats', lines: [say('child', `${times('nonny', Math.min(8, of(saying, 'nonny') + 1))}!`, 'A goat goes past the window, and then another. The child was nearly asleep, and is now counting.')] }) },
+    { say: ['nonny+', 'nonny+ lully+', 'nonny+ fa lully+', 'fa nonny+ lully+'], then: ({ up }, saying) => ({ daft: 'goats', lines: [up ? say('child', `${times('nonny', Math.min(8, of(saying, 'nonny') + 1))}!`, 'A goat goes past the window, and then another. The child was nearly asleep, and is now counting.') : say('parent', 'fa nonny. lully!', 'A goat goes past the window. The parent draws the curtain on it, very slowly, in case it’s catching.')] }) },
     { when: ({ up }) => up! > 0, say: ['lully', 'tra lully', 'lullay lully'], then: () => ({ lines: [say('child', 'fa lully.', 'It was worth asking.')] }) },
   ],
   done: ({ shut, up }) => shut === 1 && up === 0,
@@ -286,10 +295,11 @@ const kitchen: Place = {
   arrive: 'Dinner’s late. The oven isn’t lit yet, but it’s the warmest place in the village, and somebody’s got into it first.',
   host: 'cook',
   has: ({ dinner }) => ({ gloria: 2, excelsis: 2, pan: 1, ...(dinner ? {} : { hosanna: 1 }) }),
+  so: ({ out, dinner }) => ['gloria~', 'pan+ in excelsis', 'fa gloria in excelsis', ...(out ? ['fa gloria~ in excelsis', 'fa gloria gloria in excelsis'] : ['gloria~ in excelsis']), ...(dinner ? ['hosanna* in excelsis', 'hosanna*'] : ['fa hosanna* in excelsis'])],
   taps: ({ out, dinner }) => ({
     goose: [out ? say('cook', 'gloria~.', 'It’s sulking. It takes up most of a wall.') : say('cook', 'gloria~ in excelsis!', 'The cook’s tried pushing. The goose has tried pushing back.')],
     gosling: [say('cook', 'gloria.', 'It hasn’t done anything.')],
-    potatoes: [say('cook', 'hosanna.', 'Peeled, and ready to go.')],
+    potatoes: [dinner ? act('Only the peelings. The goose has first refusal.') : say('cook', 'hosanna.', 'Peeled, and ready to go.')],
     oven: [out ? (dinner ? say('cook', 'hosanna in excelsis!', 'You’re not to open it.') : say('cook', 'excelsis.', 'It’s empty now, apart from feathers.')) : say('cook', 'excelsis! gloria~ in excelsis!')],
     stove: [say('cook', 'pan in excelsis.', 'The little one’s spoken for.')],
     recipe: [act('A drawing of the big oven, with potatoes in it. There’s no goose in the drawing. The goose has seen the drawing.')],
@@ -303,9 +313,9 @@ const kitchen: Place = {
     { when: ({ out }) => !out, say: ['hosanna* in excelsis', 'tra hosanna* in excelsis'], then: () => ({ lines: [say('cook', 'gloria~ in excelsis!', 'They won’t go in. There’s a goose in the way.')] }) },
     { when: ({ out, dinner }) => out === 1 && !dinner, say: ['hosanna* in excelsis', 'tra hosanna* in excelsis'], then: () => ({ set: { dinner: 1 }, lines: [say('cook', 'hosanna in excelsis!', 'In they go. The cook sings it out of the window, and a cheer comes back from all over the village.')] }) },
     { when: ({ out, dinner }) => out === 1 && !dinner, say: 'fa hosanna* in excelsis', then: () => ({ lines: [say('cook', 'fa hosanna in excelsis!', 'The cook agrees. That’s the trouble.')] }) },
-    { when: ({ out }) => out === 1, say: ['gloria* hosanna* in excelsis', 'gloria* in excelsis'], then: (state) => ({ daft: 'both', lines: [{ who: 'goose', say: 'gloria~ in excelsis!', act: 'It’s back in before you’ve finished. It budges up for the potatoes.', look: { ...state, out: 0 } }, say('cook', 'fa gloria~!', 'It takes the cook ten minutes and a broom.')] }) },
+    { when: ({ out }) => out === 1, say: ['gloria* hosanna* in excelsis', 'gloria* in excelsis'], then: (state) => ({ daft: 'both', lines: [{ who: 'goose', say: 'gloria~ in excelsis!', act: state.dinner ? 'It’s back in before you’ve finished. It sits on the potatoes.' : 'It’s back in before you’ve finished. It’s kept its place warm.', look: { ...state, out: 0 } }, say('cook', 'fa gloria~!', 'It takes the cook ten minutes and a broom.')] }) },
     { say: ['nonny* in excelsis', 'fa nonny* in excelsis', 'tra nonny* in excelsis'], then: () => ({ daft: 'goat-oven', lines: [say('cook', 'fa nonny in excelsis.', 'The cook writes it down, and puts it on the wall with the other rules.')] }) },
-    { say: ['excelsis* in gloria*', 'fa excelsis* in gloria*', 'excelsis in hosanna*', 'excelsis in pan*'], then: () => ({ daft: 'oven-goose', lines: [say('cook', 'excelsis in gloria…?', 'The cook looks at the goose. You’ve got to admit there’d be room.')] }) },
+    { say: ['excelsis* in gloria*', 'fa excelsis* in gloria*'], then: () => ({ daft: 'oven-goose', lines: [say('cook', 'excelsis in gloria…?', 'The cook looks at the goose. You’ve got to admit there’d be room.')] }) },
     { say: 'pan* in excelsis', then: () => ({ lines: [say('cook', 'pan in excelsis.', 'It’s in the little one, and it’s coming on nicely.')] }) },
   ],
   done: ({ dinner }) => dinner === 1,
@@ -322,7 +332,8 @@ const chimney: Place = {
   start: { safe: 0, open: 0, out: 0 },
   arrive: 'So this is where it’s coming from. Down at the bottom, somebody’s about to light the fire.',
   host: 'torch',
-  has: ({ safe }): Partial<Record<Word, number>> => ({ nowell: 1, pat: 3, fum: safe ? 0 : 1 }),
+  has: ({ safe, out }) => ({ nowell: 1, pat: 3 - out!, fum: safe ? 0 : 1 }),
+  so: ({ open }) => (open ? ['ding', 'fa dong'] : ['dong', 'fa ding']),
   taps: ({ safe, open, out }) => ({
     chimney: [out! > 2 ? act('Nothing in it now but a boot.') : say('chimney', `${times('ho', 3 - out!)}!`, out ? 'There’s less of it than there was.' : 'It doesn’t sound all that jolly from here.')],
     torch: [safe ? say('torch', 'fa fum.', 'The torch is in a bucket. Nobody wants to talk about it.') : say('torch', 'fum…?', 'The torch is lit, and it’s on its way to the grate.')],
@@ -342,7 +353,7 @@ const chimney: Place = {
     },
     { when: ({ safe }) => !safe, say: ['fum*', 'tra fum*'], then: () => ({ lines: [say('torch', 'fum!', 'The torch goes a bit nearer. You may want to think again.'), say('chimney', 'fa fum! fa fum!')] }) },
     { when: ({ safe }) => !safe, say: ['ding', 'tra pat*', 'ho', 'ho ho'], then: () => ({ lines: [say('torch', 'fum…?', 'First things first. There’s about to be a fire under them.')] }) },
-    { when: ({ open }) => !open, say: ['ding', 'ding~', 'tra ding', 'fa dong'], then: () => ({ set: { open: 1 }, lines: [say('torch', 'ding!', 'Somebody finds the handle. The flap drops, and so does a great deal of soot.'), say('chimney', 'ho ho ho!', 'Six feet and a hoof or two. They’re still not moving.')] }) },
+    { when: ({ open }) => !open, say: ['ding', 'ding~', 'tra ding', 'fa dong'], then: () => ({ from: 0, set: { open: 1 }, lines: [say('torch', 'ding!', 'Somebody finds the handle. The flap drops, and so does a great deal of soot.'), say('chimney', 'ho ho ho!', 'Six feet and a hoof or two. They’re still not moving.')] }) },
     { when: ({ open }) => !open, say: 'tra pat*', then: () => ({ lines: [say('baker', 'dong.', 'The baker’s willing, and taps the iron flap. There’s no way up past that.')] }) },
     {
       when: ({ open, out }) => open === 1 && out! < 3,
@@ -388,6 +399,7 @@ export function answer(place: Place, state: State, tokens: readonly Pick<Token, 
     const patterns = typeof rule.say === 'string' ? [rule.say] : rule.say;
     if (patterns.some((pattern) => fits(saying, pattern))) return rule.then(state, saying);
   }
+  if (place.so(state).some((pattern) => fits(saying, pattern))) return { lines: [say(place.host, `${write(tokens)}.`, 'You get a nod. You’re quite right.')] };
   return { lines: [shrug(place, state, saying, tokens)] };
 }
 const things = (saying: Saying): Word[] => (Object.keys(saying.count) as Word[]).filter((word) => THINGS[word]);
@@ -405,6 +417,7 @@ function shrug(place: Place, state: State, saying: Saying, tokens: readonly Pick
     if (saying.count.tra) return say(host, here ? `fa. ${times(noun, here)}.` : `fa ${noun}.`, here ? 'You can look, but you can’t have it.' : 'Pockets are turned out to show you.');
     if (saying.count.fa) return here ? say(host, `hey ${times(noun, here)}!`, 'You’re taken by the shoulders and pointed at it.') : say(host, `fa ${noun}.`, 'Everybody agrees that there isn’t.');
     if (!here) return say(host, `fa ${noun}.`, 'Everybody has a look round. There isn’t.');
+    if (THINGS[noun]!.mass) return say(host, `${times(noun, Math.min(count, 4))}!`, 'There’s no arguing with that.');
     if (count > here) return say(host, `fa ${times(noun, Math.min(count, 9))}. ${times(noun, here)}.`, 'You’ve counted too many.');
     if (count < here) return say(host, `${times(noun, here)}.`, 'It’s counted out for you on fingers.');
     return say(host, `hey ${times(noun, here)}.`, 'You get a nod. You’re both right.');

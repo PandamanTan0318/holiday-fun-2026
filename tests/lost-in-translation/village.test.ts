@@ -29,6 +29,12 @@ describe.each(PLACES.map((place) => [place.name, place] as const))('%s', (_, pla
       expect(new Set(props).size).toBe(props.length);
     }
   });
+  it('never denies what its own people say about how things are', () => {
+    for (const state of states) for (const words of place.so(state)) {
+      const { lines } = answer(place, state, read(words.replaceAll('+', '').replaceAll('*', '')));
+      expect(lines.map(({ act }) => act).join(' '), `${words} ${JSON.stringify(state)}`).not.toMatch(/It isn’t so|don’t find it|that size/);
+    }
+  });
   it('only has people talking who are there, in words that exist', () => {
     for (const state of states) {
       const lines = [...Object.values(place.taps(state)).flat(), ...SAYINGS.flatMap((words) => answer(place, state, read(words)).lines), ...(place.done(state) ? place.leave : [])];
