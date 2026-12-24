@@ -529,6 +529,21 @@ body {
   .screen:has(.card) .wardrobe {
     display: none;
   }
+
+  .card + .wardrobe + .screen-press {
+    margin-top: auto;
+  }
+}
+
+/* Nor beside the panda on a small phone on its side. */
+@media (max-width: 820px) and (max-height: 480px) {
+  .wardrobe {
+    display: none;
+  }
+
+  .wardrobe + .screen-press {
+    margin-top: auto;
+  }
 }
 
 /* Out of the way of tall hats. */

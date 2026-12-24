@@ -50,6 +50,8 @@ let gold = readGold(read(GOLD_AS));
 let game = open(boxAfter(progress));
 let chosen: number | null = null;
 let held: { pointer: number; clip: number; dx: number; dy: number; from: Point } | null = null;
+/** The clip that the arrow keys are walking along. However many steps it takes, that is one tug. */
+let walking: number | null = null;
 let solvedAt: number | null = null;
 /** Whether the box just solved puts a new string up, and is not one done over again. */
 let hanging = true;
@@ -103,9 +105,9 @@ function changed(before: number): void {
   repaint();
 }
 
-/** A clip has been let go: count it, keep it, and see if that did it. */
-function settle(): void {
-  game.tugs++;
+/** A clip has been let go: count it, unless it is still the same tug, keep it, and see if that did it. */
+function settle(tugged = true): void {
+  if (tugged) game.tugs++;
   count();
   save();
   if (!game.solved || solvedAt !== null) return;
@@ -154,6 +156,8 @@ function show(won: boolean): void {
   }
   const next = find<HTMLButtonElement>('#next');
   next.textContent = !won ? 'Back to the knot' : replay ? 'Back to where you were' : !finished ? 'Open the next box' : 'Rummage in the shed';
+  // Out of an old box without having to finish it.
+  find('#return').toggleAttribute('hidden', won || game.box >= boxAfter(progress));
   find('#again').toggleAttribute('hidden', !finished);
   find('#card').setAttribute('data-won', String(won));
   listStrings();
@@ -194,6 +198,7 @@ function start(box: number): void {
   solvedAt = null;
   held = null;
   chosen = null;
+  walking = null;
   paw = null;
   game = open(box);
   label();
@@ -213,6 +218,10 @@ card.addEventListener('close', () => {
   repaint();
 });
 find('#next').addEventListener('click', () => card.close());
+find('#return').addEventListener('click', () => {
+  goTo = boxAfter(progress);
+  card.close();
+});
 const again = find<HTMLButtonElement>('#again');
 const AGAIN = again.textContent;
 again.addEventListener('click', (event) => {
@@ -242,6 +251,7 @@ function help(): void {
   const before = game.caught;
   const clip = game.help();
   if (clip === null) return;
+  walking = null;
   paw = { to: game.clips[clip]!, at: performance.now() };
   chosen = clip;
   sound.meow();
@@ -253,6 +263,7 @@ function help(): void {
 function undo(): void {
   if (solvedAt !== null || held || paw) return;
   const before = game.caught;
+  walking = null;
   chosen = game.undo() ?? chosen;
   changed(before);
   save();
@@ -310,6 +321,7 @@ board.addEventListener('pointerdown', (event) => {
   const clip = game.clips[best]!;
   held = { pointer: event.pointerId, clip: best, dx: clip.x - at.x, dy: clip.y - at.y, from: clip };
   chosen = best;
+  walking = null;
   board.setPointerCapture(event.pointerId);
   event.preventDefault();
   repaint();
@@ -350,6 +362,7 @@ board.addEventListener('keydown', (event) => {
     const step = event.shiftKey ? -1 : 1;
     const next = now < 0 ? (event.shiftKey ? loose.length - 1 : 0) : (now + step + loose.length) % loose.length;
     chosen = loose[next]!;
+    walking = null;
     const caught = game.knot.wires.filter(([a, b], w) => (a === chosen || b === chosen) && game.tangles.wires[w]).length;
     status.textContent = `Clip ${next + 1} of ${loose.length}, ${caught} of its wires caught.`;
     repaint();
@@ -360,10 +373,12 @@ board.addEventListener('keydown', (event) => {
     const before = game.caught;
     game.move(chosen, { x: from.x + arrow[0] * stride, y: from.y + arrow[1] * stride });
     if (!moved(chosen, from)) return;
-    game.remember(chosen, from);
+    const setsOff = walking !== chosen;
+    if (setsOff) game.remember(chosen, from);
+    walking = chosen;
     changed(before);
     status.textContent = game.caught === 1 ? '1 wire caught.' : `${game.caught} wires caught.`;
-    settle();
+    settle(setsOff);
   }
 });
 

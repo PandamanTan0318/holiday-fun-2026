@@ -6,8 +6,8 @@ import { CROWD, HIGH, SAPLINGS, WIDE, World } from './world';
 export const BOX_AS = 'shoebox-winter:box';
 /** The box before this one, for changing one's mind. */
 export const BEFORE_AS = 'shoebox-winter:before';
-/** Set while the open box came by link, so that a second link does not push out the visitor's own. */
-export const POSTED_AS = 'shoebox-winter:posted';
+/** The visitor's own box, from when one arrives by link until theirs is brought back. */
+export const OWN_AS = 'shoebox-winter:own';
 export const MUTED_AS = 'shoebox-winter:muted';
 
 const ALIGHT = '*';

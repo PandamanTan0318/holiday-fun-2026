@@ -8,13 +8,17 @@ export interface WardrobeOptions {
   readonly paint: PaintOutfit;
 }
 
+/** Presses this soon after a crash are meant for the game, not for getting dressed. */
+const HURRY_MS = 600;
+
 /** Bigger than shown, so that it stays sharp. */
 const PICTURE_PIXELS = 96;
 /** The keys that press the game's one button. */
 const GAME_KEYS = new Set(['Space', 'Enter']);
 
 /** Outfits to choose from between runs. Those of higher ranks are only outlines. */
-export function createWardrobe(goalsDone: number, { store, paint }: WardrobeOptions): HTMLElement {
+export function createWardrobe(goalsDone: number, { store, paint }: WardrobeOptions, justCrashed = false): HTMLElement {
+  const openAt = performance.now() + (justCrashed ? HURRY_MS : 0);
   const wardrobe = document.createElement('div');
   wardrobe.className = 'wardrobe';
   wardrobe.setAttribute('role', 'group');
@@ -57,7 +61,10 @@ export function createWardrobe(goalsDone: number, { store, paint }: WardrobeOpti
     pegs.append(peg);
   }
   // Getting dressed must not press the game's button as well.
-  wardrobe.addEventListener('pointerdown', (event) => event.stopPropagation());
+  wardrobe.addEventListener('pointerdown', (event) => {
+    const onPeg = (event.target as Element).closest('button') !== null;
+    if (onPeg && performance.now() >= openAt) event.stopPropagation();
+  });
   wardrobe.addEventListener('keydown', (event) => {
     if (GAME_KEYS.has(event.code) || event.code === 'NumpadEnter') event.stopPropagation();
   });

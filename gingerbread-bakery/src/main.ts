@@ -73,8 +73,8 @@ let inside = new Uint8Array(BOARD * BOARD);
 let samples: number[] = [];
 /** The keyboard's cursor on the board. */
 const cursor = { x: BOARD / 2, y: BOARD / 2 };
-/** The press that is under way: which finger, and where it last did something. */
-let press: { id: number; from: Spot } | null = null;
+/** The press that is under way: which finger, where it last did something, and whether Undo knows of it. */
+let press: { id: number; from: Spot; noted: boolean } | null = null;
 let landedAt = 0;
 
 let stars: Stars = readStars(read(DAYS_AS));
@@ -182,8 +182,8 @@ function place(kind: Topping, at: Spot): boolean {
   return true;
 }
 
-/** Use whatever is in hand at one spot. */
-function dab(at: Spot): void {
+/** Use whatever is in hand at one spot. Returns whether that did anything. */
+function dab(at: Spot): boolean {
   begin();
   remember();
   let did = true;
@@ -195,6 +195,7 @@ function dab(at: Spot): void {
     sound.squeeze();
   }
   if (!did) past.pop();
+  return did;
 }
 
 function changed(): void {
@@ -357,6 +358,8 @@ function next(): void {
   busy = false;
   mood = 'happy';
   sound.door();
+  // Undo goes out, and must not take the keyboard with it.
+  if (document.activeElement === find('#undo')) board.focus({ preventScroll: true });
   past = [];
   lay(shape, []);
   showOrder();
@@ -480,7 +483,8 @@ function openCard(done: boolean): void {
   }));
   press = null;
   dialog.showModal();
-  (done ? (further ? tomorrow : find<HTMLButtonElement>('#again')) : find<HTMLButtonElement>('#back')).focus();
+  (done ? (further ? tomorrow : find<HTMLButtonElement>('#again')) : find<HTMLButtonElement>('#back')).focus({ preventScroll: true });
+  dialog.scrollTop = 0;
 }
 
 function openDay(number: number): void {
@@ -524,8 +528,7 @@ board.addEventListener('pointerdown', (event) => {
   board.setPointerCapture(event.pointerId);
   const at = position(event);
   Object.assign(cursor, at);
-  dab(at);
-  press = { id: event.pointerId, from: at };
+  press = { id: event.pointerId, from: at, noted: dab(at) };
   changed();
 });
 board.addEventListener('pointermove', (event) => {
@@ -535,7 +538,9 @@ board.addEventListener('pointermove', (event) => {
   const { from } = press;
   if (jar === 'sprinkles') {
     if (Math.hypot(at.x - from.x, at.y - from.y) < SHAKE_EVERY) return;
-    shake(at);
+    // The first ones to land may come after a start beside the cookie.
+    if (press.noted) shake(at);
+    else press.noted = dab(at);
   } else if (!jar) {
     const line = marks.at(-1);
     if (line?.kind !== 'icing') return;

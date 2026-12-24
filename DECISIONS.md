@@ -179,8 +179,8 @@
 - **Outfits come with ranks and change nothing else.** They give the goals a reward that
   shows, without making the slope easier for those who need it least. They are chosen between
   runs, where a press on the wardrobe cannot burst a snowball.
-- **A box by link does not take the place of the visitor's own.** Theirs goes under Other
-  boxes, and a second link leaves it there.
+- **A box by link does not take the place of the visitor's own.** Theirs is kept
+  apart, whatever is opened after it, until it is brought back.
 - **Upgrades to a finished page leave its seeds, saves and links alone.** People have boxes,
   parties and snowflakes stored in their browsers and in messages to friends.
 - **A gap is as wide as half the letters beside it.** On a phone the gaps themselves are too

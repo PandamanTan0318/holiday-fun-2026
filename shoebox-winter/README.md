@@ -17,7 +17,7 @@ eighth globe on the home page.
   (P) stops the clock while you build. Sound is on M.
 - **Other boxes** has five to start from, and brings back the last one.
 - **Copy a link to this box**, under Other boxes, holds everything in it. Whoever opens
-  the link gets the box as it is, and their own is one press away.
+  the link gets the box as it is, and their own is kept until they bring it back.
 - **Found** lists 24 things to find out, with a hint for each.
 
 The box, and what you have found out, are kept in the browser.

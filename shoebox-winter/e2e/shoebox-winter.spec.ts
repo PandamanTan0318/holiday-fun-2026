@@ -170,7 +170,9 @@ test('sends a box by link, and keeps the visitor’s own', async ({ page, contex
   }
   expect(mine).not.toBe('');
   await button(visitor, 'Other boxes').click();
-  await button(visitor, 'Bring back the last box').click();
+  await button(visitor, 'An empty box').click();
+  await button(visitor, 'Other boxes').click();
+  await button(visitor, 'Bring back your own box').click();
   expect(Math.abs((JSON.parse(await saved(visitor)) as { cells: string }).cells.length - theirs)).toBeLessThan(theirs / 2);
   await visitor.goto(`${base}?3#box=zoops`);
   await expect(visitor.locator('#notice')).toContainText('Damaged in the post');

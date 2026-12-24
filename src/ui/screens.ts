@@ -94,7 +94,7 @@ export function createScreens(root: HTMLElement, wardrobe: WardrobeOptions): Scr
       stats.append(make('div', '', '', make('dt', '', label), make('dd', '', value)));
     }
     card.append(stats, ...goals(state));
-    return make('section', 'screen', '', card, createWardrobe(state.goalsDone.length, wardrobe), make('p', 'screen-press', 'Press Space or tap to roll again'));
+    return make('section', 'screen', '', card, createWardrobe(state.goalsDone.length, wardrobe, true), make('p', 'screen-press', 'Press Space or tap to roll again'));
   }
 
   function paused(): HTMLElement {

@@ -361,6 +361,9 @@ button[aria-pressed='true']:not(#sound) {
   gap: 9px;
   align-content: end;
 }
+#tray {
+  grid-template-columns: minmax(0, 1fr);
+}
 #tray > div {
   display: flex;
   justify-content: center;
@@ -468,7 +471,7 @@ dialog::backdrop {
 }
 #served {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: end;
   gap: 6px;
   margin: 8px 0;
@@ -486,7 +489,7 @@ dialog::backdrop {
 }
 #calendar {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 9px 8px;
   margin: 16px 0;
 }
@@ -571,7 +574,7 @@ dialog::backdrop {
     line-height: 1.2;
   }
   #stage {
-    width: min(100%, 32svh);
+    width: min(100%, 30.5svh);
     min-width: 220px;
   }
   #board {
@@ -591,6 +594,10 @@ dialog::backdrop {
   #tray > div {
     gap: 5px;
   }
+  #jars,
+  #actions {
+    flex-wrap: wrap;
+  }
   #cookies button {
     padding-block: 0 4px;
   }
@@ -601,6 +608,27 @@ dialog::backdrop {
   #icings i {
     width: 19px;
     height: 19px;
+  }
+}
+/* The smallest phones, where eight cutters only just go side by side. */
+@media (max-width: 360px) and (orientation: portrait) {
+  header {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  #tray > div {
+    gap: 3px;
+  }
+  #cookies button {
+    padding-inline: 0;
+    border-width: 1px;
+  }
+  #cookies canvas {
+    width: 26px;
+    height: 26px;
+  }
+  #calendar span {
+    font-size: 0.6rem;
   }
 }
 /* A phone on its side: the cookie on the left and the rest beside it. */
