@@ -52,6 +52,7 @@ import { NOTICED } from '../../every-day/src/day';
 import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every-day/src/store';
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
+import { PASSPORT_AS, passportNote } from '../../midnight-somewhere/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -265,4 +266,8 @@ export function lordsALeapingNote(read: Read): string | null {
   const sum = reached(readMinutes(read(MINUTES_AS)));
   if (sum === 0) return null;
   return sum === COURSES.length * LORDS ? `All ${sum} conclusions, none of them sound` : `${sum} ${sum === 1 ? 'conclusion' : 'conclusions'} reached`;
+}
+
+export function midnightSomewhereNote(read: Read): string | null {
+  return passportNote(read(PASSPORT_AS));
 }

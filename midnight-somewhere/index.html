@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>It’s Always Midnight Somewhere</title>
+    <meta name="description" content="You’re the stork, and the New Year’s a baby. Get it to midnight, over and over, all the way round the world." />
+    <meta name="theme-color" content="#0d1443" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23141f5c'/><path d='M50 2a48 48 0 0 1 0 96z' fill='%232bb3ad'/><path d='M50 22v28h20' fill='none' stroke='%23ffc94d' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <div id="world">
+        <canvas id="ball" aria-hidden="true"></canvas>
+        <canvas id="over" tabindex="-1" role="application" aria-label="The world, with a pin at every party" aria-describedby="keys"></canvas>
+      </div>
+
+      <header>
+        <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.500v-5h3v5" /></svg>
+        </a>
+        <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.5 4V5.500l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.500q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+        <button class="tab" id="open-passport" type="button">Passport</button>
+        <p id="clock" class="flying"></p>
+      </header>
+
+      <div id="zoom" class="flying">
+        <button class="knob" id="nearer" type="button" aria-label="Look closer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+        <button class="knob" id="further" type="button" aria-label="Look from further away"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+      </div>
+
+      <section id="title">
+        <h1><span>It’s Always</span> <span>Midnight</span> <span>Somewhere</span></h1>
+        <p>The New Year’s a baby, and it has to be there in person when the clock strikes. Everywhere. There are 26 hours of midnight, and one stork.</p>
+        <p>You’re the stork.</p>
+        <div id="cradle">
+          <button class="knob" id="older" type="button" aria-label="The year before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
+          <p role="status"><strong id="baby"></strong><span id="record"></span></p>
+          <button class="knob" id="younger" type="button" aria-label="The year after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
+        </div>
+        <button class="big" id="begin" type="button">Take off</button>
+        <button class="plain" id="afresh" type="button" hidden>Start this night again</button>
+      </section>
+
+      <section id="mood" class="flying" aria-label="How it’s going">
+        <div id="face" role="img"></div>
+        <p id="feeling"></p>
+        <p id="cheers"><b></b> <span></span></p>
+        <ul id="errands" aria-label="Errands"></ul>
+      </section>
+
+      <section id="board" class="flying" aria-labelledby="board-name">
+        <div id="top">
+          <h2 id="board-name" tabindex="-1">Departures</h2>
+          <button class="plain" id="undo" type="button">Go back a stop</button>
+        </div>
+        <div id="flights"></div>
+        <div id="ticket" aria-live="polite"></div>
+      </section>
+    </main>
+    <p id="keys" class="unseen">Arrow keys turn the world, and plus and minus change how close it is. Everywhere you can fly to is also in the list of departures.</p>
+
+    <dialog id="briefing" aria-labelledby="briefing-name">
+      <p class="from">Telegram from Control</p>
+      <h2 id="briefing-name" tabindex="-1"></h2>
+      <div id="orders"></div>
+      <button class="big" id="roger" type="button">Understood</button>
+    </dialog>
+
+    <dialog id="card" aria-labelledby="card-name">
+      <div id="picture"></div>
+      <p class="from" id="card-time"></p>
+      <h2 id="card-name" tabindex="-1"></h2>
+      <p id="party"></p>
+      <ul id="tally"></ul>
+      <button class="big" id="onward" type="button"></button>
+    </dialog>
+
+    <dialog id="report" aria-labelledby="report-name">
+      <p class="from">Delivery report</p>
+      <h2 id="report-name" tabindex="-1"></h2>
+      <p id="verdict"></p>
+      <div id="meter"><span></span></div>
+      <dl id="figures"></dl>
+      <p id="word"></p>
+      <div class="row">
+        <button class="big" id="next-baby" type="button"></button>
+        <button class="plain" id="back-a-stop" type="button">Go back a stop</button>
+        <button class="plain" id="show-best" type="button">See the best way round</button>
+      </div>
+    </dialog>
+
+    <dialog id="passport" aria-labelledby="passport-name">
+      <div class="between"><h2 id="passport-name" tabindex="-1">Passport</h2><button class="knob" id="close-passport" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+      <p id="count"></p>
+      <ul id="stamps"></ul>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

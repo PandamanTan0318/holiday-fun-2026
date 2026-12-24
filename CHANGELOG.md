@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- It’s Always Midnight Somewhere at `/midnight-somewhere/`: the first of the New Year’s pages. The New Year’s a baby, it has to
+  be there in person at midnight, everywhere, and you’re the stork. Pick your way west through 26 hours of real midnights
+  on a real globe, past storms and along warm winds. Loud parties cheer louder and upset the baby. There are presents to
+  pass on, a postcard for each of 83 places, a different night for every year, and a report that knows the best way round.
 - The home page has an outside: a night sky under the globes for New Year's pages, with a firework for each instead of
   a snow globe. It stays hidden until the first of them is there.
 - Ten Lords A-Leaping to Conclusions at `/lords-a-leaping/`: ten lords are loose on the good china, and they walk until
