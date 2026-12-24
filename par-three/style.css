@@ -380,6 +380,10 @@ fieldset input:checked + span {
 }
 
 @media (width < 720px) {
+  /* The partridge sits higher than the course does. */
+  #green {
+    margin-top: 18px;
+  }
   #foot {
     grid-template-columns: 1fr auto;
   }
@@ -433,6 +437,7 @@ fieldset input:checked + span {
   }
   #green {
     grid-area: 1 / 2 / 3 / 3;
+    margin-top: 0;
     margin-right: 58px;
   }
   #corner {
