@@ -56,6 +56,7 @@ import { NOTICED } from '../../every-day/src/day';
 import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every-day/src/store';
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
+import { PASSPORT_AS, passportNote } from '../../midnight-somewhere/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -277,6 +278,10 @@ export function secondHandNote(read: Read): string | null {
   if (clock.late) return `${clock.late} ${clock.late === 1 ? 'second' : 'seconds'} after hours`;
   if (years === NEW_YEARS.length) return 'Every new year let in';
   return years ? `${years} of ${NEW_YEARS.length} new years let in` : null;
+}
+
+export function midnightSomewhereNote(read: Read): string | null {
+  return passportNote(read(PASSPORT_AS));
 }
 
 export function lostInTranslationNote(read: Read): string | null {
