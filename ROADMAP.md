@@ -64,6 +64,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Has Anybody Seen Gerald?**, a crowded picture to find people in (`seen-gerald/`).
 - [x] **Enter, Pursued by a Goose**, a shadow puppet theatre (`pursued-by-a-goose/`).
 - [x] **A Partridge in a Par Three**, crazy golf in twelve holes (`par-three/`).
+- [x] **The Elephant in the Room**, a present-swapping party (`elephant-in-the-room/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 
