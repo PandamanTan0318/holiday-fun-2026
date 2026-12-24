@@ -158,6 +158,7 @@ export class Noises {
           this.note('sawtooth', 660, 480, at, 0.12, 0.04);
         }
         break;
+      case 'bump':
       case 'put':
         this.note('sine', 150, 70, 0, 0.1, 0.35);
         break;

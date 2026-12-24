@@ -228,6 +228,7 @@ function takeBack(seconds: number): void {
 function rise(): void {
   if (risen) return show('#result');
   risen = true;
+  count();
   stage.target = null;
   held = null;
   const lords = house.lords.filter(({ state }) => state === 'home').map(({ id }) => id);
@@ -242,7 +243,7 @@ function rise(): void {
   const honoursGiven = `${house.given} ${house.given === 1 ? 'honour' : 'honours'}`;
   const fewer = full && before.fewest > 0 && house.given < before.fewest;
   find('#reckoning').textContent = full
-    ? `All ten in, for ${honoursGiven}.${fewer ? ` It took ${before.fewest} last time.` : before.fewest && before.fewest < house.given ? ` It’s been done with ${before.fewest}.` : ''}`
+    ? `All ten in, for ${honoursGiven}.${fewer ? ` The fewest before was ${before.fewest}.` : before.fewest && before.fewest < house.given ? ` It’s been done with ${before.fewest}.` : ''}`
     : carried
       ? `${lords.length} in, for ${honoursGiven}. This is what they concluded.`
       : `${lords.length || 'Nobody'} in, and it takes ${quorum}.`;
@@ -321,8 +322,8 @@ const sound = (): void => {
   write(SOUND_AS, noises.playing ? 'on' : 'off');
 };
 // After a press with a finger or a mouse, the keys belong to the dish again.
-find('#sitting').addEventListener('click', (event) => {
-  if (event.detail > 0 && !busy()) canvas.focus({ preventScroll: true });
+find('main').addEventListener('click', (event) => {
+  if (event.detail > 0 && !busy() && document.body.dataset.stage === 'sitting') canvas.focus({ preventScroll: true });
 });
 addEventListener('storage', ({ key, newValue }) => {
   if (key !== SAVED_AS) return;
@@ -386,6 +387,7 @@ find('#open-minutes').addEventListener('click', () => {
 for (const id of ['#dishes', '#minutes']) {
   const dialog = find<HTMLDialogElement>(id);
   dialog.querySelector('.shut')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => document.body.dataset.stage === 'sitting' && canvas.focus({ preventScroll: true }));
   dialog.addEventListener('click', (event) => {
     // Pressing a button with a key counts as a click in the corner of the window.
     if (event.target !== dialog || early()) return;
@@ -460,7 +462,7 @@ addEventListener('keydown', (event) => {
   if (document.body.dataset.stage !== 'sitting' || event.repeat) return;
   if (/^[1-8]$/.test(key)) document.querySelectorAll<HTMLButtonElement>('.honour')[Number(key) - 1]?.click();
   else if (key === 'arrowright' || key === 'arrowleft') step(key === 'arrowright' ? 1 : -1);
-  else if (key === 'enter' && (!button || (byKeys && button.matches('.honour')))) {
+  else if (key === 'enter' && (!button || (byKeys && button.dataset.id === chosen))) {
     const lord = stage.target === null ? undefined : house.lords[stage.target];
     if (lord && present(lord)) give(lord);
   } else if (key === ' ' && !button) find('#pause').click();
@@ -471,18 +473,19 @@ addEventListener('keydown', (event) => {
   event.preventDefault();
 });
 
-function live(): void {
+function live(before: number): void {
   for (const happening of house.news) {
     stage.hear(happening, house);
     if (document.body.dataset.stage === 'sitting') {
       noises.hear(happening, house.home);
       const { what } = happening;
       if (what === 'fell' || what === 'wet' || what === 'singed' || what === 'over') tell(`${PEERS[happening.lord]!.name} ${WOES[what]}`);
+      if (what === 'bump') tell(`${PEERS[happening.lord]!.name} has built stairs into a wall. If they’re too short, start further back.`);
     }
   }
   if (house.news.some(({ what }) => what === 'home' || what in WOES)) {
     count();
-    if (document.body.dataset.stage === 'sitting' && house.home === course().quorum && house.news.some(({ what }) => what === 'home')) tell(`${house.home} in. That’s a quorum.`);
+    if (document.body.dataset.stage === 'sitting' && before < course().quorum && house.home >= course().quorum) tell(`${house.home} in. That’s a quorum.`);
   }
   house.news = [];
 }
@@ -496,12 +499,13 @@ function frame(now: number): void {
   const moving = title || (playing && !paused && held === null && !busy());
   if (moving) {
     time += seconds;
+    const before = house.home;
     owed += seconds * RATE * (fast && !title ? HURRY : 1);
     for (; owed >= 1; owed--) {
       if (title) for (const { tick, lord, title } of DEMO) if (tick === house.tick) house.give(lord, title!);
       house.step();
     }
-    live();
+    live(before);
     if (house.over) {
       endsIn -= seconds;
       if (endsIn <= 0) {

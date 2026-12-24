@@ -170,3 +170,11 @@ describe('honours that would be wasted', () => {
     wait(house, () => house.stools[0]!.y > 150);
   });
 });
+
+it('says when stairs run into a wall', () => {
+  const house = new House(flat({ shapes: [box(0, 150, 384, HIGH), box(120, 90, 130, 150)] }));
+  wait(house, () => house.lords[0]!.x >= 100);
+  house.give(0, 'rolls');
+  wait(house, () => house.news.some(({ what }) => what === 'bump'));
+  expect(house.lords[0]!.way).toBe(-1);
+});

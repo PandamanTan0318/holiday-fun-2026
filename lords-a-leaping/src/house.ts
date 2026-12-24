@@ -77,7 +77,7 @@ export interface Order {
 export type Mark =
   | { readonly kind: 'cut'; readonly left: number; readonly top: number; readonly right: number; readonly bottom: number; readonly circle: boolean }
   | { readonly kind: 'roll'; readonly x: number; readonly y: number };
-export type Happening = { readonly what: 'out' | 'leap' | 'boing' | 'wool' | 'roll' | 'knock' | 'clang' | 'dig' | 'seal' | 'home' | 'snuff' | 'put' | 'splash' | Woe; readonly lord: number };
+export type Happening = { readonly what: 'out' | 'leap' | 'boing' | 'wool' | 'roll' | 'knock' | 'clang' | 'dig' | 'seal' | 'home' | 'snuff' | 'put' | 'splash' | 'bump' | Woe; readonly lord: number };
 
 const LASTING: readonly TitleId[] = ['robes', 'bath', 'rod'];
 
@@ -126,7 +126,7 @@ export class House {
     if (LASTING.includes(title)) return lord[title as 'robes' | 'bath' | 'rod'] || (title === 'rod' && lord.state === 'knocking') ? 'Has one already.' : null;
     if (lord.state === 'bathing') return 'In the bath.';
     if (lord.next) return 'Has one coming, on landing.';
-    if (title === 'rolls' && lord.state === 'walking' && this.blocked(lord.x + lord.way * 4, lord.y - 2, 0)) return 'No room for stairs here.';
+    if (title === 'rolls' && lord.state !== 'leaping' && lord.state !== 'baking' && this.blocked(lord.x + lord.way * 4, lord.y - 2, 0)) return 'No room for stairs here.';
     return (title === 'rolls' && lord.state === 'baking') || (title === 'tin' && lord.state === 'mining') ? 'Already at it.' : null;
   }
   give(id: number, title: TitleId): boolean {
@@ -360,6 +360,7 @@ export class House {
     if (lord.since % 14 !== 0) return;
     const x = lord.x + lord.way * 4;
     if (this.blocked(x, lord.y - 2, 0)) {
+      this.say('bump', lord);
       this.turn(lord);
       return this.become(lord, 'walking');
     }
