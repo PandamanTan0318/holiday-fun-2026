@@ -82,7 +82,8 @@ export function against(strokes: number, par: number): string {
 }
 
 export function called(strokes: number, par: number): string {
-  if (strokes === 1 && par > 1) return 'Hole in one!';
+  if (par === 1) return 'Cocoa!';
+  if (strokes === 1) return 'Hole in one!';
   const over = strokes - par;
   return over <= -1 ? 'Birdie!' : over === 0 ? 'Par' : over === 1 ? 'Bogey' : over === 2 ? 'Double bogey' : 'A nice long walk';
 }

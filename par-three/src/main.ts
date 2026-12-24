@@ -111,16 +111,16 @@ function start(hole: number, showing = false): void {
   count();
   view.show(HOLES[hole]!);
   fit();
-  const whose = inRound && !demo && card.playing!.scores.length > 1 ? `${BALLS[player]!.name} to play. ` : '';
-  say(demo ? 'Hold my headset.' : whose + hint, 9);
+  say(demo ? 'Hold my headset.' : hint, 9);
   canvas.focus({ preventScroll: true });
 }
 
 function count(): void {
   const { strokes } = world!;
+  const whose = inRound && card.playing!.scores.length > 1 ? `${BALLS[player]!.name}: ` : '';
   const ball = document.createElement('i');
   ball.style.background = BALLS[ballOf()]!.body;
-  find('strokes').replaceChildren(ball, demo ? 'The partridge' : strokes === 0 ? `Par ${HOLES[day]!.par}` : strokes === 1 ? '1 stroke' : `${strokes} strokes`);
+  find('strokes').replaceChildren(ball, demo ? 'The partridge' : whose + (strokes === 0 ? `Par ${HOLES[day]!.par}` : strokes === 1 ? '1 stroke' : `${strokes} strokes`));
 }
 
 const ballOf = (): number => (demo ? 3 : inRound ? player : 0);
@@ -145,6 +145,7 @@ function toClubhouse(): void {
   setScene('clubhouse');
   paintBackdrop();
   listHoles();
+  paintPictures();
   find('title').focus({ preventScroll: true });
 }
 
@@ -202,29 +203,30 @@ function listHoles(): void {
   const turn = card.playing && upNext(card.playing);
   find('carry-on').hidden = !turn;
   if (turn) find('carry-on').textContent = `Carry on from hole ${turn.hole + 1}`;
+  // With a round to go back to, starting another is the lesser button.
+  find('carry-on').classList.toggle('plain', !turn);
+  find('start').classList.toggle('plain', !!turn);
+  find('start').textContent = turn ? 'Start a new round' : 'Play a round';
   find('record').textContent = card.round ? `Best round: ${card.round}, ${against(card.round, PAR)}` : '';
 }
 
 /** Paint the little pictures one at a time, so that the page opens at once. */
 function paintPictures(): void {
-  const waiting = [...holes];
-  const next = (): void => {
-    const one = waiting.shift();
-    if (!one) return;
-    const { width, height } = one.picture.getBoundingClientRect();
-    // Not while they are out of sight and have no size.
-    if (width > 0) {
-      const small = new View(one.picture);
-      const still = new World(one.hole);
-      while (still.time < 1.7) still.step();
-      small.show(one.hole);
-      small.fit({ x: width * 0.04, y: height * 0.13, width: width * 0.92, height: height * 0.8 }, Math.min(2, devicePixelRatio || 1));
-      small.draw(still, { ball: 0, aim: null, calm: true, talking: 0 });
-    }
-    setTimeout(next, 0);
-  };
-  next();
+  // Out of sight they have no size, so the rest wait until somebody is back.
+  if (world || unpainted.length === 0) return;
+  const { hole, picture } = unpainted.shift()!;
+  const { width, height } = picture.getBoundingClientRect();
+  const small = new View(picture);
+  const still = new World(hole);
+  while (still.time < 1.7) still.step();
+  small.show(hole);
+  small.fit({ x: width * 0.04, y: height * 0.13, width: width * 0.92, height: height * 0.8 }, Math.min(2, devicePixelRatio || 1));
+  small.draw(still, { ball: 0, aim: null, calm: true, talking: 0 });
+  clearTimeout(painting);
+  painting = setTimeout(paintPictures);
 }
+let painting: ReturnType<typeof setTimeout> | undefined;
+const unpainted = [...holes];
 
 find<HTMLFormElement>('tee-off').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -241,18 +243,18 @@ find('carry-on').addEventListener('click', () => {
 
 // --- The end of a hole ---
 
+/** Write the score down at once, in case somebody leaves while the gallery is still cheering. */
 function finish(): void {
+  letGo();
+  finished = 0.001;
   const { strokes, done } = world!;
   const hole = HOLES[day]!;
-  if (demo) {
-    showCard();
-    return;
-  }
+  if (demo) return;
   const score = Math.min(strokes, LIMIT);
   card = mark(card, day, score, inRound);
   save(CARD_AS, JSON.stringify(card));
   last = { score, sunk: done, remark: partridge.result(score, hole.par, done) };
-  showCard();
+  say(last.remark, 9);
 }
 let last = { score: 0, sunk: true, remark: '' };
 
@@ -409,7 +411,19 @@ canvas.addEventListener('keydown', (event) => {
   event.preventDefault();
   if (!keyed) aim = { ...aim, power: Math.max(aim.power, 0.3) };
   keyed = true;
+  clearTimeout(telling);
+  telling = setTimeout(tellAim, 500);
 });
+
+/** The aim in words, for whoever cannot see it. */
+function tellAim(): void {
+  if (!world || !keyed) return;
+  const { ball, hole } = world;
+  const cup = Math.atan2(hole.cup.y - ball.y, hole.cup.x - ball.x);
+  const off = Math.round((Math.atan2(Math.sin(aim.angle - cup), Math.cos(aim.angle - cup)) / TAU) * 360);
+  find('aimed').textContent = `Aiming ${off === 0 ? 'at the hole' : `${Math.abs(off)} degrees ${off < 0 ? 'left' : 'right'} of the hole`}, power ${Math.round(aim.power * 100)}%`;
+}
+let telling: ReturnType<typeof setTimeout> | undefined;
 
 addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
@@ -455,13 +469,13 @@ function react(happening: Happening): void {
     if (what === 'hen' || what === 'squawk') view.burst(where, 8, ['#fff4df', '#e3cfae'], 12, 6, 0.3);
     if (what === 'pear') view.burst(where, 8, ['#3f9a78', '#24695c', '#ffffff'], 12, 14, 0.5);
   }
-  if (what === 'pear' || (what === 'knock' && world!.hole.tree === where)) view.shake();
+  if (what === 'pear' || (what === 'thud' && world!.hole.tree === where)) view.shake();
   if (what === 'ring' && happening.count > 0) view.say(['Five', 'gold', 'rings', '(ba-dum', 'bum bum!)'][happening.count - 1]!, where, 6);
   if (what === 'drum' && happening.count === 12) say('Twelve! That’s the whole song on one ball!');
   if (what === 'sunk') celebrate(world!.hole, where);
   if (what === 'splash' || what === 'out') count();
   // One remark at a time, and news before chat.
-  const news = what === 'splash' || what === 'out' || what === 'board' || what === 'hen' || what === 'lip';
+  const news = what === 'splash' || what === 'out' || what === 'board' || what === 'hen' || what === 'lip' || what === 'pear';
   if (what !== 'sunk' && what !== 'putt' && !demo && (quiet < 1.6 || news)) say(partridge.on(what));
 }
 
@@ -470,7 +484,6 @@ function celebrate(hole: Hole, where: { x: number; y: number }): void {
   view.cheer();
   sound.cheer(strokes === 1 && hole.par > 1);
   sound.verse(hole.day);
-  if (!demo) say(partridge.result(strokes, hole.par, true), 9);
   if (calm.matches) return;
   view.burst(where, strokes <= 2 ? 90 : 34, CONFETTI, strokes === 1 ? 46 : 32, 2, 0.6);
 }
@@ -491,6 +504,8 @@ function advance(seconds: number): void {
   behind = Math.min(0.1, behind + seconds);
   while (behind >= STEP) {
     behind -= STEP;
+    // Once the ball has been picked up, nobody can knock it in.
+    if (finished > 0 && !now.done) continue;
     now.step();
     settle();
     if (demo && now.strokes === 0) demonstrate(now);
@@ -510,17 +525,12 @@ function advance(seconds: number): void {
 
   if (finished > 0) {
     finished += seconds;
-    if (finished > GLOAT && !dialog.open) {
-      finished = 0.001;
-      finish();
-    }
+    if (finished > (now.done ? GLOAT : 0.7)) showCard();
   } else if (now.done) {
-    letGo();
-    finished = 0.001;
+    finish();
   } else if (now.ready && now.strokes > 0 && (demo || now.strokes >= LIMIT)) {
-    letGo();
     if (demo) say('It went in yesterday.');
-    finished = 0.001;
+    finish();
   }
 }
 let behind = 0;

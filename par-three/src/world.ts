@@ -38,7 +38,7 @@ const PATIENCE = 14;
 export type Lie = 'still' | 'rolling' | 'afloat' | 'riding' | 'piped' | 'sunk' | 'lost';
 
 export type Happening =
-  | { readonly what: 'putt' | 'knock' | 'lord' | 'lady' | 'cow' | 'egg' | 'land'; readonly at: Vec; readonly force: number }
+  | { readonly what: 'putt' | 'knock' | 'thud' | 'lord' | 'lady' | 'cow' | 'egg' | 'land'; readonly at: Vec; readonly force: number }
   | { readonly what: 'turtle' | 'drum' | 'ring' | 'hen' | 'squawk'; readonly at: Vec; readonly which: number; readonly count: number }
   | { readonly what: 'pear' | 'splash' | 'out' | 'board' | 'alight' | 'sunk' | 'lip' | 'jump' | 'pipe' | 'pop' | 'dud' | 'back' | 'gust'; readonly at: Vec };
 
@@ -368,7 +368,7 @@ export class World {
     const { hole, ball, time } = this;
     if (hole.tree && this.z < 12) {
       const force = this.bump(hole.tree, TREE);
-      if (force > 6) this.tell({ what: 'knock', at: hole.tree, force: force / TOP_SPEED });
+      if (force > 6) this.tell({ what: 'thud', at: hole.tree, force: force / TOP_SPEED });
       if (force > 32 && this.pears > 0) this.dropPear(hole.tree);
     }
     if (this.z < 6) {
@@ -510,7 +510,7 @@ export class World {
     thing.vx -= push * (1 - share) * nx;
     thing.vy -= push * (1 - share) * ny;
     thing.turning += (ball.vx * ny - ball.vy * nx) * 0.012;
-    if (into < -8) this.tell({ what: thing.kind === 'cow' ? 'cow' : 'knock', at: at(thing.x, thing.y), force: -into / TOP_SPEED });
+    if (into < -8) this.tell({ what: thing.kind === 'cow' ? 'cow' : 'thud', at: at(thing.x, thing.y), force: -into / TOP_SPEED });
   }
 
   private dropPear(tree: Vec): void {

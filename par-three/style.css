@@ -76,7 +76,8 @@ input:focus-visible + span {
   outline: none;
 }
 /* Josefin sits high on its line, so words in a box are pushed down a touch. */
-#start,
+#start:not(.plain),
+#carry-on:not(.plain),
 #next {
   min-height: 52px;
   padding: 6px 26px 2px;
@@ -87,10 +88,10 @@ input:focus-visible + span {
   font-size: 20px;
   box-shadow: 0 4px 0 #7f1c17;
 }
-:is(#start, #next):hover {
+:is(#start, #carry-on, #next):not(.plain):hover {
   background: #d93c27;
 }
-:is(#start, #next):active {
+:is(#start, #carry-on, #next):not(.plain):active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 #7f1c17;
 }
@@ -308,7 +309,7 @@ fieldset input:checked + span {
   justify-self: start;
   gap: 12px;
   min-height: 64px;
-  max-width: calc(100% - 118px);
+  max-width: calc(100% - 134px);
   margin: max(8px, env(safe-area-inset-top)) 0 4px var(--edge);
 }
 #number {
@@ -395,6 +396,12 @@ fieldset input:checked + span {
   }
   #leave {
     grid-area: 2 / 2;
+  }
+}
+/* Always room for the longest remark, so that the course keeps still. */
+@media (width < 400px) {
+  #caption {
+    min-height: 80px;
   }
 }
 /* A phone held sideways keeps its words beside the course. */
@@ -547,6 +554,13 @@ dialog #next {
   margin-bottom: 6px;
 }
 
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .noscript {
   position: relative;
   padding: 40px;

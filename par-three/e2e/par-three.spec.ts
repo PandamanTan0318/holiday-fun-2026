@@ -66,7 +66,7 @@ test('takes turns, picks up after eight, and carries on after a reload', async (
   test.setTimeout(120_000);
   await page.getByRole('radio', { name: '2' }).check({ force: true });
   await button(page, 'Play a round').click();
-  await expect(caption(page)).toContainText('Yellow to play');
+  await expect(strokes(page)).toHaveText('Yellow: Par 3');
   // Small taps from the keyboard, until the partridge has seen enough.
   const course = page.locator('#course');
   await expect(course).toBeFocused();
@@ -78,10 +78,10 @@ test('takes turns, picks up after eight, and carries on after a reload', async (
   }).toPass({ timeout: 80_000 });
   await expect(page.locator('#result')).toHaveText('Yellow: Picked up');
   await button(page, 'Pink’s turn').click();
-  await expect(caption(page)).toContainText('Pink to play');
+  await expect(strokes(page)).toHaveText('Pink: Par 3');
   await page.reload();
   await button(page, 'Carry on from hole 1').click();
-  await expect(caption(page)).toContainText('Pink to play');
+  await expect(strokes(page)).toHaveText('Pink: Par 3');
   expect((await saved(page)).playing!.scores).toEqual([[8], []]);
 });
 
@@ -140,6 +140,17 @@ test('every hole opens on every screen, with its words in sight', async ({ page 
       await button(page, 'Clubhouse').click();
     }
   }
+});
+
+test('keeps the score of somebody who leaves while the gallery cheers', async ({ page }) => {
+  await save(page, { best: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0], round: 0, playing: null });
+  await button(page, /The Nineteenth Hole/).click();
+  await page.waitForTimeout(400);
+  await forward(page, 100);
+  await expect(caption(page)).toContainText(/cocoa|mug/i, { timeout: 20_000 });
+  await button(page, 'Clubhouse').click();
+  await expect(page.locator('#holes li').last()).toContainText(/In one|Best/);
+  expect((await saved(page)).best[12]).toBeGreaterThan(0);
 });
 
 test('goes home', async ({ page }) => {

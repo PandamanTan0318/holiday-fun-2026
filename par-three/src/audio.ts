@@ -135,6 +135,7 @@ export class Sound {
         this.noise(2600, 0.04, 0.1 + force * 0.2);
         return;
       case 'knock':
+      case 'thud':
       case 'land': {
         const now = this.context?.currentTime ?? 0;
         if (now - this.lastKnock < 0.035) return;

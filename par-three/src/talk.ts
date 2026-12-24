@@ -8,6 +8,7 @@ import type { Happening } from './world';
 
 const LINES: Partial<Record<Happening['what'] | 'thinking' | 'close' | 'short', readonly string[]>> = {
   knock: ['Off the kerb. You can say you meant that.', 'And the kerb gets a touch.', 'There’s paint on that ball now.'],
+  thud: ['Wood. Definitely wood.', 'That’s stopped it.'],
   turtle: ['That’s a turtle, and that’s her asleep.', 'The turtle declines to play through.', 'The dove saw everything.'],
   hen: ['And the hen moves it along. Superb feet.', 'She can’t abide a mess.', 'Voilà. That’s what they say, isn’t it?'],
   squawk: ['That was the hen. The hen has noted it.', 'Sacré bleu, says the hen.'],
@@ -34,7 +35,7 @@ const LINES: Partial<Record<Happening['what'] | 'thinking' | 'close' | 'short', 
 };
 
 /** How often each thing gets a remark. What is not here always does. */
-const CHANCE: Partial<Record<string, number>> = { knock: 0.16, drum: 0.3, ring: 0.5, egg: 0.6, cow: 0.6, lady: 0.6, lord: 0.6, gust: 0.7, pop: 0.6, pipe: 0.5, turtle: 0.8 };
+const CHANCE: Partial<Record<string, number>> = { knock: 0.16, thud: 0.2, drum: 0.3, ring: 0.5, egg: 0.6, cow: 0.6, lady: 0.6, lord: 0.6, gust: 0.7, pop: 0.6, pipe: 0.5, turtle: 0.8 };
 
 const RESULTS: Record<string, readonly string[]> = {
   'Hole in one!': ['I’ve come over all unnecessary. In one!', 'In one. I may have to sit down.', 'One! They’ll be singing about that. They sing about everything here.'],
@@ -46,6 +47,7 @@ const RESULTS: Record<string, readonly string[]> = {
 };
 
 const NINETEENTH = ['Straight in the cocoa! Well played. Mind the marshmallows.', 'In the mug. That’s us done. Merry Christmas.'];
+const EVENTUALLY = ['You missed a mug that size? It’s in now. Drink it while it’s warm.', 'In the cocoa, by the scenic route. Merry Christmas.'];
 const PICKED_UP = ['I’ve picked it up. Eight will do. Shall we move along?'];
 
 export class Commentator {
@@ -70,7 +72,7 @@ export class Commentator {
 
   result(strokes: number, par: number, sunk: boolean): string {
     if (!sunk) return this.pick('picked up', PICKED_UP);
-    if (par === 1) return this.pick('nineteenth', NINETEENTH);
+    if (par === 1) return strokes === 1 ? this.pick('nineteenth', NINETEENTH) : this.pick('eventually', EVENTUALLY);
     const name = called(strokes, par);
     return this.pick(name, RESULTS[name]!);
   }

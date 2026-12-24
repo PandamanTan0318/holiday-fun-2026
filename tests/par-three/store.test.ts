@@ -47,6 +47,7 @@ describe('the card', () => {
 
 describe('the words', () => {
   it('knows its golf', () => {
+    expect(called(1, 1)).toBe('Cocoa!');
     expect([1, 2, 3, 4, 5, 8].map((strokes) => called(strokes, 3))).toEqual(['Hole in one!', 'Birdie!', 'Par', 'Bogey', 'Double bogey', 'A nice long walk']);
     expect([against(33, 36), against(36, 36), against(40, 36)]).toEqual(['3 under par', 'level par', '4 over par']);
   });
