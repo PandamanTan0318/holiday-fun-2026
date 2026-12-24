@@ -1,6 +1,6 @@
 # Holiday fun
 
-Thirty-two things to play with in the browser, and a home page to pick between them.
+Thirty-three things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
@@ -37,6 +37,7 @@ Thirty-two things to play with in the browser, and a home page to pick between t
 | Ten Lords A-Leaping to Conclusions, ten hopeless lords to get to a door | `/lords-a-leaping/` | `lords-a-leaping/` ([more](lords-a-leaping/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
+| The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,

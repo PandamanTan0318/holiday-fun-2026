@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The Ministry of Resolutions at `/ministry-of-resolutions/`: a New Year’s page. Nobody may improve themselves without a stamp,
+  and you’re the clerk at Window 4. Check each resolution against the regulations, look up at whoever’s asking, and stamp it
+  granted or refused before your tea goes cold. There are five days, 40 forms, nine regulations and a dog. At the end you do your
+  own, find out what came of everybody a year later, and can stay for overtime.
 - It’s Always Midnight Somewhere at `/midnight-somewhere/`: the first of the New Year’s pages. The New Year’s a baby, it has to
   be there in person at midnight, everywhere, and you’re the stork. Pick your way west through 26 hours of real midnights
   on a real globe, past storms and along warm winds. Loud parties cheer louder and upset the baby. There are presents to

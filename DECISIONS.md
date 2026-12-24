@@ -280,3 +280,9 @@
   teaches you a word.
 - **The notebook only goes in ink a page at a time**, but it does say how many are right. Guessing works, slowly.
 - **The people are cut from coloured paper as SVG**, and the same pieces draw on a canvas for the globe.
+- **Refusing a resolution means saying why.** Granted or refused would be a coin toss. Picking the regulation it breaks makes
+  every form something to work out, and the pink slip always says what the answer was.
+- **A wrong stamp never ends the day at the Ministry.** What everybody does with it a year later depends on what was stamped,
+  and some of the mistakes turn out better than the right answers.
+- **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
+- **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.

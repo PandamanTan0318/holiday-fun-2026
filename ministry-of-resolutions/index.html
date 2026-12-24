@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Ministry of Resolutions</title>
+    <meta name="description" content="Nobody may improve themselves without a stamp, and you’re the clerk at Window 4." />
+    <meta name="theme-color" content="#7f9f8b" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%237f9f8b'/><rect x='12' y='26' width='76' height='48' rx='6' fill='%23fbf3e2' stroke='%23c23a2b' stroke-width='7' transform='rotate(-8 50 50)'/><path d='m32 52 12 13 25-30' fill='none' stroke='%23c23a2b' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <section id="wall" aria-label="The window">
+        <div id="sign" aria-hidden="true"><b>Window 4</b><span>Resolutions</span></div>
+        <svg id="wall-clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#7a4a26"/><circle cx="50" cy="50" r="40" fill="#fbf3e2"/><g stroke="#22303a" stroke-linecap="round"><path d="M50 15v7M50 78v7M15 50h7M78 50h7" stroke-width="4"/><path id="hour" d="M50 50V31" stroke-width="6"/><path id="minute" d="M50 50V20" stroke-width="4"/></g></svg>
+        <p id="day" aria-hidden="true"><span></span><b></b></p>
+        <div id="hatch"><div id="person" role="img"></div><div id="grille" aria-hidden="true"></div></div>
+        <p id="speech" aria-live="polite"></p>
+        <button id="tea" type="button" aria-label="Tea"></button>
+      </section>
+
+      <section id="desk" aria-label="Your desk">
+        <p id="queue"></p>
+        <div id="papers">
+          <article id="form" class="paper" aria-label="The form" tabindex="-1"></article>
+          <article id="card" class="paper" aria-label="The identity card"></article>
+          <article id="record" class="paper" aria-label="From the drawer"></article>
+        </div>
+        <div id="slip" role="status"></div>
+      </section>
+
+      <aside id="rules" aria-labelledby="rules-name">
+        <h2 id="rules-name">Regulations</h2>
+        <p id="rules-ask">Pick the one it breaks, then stamp it.</p>
+        <ol></ol>
+        <button class="plain" id="shut-rules" type="button">Back to the papers</button>
+      </aside>
+
+      <div id="stamps">
+        <button class="stamp" id="grant" type="button"><i></i><b>Granted</b></button>
+        <button class="stamp" id="refuse" type="button"><i></i><b>Refused</b><span></span></button>
+        <button class="big" id="next" type="button" hidden>Next, please</button>
+      </div>
+
+      <header>
+        <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.500h11V10M10.5 19.500v-5h3v5" /></svg></a>
+        <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.5 4V5.500l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.500q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg></button>
+        <button class="knob" id="leave" type="button" aria-label="Shut the window for now" title="Shut the window for now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" /></svg></button>
+      </header>
+
+      <section id="title">
+        <p class="crest" aria-hidden="true"></p>
+        <h1><small>The Ministry of</small> Resolutions</h1>
+        <p>Nobody may improve themselves next year without a stamp. They’re queueing down the stairs. You’re the temporary clerk at Window 4.</p>
+        <ol id="days"></ol>
+        <button class="plain" id="overtime" type="button" hidden></button>
+        <div id="mine" hidden></div>
+        <button class="plain" id="read-later" type="button" hidden>A year later</button>
+      </section>
+    </main>
+
+    <dialog id="memo" aria-labelledby="memo-name">
+      <p class="head">Ministry of Resolutions · Memo</p>
+      <h2 id="memo-name" tabindex="-1"></h2>
+      <div id="memo-text"></div>
+      <ol id="memo-rules"></ol>
+      <p class="hand">A. Tring, Supervisor</p>
+      <button class="big" id="open-window" type="button">Open the window</button>
+    </dialog>
+
+    <dialog id="report" aria-labelledby="report-name">
+      <p class="head">End of the day</p>
+      <h2 id="report-name" tabindex="-1"></h2>
+      <p id="report-text"></p>
+      <dl id="figures"></dl>
+      <div class="row"><button class="big" id="onward" type="button"></button><button class="plain" id="again" type="button">Do that day again</button><button class="plain" id="report-shut" type="button">Shut the window</button></div>
+    </dialog>
+
+    <dialog id="own" aria-labelledby="own-name">
+      <p class="head">Form NY1</p>
+      <h2 id="own-name" tabindex="-1">There’s one more. You haven’t done yours.</h2>
+      <p>It stays in the drawer here, in this browser, and nobody else sees it.</p>
+      <label>I hereby resolve that <textarea id="own-line" rows="2" placeholder="I will …"></textarea></label>
+      <label>Signed <input id="own-signed" autocomplete="off" /></label>
+      <p id="own-says" role="status"></p>
+      <div class="row"><button class="stamp" id="own-grant" type="button"><i></i><b>Granted</b></button><button class="stamp" id="own-refuse" type="button"><i></i><b>Refused</b></button></div>
+      <button class="plain" id="own-skip" type="button">I’m fine as I am</button>
+    </dialog>
+
+    <dialog id="later" aria-labelledby="later-name">
+      <p class="head">From the drawer</p>
+      <h2 id="later-name" tabindex="-1">A year later</h2>
+      <p id="later-text">What came of everybody, and of what you stamped.</p>
+      <ul id="outcomes"></ul>
+      <div class="row"><button class="big" id="later-shut" type="button">Shut the drawer</button></div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
