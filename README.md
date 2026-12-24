@@ -1,10 +1,10 @@
 # Holiday fun
 
-Seventeen things to play with in the browser, and a home page to pick between them.
+Eighteen things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: seventeen snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: eighteen snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -22,6 +22,7 @@ Seventeen things to play with in the browser, and a home page to pick between th
 | Not Even a Mouse, a tiptoe puzzle through a sleeping house | `/not-even-a-mouse/` | `not-even-a-mouse/` ([more](not-even-a-mouse/README.md)) |
 | Some Assembly Required, a workbench for wind-up toys | `/some-assembly-required/` | `some-assembly-required/` ([more](some-assembly-required/README.md)) |
 | More of Gravy Than of Grave, a card game about haunting misers | `/more-of-gravy/` | `more-of-gravy/` ([more](more-of-gravy/README.md)) |
+| The First No L, a picture book of puzzles about one letter | `/first-no-l/` | `first-no-l/` ([more](first-no-l/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
@@ -31,7 +32,8 @@ many endings you have found, what you have found out about the shoebox, how
 many strings of lights are up, how many people you have found at the market,
 how many plays you have put on, your best round of golf, how many presents
 you have brought home, how many rooms you have tiptoed through, how many toys
-you have got working and how many misers you have thawed.
+you have got working, how many misers you have thawed and how many words you have
+found with and without an L.
 
 ## Snowball Panda
 

@@ -1,6 +1,8 @@
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
 import { read as readShelf, SAVED_AS as SHELF_AS } from '../../elephant-in-the-room/src/store';
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
+import { ALL_WORDS } from '../../first-no-l/src/rules';
+import { readBook as readWords, SAVED_AS as WORDS_AS } from '../../first-no-l/src/store';
 import { STAY } from '../../grand-humbug/src/cases';
 import { MISER_IDS } from '../../more-of-gravy/src/misers';
 import { BOOK_AS as THAWED_AS, readBook as readThawed } from '../../more-of-gravy/src/store';
@@ -139,4 +141,10 @@ export function moreOfGravyNote(read: Read): string | null {
   const count = readThawed(read(THAWED_AS)).thawed.length;
   if (count === 0) return null;
   return count === MISER_IDS.length ? 'Everybody’s thawed' : `${count} of ${MISER_IDS.length} hearts thawed`;
+}
+
+export function firstNoLNote(read: Read): string | null {
+  const count = readWords(read(WORDS_AS)).words.length;
+  if (count === 0) return null;
+  return count === ALL_WORDS.length ? 'Every word found' : `${count} of ${ALL_WORDS.length} words found`;
 }
