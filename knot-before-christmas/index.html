@@ -25,7 +25,7 @@
       <section id="tally" aria-label="This box">
         <p id="box-name"></p>
         <p id="box-for"></p>
-        <p id="counts"><strong id="caught"></strong> <span id="tugs"></span></p>
+        <p id="counts"><strong id="caught"></strong> <span id="tugs"></span> <small id="aim"></small></p>
       </section>
       <section id="floor" aria-label="The knot">
         <canvas id="board" tabindex="0" role="application" aria-label="The knot. Space picks a clip, the arrow keys move it, and no two wires may cross."></canvas>
@@ -33,6 +33,7 @@
       <section id="side" aria-label="Help">
         <div id="deeds">
           <button id="cat" type="button" title="Ask the cat (H)">Ask the cat</button>
+          <button id="undo" type="button" title="Put the last clip back (Z)" disabled>Undo</button>
           <button id="restart" type="button">Knot it again</button>
         </div>
         <button id="peek" type="button" aria-label="Look at the house"><canvas aria-hidden="true"></canvas></button>
@@ -45,6 +46,7 @@
       <h2 id="card-title" tabindex="-1" autofocus></h2>
       <canvas aria-hidden="true"></canvas>
       <p id="card-words"></p>
+      <ol id="strings" aria-label="The strings"></ol>
       <div>
         <button id="next" type="button"></button>
         <button id="again" type="button" hidden>Take it all down and start again</button>

@@ -4,6 +4,7 @@ import { BOXES } from './knots';
 export const HOUSE_AS = 'knot-before-christmas:house';
 export const KNOT_AS = 'knot-before-christmas:knot';
 export const MUTED_AS = 'knot-before-christmas:muted';
+export const GOLD_AS = 'knot-before-christmas:gold';
 
 export interface Progress {
   /** Strings hung on the house. */
@@ -17,6 +18,8 @@ export interface Saved {
   readonly box: number;
   readonly clips: Point[];
   readonly tugs: number;
+  /** Times the cat has helped. */
+  readonly cat?: number;
 }
 
 const whole = (value: unknown, most = 100_000): number | null =>
@@ -57,8 +60,21 @@ export function readKnot(text: string | null): Saved | null {
     if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) return null;
     clips.push({ x, y });
   }
-  return { box, tugs, clips };
+  return { box, tugs, clips, cat: whole(value.cat) ?? 0 };
 }
 
-export const writeKnot = ({ box, clips, tugs }: Saved): string =>
-  JSON.stringify({ box, tugs, clips: clips.map(({ x, y }) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]) });
+export const writeKnot = ({ box, clips, tugs, cat }: Saved): string =>
+  JSON.stringify({ box, tugs, ...(cat ? { cat } : {}), clips: clips.map(({ x, y }) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]) });
+
+/** Which strings on the house are gold, by box. */
+export function readGold(text: string | null): boolean[] {
+  try {
+    const value: unknown = JSON.parse(text ?? '');
+    const boxes: unknown[] = Array.isArray(value) ? value : [];
+    return BOXES.map((_, box) => boxes.includes(box));
+  } catch {
+    return BOXES.map(() => false);
+  }
+}
+
+export const writeGold = (gold: readonly boolean[]): string => JSON.stringify(gold.flatMap((is, box) => (is ? [box] : [])));

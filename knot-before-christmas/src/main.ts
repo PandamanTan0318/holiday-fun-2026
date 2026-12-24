@@ -1,10 +1,10 @@
 import { Sound } from './audio';
-import { CLIP, paintFloor, paintKnot, paintPaw } from './board';
+import { CLIP, paintCat, paintFloor, paintKnot, paintPaw } from './board';
 import { Game } from './game';
 import type { Point } from './geometry';
 import { HOUSE, paintHouse } from './house';
 import { BOARD, BOXES, specOf } from './knots';
-import { afterSolving, boxAfter, HOUSE_AS, KNOT_AS, MUTED_AS, readKnot, readProgress, writeKnot, type Progress } from './store';
+import { afterSolving, boxAfter, GOLD_AS, HOUSE_AS, KNOT_AS, MUTED_AS, readGold, readKnot, readProgress, writeGold, writeKnot, type Progress } from './store';
 
 /** How long the light takes to run round before the house is shown. */
 const PARTY_MS = 1400;
@@ -46,11 +46,16 @@ const rug = document.createElement('canvas');
 rug.width = 0;
 
 let progress: Progress = readProgress(read(HOUSE_AS));
+let gold = readGold(read(GOLD_AS));
 let game = open(boxAfter(progress));
 let chosen: number | null = null;
 let held: { pointer: number; clip: number; dx: number; dy: number; from: Point } | null = null;
 let solvedAt: number | null = null;
+/** Whether the box just solved puts a new string up, and is not one done over again. */
+let hanging = true;
 let showing: ReturnType<typeof setTimeout> | undefined;
+/** The string that has just gone up, and since when its bulbs have been coming on. */
+let fresh: { box: number; at: number } | null = null;
 let paw: { to: Point; at: number } | null = null;
 
 function open(box: number): Game {
@@ -63,7 +68,7 @@ function open(box: number): Game {
 function save(): void {
   // Another tab has moved on: leave its half-done box alone.
   if (game.box < boxAfter(readProgress(read(HOUSE_AS)))) return;
-  write(KNOT_AS, writeKnot({ box: game.box, clips: game.clips, tugs: game.tugs }));
+  write(KNOT_AS, writeKnot({ box: game.box, clips: game.clips, tugs: game.tugs, cat: game.cat }));
 }
 
 /** Drop the half-done knot, unless another tab has since saved one of its own. */
@@ -84,6 +89,11 @@ function label(): void {
 function count(): void {
   find('#caught').textContent = game.caught === 0 ? 'All free!' : game.caught === 1 ? '1 wire caught' : `${game.caught} wires caught`;
   find('#tugs').textContent = game.tugs === 1 ? '1 tug' : `${game.tugs} tugs`;
+  const aim = find('#aim');
+  // There is no gold in the shed.
+  aim.toggleAttribute('hidden', game.box >= BOXES.length);
+  aim.textContent = game.cat > 0 ? 'No gold with the cat’s help' : game.tugs > game.par ? `Gold was ${game.par} tugs` : `Gold in ${game.par} tugs`;
+  find<HTMLButtonElement>('#undo').disabled = !game.undoable || solvedAt !== null;
 }
 
 /** After any change to where the clips are. */
@@ -102,9 +112,17 @@ function settle(): void {
   solvedAt = performance.now();
   held = null;
   chosen = null;
+  // Whether it is a string the house did not have yet.
+  hanging = game.box >= boxAfter(progress);
   progress = afterSolving(readProgress(read(HOUSE_AS)), game.box);
   write(HOUSE_AS, JSON.stringify(progress));
+  if (game.box < BOXES.length && game.golden) {
+    // Another tab may have earned some, too.
+    gold = readGold(read(GOLD_AS)).map((is, box) => is || gold[box]! || box === game.box);
+    write(GOLD_AS, writeGold(gold));
+  }
   forget();
+  count();
   status.textContent = 'Every wire is free!';
   sound.solved();
   showing = setTimeout(() => show(true), calm.matches ? 300 : PARTY_MS);
@@ -115,28 +133,61 @@ function settle(): void {
 function show(won: boolean): void {
   if (card.open) return;
   const finished = progress.hung === BOXES.length;
+  const replay = won && !hanging;
   const title = find('#card-title');
   const words = find('#card-words');
   if (!won) {
     title.textContent = 'The house so far';
     words.textContent = progress.hung === 0 ? 'Dark as a coal hole. Untangle something.' : `${progress.hung} of ${BOXES.length} strings are up.`;
+  } else if (replay) {
+    title.textContent = game.golden ? 'Gold!' : 'Untangled again';
+    words.textContent = `${game.tugs === 1 ? '1 tug' : `${game.tugs} tugs`} for ${specOf(game.box).name}. ${game.golden ? 'You can’t do better than that.' : aimFor(game)}`;
   } else if (game.box === BOXES.length - 1) {
     title.textContent = 'Merry Christmas!';
     words.textContent = 'Every string is up. The neighbours can see it from here, and possibly from space.';
   } else if (game.box < BOXES.length) {
     title.textContent = 'Lit!';
-    words.textContent = `That one goes on ${specOf(game.box).name}. ${BOXES.length - progress.hung} to go.`;
+    words.textContent = `That one goes on ${specOf(game.box).name}${game.golden ? ', and it’s a gold one' : ''}. ${BOXES.length - progress.hung} to go.`;
   } else {
     title.textContent = 'Another one done';
     words.textContent = 'It goes back in the shed, where it will tangle itself again by next year.';
   }
   const next = find<HTMLButtonElement>('#next');
-  next.textContent = !won ? 'Back to the knot' : !finished ? 'Open the next box' : 'Rummage in the shed';
+  next.textContent = !won ? 'Back to the knot' : replay ? 'Back to where you were' : !finished ? 'Open the next box' : 'Rummage in the shed';
   find('#again').toggleAttribute('hidden', !finished);
   find('#card').setAttribute('data-won', String(won));
+  listStrings();
+  fresh = won && game.box < BOXES.length ? { box: game.box, at: performance.now() } : null;
   card.showModal();
   repaint();
 }
+
+const aimFor = ({ cat, par }: Game): string => (cat > 0 ? 'The cat did her bit, so it isn’t gold.' : `Do it in ${par} for a gold one.`);
+
+/** A button for each string, to untangle any that are up once more. */
+function listStrings(): void {
+  const open = boxAfter(progress);
+  find('#strings').replaceChildren(...BOXES.map(({ name }, box) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = String(box + 1);
+    button.disabled = box > open;
+    button.classList.toggle('gold', gold[box]);
+    button.title = `${name[0]!.toUpperCase()}${name.slice(1)}`;
+    button.setAttribute('aria-label', `Box ${box + 1}, ${name}${box > open ? ', not yet' : gold[box] ? ', gold' : ''}`);
+    if (box === game.box) button.setAttribute('aria-current', 'true');
+    button.addEventListener('click', () => {
+      // The one that is already out stays as it is.
+      if (box !== game.box || solvedAt !== null) goTo = box;
+      card.close();
+    });
+    item.append(button);
+    return item;
+  }));
+}
+/** The box to open when the card closes, if one was picked. */
+let goTo: number | null = null;
 
 function start(box: number): void {
   clearTimeout(showing);
@@ -153,8 +204,10 @@ function start(box: number): void {
 card.addEventListener('close', () => {
   again.textContent = AGAIN;
   delete again.dataset.sure;
-  if (solvedAt !== null) {
-    start(boxAfter(progress));
+  if (solvedAt !== null || goTo !== null) {
+    const box = goTo ?? boxAfter(progress);
+    goTo = null;
+    start(box);
     board.focus({ preventScroll: true });
   }
   repaint();
@@ -174,6 +227,8 @@ again.addEventListener('click', (event) => {
   progress = { hung: 0, shed: 0 };
   write(HOUSE_AS, null);
   write(KNOT_AS, null);
+  write(GOLD_AS, null);
+  gold = readGold(null);
   solvedAt = null;
   card.close();
   start(0);
@@ -195,6 +250,15 @@ function help(): void {
   settle();
 }
 
+function undo(): void {
+  if (solvedAt !== null || held || paw) return;
+  const before = game.caught;
+  chosen = game.undo() ?? chosen;
+  changed(before);
+  save();
+  status.textContent = game.caught === 1 ? '1 wire caught.' : `${game.caught} wires caught.`;
+}
+
 function restart(): void {
   if (solvedAt !== null) return;
   forget();
@@ -206,6 +270,12 @@ find('#cat').addEventListener('click', () => {
   help();
 });
 find('#restart').addEventListener('click', restart);
+const undoButton = find<HTMLButtonElement>('#undo');
+undoButton.addEventListener('click', () => {
+  undo();
+  // The button has just gone out under the finger that pressed it.
+  if (undoButton.disabled) board.focus({ preventScroll: true });
+});
 
 const mute = find<HTMLButtonElement>('#sound');
 function toggleSound(): void {
@@ -257,7 +327,10 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const
     const { clip, from } = held;
     held = null;
     chosen = null;
-    if (moved(clip, from)) settle();
+    if (moved(clip, from)) {
+      game.remember(clip, from);
+      settle();
+    }
     repaint();
   });
 }
@@ -287,6 +360,7 @@ board.addEventListener('keydown', (event) => {
     const before = game.caught;
     game.move(chosen, { x: from.x + arrow[0] * stride, y: from.y + arrow[1] * stride });
     if (!moved(chosen, from)) return;
+    game.remember(chosen, from);
     changed(before);
     status.textContent = game.caught === 1 ? '1 wire caught.' : `${game.caught} wires caught.`;
     settle();
@@ -299,9 +373,14 @@ addEventListener('keydown', (event) => {
 }, true);
 
 addEventListener('keydown', (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || card.open) return;
+  if (event.altKey || event.repeat || card.open) return;
   const key = event.key.toLowerCase();
-  if (key === 'm') toggleSound();
+  if (event.ctrlKey || event.metaKey) {
+    if (key !== 'z' || event.shiftKey) return;
+    event.preventDefault();
+    undo();
+  } else if (key === 'z') undo();
+  else if (key === 'm') toggleSound();
   else if (key === 'h') {
     sound.wake();
     help();
@@ -325,10 +404,11 @@ function fit(canvas: HTMLCanvasElement, wide: number, high: number): CanvasRende
 
 function draw(now: number): void {
   const time = calm.matches ? 0 : now / 1000;
-  const night = { hung: progress.hung, shed: progress.shed, time };
+  const night = { hung: progress.hung, shed: progress.shed, time, gold };
   if (card.open) {
     const pen = fit(big, HOUSE.wide, HOUSE.high);
-    if (pen) paintHouse(pen, night);
+    const lit = fresh && !calm.matches ? { box: fresh.box, since: (now - fresh.at) / 1000 } : null;
+    if (pen) paintHouse(pen, { ...night, fresh: lit });
     return;
   }
   const small = fit(peek, HOUSE.wide, HOUSE.high);
@@ -345,6 +425,8 @@ function draw(now: number): void {
   }
   pen.drawImage(rug, 0, 0, BOARD, BOARD);
   const since = solvedAt === null ? null : calm.matches ? 99 : (now - solvedAt) / 1000;
+  const eye = held ? held.clip : paw ? null : chosen;
+  paintCat(pen, time, eye === null ? (paw?.to ?? null) : game.clips[eye]!);
   paintKnot(pen, game, { time, chosen, since });
   if (paw) {
     const part = (now - paw.at) / PAW_MS;

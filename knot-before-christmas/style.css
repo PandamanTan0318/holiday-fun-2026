@@ -176,6 +176,10 @@ h1 {
   font-weight: 800;
   box-shadow: 0 4px 0 var(--pine-dark);
 }
+#deeds button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 #peek {
   flex: none;
   padding: 0;
@@ -223,6 +227,39 @@ dialog div {
   gap: 10px;
   margin-top: 10px;
 }
+/* One bulb for each string on the house. */
+#strings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+#card #strings button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 3px solid transparent;
+  background: var(--pine);
+  color: var(--cream);
+  box-shadow: none;
+}
+#card #strings button:disabled {
+  background: #d9cdb8;
+  color: #6a5a4c;
+  cursor: default;
+}
+#card #strings .gold {
+  background: var(--amber);
+  color: var(--ink);
+}
+#card #strings [aria-current] {
+  border-color: var(--berry);
+}
 #card #next {
   background: var(--berry);
   color: var(--cream);
@@ -257,6 +294,12 @@ dialog div {
   }
   #side {
     overflow: visible;
+  }
+  #deeds {
+    gap: 6px;
+  }
+  #deeds button {
+    padding: 8px 6px;
   }
   /* The house sits small beside the words. */
   #peek {
@@ -302,9 +345,16 @@ dialog div {
   #box-name {
     font-size: 17px;
   }
+  #deeds {
+    gap: 5px;
+  }
   #deeds button {
     min-height: 36px;
-    padding: 4px 10px;
+    padding: 4px 5px;
+    font-size: 14px;
+  }
+  #aim {
+    font-size: 12px;
   }
 }
 
@@ -312,8 +362,8 @@ dialog div {
 @media (orientation: landscape) and (max-height: 500px) {
   dialog[open] {
     display: grid;
-    grid-template: auto auto auto / minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-areas: 'house title' 'house words' 'house buttons';
+    grid-template: auto auto auto auto / minmax(0, 3fr) minmax(0, 2.4fr);
+    grid-template-areas: 'house title' 'house words' 'house strings' 'house buttons';
     align-content: center;
     gap: 6px 14px;
     width: min(760px, calc(100vw - 24px));
@@ -331,6 +381,20 @@ dialog div {
   #card-words {
     grid-area: words;
     font-size: 15px;
+  }
+  dialog[open] #strings {
+    grid-area: strings;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    margin: 0;
+  }
+  #card #strings button {
+    width: 100%;
+    min-height: 30px;
+    border-width: 2px;
+    border-radius: 9px;
+    font-size: 14px;
   }
   dialog div {
     grid-area: buttons;

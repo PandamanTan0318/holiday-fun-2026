@@ -188,6 +188,24 @@ test('shows what was left behind, also after Back', async ({ page }) => {
   await expect(page.locator('.entering')).toHaveCount(0);
 });
 
+test('picks a globe that has nothing to show yet, and not the same one twice', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const been = new Set<string>();
+  for (let i = 0; i < 3; i++) {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Pick one for me' }).click();
+    await expect(page).not.toHaveURL(/holiday-fun-2026\/$/);
+    been.add(page.url());
+  }
+  expect(been.size).toBe(3);
+});
+
+test('shakes the globe it picks, then steps inside', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('holiday-fun:picked', [...document.querySelectorAll('nav a')].map(({ id }) => id).filter((id) => id !== 'paper-snow').join(' ')));
+  await page.getByRole('button', { name: 'Pick one for me' }).click();
+  await expect(page).toHaveURL(/\/paper-snow\/$/);
+});
+
 test('fits every screen without scrolling sideways', async ({ page }) => {
   for (const size of [
     { width: 320, height: 568 },
@@ -226,7 +244,7 @@ test('keeps growing past six globes', async ({ page }) => {
         });
         return { clash, cut, spill: document.documentElement.scrollWidth > innerWidth, shelves: new Set(boxes.map((box) => Math.round(box.top))).size };
       });
-      const wide = size.width > 1100 ? 4 : size.width > size.height ? 3 : 1;
+      const wide = size.width > 1100 ? 4 : size.width > size.height ? 3 : 2;
       expect(found, `${count} at ${size.width}`).toEqual({ clash: false, cut: false, spill: false, shelves: Math.ceil(count / wide) });
     }
   }

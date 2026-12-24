@@ -90,6 +90,17 @@ export class Room {
       }
       this.hangGarland(pen, from, y + EDGE - 9, wide);
     }
+    // Where the last shelf is not full, somebody has been putting things down on it.
+    if (shared && mantel) {
+      const last = stands.filter((stand) => Math.round(stand.bottom - box.top) === mantel.y);
+      const from = Math.min(...last.map(({ left: edge }) => edge)) - box.left;
+      const to = Math.max(...last.map(({ right: edge }) => edge)) - box.left;
+      const size = Math.min(1, from / 330);
+      if (size > 0.55) {
+        paintSleeper(pen, from / 2, mantel.y - 5, size);
+        paintBooks(pen, (to + this.width) / 2, mantel.y - 5, size);
+      }
+    }
     for (const tag of tags) paintString(pen, tag.left + tag.width / 2 - box.left, tag.top - box.top);
   }
 
@@ -270,6 +281,103 @@ function paintBow(pen: Pen, x: number, y: number): void {
   pen.fillStyle = '#e8525a';
   pen.beginPath();
   pen.roundRect(-5.5, -6, 11, 12, 4);
+  pen.fill();
+  pen.restore();
+}
+
+/** The cat that has every page's cat for a cousin, asleep. */
+function paintSleeper(pen: Pen, x: number, y: number, size: number): void {
+  pen.save();
+  pen.translate(x, y);
+  pen.scale(size, size);
+  const blob = (colour: string, at: number, up: number, rx: number, ry: number): void => {
+    pen.fillStyle = colour;
+    pen.beginPath();
+    pen.ellipse(at, -up, rx, ry, 0, 0, Math.PI * 2);
+    pen.fill();
+  };
+  blob('rgb(90 40 30 / 38%)', 6, 0, 124, 7);
+  pen.fillStyle = '#d98a3d';
+  pen.beginPath();
+  pen.moveTo(-104, 0);
+  pen.bezierCurveTo(-116, -92, 108, -132, 118, 0);
+  pen.fill();
+  pen.strokeStyle = '#b46a28';
+  pen.lineWidth = 9;
+  pen.lineCap = pen.lineJoin = 'round';
+  for (const at of [-4, 28, 60]) {
+    pen.beginPath();
+    pen.moveTo(at, -80 + Math.abs(at - 10) * 0.22);
+    pen.quadraticCurveTo(at + 12, -62, at + 6, -42);
+    pen.stroke();
+  }
+  pen.strokeStyle = '#e39a4e';
+  pen.lineWidth = 21;
+  pen.beginPath();
+  pen.moveTo(104, -14);
+  pen.quadraticCurveTo(50, -4, 2, -13);
+  pen.stroke();
+  pen.fillStyle = '#e39a4e';
+  for (const way of [-1, 1]) {
+    pen.beginPath();
+    pen.moveTo(-70 + way * 38, -42);
+    pen.lineTo(-70 + way * 35, -82);
+    pen.lineTo(-70 + way * 6, -64);
+    pen.fill();
+  }
+  blob('#e39a4e', -70, 33, 42, 33);
+  blob('#f3ddb8', -70, 20, 22, 14);
+  blob('#c9626c', -70, 27, 5, 3.6);
+  pen.strokeStyle = '#4a2418';
+  pen.lineWidth = 3.6;
+  for (const at of [-88, -52]) {
+    pen.beginPath();
+    pen.arc(at, -39, 8, 0.25, Math.PI - 0.25);
+    pen.stroke();
+  }
+  pen.restore();
+}
+
+/** Books somebody means to finish, and a candle on top of them. */
+function paintBooks(pen: Pen, x: number, y: number, size: number): void {
+  pen.save();
+  pen.translate(x, y);
+  pen.scale(size, size);
+  pen.fillStyle = 'rgb(90 40 30 / 38%)';
+  pen.beginPath();
+  pen.ellipse(4, 0, 118, 7, 0, 0, Math.PI * 2);
+  pen.fill();
+  let up = 0;
+  for (const [wide, tall, shift, cover, band] of [[212, 32, 0, '#1f5542', '#e9bf6a'], [186, 25, 9, '#34507f', '#f8e6c8'], [196, 29, -6, '#b9503a', '#f7d9a0'], [150, 21, 6, '#d8a13c', '#7a3b21']] as const) {
+    up += tall;
+    const left = shift - wide / 2;
+    pen.fillStyle = cover;
+    pen.beginPath();
+    pen.roundRect(left, -up, wide, tall, [5, 2, 2, 5]);
+    pen.fill();
+    pen.fillStyle = '#fbf0d9';
+    pen.fillRect(left + wide - 9, -up + 3.5, 10, tall - 7);
+    pen.fillStyle = band;
+    for (const at of [14, 22, wide - 34]) pen.fillRect(left + at, -up, 3.5, tall);
+  }
+  pen.fillStyle = '#e2b45c';
+  pen.beginPath();
+  pen.roundRect(-28, -up - 8, 62, 8, 4);
+  pen.fill();
+  pen.fillStyle = '#fff6e2';
+  pen.beginPath();
+  pen.roundRect(-9, -up - 66, 24, 59, 4);
+  pen.fill();
+  const glow = pen.createRadialGradient(3, -up - 84, 2, 3, -up - 84, 92);
+  glow.addColorStop(0, 'rgb(255 214 120 / 62%)');
+  glow.addColorStop(1, 'rgb(255 190 90 / 0%)');
+  pen.fillStyle = glow;
+  pen.fillRect(-92, -up - 180, 190, 190);
+  pen.fillStyle = '#ffd66e';
+  pen.beginPath();
+  pen.moveTo(3, -up - 102);
+  pen.quadraticCurveTo(14, -up - 80, 3, -up - 70);
+  pen.quadraticCurveTo(-8, -up - 80, 3, -up - 102);
   pen.fill();
   pen.restore();
 }
