@@ -9,17 +9,22 @@ export class Game {
   readonly clips: Point[];
   /** How many times a clip has been moved and let go. */
   tugs = 0;
+  /** How many clips the cat has put in place. */
+  cat = 0;
   private cache: Tangles | null = null;
+  /** Where clips were before each tug, the latest last. */
+  private readonly before: { clip: number; at: Point }[] = [];
 
   constructor(
     readonly box: number,
-    saved?: { readonly clips: readonly Point[]; readonly tugs: number },
+    saved?: { readonly clips: readonly Point[]; readonly tugs: number; readonly cat?: number },
   ) {
     this.knot = makeKnot(box);
     this.clips = [...this.knot.start];
     if (saved && saved.clips.length === this.clips.length) {
       saved.clips.forEach((at, i) => this.move(i, at));
       this.tugs = saved.tugs;
+      this.cat = saved.cat ?? 0;
     }
   }
 
@@ -29,6 +34,33 @@ export class Game {
     this.clips[clip] = { x: within(to.x), y: within(to.y) };
     this.cache = null;
     return true;
+  }
+
+  /** Tugs enough to put every loose clip somewhere once. */
+  get par(): number {
+    return this.knot.nailed.filter((held) => !held).length;
+  }
+
+  /** Whether it earns a gold string as it stands: no more tugs than clips, and no cat. */
+  get golden(): boolean {
+    return this.cat === 0 && this.tugs <= this.par;
+  }
+
+  /** Note where a clip was before a tug, to be able to put it back. */
+  remember(clip: number, at: Point): void {
+    this.before.push({ clip, at });
+  }
+
+  get undoable(): boolean {
+    return this.before.length > 0;
+  }
+
+  /** Put the last clip that was tugged back where it was. The tug still counts. */
+  undo(): number | null {
+    const last = this.before.pop();
+    if (!last) return null;
+    this.move(last.clip, last.at);
+    return last.clip;
   }
 
   get tangles(): Tangles {
@@ -59,7 +91,11 @@ export class Game {
       const caught = wires.filter(([a, b], w) => (a === i || b === i) && this.tangles.wires[w]).length;
       if (caught > worst) [best, worst] = [i, caught];
     });
-    if (best !== null) this.move(best, home[best]!);
+    if (best !== null) {
+      this.remember(best, this.clips[best]!);
+      this.move(best, home[best]!);
+      this.cat++;
+    }
     return best;
   }
 

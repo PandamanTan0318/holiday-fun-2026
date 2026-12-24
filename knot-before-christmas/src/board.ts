@@ -26,17 +26,141 @@ export function paintFloor(pen: CanvasRenderingContext2D): void {
     pen.fillStyle = '#1c1425';
     pen.fillRect(((row * 370) % 900) + 40, row * 125, 4, 123);
   }
+  // The rug: a knitted border round a quiet middle, so that the wires stay easy to follow.
+  pen.fillStyle = '#0e2234';
+  pen.fillRect(8, 20, BOARD - 16, BOARD - 32);
+  pen.fillStyle = '#b9a98c';
+  for (let y = 28; y < BOARD - 24; y += 15) {
+    pen.fillRect(2, y, 14, 5);
+    pen.fillRect(BOARD - 16, y, 14, 5);
+  }
+  pen.fillStyle = '#7d2c3b';
+  pen.fillRect(14, 14, BOARD - 28, BOARD - 28);
   pen.fillStyle = '#17324a';
+  pen.fillRect(62, 62, BOARD - 124, BOARD - 124);
+  for (let side = 0; side < 4; side++) {
+    pen.save();
+    pen.translate(BOARD / 2, BOARD / 2);
+    pen.rotate((side * Math.PI) / 2);
+    pen.translate(-BOARD / 2, -BOARD / 2);
+    for (let i = 0; i < 22; i++) {
+      const x = 50 + i * 42.9;
+      pen.fillStyle = i % 2 ? '#c9a24a' : '#d8c9a8';
+      pen.beginPath();
+      pen.moveTo(x, 26);
+      pen.lineTo(x + 13, 39);
+      pen.lineTo(x, 52);
+      pen.lineTo(x - 13, 39);
+      pen.fill();
+    }
+    pen.fillStyle = '#2b5273';
+    for (let x = 90; x < BOARD - 80; x += 20) pen.fillRect(x, 72, 10, 6);
+    pen.restore();
+  }
+  // Knitted snowflakes, only just there.
+  pen.fillStyle = '#1d3d58';
+  for (let row = 0; row < 5; row++) {
+    for (let i = 0; i < 5; i++) {
+      const [x, y] = [180 + i * 160, 180 + row * 160];
+      for (let step = -4; step <= 4; step++) {
+        const at = step * 9;
+        pen.fillRect(x + at - 4, y - 4, 7, 7);
+        pen.fillRect(x - 4, y + at - 4, 7, 7);
+        if (Math.abs(step) < 3) {
+          pen.fillRect(x + at - 4, y + at - 4, 7, 7);
+          pen.fillRect(x + at - 4, y - at - 4, 7, 7);
+        }
+      }
+    }
+  }
+}
+
+/** Where the cat has settled, which is in the way of nothing much. */
+export const CAT: Point = { x: 902, y: 916 };
+
+/** The cat, asleep in the corner until somebody moves a wire. `watching` is what she has her eye on. */
+export function paintCat(pen: CanvasRenderingContext2D, time: number, watching: Point | null): void {
+  const breath = Math.sin(time * 1.6) * 2;
+  pen.save();
+  pen.translate(CAT.x, CAT.y);
+  pen.lineCap = pen.lineJoin = 'round';
+  pen.fillStyle = 'rgb(0 0 0 / 30%)';
   pen.beginPath();
-  pen.roundRect(14, 14, BOARD - 28, BOARD - 28, 40);
+  pen.ellipse(4, 22, 80, 42, 0, 0, Math.PI * 2);
   pen.fill();
-  pen.strokeStyle = '#2b5273';
-  pen.lineWidth = 6;
-  pen.setLineDash([22, 16]);
+  const fur = '#d98a3d';
+  const stripe = '#b46a28';
+  pen.fillStyle = fur;
   pen.beginPath();
-  pen.roundRect(34, 34, BOARD - 68, BOARD - 68, 26);
+  pen.ellipse(8, 6 - breath / 2, 70, 46 + breath, 0, 0, Math.PI * 2);
+  pen.fill();
+  pen.strokeStyle = stripe;
+  pen.lineWidth = 8;
+  for (const x of [14, 34, 54]) {
+    pen.beginPath();
+    pen.moveTo(x, -34 + (x - 14) * 0.25);
+    pen.quadraticCurveTo(x + 9, -18, x + 4, -4);
+    pen.stroke();
+  }
+  // Her tail, round in front, with a tip that flicks when there is something to see.
+  pen.strokeStyle = fur;
+  pen.lineWidth = 20;
+  pen.beginPath();
+  pen.moveTo(70, 18);
+  pen.quadraticCurveTo(48, 56, -8, 46 - (watching ? Math.abs(Math.sin(time * 6)) * 12 : 0));
   pen.stroke();
-  pen.setLineDash([]);
+
+  const far = watching ? Math.hypot(watching.x - CAT.x, watching.y - CAT.y) || 1 : 1;
+  const [lookX, lookY] = watching ? [(watching.x - CAT.x) / far, (watching.y - CAT.y) / far] : [0, 0];
+  pen.translate(-44 + lookX * 4, (watching ? -26 : 8) + lookY * 4 + breath / 2);
+  pen.fillStyle = fur;
+  for (const way of [-1, 1]) {
+    pen.beginPath();
+    pen.moveTo(way * 34, -8);
+    pen.lineTo(way * 32, -44);
+    pen.lineTo(way * 6, -28);
+    pen.fill();
+  }
+  pen.beginPath();
+  pen.ellipse(0, 0, 38, 32, 0, 0, Math.PI * 2);
+  pen.fill();
+  pen.fillStyle = '#f3ddb8';
+  pen.beginPath();
+  pen.ellipse(0, 13, 19, 13, 0, 0, Math.PI * 2);
+  pen.fill();
+  pen.lineWidth = 5;
+  pen.strokeStyle = stripe;
+  for (const x of [-9, 0, 9]) {
+    pen.beginPath();
+    pen.moveTo(x, -29);
+    pen.lineTo(x * 0.8, -19);
+    pen.stroke();
+  }
+  for (const x of [-15, 15]) {
+    if (watching) {
+      pen.fillStyle = '#e6f08a';
+      disc(pen, x, -3, 9);
+      pen.fillStyle = '#1c1410';
+      disc(pen, x + lookX * 4, -3 + lookY * 4, 5.5);
+    } else {
+      pen.strokeStyle = '#3a1f10';
+      pen.lineWidth = 4;
+      pen.beginPath();
+      pen.arc(x, -4, 7, 0.2, Math.PI - 0.2);
+      pen.stroke();
+    }
+  }
+  pen.fillStyle = '#e07f86';
+  disc(pen, 0, 7, 4.5);
+  pen.strokeStyle = 'rgb(255 246 224 / 75%)';
+  pen.lineWidth = 2;
+  for (const way of [-1, 1]) for (const tilt of [-5, 3]) {
+    pen.beginPath();
+    pen.moveTo(way * 16, 11);
+    pen.lineTo(way * 48, 11 + tilt);
+    pen.stroke();
+  }
+  pen.restore();
 }
 
 export function paintKnot(pen: CanvasRenderingContext2D, game: Game, look: Look): void {
@@ -141,12 +265,12 @@ function disc(pen: CanvasRenderingContext2D, x: number, y: number, r: number): v
   pen.fill();
 }
 
-/** The cat's paw, reaching in from the bottom corner to where it bats a clip. */
+/** The cat's paw, reaching from where she lies to where it bats a clip. */
 export function paintPaw(pen: CanvasRenderingContext2D, to: Point, reach: number): void {
-  const from = { x: to.x < BOARD / 2 ? -80 : BOARD + 80, y: BOARD + 120 };
+  const from = { x: CAT.x - 20, y: CAT.y + 16 };
   const tip = { x: from.x + (to.x - from.x) * reach, y: from.y + (to.y - from.y) * reach };
   pen.strokeStyle = '#d98a3d';
-  pen.lineWidth = 86;
+  pen.lineWidth = 60;
   pen.lineCap = 'round';
   line(pen, from, tip);
   pen.fillStyle = '#f3ddb8';

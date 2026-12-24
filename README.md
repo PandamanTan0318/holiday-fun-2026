@@ -31,12 +31,15 @@ or tap it to step inside. The tags show your best score, the last carol,
 how many surprises you have found by the fire, how many snowflakes you have cut,
 how many pudding thieves you have caught, how many toys have had a ride, how
 many endings you have found, what you have found out about the shoebox, how
-many strings of lights are up, how many people you have found at the market,
+long you have kept the bakery open, how many strings of lights are up, how many
+people you have found at the market,
 how many plays you have put on, your best round of golf, how many presents
 you have brought home, how many rooms you have tiptoed through, how many toys
 you have got working, how many misers you have thawed, how many words you have
 found with and without an L, how many houses you have held against the aunts and
 your best score at pinball.
+
+Can’t choose? **Pick one for me** opens a page you have not been to yet.
 
 ## Snowball Panda
 
@@ -47,6 +50,9 @@ air. Bigger snowballs are worth far more, so how long do you dare to wait?
 Rocks wreck a snowball that is too small, and gaps wreck any snowball. Burst to
 jump them, or hold on until you are big enough to crush the rocks. Crushing rocks
 and catching bamboo in the air multiply your points.
+
+Finish goals to rise through eight ranks. Each brings an outfit for the panda, to
+choose on the title and game-over screens.
 
 Pale, cracked rocks are ones you can crush. Dark rocks outlined in red are not,
 yet: the mark on the snow meter shows how big you need to be. See
@@ -79,7 +85,7 @@ the Publish workflow says so and does nothing.
    `vite.config.ts` so that the build includes it.
 2. Add its link to the `<nav>` in `index.html`, copying one that is there. The
    shelves make room by themselves: three globes to a shelf from the fifth, four
-   from the seventh on wide screens, and one on phones held upright.
+   from the seventh on wide screens, and two on phones held upright.
 3. Write what is inside its globe as a `Scene` (`home/src/scene.ts`), and bring
    it to life in `home/src/main.ts`.
 4. Give it a link back to the menu, `<a href="../" aria-label="Back to the home page">`,

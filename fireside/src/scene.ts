@@ -325,8 +325,8 @@ export class Scene {
   }
 
   /** What gives light, drawn after the dark. */
-  drawLight(pen: Pen): void {
-    drawOutside(pen, this.time, this.panda.through, this.sleigh.through);
+  drawLight(pen: Pen, now: Date): void {
+    drawOutside(pen, this.time, this.panda.through, this.sleigh.through, now);
     drawCandles(pen, this.time);
     drawTreeLights(pen, this.time, this.show, this.calm ? 0 : this.glitter.out);
     drawBulbs(pen, this.lit, this.time, this.guestHere, (x) => STOCKINGS.some((hook, i) => Math.abs(x - hook) < 30 && this.peeks[i]!.out > 0.3));
@@ -420,7 +420,7 @@ export class Stage {
     pen.drawImage(this.warm, HEART.x - REACH, HEART.y - REACH, REACH * 2, REACH * 2);
     pen.globalAlpha = 1;
     pen.globalCompositeOperation = 'source-over';
-    scene.drawLight(pen);
+    scene.drawLight(pen, now);
   }
 }
 

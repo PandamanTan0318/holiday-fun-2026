@@ -1,12 +1,20 @@
-import { CONFIG, createStore, rankFor, type GameEvent, type GameState } from '../core';
+import { CONFIG, rankFor, type GameEvent, type GameState, type Store } from '../core';
 import { createBannerQueue } from './banners';
 import { buzz } from './haptics';
 import { createScreens, screenFor } from './screens';
 import { createSound } from './sound';
+import type { PaintOutfit } from './wardrobe';
 import { burstValue, hintFor, milestoneFor, nextRock, ZONE_NAMES } from './view';
 
 export interface Hud {
   update(state: GameState, events: readonly GameEvent[]): void;
+}
+
+export interface HudOptions {
+  /** Where the sound setting and the outfit are kept. */
+  readonly store: Store;
+  /** Draws the panda in an outfit, for the wardrobe. */
+  readonly paint: PaintOutfit;
 }
 
 /** As long as the banner animation in style.css. */
@@ -19,7 +27,7 @@ const ICON_OFF = `<svg viewBox="0 0 24 24" aria-hidden="true">${SPEAKER}${line('
 const ICON_HOME = `<svg viewBox="0 0 24 24" aria-hidden="true">${line('M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5')}</svg>`;
 
 /** Everything on top of the canvas: score, screens, the home and mute buttons, and sound. */
-export function createHud(root: HTMLElement): Hud {
+export function createHud(root: HTMLElement, { store, paint }: HudOptions): Hud {
   const add = (className: string, parent = root) => {
     const element = document.createElement('div');
     element.className = className;
@@ -41,10 +49,9 @@ export function createHud(root: HTMLElement): Hud {
   const banners = createBannerQueue(BANNER_MS);
   let lastScore = 0;
   let lastRank: string | undefined;
-  const screens = createScreens(root);
+  const screens = createScreens(root, { store, paint });
   const home = addHomeLink();
   const sound = createSound();
-  const store = createStore(() => window.localStorage);
   let muted = store.get(MUTE_KEY) === '1';
   addMuteButton();
 

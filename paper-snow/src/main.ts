@@ -1,7 +1,7 @@
 import { Sound } from './audio';
 import { decode, encode, Sheet } from './flake';
 import { pattern, postcard } from './keep';
-import { Look, PAPERS } from './papers';
+import { Look, PAPERS, type Pen } from './papers';
 import { FOLDS, pathData, RIM, type Point } from './shape';
 import { punchAt, PUNCHES, suggest, type Punch } from './snips';
 import { freeSpot, MOST_HUNG, MUTED_AS, readWindow, share, TABLE_AS, WINDOW_AS, writeWindow, type Hung } from './store';
@@ -147,6 +147,7 @@ function refresh(): void {
   find('#gallery').hidden = !!chosen;
   find('#chosen').hidden = !chosen;
   find('#restore').hidden = !taken;
+  find('#snap').hidden = !hung.length;
   for (const button of document.querySelectorAll<HTMLButtonElement>('fieldset button')) {
     const { tool: ofTool, colour, folds } = button.dataset;
     const on = ofTool ? ofTool === tool : colour ? Number(colour) === sheet.colour : Number(folds) === sheet.folds;
@@ -561,15 +562,17 @@ find('#print').addEventListener('click', () => {
 });
 find('#save').addEventListener('click', () => {
   if (!chosen) return;
-  void postcard(chosen.sheet).then((blob) => {
-    if (!blob) return;
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'paper-snowflake.png';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
-  });
+  void postcard(chosen.sheet).then((blob) => download(blob, 'paper-snowflake.png'));
 });
+find('#snap').addEventListener('click', () => void photograph().then((blob) => download(blob, 'paper-snow-window.png')));
+function download(blob: Blob | null, name: string): void {
+  if (!blob) return;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
 
 /* Sound and keys. */
 
@@ -611,7 +614,7 @@ function draw(): void {
   if (slide < h) {
     pen.save();
     pen.translate(0, -slide);
-    drawWindow();
+    if (country && wall) drawWindow(pen, country, wall);
     pen.restore();
   }
   if (slide > 0) {
@@ -632,8 +635,24 @@ function draw(): void {
   }
 }
 
-function drawWindow(): void {
-  if (!pen || !country || !wall) return;
+/** The window as it hangs now, without the wall around it or the buttons. */
+function photograph(): Promise<Blob | null> {
+  const wide = 1800;
+  const rim = 18;
+  const zoom = wide / (glass.w + rim * 2);
+  const photo = document.createElement('canvas');
+  photo.width = wide;
+  photo.height = Math.round((glass.h + rim * 2) * zoom);
+  const lens = photo.getContext('2d');
+  if (!lens) return Promise.resolve(null);
+  lens.scale(zoom, zoom);
+  lens.translate(rim - glass.x, rim - glass.y);
+  const { w, h } = size;
+  drawWindow(lens, paintCountry(glass.w, glass.h, zoom), paintWall(w, h, glass, zoom));
+  return new Promise((done) => photo.toBlob(done, 'image/png'));
+}
+
+function drawWindow(pen: Pen, country: HTMLCanvasElement, wall: HTMLCanvasElement): void {
   const { x, y, w, h } = glass;
   pen.save();
   pen.beginPath();

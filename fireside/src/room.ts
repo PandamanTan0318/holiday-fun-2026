@@ -1,4 +1,5 @@
 import { drawPanda } from '../../src/render/panda';
+import { hourOf, outsideAt, rgb } from './sky';
 import { drawSnowball } from '../../src/render/snowball';
 import { FINDS } from './finds';
 import { at, clamp, fill, glow, line, noise, oval, type Pen } from './shape';
@@ -335,35 +336,39 @@ function paintWindow(pen: Pen): void {
 const FLAKES = Array.from({ length: 70 }, (_, i) => ({ x: noise(i), y: noise(i + 200), size: 0.8 + noise(i + 400) * 1.9 }));
 
 /** The night behind the glass, which has its own light. `roll` and `sleigh` go from 0 to 1 as something passes. */
-export function drawOutside(pen: Pen, time: number, roll: number, sleigh: number): void {
+export function drawOutside(pen: Pen, time: number, roll: number, sleigh: number, now: Date): void {
   const { x, y, w, h } = GLASS;
   pen.save();
   pen.translate(x - w / 2, y - h / 2);
   pen.beginPath();
   pen.rect(0, 0, w, h);
   pen.clip();
+  const { top, bottom, light } = outsideAt(hourOf(now));
   const sky = pen.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#142a5e');
-  sky.addColorStop(1, '#5a7fb8');
+  sky.addColorStop(0, top);
+  sky.addColorStop(1, bottom);
   pen.fillStyle = sky;
   pen.fillRect(0, 0, w, h);
   for (let i = 0; i < 16; i++) {
-    pen.globalAlpha = 0.5 + 0.5 * Math.sin(time * 1.3 + i * 2);
+    pen.globalAlpha = (0.5 + 0.5 * Math.sin(time * 1.3 + i * 2)) * Math.max(0, 1 - light * 1.6);
     oval(pen, '#fff', noise(i + 9) * w, noise(i + 90) * h * 0.5, 1.2);
   }
   pen.globalAlpha = 0.6;
   glow(pen, '#fff4d6', 166, 58, 78);
   pen.globalAlpha = 1;
   oval(pen, '#fff4d6', 166, 58, 25);
+  // The moon by night. By day the sun hangs there instead, without the marks.
+  pen.globalAlpha = 1 - light;
   oval(pen, '#ead9b4', 158, 52, 5);
   oval(pen, '#ead9b4', 173, 66, 7);
+  pen.globalAlpha = 1;
   if (sleigh > 0) at(pen, -50 + sleigh * (w + 100), 70 - Math.sin(sleigh * Math.PI) * 26, () => drawSleigh(pen), -0.12 + sleigh * 0.24);
 
-  fill(pen, '#8ba9d6', `M0 178Q50 140 110 168T224 150V250H0Z`);
+  fill(pen, rgb([139, 169, 214], [196, 214, 238], light), `M0 178Q50 140 110 168T224 150V250H0Z`);
   for (const [tx, ty, s] of [[26, 176, 1], [56, 184, 0.75], [196, 172, 0.9]] as const) {
-    at(pen, tx, ty, () => fill(pen, '#24506a', 'M0 -52L14 -28H8L19 -10H10L24 8H-24L-10 -10H-19L-8 -28H-14Z'), 0, s);
+    at(pen, tx, ty, () => fill(pen, rgb([36, 80, 106], [58, 120, 120], light), 'M0 -52L14 -28H8L19 -10H10L24 8H-24L-10 -10H-19L-8 -28H-14Z'), 0, s);
   }
-  fill(pen, '#e3edfb', `M0 192Q90 176 224 214V250H0Z`);
+  fill(pen, rgb([227, 237, 251], [250, 252, 255], light), `M0 192Q90 176 224 214V250H0Z`);
   if (roll > 0) {
     const bx = -30 + roll * (w + 60);
     const by = 176 + roll * 22 - Math.abs(Math.sin(roll * 11)) * 7;

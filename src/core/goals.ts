@@ -106,7 +106,7 @@ export interface Rank {
   readonly nextAt: number | null;
 }
 
-const RANKS = [
+export const RANKS = [
   ['Sleepy Cub', 0],
   ['Snow Cub', 3],
   ['Slope Scout', 7],

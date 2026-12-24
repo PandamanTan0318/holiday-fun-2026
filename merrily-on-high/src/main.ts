@@ -120,14 +120,20 @@ function standingNews(): void {
   put(head, words);
 }
 
-let served = 0;
+/** Whether the ball that's waiting has been announced. One more go keeps the same number. */
+let served = false;
 /** Each new ball, out loud, with the score so far. */
 function announce(): void {
-  if (game.stage !== 'waiting' || game.ball === served) return;
-  served = game.ball;
+  if (game.stage !== 'waiting') {
+    served = false;
+    return;
+  }
+  if (served) return;
+  served = true;
   reels.setAttribute('aria-label', `Score ${comma(game.score)}`);
   find('#said').textContent = `Ball ${game.ball} of ${BALLS}. ${comma(game.score)} so far. ${touch.matches ? 'Hold anywhere' : 'Hold the space bar'} to pull the plunger, and let go.`;
-  // A key held since the last ball still means it.
+  // A key held since the last ball still means it, and a finger down already is on the plunger.
+  for (const name of held.keys()) if (name.startsWith('pointer')) held.set(name, 'pull');
   hands();
 }
 
@@ -344,7 +350,7 @@ function begin(): void {
   show('play');
   void sound.wake().then(() => sound.verse(0.15));
   reels.setAttribute('aria-label', 'Score 0');
-  served = 0;
+  served = false;
 }
 let signed = true;
 function finish(): void {
@@ -366,7 +372,13 @@ function finish(): void {
 }
 /** Buttons do nothing for a moment after a game, as people are still flipping. */
 let quiet = 0;
+/** A game left half way still counts towards the best. */
+function keepBest(): void {
+  if (robot === null && game.score > tower.best) keep({ best: game.score });
+}
+addEventListener('pagehide', keepBest);
 function giveUp(): void {
+  keepBest();
   robot = new Robot(0.8, dice(seed()));
   game = demo();
   painter.pops = [];
@@ -415,6 +427,10 @@ function openCard(): void {
   card.scrollTop = 0;
 }
 find('#how').addEventListener('click', openCard);
+// A second finger makes no click, and a table with a finger on a flipper still needs stopping.
+find('#how').addEventListener('pointerup', (event) => {
+  if (event.pointerType === 'touch' && !event.isPrimary) openCard();
+});
 find('#on').addEventListener('click', () => card.close());
 find('#stop').addEventListener('click', () => {
   card.close();
@@ -434,7 +450,9 @@ soundKey.addEventListener('click', () => {
   showSound();
 });
 // A second finger makes no click, so this goes by the press. Keys still click.
-find('#nudge').addEventListener('pointerdown', () => game.nudge());
+find('#nudge').addEventListener('pointerdown', (event) => {
+  if (event.button === 0) game.nudge();
+});
 find('#nudge').addEventListener('click', (event) => {
   if (event.detail === 0) game.nudge();
 });
@@ -513,6 +531,8 @@ addEventListener('pointerdown', (event) => {
   if (stage !== 'play' || card.open || onControl(event.target) || (event.pointerType === 'mouse' && event.button !== 0)) return;
   event.preventDefault();
   void sound.wake();
+  // The space bar belongs to the plunger again, wherever Tab had got to.
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   const { left, width } = table.getBoundingClientRect();
   const middle = event.pointerType === 'mouse' ? left + width / 2 : innerWidth / 2;
   held.set(`pointer ${event.pointerId}`, game.world.waiting() ? 'pull' : event.clientX < middle ? 'left' : 'right');

@@ -141,7 +141,7 @@ export function drawFurniture(pen: Pen): void {
     }, colour, 0, 0);
   };
   // The stairs.
-  block([{ x: 54, y: 425 }, { x: 54, y: 232 }, { x: 107, y: 186 }, { x: 160, y: 232 }, { x: 160, y: 425 }, { x: 110, y: 425 }, { x: 82, y: 440 }], TEAL);
+  block([{ x: 54, y: 425 }, { x: 54, y: 232 }, { x: 107, y: 186 }, { x: 160, y: 232 }, { x: 160, y: 425 }, { x: 110, y: 425 }, { x: 82, y: 440 }], '#0a6f70');
   for (let i = 0; i < 12; i++) {
     pen.fillStyle = i % 2 ? LIME : WHITE;
     pen.fillRect(112, 409 - i * 15, 46, 15);
@@ -206,7 +206,7 @@ export function drawApron(pen: Pen): void {
     p.lineTo(RIGHT - 2, 960);
     p.lineTo(-4, 960);
     p.closePath();
-  }, TEAL, 3, 0);
+  }, '#0a6f70', 3, 0);
   star(pen, 60, 880, 11, LIME);
   star(pen, 404, 880, 11, LIME);
 }
@@ -454,8 +454,8 @@ export class Painter {
   }
   private round(pen: Pen, words: string, x: number, y: number, r: number, lit: boolean, size: number): void {
     if (lit) this.shine(pen, x, y, r * 2.4);
-    print(pen, (p) => p.arc(x, y, r, 0, TAU), lit ? '#fff6a8' : '#c04a86', 2.4, 0);
-    text(pen, words, x, y + 1, size, lit ? INK : '#ffc3d6');
+    print(pen, (p) => p.arc(x, y, r, 0, TAU), lit ? '#fff6a8' : '#a02d6c', 2.4, 0);
+    text(pen, words, x, y + 1, size, lit ? INK : '#ffd9e5');
   }
   private lamps(pen: Pen, game: Game, blink: boolean): void {
     const { job } = game;

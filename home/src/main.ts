@@ -20,7 +20,7 @@ import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { auntsGoMarchingNote, bulbs, elephantInTheRoomNote, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { auntsGoMarchingNote, bulbs, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -61,6 +61,15 @@ const globes = [
   bring(find<HTMLAnchorElement>('#aunts-go-marching'), new Globe(find('#aunts-go-marching canvas'), new AuntsGoMarching())),
   bring(find<HTMLAnchorElement>('#merrily-on-high'), new Globe(find('#merrily-on-high canvas'), new MerrilyOnHigh())),
 ];
+
+// Written once in the page, on the plate. On phones the tag says it in a size that can be read.
+for (const link of document.querySelectorAll('nav a')) {
+  const name = document.createElement('b');
+  name.className = 'name';
+  name.setAttribute('aria-hidden', 'true');
+  name.textContent = link.querySelector('.plaque')!.textContent;
+  link.querySelector('.tag')!.prepend(name);
+}
 
 /** Make a link shake, liven up and open like the globe it shows. */
 function bring(link: HTMLAnchorElement, globe: Globe): Globe {
@@ -123,10 +132,14 @@ function bring(link: HTMLAnchorElement, globe: Globe): Globe {
     if (calm.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (document.querySelector('.entering')) return;
-    link.classList.add('entering');
-    setTimeout(() => location.assign(link.href), ENTER_MS);
+    enter(link);
   });
   return globe;
+}
+
+function enter(link: HTMLAnchorElement): void {
+  link.classList.add('entering');
+  setTimeout(() => location.assign(link.href), ENTER_MS);
 }
 
 function read(key: string): string | null {
@@ -136,6 +149,51 @@ function read(key: string): string | null {
     return null; // Storage can be blocked.
   }
 }
+
+const PICKED_AS = 'holiday-fun:picked';
+/** Somewhere to go for somebody who can't decide: a place with nothing to show for it yet, and not one picked before. */
+function pick(): HTMLAnchorElement {
+  const all = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+  const before = (read(PICKED_AS) ?? '').split(' ');
+  const unpicked = all.filter(({ id }) => !before.includes(id));
+  const fresh = unpicked.filter((link) => link.querySelector<HTMLElement>('.note')!.hidden);
+  const from = fresh.length ? fresh : unpicked.length ? unpicked : all;
+  const link = from[Math.floor(Math.random() * from.length)]!;
+  try {
+    localStorage.setItem(PICKED_AS, [...(unpicked.length ? before.filter(Boolean) : []), link.id].join(' '));
+  } catch {
+    // The same one may come up again.
+  }
+  return link;
+}
+
+/** As long as the picked globe is shaken before it opens. */
+const SHAKING_MS = 1100;
+let shaking: ReturnType<typeof setInterval> | undefined;
+find('#surprise').addEventListener('click', () => {
+  if (shaking || document.querySelector('.entering')) return;
+  const link = pick();
+  if (calm.matches) {
+    location.assign(link.href);
+    return;
+  }
+  link.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  const globe = globes[[...document.querySelectorAll('nav a')].indexOf(link)]!;
+  const since = performance.now();
+  shaking = setInterval(() => {
+    const spent = performance.now() - since;
+    const { top, bottom } = link.getBoundingClientRect();
+    // A long page takes a while to scroll to it.
+    const there = (top < innerHeight && bottom > 0) || spent > 1500;
+    if (there && spent > 500) globe.hold(Math.sin(spent / 45) * 60);
+    if (there && spent > 500) globe.stir(Math.sin(spent / 45) * 40, -20);
+    if (!there || spent < 500 + SHAKING_MS) return;
+    clearInterval(shaking);
+    shaking = undefined;
+    globe.letGo();
+    if (!document.querySelector('.entering')) enter(link);
+  }, 40);
+});
 
 function showNote(selector: string, text: string | null | undefined): void {
   const note = find<HTMLElement>(selector);
@@ -157,6 +215,8 @@ function paint(): void {
 // page back as it was left: zoomed in, and with old scores.
 addEventListener('pageshow', () => {
   document.querySelector('.entering')?.classList.remove('entering');
+  clearInterval(shaking);
+  shaking = undefined;
   const visit = streetVisit(read);
   street.mood = visit?.mood ?? 0;
   showNote('#panda .note', pandaNote(read));
@@ -171,6 +231,7 @@ addEventListener('pageshow', () => {
   showNote('#shoebox-winter .note', shoeboxWinterNote(read));
   showNote('#seen-gerald .note', seenGeraldNote(read));
   knot.hung = strings(read);
+  showNote('#gingerbread-bakery .note', gingerbreadBakeryNote(read));
   showNote('#knot-before-christmas .note', knotNote(read));
   showNote('#pursued-by-a-goose .note', pursuedByAGooseNote(read));
   showNote('#par-three .note', parThreeNote(read));
@@ -195,7 +256,8 @@ let previous = performance.now();
 let ticking = false;
 function frame(now: number): void {
   ticking = !calm.matches;
-  const seconds = Math.min(0.05, (now - previous) / 1000);
+  // The first frame can be stamped earlier than the script that asked for it.
+  const seconds = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
   if (ticking) {
     for (const globe of globes) globe.advance(seconds);

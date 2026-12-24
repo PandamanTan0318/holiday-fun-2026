@@ -557,6 +557,20 @@ summary {
     width: min(100%, 300px);
   }
 }
+/* The toy stays in sight above the cam that works it. */
+@media (max-width: 760px) and (min-height: 600px) and (orientation: portrait) {
+  #toy {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    margin: 0 calc(-1 * var(--right)) 0 calc(-1 * var(--left));
+    padding: 6px 0 8px;
+    background: linear-gradient(var(--wall) 94%, transparent);
+  }
+  #contraption {
+    max-height: 36svh;
+  }
+}
 @media (max-height: 500px) and (orientation: landscape) {
   #bench {
     grid-template: auto / minmax(0, 1.2fr) minmax(0, 1fr);

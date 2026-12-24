@@ -114,6 +114,9 @@ exhibit('own', () => build(own));
 /** Whether a toy on the shelf has anything to show for itself. */
 const works = (toy: Toy): boolean => (toy.id === 'own' ? own.quarters.some(({ cam }) => cam.some((v) => v !== cam[0])) : saved[toy.id]?.done === true);
 
+/** A customer's name as it reads after another word: "the vicar", but still "Bernard". */
+const midSentence = (from: string): string => from.replace(/^(A|The|Three|Everybody) /, (word) => word.toLowerCase());
+
 function showShelf(): void {
   const next = TOYS.findIndex(({ id }) => !saved[id]?.done);
   exhibits.forEach((made, i) => {
@@ -123,7 +126,7 @@ function showShelf(): void {
     made.model.carve(camsOf(toy));
     made.model.pose(camsOf(toy), made.turns);
     find('b', made.button).textContent = toy.name;
-    const state = toy.id === 'own' ? 'Any four figures, any four cams' : works(toy) ? 'Sold' : i === next ? 'Next on the list' : saved[toy.id] ? 'Half made' : `For ${toy.from[0]!.toLowerCase() === 'a' && toy.from[1] === ' ' ? toy.from[0]!.toLowerCase() + toy.from.slice(1) : toy.from}`;
+    const state = toy.id === 'own' ? 'Any four figures, any four cams' : works(toy) ? 'Sold' : i === next ? 'Next on the list' : saved[toy.id] ? 'Half made' : `For ${midSentence(toy.from)}`;
     find('.state', made.button).textContent = state;
     made.button.classList.toggle('next', i === next);
     made.button.classList.toggle('sold', toy.id !== 'own' && works(toy));
@@ -513,7 +516,7 @@ function openBench(toy: Toy): void {
   dom.name.textContent = guest && isOwn ? 'Somebody made you this' : toy.name;
   dom.post.hidden = isOwn;
   if (!same) dom.post.open = innerWidth > 1000 && innerHeight > 860;
-  find('summary', dom.post).textContent = `The letter from ${toy.from.split(/, (?!in )/)[0]!.replace(/^(A|The|Three|Everybody) /, (word) => word.toLowerCase())}`;
+  find('summary', dom.post).textContent = `The letter from ${midSentence(toy.from.split(/, (?!in )/)[0]!)}`;
   dom.letter.textContent = toy.letter;
   dom.from.textContent = toy.from;
   dom.wishes.replaceChildren(...toy.wishes.map(({ say }) => {

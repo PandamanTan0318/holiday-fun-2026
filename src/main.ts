@@ -1,5 +1,5 @@
-import { createSession, createStore, type GameEvent, type GameState } from './core';
-import { createRenderer } from './render';
+import { createSession, createStore, outfitWorn, type GameEvent, type GameState } from './core';
+import { createRenderer, drawInOutfit } from './render';
 import { createHud, listenForPress } from './ui';
 
 function find<T extends Element>(selector: string): T {
@@ -13,8 +13,9 @@ const session = createSession({ seed: Date.now(), store });
 // Declared here so that a renderer may react to events, but does not have to.
 const renderer: { draw(state: GameState, events: readonly GameEvent[]): void } = createRenderer(
   find<HTMLCanvasElement>('#stage'),
+  () => outfitWorn(store, session.state.goalsDone.length),
 );
-const hud = createHud(find<HTMLElement>('#hud'));
+const hud = createHud(find<HTMLElement>('#hud'), { store, paint: drawInOutfit });
 listenForPress(find<HTMLElement>('#game'), () => session.press());
 // Coming back to a hidden tab in the middle of a run would be a sure crash.
 document.addEventListener('visibilitychange', () => {

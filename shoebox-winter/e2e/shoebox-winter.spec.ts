@@ -142,3 +142,76 @@ test('opens a fresh box when the saved one is damaged, or storage is blocked', a
   await page.reload();
   await expect(page.locator('#notice')).toContainText('The fire’s gone out.');
 });
+
+test('sends a box by link, and keeps the visitor’s own', async ({ page, context }) => {
+  await open(page, 'An empty box');
+  await pick(page, 'cocoa');
+  await press(page, 60, 60, 0.4);
+  const mine = await saved(page);
+  // Without leave to copy, the link goes into the address.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await button(page, 'Other boxes').click();
+  await button(page, 'Copy a link to this box').click();
+  await expect(page.locator('#posting')).toContainText('Copy the address');
+  const link = page.url();
+  expect(link).toContain('#box=z');
+
+  const visitor = await context.browser()!.newPage();
+  const base = link.split('#')[0]!;
+  await visitor.goto(base);
+  await open(visitor, 'New Year');
+  const theirs = (JSON.parse(await saved(visitor)) as { cells: string }).cells.length;
+  for (let i = 0; i < 2; i++) {
+    // Twice, because a second box by post must not push out the visitor's own.
+    await visitor.goto(`${base}?${i}#${link.split('#')[1]}`);
+    await expect(visitor.locator('#notice')).toContainText('Somebody sent you a box');
+    expect(await saved(visitor)).toContain('c');
+    expect(new URL(visitor.url()).hash).toBe('');
+  }
+  expect(mine).not.toBe('');
+  await button(visitor, 'Other boxes').click();
+  await button(visitor, 'An empty box').click();
+  await button(visitor, 'Other boxes').click();
+  await button(visitor, 'Bring back your own box').click();
+  expect(Math.abs((JSON.parse(await saved(visitor)) as { cells: string }).cells.length - theirs)).toBeLessThan(theirs / 2);
+  await visitor.goto(`${base}?3#box=zoops`);
+  await expect(visitor.locator('#notice')).toContainText('Damaged in the post');
+  await visitor.close();
+});
+
+test('keeps every box of the visitor’s own when more come by link', async ({ page }) => {
+  // The tools let go of a box in the letters it is saved in, so look for what only it holds.
+  const has = async (letter: string) => (JSON.parse(await saved(page)) as { cells: string }).cells.includes(letter);
+  const receive = async () => {
+    await page.goto(`${link.split('#')[0]!}?${(turn += 1)}#${link.split('#')[1]!}`);
+    await expect(page.locator('#notice')).toContainText('Somebody sent you a box');
+  };
+  let turn = 0;
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await open(page, 'An empty box');
+  const plain = await saved(page);
+  await button(page, 'Other boxes').click();
+  await button(page, 'Copy a link to this box').click();
+  await expect(page.locator('#posting')).toContainText('Copy the address');
+  const link = page.url();
+  await page.evaluate((box) => localStorage.setItem('shoebox-winter:box', box), plain);
+
+  // The first box of their own has the New Year's rockets. The second is drawn after a link.
+  await page.goto(link.split('#')[0]!);
+  await open(page, 'New Year');
+  const first = (JSON.parse(await saved(page)) as { beings: unknown[] }).beings.length;
+  await receive();
+  await pick(page, 'cocoa');
+  await press(page, 60, 60, 0.4);
+  const cocoa = [...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+  const cells = (JSON.parse(await saved(page)) as { cells: string }).cells;
+  const only = cocoa.find((letter) => cells.includes(letter) && !(JSON.parse(plain) as { cells: string }).cells.includes(letter))!;
+  await receive();
+  expect(await has(only)).toBe(false);
+  await button(page, 'Other boxes').click();
+  await button(page, 'Bring back the last box').click();
+  expect((JSON.parse(await saved(page)) as { beings: unknown[] }).beings).toHaveLength(first);
+  await button(page, 'Other boxes').click();
+  await button(page, 'Bring back your own box').click();
+  expect(await has(only)).toBe(true);
+});

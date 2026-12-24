@@ -1,11 +1,12 @@
 import { Sound } from './audio';
 import { Being } from './beings';
 import { FINDS, FOUND_AS, readFinds, type FindId } from './finds';
+import { fromLink, toLink } from './link';
 import { kindOf, NATURE, TOOLS, type Tool } from './matter';
 import { Picture } from './picture';
 import { build, SCENES, type SceneId } from './scenes';
 import { mix, poseOf } from './sprites';
-import { BOX_AS, MUTED_AS, pack, unpack } from './store';
+import { BEFORE_AS, BOX_AS, MUTED_AS, OWN_AS, pack, POSTED_AS, unpack } from './store';
 import { HIGH, WIDE, type World } from './world';
 
 const TICK = 1000 / 60;
@@ -49,7 +50,11 @@ const found = new Set<FindId>(readFinds(read(FOUND_AS)));
 const kept = unpack(read(BOX_AS), seed());
 let world: World = kept ?? build('valley', seed());
 /** The box before this one, for changing one's mind. */
-let before: string | null = null;
+let before = read(BEFORE_AS);
+/** The visitor's own box, while they look at what came by link. */
+let own = read(OWN_AS);
+/** Whether the open box is still just as it came by link. Anything else counts as the visitor's own. */
+let posted = read(POSTED_AS) === 'yes';
 let tool: Tool = TOOLS[0]!;
 let size: number = SIZES[1];
 let lid = false;
@@ -213,7 +218,21 @@ function mute(): void {
   write(MUTED_AS, on ? 'no' : 'yes');
 }
 
-function swapBox(next: World): void {
+function setPosted(is: boolean): void {
+  if (is !== posted) write(POSTED_AS, is ? 'yes' : 'no');
+  posted = is;
+}
+
+/** Put `next` in the place of the box, which can then be brought back. */
+function swapBox(next: World, byPost = false): void {
+  if (byPost && !posted) {
+    // A box put away earlier makes room, but is not thrown out.
+    if (unpack(own, 0)) before = own;
+    own = pack(world);
+  } else before = pack(world);
+  write(OWN_AS, own ?? '');
+  write(BEFORE_AS, before ?? '');
+  setPosted(byPost);
   world = next;
   show('#snowing', world.snowing);
   pause(false);
@@ -235,13 +254,19 @@ press('#open-slip', () => {
 });
 press('#open-boxes', () => {
   letGo();
-  find<HTMLButtonElement>('#back').hidden = before === null;
+  find('#posting').textContent = '';
+  find<HTMLButtonElement>('#back').hidden = !unpack(before, 0);
+  find<HTMLButtonElement>('#mine').hidden = !unpack(own, 0);
   boxes.showModal();
 });
 press('#back', () => {
   const last = unpack(before, seed());
-  before = pack(world);
   if (last) swapBox(last);
+});
+press('#mine', () => {
+  const mine = unpack(own, seed());
+  own = null;
+  if (mine) swapBox(mine);
 });
 find('#scenes').append(
   ...SCENES.map(({ id, name, about }) => {
@@ -257,8 +282,36 @@ find('#scenes').append(
   }),
 );
 function open(id: SceneId): void {
-  before = pack(world);
   swapBox(build(id, seed()));
+}
+
+press('#send', () => void send());
+async function send(): Promise<void> {
+  const posting = find('#posting');
+  const link = `${location.href.split('#')[0]}#box=${await toLink(pack(world))}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    posting.textContent = 'Link copied. Whoever opens it gets this box, just as it is now.';
+  } catch {
+    // Not allowed to copy, so put it where it can be copied by hand.
+    history.replaceState(null, '', link);
+    posting.textContent = 'Copy the address of this page to send this box.';
+  }
+}
+
+/** A box that somebody sent by link. */
+async function receive(): Promise<void> {
+  const code = /^#box=(.+)$/.exec(location.hash)?.[1];
+  if (!code) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const sent = unpack(await fromLink(code), seed());
+  if (!sent) {
+    tell('Damaged in the post.', 'Part of that link is missing. Here’s your own box instead.', true);
+    return;
+  }
+  letGo();
+  swapBox(sent, true);
+  tell('Somebody sent you a box.', 'Yours is safe. It’s under Other boxes.', true);
 }
 
 // Enter held a moment too long would press whatever gets the focus next.
@@ -293,6 +346,7 @@ function place(event: PointerEvent): Hand {
 const reach = (): number => (tool.way === 'pour' ? size : 1);
 
 function use(from: Hand, to: Hand): void {
+  setPosted(false);
   if (tool.way === 'thread') {
     world.thread(Math.round(from.x), Math.round(from.y), Math.round(to.x), Math.round(to.y));
     return;
@@ -303,6 +357,7 @@ function use(from: Hand, to: Hand): void {
 }
 
 function putDown({ x, y }: Hand): void {
+  setPosted(false);
   const [cx, cy] = [Math.round(x), Math.round(y)];
   if (tool.id === 'star') world.star(cx, cy);
   else if (tool.id === 'seed') world.seed(cx, cy);
@@ -440,3 +495,5 @@ count();
 if (!kept) tell('The fire’s gone out.', 'There’s a match on the label. The tree could do with a star, too.');
 fit();
 requestAnimationFrame(frame);
+addEventListener('hashchange', () => void receive());
+void receive();

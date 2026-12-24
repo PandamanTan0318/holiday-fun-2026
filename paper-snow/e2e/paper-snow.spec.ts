@@ -223,3 +223,15 @@ test('a second finger does not spoil a cut', async ({ page }) => {
   }, NOTCH);
   await expect(button(page, 'Undo')).toBeEnabled();
 });
+
+test('takes a picture of the window once something hangs in it', async ({ page }) => {
+  await hangOne(page);
+  await button(page, 'Done').click();
+  const download = page.waitForEvent('download');
+  await button(page, 'Save a picture').click();
+  expect((await download).suggestedFilename()).toBe('paper-snow-window.png');
+  await inWindow(page).focus();
+  await page.keyboard.press('Enter');
+  await button(page, 'Take down').click();
+  await expect(button(page, 'Save a picture')).toBeHidden();
+});
