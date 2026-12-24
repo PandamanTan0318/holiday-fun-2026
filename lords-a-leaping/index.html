@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ten Lords A-Leaping to Conclusions</title>
+    <meta name="description" content="Ten lords, twelve dishes, and no sense between them. Give them honours, and get them to the door." />
+    <meta name="theme-color" content="#6d1427" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%232f51a8'/><circle cx='50' cy='50' r='34' fill='%23f4f7fc'/><path d='M28 66 24 34l15 12 11-18 11 18 15-12-4 32z' fill='%23d3a03c' stroke='%23152664' stroke-width='4' stroke-linejoin='round'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <header>
+        <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+        </a>
+        <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+        <h2 id="name" class="sitting"></h2>
+        <button class="tab" id="open-dishes" type="button">Dishes</button>
+        <button class="tab" id="open-minutes" type="button">Minutes</button>
+      </header>
+
+      <div id="table">
+        <canvas id="dish" tabindex="0" role="img" aria-label="A dish with ten lords on it" aria-describedby="keys"></canvas>
+      </div>
+
+      <section id="title">
+        <h1>Ten Lords A-Leaping <span>to Conclusions</span></h1>
+        <p>Dinner is served, on the good china. Ten lords are loose on it, and they haven’t a grain of sense between them.</p>
+        <p>You’re the monarch. You must be, you’ve got the crown on. Give them honours, and get them to the door.</p>
+        <button class="big" id="begin" type="button">Be seated</button>
+      </section>
+
+      <section id="sitting" class="sitting" aria-label="Honours and orders">
+        <div id="house">
+          <p id="count"><span id="pips" role="img"></span><span id="tally"></span></p>
+          <div id="clock">
+            <button class="knob" id="back" type="button" aria-label="Take back five seconds" title="Take back five seconds (Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6 4 12l7 6zM20 6l-7 6 7 6z" /></svg></button>
+            <button class="knob" id="pause" type="button" aria-label="Pause" aria-pressed="false" title="Pause (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 5.500v13M16 5.500v13" /><path class="on" d="m7 5 12 7-12 7z" /></svg></button>
+            <button class="knob" id="fast" type="button" aria-label="Hurry up" aria-pressed="false" title="Hurry up (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 7 6-7 6zM13 6l7 6-7 6z" /></svg></button>
+            <button class="knob" id="restart" type="button" aria-label="Start this dish again" title="Start again (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9A7.500 7.500 0 1 1 5 14.500M5.500 4v5h5" /></svg></button>
+            <button class="plain" id="clerk" type="button">Ask the Clerk</button>
+            <button class="plain" id="rise" type="button" hidden>The House will rise</button>
+          </div>
+        </div>
+        <ul id="honours" aria-label="Honours"></ul>
+        <p id="does"></p>
+        <p id="news" role="status"></p>
+      </section>
+    </main>
+    <p id="keys" class="unseen">Number keys choose an honour. Left and right arrows choose a lord, and Enter gives it. Space pauses, F hurries, Z takes back five seconds and R starts again.</p>
+
+    <dialog id="opening" aria-labelledby="opening-name">
+      <p class="served" id="served"></p>
+      <h2 id="opening-name" tabindex="-1"></h2>
+      <p id="speech"></p>
+      <ul id="offered"></ul>
+      <p id="wanted"></p>
+      <button class="big" id="serve" type="button">Lift the lid</button>
+    </dialog>
+
+    <dialog id="result" aria-labelledby="verdict">
+      <h2 id="verdict" tabindex="-1"></h2>
+      <p id="reckoning"></p>
+      <ol id="reached"></ol>
+      <div class="choices">
+        <button class="big" id="next" type="button"></button>
+        <button class="plain" id="rethink" type="button">Take back ten seconds</button>
+        <button class="plain" id="again" type="button">Same dish again</button>
+      </div>
+    </dialog>
+
+    <dialog id="dishes" aria-labelledby="dishes-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="dishes-name" tabindex="-1">Twelve dishes</h2>
+      <ol id="menu"></ol>
+      <label id="hats" hidden><input type="checkbox" /> Paper hats all round</label>
+    </dialog>
+
+    <dialog id="minutes" aria-labelledby="minutes-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="minutes-name" tabindex="-1">The minutes</h2>
+      <p id="sum"></p>
+      <div id="book"></div>
+    </dialog>
+
+    <dialog id="letter" aria-labelledby="letter-name">
+      <h2 id="letter-name" tabindex="-1">From the Palace</h2>
+      <p>To whoever is doing this,</p>
+      <p>We have had ten letters of thanks for honours we didn’t give. We’ve looked into it.</p>
+      <p>You are not the monarch. That isn’t a crown. It’s tissue paper, and it came out of a cracker with a very small screwdriver. You’re at the children’s table, and you’ve been playing with your dinner for some time.</p>
+      <p>His Majesty has asked us to say that he’s tried it himself, on the real good china, and can’t get past the Eight Maids. He would like to know where you put the wool.</p>
+      <p>We enclose a real one.</p>
+      <div id="medal" role="img" aria-label="A medal: the Order of the Paper Hat, First Class"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M42 4h36l-8 40H50z" fill="#7b4bb3" stroke="#152664" stroke-width="2" /><path d="M54 4h12l-2 40h-8z" fill="#e8a91c" /><circle cx="60" cy="76" r="38" fill="#d3a03c" stroke="#152664" stroke-width="3" /><circle cx="60" cy="76" r="30" fill="#f4f7fc" stroke="#152664" stroke-width="2" /><path d="M40 90 36 62l10 9 7-14 7 12 7-12 7 14 10-9-4 28z" fill="#cc2233" stroke="#152664" stroke-width="2.500" stroke-linejoin="round" /></svg></div>
+      <p class="signed">The Order of the Paper Hat, First Class. Please sit up straight.</p>
+      <button class="big" id="fold" type="button">Hats on</button>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
