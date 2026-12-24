@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -297,4 +297,14 @@ describe('the Yonder Peasant, Who Is He? tag', () => {
     expect(read({ best: 100 })).toBe('The Best Page in the Book');
   });
   it.each([null, 7, {}, { best: 'x' }, { state: { at: 'nowhere', turns: 3 } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Hark! The Herald Angels Swing tag', () => {
+  const read = (value: unknown) => heraldAngelsSwingNote(saved('herald-angels-swing:book', JSON.stringify(value)));
+  it('counts the numbers that swing', () => {
+    expect(read({ best: { clap: { points: 40, halo: false } } })).toBe('Toes have been tapped');
+    expect(read({ best: { clap: { points: 91, halo: false }, hush: { points: 100, halo: true }, echo: { points: 60 } } })).toBe('2 of 8 swinging');
+    expect(read({ late: 31 })).toBe('31 kept in time after hours');
+  });
+  it.each([null, 7, {}, { best: 3 }, { best: { clap: { points: 'x' } } }, { late: -2 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

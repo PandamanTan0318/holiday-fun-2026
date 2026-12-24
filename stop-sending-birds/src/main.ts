@@ -289,7 +289,15 @@ canvas.addEventListener('click', (event) => {
 let density = devicePixelRatio;
 let running = false;
 let previous = 0;
+/** Whether the picture was last told to keep still. */
+let rested = calm.matches;
+function rest(): void {
+  rested = calm.matches;
+  scene.rest(rested);
+}
 function frame(now: number): void {
+  // Chromium sometimes never says that this has changed, if it was looked at first.
+  if (calm.matches !== rested) rest();
   // After a pause, such as a hidden tab, go on from where it was.
   scene.advance(Math.max(0, Math.min(0.05, (now - previous) / 1000)));
   previous = now;
@@ -312,7 +320,7 @@ function wake(): void {
 }
 
 function settle(): void {
-  scene.rest(calm.matches);
+  rest();
   wake();
 }
 calm.addEventListener('change', settle);
@@ -332,6 +340,6 @@ void document.fonts.load('400 20px Chango').then(() => {
   wake();
 }, () => undefined); // Then the signs are in another font.
 
-scene.rest(calm.matches);
+rest();
 scene.resize();
 show({ arrive: place === START, focus: false });

@@ -232,3 +232,14 @@
 - **The parser owns up.** It says which word it doesn't know, and says so when it has guessed at a slip.
 - **Pictures are made of shapes, not files.** They are drawn in a few colours and dots, a shape at a
   time, and drawn again when something in the room changes.
+- **Hark! The Herald Angels Swing keeps time by the page's clock, not the sound card's.** Presses are
+  stamped with it, so sounds are moved to fit: each is handed over early by however long the browser
+  says it takes to be heard. Speakers that don't own up are what Tune up is for.
+- **You're always the one in yellow, and there's only one button.** Seven different jobs can then
+  follow each other without a word of explanation, which is what the last number is.
+- **Everything heard can also be seen.** Ships reach a flag, notes are ribbons, and a line of what's
+  coming shows in rehearsals, when asked for, and whenever the sound is off.
+- **A rehearsal is over when you've got it.** The first go is played for you, and two clean goes in a row
+  put you on. It can always be skipped.
+- **Going back after a pause never lands between a cue and its answer.** The band picks up from the
+  start of a bar where nothing is half asked.

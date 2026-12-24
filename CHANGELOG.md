@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Hark! The Herald Angels Swing at `/herald-angels-swing/`: a one-button rhythm game, cut out of
+  coloured paper. The shepherds were told to expect a choir and are getting a dance band. Clap on two
+  and four, sing it back, hit snowballs with a frying pan, march off the beat, salute ships, hold a
+  trombone note and count a silence, in seven swinging carols and one that is all of them at once.
+  There are rehearsals, reviews by sheep, and an after hours that gets faster until you slip. Its globe is
+  the twenty-sixth on the home page.
 - Yonder Peasant, Who Is He? at `/yonder-peasant/`: a text adventure from 1983, more or less. Good
   King Wenceslas looked out, and you're the page. Type what you do next, or press any word that's lit
   up. Fifteen places with pixel pictures that draw themselves, a map in biro, a hundred points, a

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Hark! The Herald Angels Swing</title>
+    <meta name="description" content="The shepherds were told to expect a choir. They’re getting a dance band, and you: the new angel, in yellow. A one-button rhythm game in eight swinging carols." />
+    <meta name="theme-color" content="#1d3fc4" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231d3fc4'/><path fill='%23cf2378' d='M58 0h42v100H50z'/><path fill='%23ffd21f' d='M50 38c9 0 20 34 22 56H28c2-22 13-56 22-56z'/><circle cx='50' cy='34' r='16' fill='%23b8703f'/><ellipse cx='50' cy='11' rx='15' ry='5' fill='none' stroke='%23fdf5e3' stroke-width='5'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="bill">
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="knob" id="notes" type="button" aria-label="Show the notes coming" aria-pressed="false" title="Show the notes coming">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.7" /><circle cx="17" cy="15.5" r="2.7" /><path d="M9.7 17.5V6.5l10-2v11" /></svg>
+      </button>
+      <p id="now" class="playing"></p>
+      <button class="knob playing" id="pause" type="button" aria-label="Pause" title="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" /></svg>
+      </button>
+    </header>
+
+    <main id="bill">
+      <section id="top">
+        <canvas id="hero" aria-hidden="true"></canvas>
+        <h1><span>Hark!</span> The Herald Angels <span>Swing</span></h1>
+      </section>
+      <section id="pitch">
+        <p>The shepherds were told to expect a choir. They’re getting a dance band, and you: the new angel, the one in yellow, who has never done this before.</p>
+        <p><strong>One button.</strong> Press Space, click or tap, in time.</p>
+        <div class="choices">
+          <button class="big" id="begin" type="button">Play the first number</button>
+          <button class="soft" id="tune" type="button">Tune up</button>
+        </div>
+        <p id="tally" hidden></p>
+      </section>
+      <h2 id="programme">Tonight’s programme</h2>
+      <ol id="cards" aria-labelledby="programme"></ol>
+    </main>
+
+    <main id="house" hidden>
+      <canvas id="stage" tabindex="0" role="application" aria-label="The stage"></canvas>
+      <div id="lives" hidden><span id="haloes" role="img"></span> <strong id="kept"></strong></div>
+      <p id="lost" class="unseen" role="status"></p>
+      <div id="rule" hidden>
+        <p id="what" aria-live="polite"></p>
+        <button class="soft" id="skip" type="button">Skip to the show</button>
+      </div>
+
+      <section class="sheet" id="paused" hidden aria-labelledby="paused-name">
+        <h2 id="paused-name" tabindex="-1">Take five</h2>
+        <p id="paused-rule"></p>
+        <div class="choices">
+          <button class="big" id="carry-on" type="button">Carry on</button>
+          <button class="soft" id="again" type="button">Start again</button>
+          <button class="soft" id="rehearse" type="button">Rehearse it</button>
+          <button class="soft" data-to-bill type="button">The programme</button>
+        </div>
+      </section>
+
+      <section class="sheet" id="over" hidden aria-labelledby="verdict">
+        <p id="points"></p>
+        <h2 id="verdict" tabindex="-1"></h2>
+        <blockquote><p id="review"></p><cite id="critic"></cite></blockquote>
+        <p id="tends" hidden><span></span> <button class="soft" id="wait" type="button">Have the band allow for it</button></p>
+        <div class="choices">
+          <button class="big" id="onward" type="button"></button>
+          <button class="soft" id="encore" type="button">Again</button>
+          <button class="soft" id="practise" type="button">Rehearse it</button>
+          <button class="soft" data-to-bill type="button">The programme</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="tuning" aria-labelledby="tuning-name">
+      <h2 id="tuning-name">Tune up</h2>
+      <p>Some speakers and screens run late, wireless ones above all. Tap along with the clicks and the band will allow for it.</p>
+      <button id="tap" type="button">Tap in time</button>
+      <p id="reading" role="status"></p>
+      <div class="choices">
+        <button class="soft" id="level" type="button">Set it to nothing</button>
+        <button class="big" id="tuned" type="button">Done</button>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

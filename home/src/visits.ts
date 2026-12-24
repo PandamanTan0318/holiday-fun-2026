@@ -38,6 +38,8 @@ import { TOYS } from '../../some-assembly-required/src/toys';
 import { ENDINGS_AS, readEndings } from '../../stop-sending-birds/src/store';
 import { ENDINGS } from '../../stop-sending-birds/src/story';
 import { CARRIED_AS, readCarried } from '../../tinsel-line/src/store';
+import { SAVED_AS as SWING_AS, readBook as readSwing, swinging } from '../../herald-angels-swing/src/store';
+import { PROGRAMME } from '../../herald-angels-swing/src/programme';
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
 
@@ -215,4 +217,12 @@ export function yonderPeasantNote(read: Read): string | null {
   const { state, best } = readTape(read(TAPE_AS));
   if (best > 0) return best === MOST ? 'The Best Page in the Book' : `Best score ${best} out of ${MOST}`;
   return state && state.turns > 0 ? `${score(state)} out of ${MOST} so far` : null;
+}
+
+export function heraldAngelsSwingNote(read: Read): string | null {
+  const book = readSwing(read(SWING_AS));
+  const good = swinging(book);
+  if (good > 0) return `${good} of ${PROGRAMME.length} swinging`;
+  if (Object.keys(book.best).length > 0) return 'Toes have been tapped';
+  return book.late > 0 ? `${book.late} kept in time after hours` : null;
 }

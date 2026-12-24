@@ -165,7 +165,8 @@ nav a {
 #watch-out-name,
 #socks-by-night-name,
 #itchy-gentlemen-name,
-#yonder-peasant-name {
+#yonder-peasant-name,
+#herald-angels-swing-name {
   font-size: calc(var(--globe) * 0.05);
   text-align: center;
   text-wrap: balance;
@@ -353,7 +354,8 @@ body:has(.entering) #flurry {
   #watch-out-name,
   #socks-by-night-name,
   #itchy-gentlemen-name,
-  #yonder-peasant-name {
+  #yonder-peasant-name,
+  #herald-angels-swing-name {
     font-size: calc(var(--globe) * 0.05);
   }
   #knot-before-christmas-name {
