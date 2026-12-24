@@ -158,16 +158,16 @@ test('opens Do You Hear What I Hear?', async ({ page, hasTouch }) => {
 
 test('opens You Better Watch Out', async ({ page, hasTouch }) => {
   const lessons = page.getByRole('link', { name: 'You Better Watch Out' });
+  await (hasTouch ? lessons.tap() : lessons.click());
+  await expect(page).toHaveURL(/\/watch-out\/$/);
+  await expect(page.getByRole('heading', { name: 'You Better Watch Out' })).toBeVisible();
+});
 
 test('opens While Shepherds Washed Their Socks', async ({ page, hasTouch }) => {
   const sheep = page.getByRole('link', { name: 'While Shepherds Washed Their Socks' });
   await (hasTouch ? sheep.tap() : sheep.click());
   await expect(page).toHaveURL(/\/socks-by-night\/$/);
   await expect(page.getByRole('heading', { name: 'While Shepherds Washed Their Socks' })).toBeVisible();
-});
-  await (hasTouch ? lessons.tap() : lessons.click());
-  await expect(page).toHaveURL(/\/watch-out\/$/);
-  await expect(page.getByRole('heading', { name: 'You Better Watch Out' })).toBeVisible();
 });
 
 test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
