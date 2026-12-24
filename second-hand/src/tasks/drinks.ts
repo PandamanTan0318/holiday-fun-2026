@@ -294,10 +294,13 @@ export const cake: Task = {
     let cut: number | null = null;
     let x = 0;
     let ready = false;
+    let aimed = 0;
     return {
       step(_, hand, cue) {
         x = clamp(hand.x, -76, 76);
-        ready ||= hand.pressed;
+        // A press left over from the last job doesn't count, unless it's being aimed.
+        aimed = hand.down ? aimed + Math.abs(hand.dx) : 0;
+        ready ||= hand.pressed || aimed > 8;
         if (!ready || hand.down) return undefined;
         cut = x;
         cue('squeak');

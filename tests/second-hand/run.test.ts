@@ -124,8 +124,30 @@ describe('a finger that is already down', () => {
     expect(held('cake', () => [0, 0]).marks[0]!.done).toBe(false);
   });
 
-  it('can pull the zip as fast as it likes', () => {
-    expect(held('zip', (time) => (time < 0.1 ? [0, 62] : [0, -46])).done).toBe(1);
+  it('can pull the zip as fast and as far as it likes', () => {
+    for (const top of [-46, -85]) expect(held('zip', (time) => (time < 0.1 ? [0, 62] : [0, top])).done).toBe(1);
+  });
+
+  it('can push the old year as hard as it likes', () => {
+    expect(held('old-year', (time) => [Math.min(80, -40 + time * 200), 12]).done).toBe(1);
+  });
+
+  it('does not set off the popper, and can be aimed at the cake', () => {
+    expect(held('uncle', () => [0, -32]).done).toBe(0);
+    const only = EVERY.find(({ id }) => id === 'cake')!;
+    const glove = new Glove();
+    const run = new Run({ mode: 'practice', party: PARTIES[0]!, chance: seededRandom(2), only }, glove);
+    glove.move(-80, 0);
+    glove.press();
+    for (let i = 0; i < 1200 && run.phase !== 'over'; i++) {
+      if (run.phase === 'play') {
+        const { x, y } = run.play.guide(run.hand, run.time);
+        glove.move(x, y);
+        if (run.time > 1) glove.letGo();
+      }
+      run.step(STEP);
+    }
+    expect(run.done).toBe(1);
   });
 });
 
@@ -188,5 +210,19 @@ describe('the hand', () => {
     expect(glove.step(STEP).x).toBeLessThan(9);
     for (let i = 0; i < 24; i++) glove.step(STEP);
     expect(glove.step(STEP).x).toBeGreaterThan(30);
+  });
+
+  it.each([0.15, 0.25, 0.35])('can shake the bottle with the arrow keys, %d seconds a stroke', (stroke) => {
+    for (const party of PARTIES.slice(0, 5)) {
+      const only = EVERY.find(({ id }) => id === 'cork')!;
+      const run = play({ mode: 'practice', only, party }, (now, glove) => {
+        if (now.phase !== 'play') return;
+        glove.press();
+        const into = now.time % (stroke * 2);
+        // A gap between one key and the other.
+        glove.walkY = into % stroke < 0.02 ? 0 : into < stroke ? 1 : -1;
+      });
+      expect(run.done, String(party.year)).toBe(1);
+    }
   });
 });

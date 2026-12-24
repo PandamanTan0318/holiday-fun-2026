@@ -118,7 +118,8 @@ export const zip: Task = {
         let least = Infinity;
         for (let to = Math.max(0, t - 0.04); to <= 1; to += 0.01) {
           const [px, py] = curve(to);
-          const far = Math.hypot(hand.x - px, hand.y - py);
+          // Pulling on past the collar is only keen.
+          const far = Math.hypot(hand.x - px, clamp(hand.y, -44, 62) - py);
           if (far < least) [best, least] = [to, far];
         }
         // It catches in the cloth when it's pulled sideways.
@@ -185,10 +186,12 @@ export const oldYear: Task = {
   start({ pace }) {
     let x = -8;
     let pushed = 0;
+    let behind = false;
     return {
       step(seconds, hand, cue) {
         const before = x;
-        const behind = hand.down && Math.abs(hand.y - 12) < 62 && hand.x < x + 26;
+        // Once there's a hand on his back, it stays there until it's lifted.
+        behind = hand.down && (behind || (Math.abs(hand.y - 12) < 62 && hand.x < x + 26));
         if (behind && hand.x + 24 > x) x = Math.min(x + 58 * seconds, Math.max(x, hand.x + 24));
         if (x <= before) x -= 13 * pace * seconds;
         x = Math.max(-44, x);
@@ -298,6 +301,7 @@ export const uncle: Task = {
   order: 'Cover him!',
   how: 'The popper points at the hand. Tap to fire it at the man who isn’t enjoying himself.',
   seconds: 4.4,
+  careful: true,
   ground: '#ffb347',
   done: 'Uncle Clive was covered in streamers, and very nearly smiled.',
   undone: 'Uncle Clive remains uncovered. He’s asked for his coat.',

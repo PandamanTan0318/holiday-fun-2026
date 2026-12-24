@@ -77,10 +77,11 @@ export class Glove {
   step(seconds: number): Hand {
     if (this.walkX || this.walkY) {
       const lean = Math.hypot(this.walkX, this.walkY);
-      const far = (CREEP + (WALK - CREEP) * Math.min(1, this.walking / GATHER)) * seconds;
-      this.walking += seconds;
+      const far = (CREEP + (WALK - CREEP) * this.walking / GATHER) * seconds;
+      this.walking = Math.min(GATHER, this.walking + seconds);
       this.move(this.x + (this.walkX / lean) * far, this.y + (this.walkY / lean) * far);
-    } else this.walking = 0;
+      // It keeps its speed through a change of direction, for shaking and stroking.
+    } else this.walking = Math.max(0, this.walking - seconds);
     const pressed = this.presses > 0 && !this.wasDown;
     if (pressed) this.presses--;
     // Down for at least the step it was pressed in.

@@ -93,9 +93,12 @@ export class Stage {
     }
     pen.restore();
     stroke(pen, INK, 4, () => pen.arc(0, 0, 100, 0, Math.PI * 2));
-    if (run && run.phase !== 'over') this.drawNotices(pen, run, scene.calm);
     pen.restore();
     this.drawCrowd(pen, time, scene);
+    if (!run || run.phase === 'over') return;
+    pen.translate(this.x, this.y);
+    pen.scale(this.unit, this.unit);
+    this.drawNotices(pen, run, scene.calm);
   }
 
   private drawSky(pen: Pen, party: Party, time: number, fireworks: number, calm: boolean): void {
