@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>God Rest Ye Itchy Gentlemen</title>
+    <meta name="description" content="The moths have eaten the carol singers’ jumpers. Twelve gentlemen are on the doorstep in their vests, and you’ve got the wool. A picture puzzle in knitting." />
+    <meta name="theme-color" content="#17413a" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23e2a52b'/><path d='M34 18 8 34l9 26 11-4v28h44V56l11 4 9-26-26-16q-16 12-32 0z' fill='%23c8332a'/><path d='m32 44 6 7 6-7 6 7 6-7 6 7 6-7v9l-6 7-6-7-6 7-6-7-6 7-6-7z' fill='%23fff'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="rack">
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="key away" id="leave" type="button" aria-label="Back to the patterns" title="Back to the patterns">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h7v6.5H4zM13.5 4.5h7v6.5h-7zM4 13.5h7V20H4zM13.5 13.5h7V20h-7z" /></svg>
+      </button>
+      <h2 class="away" id="whose" tabindex="-1"></h2>
+    </header>
+
+    <main id="rack">
+      <section id="step">
+        <div id="words">
+          <h1>God Rest Ye Itchy Gentlemen</h1>
+          <p id="pitch">The moths got into the trunk, and the carol singers have nothing to wear but their vests. You’ve got the wool, and Nan’s got the patterns.</p>
+          <div class="choices">
+            <button class="go" id="begin" type="button"></button>
+            <button class="soft" id="sing" type="button">Have them sing</button>
+          </div>
+        </div>
+        <div id="choir" aria-hidden="true"></div>
+        <p id="lyric" aria-hidden="true"></p>
+      </section>
+      <section id="patterns" aria-labelledby="patterns-name">
+        <h2 id="patterns-name">The patterns</h2>
+        <p id="so-far"></p>
+        <ol id="leaflets"></ol>
+      </section>
+    </main>
+
+    <main id="knit" hidden>
+      <div id="customer">
+        <div id="sitter"></div>
+        <p id="speech"></p>
+      </div>
+      <div id="work">
+        <div id="room"><canvas id="board" tabindex="0" role="application" aria-label="The pattern. Arrow keys to move, space to knit, X for plain."></canvas></div>
+        <p id="nan" role="status"></p>
+        <p id="reader" role="status" class="unseen"></p>
+      </div>
+      <div id="tools">
+        <div id="wools" role="group" aria-label="What to knit with"></div>
+        <button class="tool" id="undo" type="button">Undo</button>
+        <button class="tool" id="ask" type="button">Ask Nan</button>
+      </div>
+      <form id="making" hidden>
+        <label>Who’s it for? <input id="name" type="text" maxlength="24" autocomplete="off" /></label>
+        <fieldset id="sides"><legend>Size</legend></fieldset>
+        <fieldset id="picks"><legend>Wool</legend></fieldset>
+        <div class="choices">
+          <button class="go" id="send" type="submit">Get a link to send</button>
+          <button class="soft" id="clear" type="button">Unravel it</button>
+        </div>
+        <label id="link-row" hidden>The link <input id="link" type="text" readonly /></label>
+      </form>
+    </main>
+
+    <dialog id="done" aria-labelledby="done-name">
+      <div id="cover"></div>
+      <div id="verdict">
+        <h2 id="done-name" tabindex="-1"></h2>
+        <p id="thanks"></p>
+        <p id="reckoning"></p>
+        <div class="choices">
+          <button class="go" id="on" type="button"></button>
+          <button class="soft" id="shut" type="button">Back to the patterns</button>
+        </div>
+      </div>
+    </dialog>
+    <noscript><p>This one needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
