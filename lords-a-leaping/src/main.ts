@@ -453,7 +453,7 @@ function step(way: 1 | -1): void {
 }
 addEventListener('keydown', (event) => {
   const on = event.target as HTMLElement;
-  const button = on.closest('button, a, input');
+  const button = on.closest<HTMLElement>('button, a, input');
   // Leaning on Enter shouldn’t press whatever turns up next.
   if (event.repeat && button && (event.key === 'Enter' || event.key === ' ')) return event.preventDefault();
   if (event.ctrlKey || event.altKey || event.metaKey || busy()) return;
