@@ -218,3 +218,9 @@
   down by a hoof's width.
 - **The field turns on its side for phones.** The sheep only ever know about one field, 1200 by
   800, and it is drawn with x and y swapped when the screen is taller than it is wide.
+- **No jumper needs a guess.** Every pattern in God Rest Ye Itchy Gentlemen can be worked out one
+  line at a time, and the tests check it, holes and all. A pattern somebody makes up has to pass the
+  same check before it gets a link, and Nan pins the squares that could go either way.
+- **Nan says why.** Her hints come from the same solver, and name one line and the reason it gives
+  something away. She only does it for you if you ask again.
+- **Mistakes aren't pointed out unless you ask.** The first jumper is the exception.
