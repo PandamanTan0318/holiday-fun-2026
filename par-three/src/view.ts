@@ -114,6 +114,8 @@ export class View {
   private sides: Side[] = [];
   private gallery: { at: Vec; kind: number }[] = [];
   private bits: Bit[] = [];
+  /** Fireworks still to go off, and in how many seconds. */
+  private rockets: { at: Vec; wait: number; colours: readonly string[] }[] = [];
   private words: { text: string; at: Vec; age: number; size: number }[] = [];
   private trail: Vec[] = [];
   private sway = 0;
@@ -148,6 +150,7 @@ export class View {
   show(hole: Hole): void {
     this.hole = hole;
     this.bits = [];
+    this.rockets = [];
     this.words = [];
     this.trail = [];
     this.sway = this.joy = 0;
@@ -559,6 +562,28 @@ export class View {
     }
   }
 
+  /** Fireworks over the course, one after another. */
+  salute(colours: readonly string[]): void {
+    for (let i = 0; i < 9; i++) {
+      this.rockets.push({
+        at: at(WIDTH * (0.12 + ((i * 0.38) % 0.76)), HEIGHT * (0.25 + Math.random() * 0.6)),
+        wait: 0.25 + i * 0.27,
+        // Two colours each, so that they can be told apart.
+        colours: [colours[i % colours.length]!, colours[(i + 1) % colours.length]!],
+      });
+    }
+  }
+
+  /** A ball of sparks, high up. */
+  private explode(point: Vec, colours: readonly string[]): void {
+    for (let i = 0; i < 44; i++) {
+      const angle = (i / 44) * TAU * 5;
+      const lift = 1 - (2 * (i + 0.5)) / 44;
+      const flat = Math.sqrt(1 - lift * lift) * 26;
+      this.bits.push({ ...point, z: 26, vx: Math.cos(angle) * flat, vy: Math.sin(angle) * flat, vz: 8 + lift * 26, life: 0.9 + Math.random() * 0.5, colour: colours[i % 2]!, size: 1.3, heavy: 0.35 });
+    }
+  }
+
   say(text: string, point: Vec, size = 5): void {
     this.words.push({ text, at: point, age: 0, size });
     if (this.words.length > 6) this.words.shift();
@@ -576,6 +601,11 @@ export class View {
     this.time += calm ? 0 : seconds;
     this.sway *= Math.exp(-2.2 * seconds);
     this.joy = Math.max(0, this.joy - seconds / 3.2);
+    for (const rocket of this.rockets) {
+      rocket.wait -= seconds;
+      if (rocket.wait <= 0) this.explode(rocket.at, rocket.colours);
+    }
+    this.rockets = this.rockets.filter(({ wait }) => wait > 0);
     for (const bit of this.bits) {
       bit.life -= seconds;
       bit.vz -= 70 * bit.heavy * seconds;

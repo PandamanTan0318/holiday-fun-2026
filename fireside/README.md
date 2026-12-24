@@ -15,7 +15,8 @@ globe on the home page.
 - **Drag** to look around on a narrow screen. Left alone, the view drifts.
 - **Tab and Enter** reach everything that can be clicked.
 
-The clock on the mantel shows the real time.
+The clock on the mantel shows the real time, and the window goes by it: night, dawn,
+day and dusk.
 
 ## Surprises
 

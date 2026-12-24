@@ -176,5 +176,12 @@
 - **Locks in The First No L work both ways.** If a thing can only change once something else
   has, that something cannot change back first. The story then never contradicts itself, and
   no page has a dead end. The tests walk every state of every page to check.
+- **Outfits come with ranks and change nothing else.** They give the goals a reward that
+  shows, without making the slope easier for those who need it least. They are chosen between
+  runs, where a press on the wardrobe cannot burst a snowball.
+- **A box by link does not take the place of the visitor's own.** Theirs goes under Other
+  boxes, and a second link leaves it there.
+- **Upgrades to a finished page leave its seeds, saves and links alone.** People have boxes,
+  parties and snowflakes stored in their browsers and in messages to friends.
 - **A gap is as wide as half the letters beside it.** On a phone the gaps themselves are too
   thin to tap, and a wrong guess costs nothing.

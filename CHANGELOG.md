@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Upgrades across the finished pages. Nothing was taken away.
+  - Gingerbread Bakery is a proper shop now: nine days with new customers and sweets, cookies
+    iced by hand, a tip for good looks and quick hands, and music.
+  - Knot Before Christmas has gold strings for untangling a box in few moves, Undo, every
+    box to replay from the house, a cat who helps, and a house with some life in it.
+  - The home page can pick a page for you, puts two globes on a shelf on phones, and has a
+    cat asleep on the last shelf.
+  - Snowball Panda has a wardrobe. Every rank brings an outfit, from a bobble hat to a crown.
+  - Outside the fireside window it is day by day and night by night.
+  - Paper Snow saves a picture of the whole window.
+  - Shoebox Winter copies a link to the box as it is. The last box can be brought back after
+    a reload, too.
+  - A hole in one gets fireworks in A Partridge in a Par Three.
+  - Smaller fixes: the home page, Gerald and the birds could stop drawing when their first frame
+    came early, and the Grand Humbug, the toy bench, the party and the card game fit phones and
+    small windows better.
 - The First No L at `/first-no-l/`: a picture book of word puzzles. The angel's NOEL has
   lost its L, and two shepherds called Certain and Poor go to find another. Take the L out
   of a cold and it's a cod, put one in an adder and it's a ladder. Eleven pages, 103 words

@@ -142,3 +142,37 @@ test('opens a fresh box when the saved one is damaged, or storage is blocked', a
   await page.reload();
   await expect(page.locator('#notice')).toContainText('The fire’s gone out.');
 });
+
+test('sends a box by link, and keeps the visitor’s own', async ({ page, context }) => {
+  await open(page, 'An empty box');
+  await pick(page, 'cocoa');
+  await press(page, 60, 60, 0.4);
+  const mine = await saved(page);
+  // Without leave to copy, the link goes into the address.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await button(page, 'Other boxes').click();
+  await button(page, 'Copy a link to this box').click();
+  await expect(page.locator('#posting')).toContainText('Copy the address');
+  const link = page.url();
+  expect(link).toContain('#box=z');
+
+  const visitor = await context.browser()!.newPage();
+  const base = link.split('#')[0]!;
+  await visitor.goto(base);
+  await open(visitor, 'New Year');
+  const theirs = (JSON.parse(await saved(visitor)) as { cells: string }).cells.length;
+  for (let i = 0; i < 2; i++) {
+    // Twice, because a second box by post must not push out the visitor's own.
+    await visitor.goto(`${base}?${i}#${link.split('#')[1]}`);
+    await expect(visitor.locator('#notice')).toContainText('Somebody sent you a box');
+    expect(await saved(visitor)).toContain('c');
+    expect(new URL(visitor.url()).hash).toBe('');
+  }
+  expect(mine).not.toBe('');
+  await button(visitor, 'Other boxes').click();
+  await button(visitor, 'Bring back the last box').click();
+  expect(Math.abs((JSON.parse(await saved(visitor)) as { cells: string }).cells.length - theirs)).toBeLessThan(theirs / 2);
+  await visitor.goto(`${base}?3#box=zoops`);
+  await expect(visitor.locator('#notice')).toContainText('Damaged in the post');
+  await visitor.close();
+});

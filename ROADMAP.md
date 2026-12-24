@@ -20,6 +20,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Close calls.** Extra points for bursting at the last moment.
 - [x] **Golden bamboo.** A rare catch that makes the next snowballs grow fast.
 - [x] **Goals.** Three at a time out of 21, kept between visits.
+- [x] **Wardrobe.** An outfit for each rank, chosen between runs.
 - [x] **Endless goals and ranks.** New goals after the first 21, and eight titles
       earned by finishing them.
 - [x] **Zones.** Four kinds of slope that repeat, each with its own hazards.
@@ -69,6 +70,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Some Assembly Required**, a workbench for wind-up toys (`some-assembly-required/`).
 - [x] **More of Gravy Than of Grave**, a card game about haunting misers (`more-of-gravy/`).
 - [x] **The First No L**, a picture book of puzzles about one letter (`first-no-l/`).
+- [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

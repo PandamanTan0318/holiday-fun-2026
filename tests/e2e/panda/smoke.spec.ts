@@ -121,3 +121,21 @@ test('goes quiet when its tab is hidden in the middle of a run', async ({ page }
   });
   expect(await last()).toBe(0);
 });
+
+test('dresses the panda without starting a run', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('snowball-panda:goals', 'rocksCrushed-1,bambooCaught-1,biggestBurst-150'));
+  await page.reload();
+  const outfits = page.getByRole('group', { name: 'Outfits' });
+  const hat = outfits.getByRole('button', { name: 'Bobble hat' });
+  await expect(outfits.getByRole('button', { name: 'Red scarf' })).toHaveAttribute('aria-pressed', 'true');
+  await hat.click();
+  await expect(hat).toHaveAttribute('aria-pressed', 'true');
+  await outfits.getByRole('button', { name: 'Gold crown, for a Golden Panda' }).click({ force: true });
+  await expect(outfits).toContainText('Be a Golden Panda (45 goals)');
+  await expect(hat).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.hud-score')).toBeHidden();
+  await page.reload();
+  await expect(hat).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Space');
+  await expect(page.locator('.hud-score')).toBeVisible();
+});
