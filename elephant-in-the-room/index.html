@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Elephant in the Room</title>
+    <meta name="description" content="A present-swapping party for one player and a room full of relatives. Unwrap something, or take something nicer off somebody you love. One of the parcels is an elephant." />
+    <meta name="theme-color" content="#e39a35" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d9452e'/><path fill='%23fff' d='M20 48q2-30 34-28 32 0 32 32 0 26-26 28-10 0-14-4-4 4-2 8 2 4 8 2l2 8q-20 6-24-12-1-10 0-18-10-4-10-16z'/><path fill='%23f6b9c0' d='M60 34q18-2 16 18-4 14-14 10-8-10-2-28z'/><circle cx='40' cy='46' r='5' fill='%23231512'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-scene="hall">
+    <div id="wall" aria-hidden="true"></div>
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4l8 7.500M6.500 10v9.500h11V10M10.500 19.500v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4V5.500l-4.500 4z" /><path class="on" d="M15 9q2 3 0 6M17.800 6.500q4 5.500 0 11" /><path class="off" d="m15.500 9.500 5 5m0-5-5 5" /></svg>
+      </button>
+      <p id="where"></p>
+      <button class="plain" id="rules" type="button" hidden>House rules</button>
+      <button class="plain" id="leave" type="button" hidden>Slip out</button>
+    </header>
+
+    <main id="hall">
+      <div id="title">
+        <h1 tabindex="-1">The Elephant <span>in the Room</span></h1>
+        <p>Everybody brings a present. Unwrap one, or take a nicer one off somebody you love. One of the parcels is an elephant.</p>
+        <div class="buttons">
+          <button id="carry-on" type="button" hidden></button>
+          <button id="open-shelf" type="button" class="plain"></button>
+        </div>
+      </div>
+      <div id="mascot" aria-hidden="true"></div>
+      <section aria-labelledby="invited">
+        <h2 id="invited">You’re invited</h2>
+        <ol id="invitations"></ol>
+      </section>
+    </main>
+
+    <main id="party" hidden>
+      <h1 class="unseen" id="party-name"></h1>
+      <ul id="guests" aria-label="Guests"></ul>
+      <ul id="heap" aria-label="Parcels"></ul>
+      <section id="me" aria-label="You">
+        <div id="lap">
+          <p id="own" class="unseen"></p>
+        </div>
+        <div id="words">
+          <p id="wish"></p>
+          <p id="news" role="status" tabindex="-1"></p>
+          <div id="detail"></div>
+        </div>
+        <div id="actions" role="group" aria-label="What you can do"></div>
+      </section>
+    </main>
+
+    <dialog id="invitation" aria-labelledby="host">
+      <h2 id="host"></h2>
+      <p id="rule"></p>
+      <p id="wants"></p>
+      <ul>
+        <li>On your go, unwrap a parcel or take a present off somebody. Whoever you take from gets another go.</li>
+        <li>You go first, which is the worst go. So you get the last go too, and may swap with anybody whose present isn’t safe.</li>
+        <li>Pick any present and everybody will look at it. Their faces don’t lie. Yours can.</li>
+      </ul>
+      <button id="go-in" type="button" autofocus>Go in</button>
+    </dialog>
+    <dialog id="results" aria-labelledby="outcome">
+      <h2 id="outcome" tabindex="-1" autofocus></h2>
+      <p id="verdict"></p>
+      <ol id="table"></ol>
+      <div class="buttons">
+        <button id="next" type="button"></button>
+        <button id="again" type="button" class="plain">Same party again</button>
+        <button id="home" type="button" class="plain">Go home</button>
+      </div>
+    </dialog>
+    <dialog id="shelf" aria-labelledby="shelf-name">
+      <h2 id="shelf-name" tabindex="-1" autofocus></h2>
+      <p id="shelf-about"></p>
+      <ul id="items"></ul>
+      <button id="close-shelf" type="button">Done</button>
+    </dialog>
+    <noscript><p class="noscript">The party needs JavaScript to start.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

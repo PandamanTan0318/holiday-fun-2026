@@ -25,6 +25,7 @@ const PAGES = [
   { page: 'knot-before-christmas', testDir: 'knot-before-christmas/e2e', path: '/knot-before-christmas/' },
   { page: 'pursued-by-a-goose', testDir: 'pursued-by-a-goose/e2e', path: '/pursued-by-a-goose/' },
   { page: 'par-three', testDir: 'par-three/e2e', path: '/par-three/' },
+  { page: 'elephant-in-the-room', testDir: 'elephant-in-the-room/e2e', path: '/elephant-in-the-room/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */
