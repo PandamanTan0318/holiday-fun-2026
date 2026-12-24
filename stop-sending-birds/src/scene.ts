@@ -42,7 +42,10 @@ export class Scene {
   private stale = true;
   /** The panda is at the door from this time. */
   private knock = -Infinity;
-  still = false;
+  /** When the first note of the concert sounds. */
+  private downbeat = 0;
+  /** One picture instead of a moving one. */
+  private still = false;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const pen = canvas.getContext('2d');
@@ -65,13 +68,26 @@ export class Scene {
       .map((actor) => ({ actor, born: order.has(actor) ? start + order.get(actor)! * gap : -Infinity, poked: -Infinity }))
       .sort((a, b) => a.actor.y - b.actor.y);
     // On its way in for the last day, and still there when it is over.
-    this.knock = arrive && !look.ending ? this.time : -Infinity;
+    this.knock = arrive && !look.ending && !this.still ? this.time : -Infinity;
     return coming.map(({ name }, i) => ({ name, after: 0.7 + i * gap }));
   }
 
   /** How many presents have still to come through the door. */
   get waiting(): number {
     return this.members.filter(({ actor, born }) => born > this.time && actor.name !== 'cow').length;
+  }
+
+  /** Stand still, or stop doing so. Whoever was on the way in is in. */
+  rest(still: boolean): void {
+    this.still = still;
+    if (!still) return;
+    this.members = this.members.map((member) => ({ ...member, born: -Infinity }));
+    this.knock = -Infinity;
+  }
+
+  /** The band starts in this many seconds. */
+  cue(seconds: number): void {
+    this.downbeat = this.time + seconds;
   }
 
   resize(): void {
@@ -105,6 +121,7 @@ export class Scene {
   poke(x: number, y: number): { readonly name: Name; readonly look: number } | null {
     const dense = this.canvas.width / Math.max(1, this.canvas.clientWidth);
     const at = { x: (x * dense - this.origin.x) / this.scale, y: (y * dense - this.origin.y) / this.scale };
+    if (this.pandaHere() && Math.abs(at.x - DOOR.x) < 30 && at.y > DOOR.y - 98 && at.y < DOOR.y + 6) return { name: 'panda', look: 0 };
     for (const member of [...this.members].reverse()) {
       if (member.born > this.time) continue;
       const { side, up, down } = SPRITES[member.actor.name];
@@ -113,7 +130,6 @@ export class Scene {
       member.poked = this.time;
       return member.actor;
     }
-    if (this.pandaHere() && Math.abs(at.x - DOOR.x) < 36 && at.y > DOOR.y - 98 && at.y < DOOR.y + 6) return { name: 'panda', look: 0 };
     return null;
   }
 
@@ -192,9 +208,9 @@ export class Scene {
     const t = this.time + phase * 40;
     if (habit === 'fly') return this.flight(actor, this.time);
     if (concert) {
-      const beat = this.time / BEAT + (actor.name === 'cow' || actor.name === 'drummer' ? 0 : 0.5);
+      const beat = (this.time - this.downbeat) / BEAT + (actor.name === 'cow' || actor.name === 'drummer' ? 0 : 0.5);
       pose.y -= Math.abs(Math.sin(beat * Math.PI)) * (habit === 'hang' ? 2 : 7);
-      pose.step = Math.floor(beat) % 2;
+      pose.step = Math.abs(Math.floor(beat)) % 2;
       pose.left = habit === 'dance' ? Math.floor(beat / 4) % 2 === 0 : left;
       if (habit !== 'leap') return pose;
       pose.y = y;
@@ -322,7 +338,10 @@ export class Scene {
     pen.globalAlpha = 1;
     for (let i = 0; i < 6; i++) {
       const x = 226 + ((i * 97 + (this.still ? 0 : this.time * 9)) % 470);
-      line(pen, INK.white, 2, `M${x.toFixed(1)} ${water + 14 + i * 12}q8-5 16 0t16 0`);
+      pen.save();
+      pen.translate(x, water + 14 + i * 12);
+      line(pen, INK.white, 2, 'M0 0q8-5 16 0t16 0');
+      pen.restore();
     }
   }
 

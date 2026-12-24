@@ -6,6 +6,8 @@ export type Mark =
   | 'gerald' | 'nest' | 'bistro' | 'ladder' | 'gosling' | 'pigeon' | 'eggs' | 'farm' | 'cushion' | 'hole' | 'catalogue'
   /** The musicians are coming together. */
   | 'band'
+  /** They were opened, and stay open. */
+  | 'windows'
   /** The birds are thinking about the sky. */
   | 'wings';
 
@@ -124,7 +126,7 @@ export const STORY: readonly Day[] = [
         mood: 'snoop',
         says: 'I had a bird ring the number on your card. Somebody picked up, sighed “Whitby” and hung up. Do I know you?',
         then: 'You ask the bird to try again. It listens for a while, puts the receiver down, and says that whoever it is needs to talk to somebody. It gives you a look.',
-        ps: 'Was that you on the telephone? I was too happy to speak.',
+        ps: 'Was that you on the telephone? I was too happy to say any more.',
       },
     ],
   },
@@ -168,7 +170,7 @@ export const STORY: readonly Day[] = [
         says: 'I’ve opened every window in the house. They are all free to go. I can’t put it more clearly than that.',
         then: 'Nobody goes. A pigeon you’ve never met comes in. Later, though, you see two of the geese at the window, looking up.',
         ps: 'What a good idea. They do love a breeze.',
-        marks: ['wings', 'pigeon'],
+        marks: ['wings', 'windows', 'pigeon'],
       },
       {
         mood: 'trade',
@@ -309,7 +311,7 @@ export const STORY: readonly Day[] = [
   },
   {
     morning: 'Twelve drummers drumming. The windows go first. The panda gives you the last form to sign, and a card, and doesn’t leave. The panda would like to see how this ends.',
-    letter: 'That’s everything, my darling. 364 presents, one for every day of the year that I won’t be sending you any. So here is my question. May I come and see you?',
+    letter: 'That’s everything, my darling. 364 presents, which is one for every day of the year but one. So here is my question. May I come and see you?',
     replies: [],
   },
 ];

@@ -70,6 +70,16 @@ test('going back keeps the story until another letter is sent', async ({ page })
   await day(page, 4).click();
   await day(page, 5).click();
   await expect(page.getByRole('button', { name: /^Never mind/ })).toHaveCount(0);
+  // The same letters again are only read again.
+  await day(page, 3).click();
+  await reply(page, 2).click();
+  await expect(page.locator('article')).toContainText('Thursday');
+  await expect(day(page, 5)).toBeEnabled();
+  await page.getByRole('button', { name: 'Go to bed' }).click();
+  await reply(page, 0).click();
+  await page.getByRole('button', { name: 'Go to bed' }).click();
+  await expect(heading(page, 'On the fifth day')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Never mind/ })).toHaveCount(0);
   await day(page, 3).click();
   await reply(page, 1).click();
   await expect(page.locator('article')).toContainText('underlined twice');
@@ -108,6 +118,15 @@ test('presents arrive one by one, and moving on in the middle is fine', async ({
   expect(await shown()).toBeLessThan(220);
   await reply(page, 0).click();
   await expect.poll(shown).toBe(220);
+});
+
+test('everything is there at once when motion is switched off halfway', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openAt(page, Array<number>(8).fill(0));
+  await reply(page, 0).click();
+  await page.getByRole('button', { name: 'Go to bed' }).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('#tally')).toHaveText('220 presents, and 24 cows', { timeout: 1500 });
 });
 
 test('a held key answers only one letter', async ({ page }) => {

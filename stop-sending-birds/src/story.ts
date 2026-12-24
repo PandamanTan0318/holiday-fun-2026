@@ -108,7 +108,7 @@ export const ENDINGS = [
     title: 'And Away They Went',
     says: 'Come quickly, and look up.',
     then: [
-      'You take off what’s left of the roof. The swan with the map goes first. Then they all go, 184 birds, round the chimney and up over Larch Row, with the geese giving the hens a lift.',
+      'Everybody helps you to take the roof off, slate by slate. A swan goes first. Then they all go, 184 birds, round the chimney and up over Larch Row, with the geese giving the hens a lift.',
       'Your true love gets there just in time to see it, and takes your hand. It’s the wrong hand, and the wrong person, but neither of you lets go until the sky is empty.',
       'On your pillow there’s one egg, the size of a shoe. It’s moving.',
     ],
@@ -132,7 +132,7 @@ export const ENDINGS = [
     title: 'Number Twenty-One',
     says: 'I don’t think any of this was ever for me. Come at seven, but ring the bell at number 21.',
     then: [
-      'You cross the road in the snow with a partridge under your arm, and knock. The green hat opens the door. “Whitby,” you say, and the green hat has to sit down on the step.',
+      'You cross the road in the snow with a partridge under your arm, and knock. Whoever opens the door is wearing a green hat. “Whitby,” you say, and the green hat has to sit down on the step.',
       'At seven there are two people on that step. By nine, the whole of Larch Row is carrying geese across the road.',
       'They let you keep one partridge. You’d already told it that it could stay.',
     ],

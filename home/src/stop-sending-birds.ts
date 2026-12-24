@@ -4,8 +4,9 @@ import { SIZE, type Pen, type Scene } from './scene';
 const GROUND = 350;
 /** Who looks out of which window. */
 const WINDOWS = [
-  { x: 142, y: 214, name: 'goose' },
-  { x: 214, y: 214, name: 'swan' },
+  { x: 140, y: 214, name: 'goose' },
+  { x: 212, y: 214, name: 'swan' },
+  { x: 284, y: 214, name: 'maid' },
   { x: 142, y: 290, name: 'cow' },
 ] as const satisfies readonly { x: number; y: number; name: Name }[];
 const SIDE = 54;

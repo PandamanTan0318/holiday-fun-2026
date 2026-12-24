@@ -1,4 +1,4 @@
-import { Sound } from './audio';
+import { LEAD, Sound } from './audio';
 import { STORY } from './days';
 import { cowsBy, DAYS, delivery, ORDINALS, totalBy } from './gifts';
 import { QUIPS } from './quips';
@@ -59,7 +59,7 @@ const sound = new Sound(read(MUTED_AS) !== 'yes');
 let place = readPlace(read(STORY_AS));
 /** Where the reader was before going back to an earlier day. Forgotten once they write a different letter. */
 let ahead: Place | null = null;
-let found = readEndings(read(ENDINGS_AS));
+let found = readEndings(JSON.stringify([...readEndings(read(ENDINGS_AS)), place.ending]));
 /** Sounds that are still to come. */
 let timers: number[] = [];
 
@@ -108,7 +108,7 @@ function theEnd(id: EndingId): Node[] {
 const TALLIES: Partial<Record<EndingId, string>> = {
   returned: 'One left',
   walruses: 'Meanwhile, at your true love’s house',
-  'twenty-one': 'All 364, at the right address',
+  'twenty-one': '363 at number 21, and one at yours',
 };
 
 let tallied = '';
@@ -166,7 +166,7 @@ function show({ arrive = false, focus = true } = {}): void {
   tallied = '';
   count();
   wake();
-  if (ending === 'concert') sound.concert(BEAT);
+  if (ending === 'concert') strikeUp();
   if (!arrive) return;
   sound.doorbell();
   let last = -Infinity;
@@ -176,6 +176,11 @@ function show({ arrive = false, focus = true } = {}): void {
     last = after;
     timers.push(window.setTimeout(() => sound.voice(name), after * 1000));
   }
+}
+
+function strikeUp(): void {
+  scene.cue(LEAD);
+  sound.concert(BEAT);
 }
 
 function drawRail(): void {
@@ -209,8 +214,12 @@ function visit(day: number): void {
 
 function go(next: Place, arrive = false): void {
   place = next;
-  ahead = null;
-  write(STORY_AS, writePlace(place));
+  // Sending the same letters again is only reading them again.
+  const again = ahead && !next.ending && next.sent.length <= ahead.sent.length && next.sent.every((choice, i) => choice === ahead?.sent[i]);
+  if (!again || writePlace(next) === writePlace(ahead!)) {
+    ahead = null;
+    write(STORY_AS, writePlace(place));
+  }
   show({ arrive });
 }
 
@@ -220,7 +229,10 @@ function send(choice: number): void {
 }
 
 const sleep = (): void => go({ ...place, evening: false }, true);
-const restart = (): void => go(START, true);
+function restart(): void {
+  ahead = null;
+  go(START, true);
+}
 
 function finish(id: EndingId): void {
   // Another tab may have found some too.
@@ -232,7 +244,7 @@ function finish(id: EndingId): void {
 
 function showAlbum(): void {
   album.querySelector('ol')!.replaceChildren(
-    ...ENDINGS.map(({ id, title, hint }) => (found.includes(id) ? make('li', 'found', title) : make('li', '', hint))),
+    ...ENDINGS.map(({ id, title, hint }) => (found.includes(id) ? make('li', 'found', title) : make('li', '', make('span', 'unseen', 'Not found yet: '), hint))),
   );
   album.showModal();
 }
@@ -241,6 +253,7 @@ function toggleSound(): void {
   const on = sound.toggle();
   soundButton.setAttribute('aria-pressed', String(on));
   write(MUTED_AS, on ? 'no' : 'yes');
+  if (on && place.ending === 'concert') strikeUp();
 }
 
 soundButton.setAttribute('aria-pressed', String(sound.audible));
@@ -252,6 +265,7 @@ addEventListener('keydown', (event) => {
 });
 
 let quipTimer = 0;
+let pokes = 0;
 canvas.addEventListener('click', (event) => {
   const box = canvas.getBoundingClientRect();
   const x = event.clientX - box.left;
@@ -260,7 +274,9 @@ canvas.addEventListener('click', (event) => {
   quip.hidden = !who;
   if (!who) return;
   const lines = QUIPS[who.name];
-  quip.textContent = lines[who.look % lines.length]!;
+  quip.textContent = lines[(who.look + pokes++) % lines.length]!;
+  // Measured from the edge, where nothing squeezes it.
+  quip.style.left = '0';
   // Above the pointer, and inside the picture.
   const half = quip.offsetWidth / 2;
   quip.style.left = `${Math.max(6, Math.min(box.width - half * 2 - 6, x - half))}px`;
@@ -270,12 +286,18 @@ canvas.addEventListener('click', (event) => {
   quipTimer = window.setTimeout(() => (quip.hidden = true), 2600);
 });
 
+let density = devicePixelRatio;
 let running = false;
 let previous = 0;
 function frame(now: number): void {
   // After a pause, such as a hidden tab, go on from where it was.
   scene.advance(Math.min(0.05, (now - previous) / 1000));
   previous = now;
+  // Moved to another screen, or zoomed.
+  if (density !== devicePixelRatio) {
+    density = devicePixelRatio;
+    scene.resize();
+  }
   scene.draw();
   count();
   running = !calm.matches;
@@ -290,10 +312,16 @@ function wake(): void {
 }
 
 function settle(): void {
-  scene.still = calm.matches;
+  scene.rest(calm.matches);
   wake();
 }
 calm.addEventListener('change', settle);
+document.addEventListener('visibilitychange', () => {
+  sound.pause(document.hidden);
+  if (!document.hidden) return;
+  timers.forEach(clearTimeout);
+  timers = [];
+});
 new ResizeObserver(() => {
   scene.resize();
   // Resizing empties the canvas, and it would flash.
@@ -302,8 +330,8 @@ new ResizeObserver(() => {
 void document.fonts.load('400 20px Chango').then(() => {
   scene.refresh();
   wake();
-});
+}, () => undefined); // Then the signs are in another font.
 
-scene.still = calm.matches;
+scene.rest(calm.matches);
 scene.resize();
 show({ arrive: place === START, focus: false });

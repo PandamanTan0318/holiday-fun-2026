@@ -14,6 +14,9 @@ const CAROL: readonly (readonly [number, number])[] = [
 /** The part of it in which nobody is quite together yet. */
 const DREADFUL = 13;
 
+/** Seconds before the first note. */
+export const LEAD = 0.2;
+
 /** Everybody in the house, made from plain tones and a little noise. */
 export class Sound {
   private context: AudioContext | null = null;
@@ -44,16 +47,22 @@ export class Sound {
     this.bus = null;
   }
 
+  /** Stop the clock while nobody is looking, and go on from there afterwards. */
+  pause(paused: boolean): void {
+    if (paused) void this.context?.suspend();
+    else void this.context?.resume();
+  }
+
   /** Silent until somebody has pressed something, because browsers insist. */
   private ready(): { context: AudioContext; bus: GainNode } | null {
-    if (!this.on || typeof AudioContext === 'undefined' || !navigator.userActivation?.hasBeenActive) return null;
+    if (!this.on || typeof AudioContext === 'undefined' || navigator.userActivation?.hasBeenActive === false) return null;
     if (!this.context) {
       this.context = new AudioContext();
       this.out = this.context.createGain();
       this.out.gain.value = 0.5;
       this.out.connect(this.context.createDynamicsCompressor()).connect(this.context.destination);
     }
-    if (this.context.state === 'suspended') void this.context.resume();
+    if (this.context.state !== 'running') void this.context.resume();
     if (!this.bus) {
       this.bus = this.context.createGain();
       this.bus.connect(this.out!);
@@ -170,7 +179,7 @@ export class Sound {
 
   /** `beat` in seconds, the same as the house jumps to. */
   concert(beat: number): void {
-    let at = 0.2;
+    let at = LEAD;
     CAROL.forEach(([step, beats], i) => {
       const bad = i < DREADFUL ? 1 : 0;
       const pitch = 784 * 2 ** (step / 12);

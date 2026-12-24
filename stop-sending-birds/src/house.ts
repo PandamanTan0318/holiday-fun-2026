@@ -106,7 +106,7 @@ export interface Look {
 export function paintHouse(pen: Pen, { day, marks, ending }: Look): void {
   const elsewhere = ending === 'walruses';
   const has = (mark: Mark): boolean => !elsewhere && marks.includes(mark);
-  const windows = has('wings') || ending === 'away';
+  const windows = has('windows') || ending === 'away';
 
   if (!elsewhere) paintNeighbour(pen);
   // Snow, then earth.
@@ -247,7 +247,8 @@ function leftBehind(pen: Pen, has: (mark: Mark) => boolean, ending: EndingId | n
     line(pen, INK.rust, 4, `M585 ${ground - 94}v74`);
     line(pen, INK.rust, 4, `M572 ${ground - 118}q13 8 26 0`);
   }
-  if (has('gerald')) sign(pen, 'Gerald', 446, ground - 30, 38, 12, INK.white, 9);
+  // In these two, his tree has gone.
+  if (has('gerald') && ending !== 'returned' && ending !== 'away') sign(pen, 'Gerald', 446, ground - 30, 38, 12, INK.white, 9);
   if (has('bistro')) sign(pen, 'BISTRO', 700, upper + 30, 78, 24, INK.navy, 15, INK.yellow);
   if (has('cushion')) fill(pen, INK.red, `M464 ${upper - 6}q-4-10 4-12 24-5 48 0 8 2 4 12-28 5-56 0z`);
   if (ending === 'farm' || has('farm')) {

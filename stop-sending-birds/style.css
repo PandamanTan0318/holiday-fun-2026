@@ -321,6 +321,16 @@ dialog {
 dialog::backdrop {
   background: rgb(23 25 92 / 0.7);
 }
+dialog h2:focus {
+  outline: none;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 dialog h2 {
   font: 400 26px/1.1 Chango, sans-serif;
 }
@@ -356,7 +366,14 @@ dialog li.found {
     padding: 14px 18px;
   }
   nav {
-    padding: 6px 12px 10px;
+    padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  /* Clear of a notch. */
+  #desk {
+    padding-right: env(safe-area-inset-right);
+  }
+  #tally {
+    margin-left: env(safe-area-inset-left);
   }
 }
 /* Phones held sideways. */
