@@ -118,7 +118,7 @@ export const loaf = (tint: string = TAN): Art[] => [cut(tint, 'M-34 0Q-44 -34 0 
 export const butter = (): Art[] => [cut(BLUE, round(0, -3, 34, 5)), cut(YELLOW, box(-22, -26, 44, 22)), cut('#ffe48a', 'M-22 -26L-14 -36H30L22 -26z'), ...flower(0, -15, 8, ORANGE, WHITE, 6)];
 export const boot = (tint: string = INK): Art[] => [cut(WHITE, box(-8, -84, 15, 46)), cut(RED, box(-8, -80, 15, 6), box(-8, -66, 15, 6), box(-8, -52, 15, 6)), cut(tint, 'M-12 -44H11V-20Q26 -20 28 -4H-12z'), cut(INK, box(-13, -5, 42, 5)), cut(YELLOW, box(-14, -46, 27, 6))];
 /** Somebody’s, upside down. */
-export const boots = (tint: string = INK): Art[] => [put([put(boot(tint), 0, 0, { turn: 176 })], -14, -58, { name: 'kick' }), put([put(boot(tint), 0, 0, { turn: 186, way: -1 })], 14, -58, { name: 'kick late' })];
+export const boots = (tint: string = INK): Art[] => [put([put(boot(tint), 0, 0, { turn: 176 })], -15, -88, { name: 'kick' }), put([put(boot(tint), 0, 0, { turn: 186, way: -1 })], 15, -88, { name: 'kick late' })];
 export const drift = (wide = 1): Art[] => [cut(SHADE, `M${-70 * wide} 6Q${-50 * wide} -30 ${-10 * wide} -30Q${50 * wide} -34 ${70 * wide} 6z`), cut(WHITE, `M${-64 * wide} 8Q${-40 * wide} -20 ${-6 * wide} -20Q${46 * wide} -22 ${62 * wide} 8z`)];
 export const flames = (): Art[] => [
   put([cut(RED, 'M-26 0Q-38 -34 -14 -50Q-14 -34 -4 -38Q-10 -66 10 -84Q8 -60 22 -48Q36 -28 24 0z'), cut(ORANGE, 'M-17 0Q-24 -24 -8 -34Q-4 -22 4 -30Q4 -46 10 -54Q10 -40 16 -30Q24 -16 16 0z'), cut(YELLOW, leaf(0, 0, 3, -30, 13))], 0, 0, { name: 'flicker' }),
@@ -236,7 +236,7 @@ export function drawing(word: Word): Art[] {
     case 'tra':
       return [put(hand(), -14, 40, { size: 0.95 }), put(hand(), 14, 14, { size: 0.95, way: -1 }), ...flower(2, -30, 20, PINK, YELLOW, 8)];
     case 'ho':
-      return [put(boots(), 0, 34, { size: 0.95 }), put(drift(0.75), 0, 46)];
+      return [put(boots(), 0, 40, { size: 0.95 }), put(drift(0.75), 0, 46)];
     case 'la':
       return [put(note(PINK), -20, 38), put(note(BLUE), 24, 12, { size: 0.9 })];
     case 'fum':

@@ -83,7 +83,7 @@ h1 span { display: block; margin-top: 0.15em; font-size: 0.48em; color: var(--pa
 #news { min-height: 3em; text-align: center; text-wrap: pretty; }
 #english:not(:empty) { color: var(--yellow); }
 #saying { position: sticky; z-index: 1; bottom: 0; background: var(--ink); padding: 4px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-#phrase { display: flex; flex: 1 0 min(100%, 250px); flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; min-width: 0; min-height: 52px; max-height: 108px; overflow: auto; border-radius: 6px; padding: 4px; background: #3a352c; }
+#phrase { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; min-width: 0; min-height: 52px; max-height: 108px; overflow: auto; border-radius: 6px; padding: 4px; background: #3a352c; }
 #phrase:empty::before { content: 'Tap some words'; padding-left: 10px; color: #c9c0b0; }
 #phrase.wordless:empty::before { content: 'You don’t know any words yet'; }
 #phrase button { min-height: 44px; border: 0; border-radius: 5px; padding: 4px 10px; background: var(--yellow); color: var(--ink); font: 400 17px/1 'Oi', 'Andika', sans-serif; }
@@ -188,7 +188,7 @@ dialog h3 { margin: 26px 0 10px; font-size: 20px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .nod { animation: nod 2.6s ease-in-out infinite alternate; }
-  .kick { transform-origin: 0 40px; animation: kick 0.5s ease-in-out infinite alternate; }
+  .kick { transform-origin: 0 60px; animation: kick 0.5s ease-in-out infinite alternate; }
   .kick.late { animation-delay: -0.3s; }
   .flicker { animation: flicker 0.38s ease-in-out infinite alternate; }
   .whizz { animation: whizz 3.4s cubic-bezier(0.5, 0, 0.9, 0.6) infinite; }
