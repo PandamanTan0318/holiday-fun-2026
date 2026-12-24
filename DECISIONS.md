@@ -204,3 +204,10 @@
   So listening in is never a waste, and the clock only punishes not listening at all.
 - **The film is in black and white until somebody is happy.** It shows who still needs a call
   without a meter, and makes the moment it comes right the brightest thing on the page.
+- **The ring is a promise.** In You Better Watch Out a parcel let go while the ring is gold is
+  given the speed that takes it down that chimney, even one on a moving train. Judging the drop
+  is the game, and being let down by a rounding error is not.
+- **Nothing ends a lesson but finishing it.** Bumps cost a mark and a remark, never the sleigh.
+  Only the test can be failed, by sunrise or by more than fifteen minors.
+- **The reindeer won't fly into a hill by themselves.** They climb over ground that is coming up
+  unless they are being steered down, so a beginner can look at the view.

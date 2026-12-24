@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -245,5 +245,19 @@ describe('the Do You Hear What I Hear? tag', () => {
 
   it.each(['', 'nonsense', '0', '-2', '14', '2.5'])('says nothing for %j', (value) => {
     expect(doYouHearNote(saved('do-you-hear:best', value))).toBeNull();
+  });
+});
+
+describe('the You Better Watch Out tag', () => {
+  const read = (value: unknown) => watchOutNote(saved('watch-out:record', JSON.stringify(value)));
+  const pass = { minors: 2, seconds: 60 };
+  it('says how far the lessons have got', () => {
+    expect(read({ passed: { off: pass, low: pass } })).toBe('2 of 7 lessons passed');
+    expect(read({ passed: { test: pass } })).toBe('Full licence holder');
+    expect(read({ drops: 1 })).toBe('1 chimney on one drive');
+  });
+
+  it.each([null, 7, {}, { passed: { off: { minors: -1, seconds: 2 }, nonsense: pass } }, { drops: 'x' }])('says nothing for %j', (value) => {
+    expect(read(value)).toBeNull();
   });
 });

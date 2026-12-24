@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>You Better Watch Out</title>
+    <meta name="description" content="Santa has lost his licence. Seven lessons in driving a flying sleigh, with an instructor who has seen it all." />
+    <meta name="theme-color" content="#5d86c4" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='14' fill='%23fffdf6'/><path d='M28 14h18v54h30v18H28z' fill='%23d3222a'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="key driving" id="hold" type="button" aria-label="Pause" title="Pause (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+      </button>
+      <button class="key wordy driving" id="light" type="button" hidden>Change the light</button>
+    </header>
+
+    <main>
+      <section id="title">
+        <div id="sign">
+          <h1 tabindex="-1">You Better Watch Out</h1>
+          <p>Santa was caught doing 1,800 miles a second in a 30 zone. He’s off the road until February, so somebody else has to learn to drive the sleigh.</p>
+        </div>
+        <div id="form">
+          <h2>Lessons</h2>
+          <ol id="lessons"></ol>
+          <button id="free" type="button"><b>Just go for a drive</b><span></span></button>
+        </div>
+      </section>
+
+      <section id="dash" class="driving" tabindex="-1" aria-label="Driving">
+        <div id="brenda">
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="38" fill="#7a4a7d" />
+            <path d="M14 78q4-20 26-20t26 20z" fill="#573260" />
+            <path d="M12 38 2 28l14 1zM68 38l10-10-14 1z" fill="#e8b795" />
+            <ellipse cx="40" cy="37" rx="25" ry="27" fill="#d8c4e8" />
+            <ellipse cx="40" cy="41" rx="18" ry="20" fill="#e8b795" />
+            <path d="M22 38q4-16 18-17t18 17q-8-10-18-10t-18 10z" fill="#f4f0fa" />
+            <g fill="#fffdf6" stroke="#2c2438" stroke-width="2"><circle cx="32" cy="41" r="7" /><circle cx="48" cy="41" r="7" /><path d="M39 41h2" /></g>
+            <g class="eyes" fill="#2c2438"><circle cx="33" cy="42" r="2.4" /><circle cx="49" cy="42" r="2.4" /></g>
+            <path d="M40 45q4 5-1 6" fill="none" stroke="#b97f62" stroke-width="2" stroke-linecap="round" />
+            <path class="mouth" d="M33 56q7 3 14-1" fill="none" stroke="#8d3f43" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+          <p id="says" aria-live="polite"></p>
+        </div>
+        <div id="sheet">
+          <p id="job"></p>
+          <p id="minors"></p>
+          <p id="clock" hidden></p>
+        </div>
+        <div id="pin" aria-hidden="true"><i></i><span></span></div>
+        <div id="stick" aria-hidden="true"><i></i></div>
+        <div id="pedals">
+          <button id="whoa" type="button" aria-pressed="false">Whoa</button>
+          <button id="gee" type="button" aria-pressed="false">Giddy up</button>
+          <button id="drop" type="button">Drop</button>
+        </div>
+        <p id="keys"></p>
+      </section>
+      <noscript><p>This one needs JavaScript.</p></noscript>
+      <p id="broken" role="alert" hidden>This page draws in 3D, and this browser can’t do that just now. The other globes may still work.</p>
+    </main>
+
+    <dialog id="paused" aria-labelledby="paused-name">
+      <h2 id="paused-name">Pulled over</h2>
+      <p id="how"></p>
+      <label><input id="pull" type="checkbox" /> Pull back to climb, like an aeroplane</label>
+      <div class="foot">
+        <button class="go" id="on" type="button" autofocus>Carry on</button>
+        <button class="soft" id="over" type="button">Start this one again</button>
+        <button class="soft" id="leave" type="button">Get out</button>
+      </div>
+    </dialog>
+
+    <dialog id="report" aria-labelledby="report-name">
+      <p class="small">North Pole Driving Standards Agency. Form SL-25.</p>
+      <h2 id="report-name" tabindex="-1" autofocus></h2>
+      <p id="stamp"></p>
+      <table>
+        <caption>Minor faults</caption>
+        <tbody id="faults"></tbody>
+      </table>
+      <p id="took"></p>
+      <p id="remark"></p>
+      <div class="foot">
+        <button class="go" id="next" type="button"></button>
+        <button class="soft" id="again" type="button">Do it again</button>
+        <button class="soft" id="back" type="button">All lessons</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

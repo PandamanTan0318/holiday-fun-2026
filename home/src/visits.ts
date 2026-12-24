@@ -1,3 +1,5 @@
+import { lessonsPassed, licensed, readRecord, SAVED_AS as LESSONS_AS } from '../../watch-out/src/store';
+import { COURSE } from '../../watch-out/src/syllabus';
 import { VILLAGE } from '../../do-you-hear/src/people';
 import { BEST_AS as VOICES_AS, readBest } from '../../do-you-hear/src/store';
 import { readTower, SAVED_AS as TOWER_AS } from '../../merrily-on-high/src/store';
@@ -178,4 +180,11 @@ export function merrilyOnHighNote(read: Read): string | null {
 export function doYouHearNote(read: Read): string | null {
   const best = readBest(read(VOICES_AS));
   return best === 0 ? null : `${best} of ${VILLAGE.length} singing at midnight`;
+}
+
+export function watchOutNote(read: Read): string | null {
+  const record = readRecord(read(LESSONS_AS));
+  const count = lessonsPassed(record);
+  if (count > 0) return licensed(record) ? 'Full licence holder' : `${count} of ${COURSE.length} lessons passed`;
+  return record.drops > 0 ? `${record.drops} ${record.drops === 1 ? 'chimney' : 'chimneys'} on one drive` : null;
 }
