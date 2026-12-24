@@ -143,3 +143,13 @@
 - **A party is saved as a seed and the player’s own moves.** Guests always answer the
   same way, so playing those moves again brings back the same room, and a save that
   could not have happened is thrown away.
+- **Nobody in Not Even a Mouse moves until the mouse does, and everything they see is
+  lit.** Getting caught is then never bad luck, and any step can be taken back, so the
+  game is a puzzle and not a test of nerves.
+- **The rooms were found by searching, and picked by hand.** A generator tried a million
+  or so layouts and kept those where every creature gets in the way, and the best were
+  furnished and named. The tests solve every room, so each can be done and says rightly
+  how few steps it takes.
+- **Hints come from the same solver.** It looks from where the mouse stands now, so it can
+  also say when there is no way on, and it runs beside the page because big rooms take
+  a second.

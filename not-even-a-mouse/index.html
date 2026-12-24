@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Not Even a Mouse</title>
+    <meta name="description" content="Father Christmas does the children. You do the mice. Tiptoe round a sleeping house with a sack of very small presents, a step at a time, and don’t wake the cat." />
+    <meta name="theme-color" content="#1d1738" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d1738'/><circle cx='24' cy='46' r='17' fill='%23a08f9e'/><circle cx='76' cy='46' r='17' fill='%23a08f9e'/><circle cx='24' cy='46' r='10' fill='%23f3a5b0'/><circle cx='76' cy='46' r='10' fill='%23f3a5b0'/><circle cx='50' cy='62' r='26' fill='%23a08f9e'/><path fill='%23d23a4c' d='M30 40q8-32 34-30-12 8 6 30z'/><rect x='27' y='36' width='46' height='11' rx='5.5' fill='%23fff'/><circle cx='64' cy='11' r='7' fill='%23fff'/><circle cx='40' cy='60' r='4'/><circle cx='60' cy='60' r='4'/><circle cx='50' cy='73' r='5' fill='%23f3a5b0'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-view="house">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="word" id="leave" type="button" title="All the rooms (Escape)" hidden>All rooms</button>
+    </header>
+
+    <main id="house">
+      <div id="title">
+        <h1 tabindex="-1">Not Even <span>a Mouse</span></h1>
+        <p>Father Christmas does the children. <b>You do the mice.</b></p>
+        <p id="tally" hidden></p>
+        <button id="begin" type="button"></button>
+      </div>
+      <div id="front">
+        <svg id="roof" viewBox="0 0 700 176" aria-hidden="true">
+          <g fill="none" stroke="#2b1a35" stroke-width="15" stroke-linecap="round"><path stroke="#d23a4c" d="M520 40V18M545 42V12" stroke-width="19" /><path stroke="#fff" d="M520 17v-3M545 12V9" stroke-width="22" /></g>
+          <path fill="#7a5fa8" d="M510 10V-6q0-6 7-6h15v9l-3 13zM535 5v-16q0-6 7-6h15v9l-3 13z" />
+          <path fill="#8f3f56" d="M494 40h78v80h-78z" /><path fill="#fff" d="M486 28q46-9 94 0 5 14-5 15-10-3-16 4-9 5-17-2-9 7-19 0-9-5-18 1-10 3-15-4-7-5-4-14z" />
+          <path fill="#b8455a" d="M350 14 694 176H6z" />
+          <g fill="none" stroke="#9c3549" stroke-width="4"><path d="M268 58q13 14 27 0 14 14 28 0 13 14 27 0 14 14 28 0 13 14 27 0 14 14 28 0M208 86q13 14 27 0 14 14 28 0 13 14 27 0m118 0q14 14 28 0 13 14 27 0 14 14 28 0M150 113q13 14 27 0 14 14 28 0 13 14 27 0 14 14 28 0m162 0q14 14 28 0 13 14 27 0 14 14 28 0 13 14 27 0M92 140q13 14 27 0 14 14 28 0 13 14 27 0 14 14 28 0 13 14 27 0m244 0q14 14 28 0 13 14 27 0 14 14 28 0 13 14 27 0 14 14 28 0" /></g>
+          <path fill="#fff" d="M350 0 L704 166 Q712 182 694 181 Q685 190 669 180 Q660 190 644 168 Q635 181 619 157 Q610 178 594 145 Q585 158 569 133 Q560 154 544 121 Q535 134 518 109 Q510 130 493 98 Q485 111 468 86 Q460 107 443 74 Q435 87 418 62 Q410 83 393 50 Q385 63 368 38 Q323 71 307 50 Q298 75 282 62 Q273 95 257 74 Q248 99 232 86 Q223 119 207 98 Q198 122 182 109 Q173 142 156 121 Q148 146 131 133 Q123 166 106 145 Q98 170 81 157 Q73 189 56 168 Q48 190 31 180 Q23 190 6 180 Q-12 182 -4 166Z" />
+          <circle cx="350" cy="126" r="35" fill="#fff1dc" /><circle cx="350" cy="126" r="27" fill="#ffcf66" /><path stroke="#fff1dc" stroke-width="5" d="M350 98v56M322 126h56" />
+        </svg>
+        <ol id="rooms" aria-label="The rooms, from the attic down"></ol>
+        <div id="snow" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <main id="room" hidden>
+      <div id="about">
+        <h2 id="name" tabindex="-1"></h2>
+        <p id="line"></p>
+        <ul id="todo"></ul>
+      </div>
+      <div id="floor" role="application" tabindex="0" aria-labelledby="name" aria-describedby="how"></div>
+      <div id="below">
+        <p id="news" role="status"></p>
+        <div id="keys">
+          <button id="wait" type="button" title="Keep still (Space)">Keep still</button>
+          <button id="back" type="button" title="Take it back (Z)">Take it back</button>
+          <button id="again" type="button" title="Start again (R)">Start again</button>
+          <button id="hint" type="button" title="Which way? (H)">Which way?</button>
+        </div>
+        <div id="after" hidden>
+          <button id="next" type="button"></button>
+          <button id="replay" class="plain" type="button">Do it again</button>
+        </div>
+      </div>
+    </main>
+    <p id="how" class="unseen">Arrow keys move the mouse one square. Space keeps still, Z takes a step back, R starts again, H shows a way, and L says what is around you.</p>
+    <p id="around" class="unseen" aria-live="polite"></p>
+    <noscript><p class="noscript">The house needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

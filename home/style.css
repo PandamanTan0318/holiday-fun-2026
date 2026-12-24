@@ -119,7 +119,8 @@ nav a {
 
 /* Longer names on the same plate. */
 #fireside-name,
-#grand-humbug-name {
+#grand-humbug-name,
+#not-even-a-mouse-name {
   font-size: calc(var(--globe) * 0.061);
 }
 #stop-sending-birds-name,
@@ -278,7 +279,8 @@ body:has(.entering) #flurry {
     font-size: max(calc(var(--globe) * 0.068), 16px);
   }
   #fireside-name,
-  #grand-humbug-name {
+  #grand-humbug-name,
+  #not-even-a-mouse-name {
     font-size: calc(var(--globe) * 0.061);
   }
   #stop-sending-birds-name,

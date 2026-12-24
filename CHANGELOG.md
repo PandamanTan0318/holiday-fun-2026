@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Not Even a Mouse at `/not-even-a-mouse/`: a stealth puzzle, one step at a time.
+  Father Christmas does the children, and you bring very small presents to the mice in
+  fifteen rooms of a dolls' house. Nobody moves until you do, everybody hears a creaky
+  board, and a bauble rolled into a corner sends the cat to look there instead. Its
+  globe is the fifteenth on the home page.
 - The Elephant in the Room at `/elephant-in-the-room/`: a present-swapping party
   against up to seven guests. Unwrap a parcel or take a present off somebody, read
   their faces, and pull a face of your own. Six parties with different house rules,

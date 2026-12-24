@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { elephantInTheRoomNote, bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { elephantInTheRoomNote, bulbs, firesideNote, grandHumbugNote, knotNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -168,5 +169,16 @@ describe('the Elephant in the Room tag', () => {
 
   it.each(['', 'nonsense', '[]', '{"shelf":"cat"}'])('says nothing for %j', (value) => {
     expect(elephantInTheRoomNote(saved('elephant-in-the-room:shelf', value))).toBeNull();
+  });
+});
+
+describe('the Not Even a Mouse tag', () => {
+  it('counts the rooms', () => {
+    expect(notEvenAMouseNote(saved('not-even-a-mouse:rooms', '{"attic":{"steps":24},"study":{"steps":40,"cheese":true},"moon":{"steps":3}}'))).toBe('2 of 15 rooms done');
+    expect(notEvenAMouseNote(saved('not-even-a-mouse:rooms', JSON.stringify(Object.fromEntries(ROOMS.map(({ id }) => [id, { steps: 60 }])))))).toBe('Every mouse has a present');
+  });
+
+  it.each(['', 'nonsense', '[]', '{"attic":3}', '{"attic":{"steps":0}}'])('says nothing for %j', (value) => {
+    expect(notEvenAMouseNote(saved('not-even-a-mouse:rooms', value))).toBeNull();
   });
 });
