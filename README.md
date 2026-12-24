@@ -52,6 +52,15 @@ This installs what it needs and opens the home page. In the game, press **Space*
 **tap** to start, to burst the snowball and to try again. Press **M** or the
 speaker button to turn the sound off.
 
+## On the web
+
+Every merge to `main` publishes the site at
+<https://pandamantan0318.github.io/holiday-fun-2026/>, once GitHub Pages is
+switched on: under Settings, Pages, choose **GitHub Actions** as the source.
+GitHub offers Pages for public repositories, and for private ones on a paid plan.
+The site itself is open to anyone with the link either way. Until Pages is on,
+the Publish workflow says so and does nothing.
+
 ## Add a page
 
 1. Give it a folder with its own `index.html`, and list that file in

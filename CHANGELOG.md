@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Every merge to `main` publishes the site to GitHub Pages, once Pages is switched on.
 - Snowball Panda and the Singing Street have a home button, as every other page
   does. In the game it shows on the title, pause and game-over screens.
 - The home and sound buttons of the Grand Humbug show on wide screens again.

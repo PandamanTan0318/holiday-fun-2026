@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
-const SITE = `http://localhost:${PORT}`;
+/** The site is tested in a subfolder, because that is where GitHub Pages serves it. */
+const FOLDER = '/holiday-fun-2026';
+const SITE = `http://localhost:${PORT}${FOLDER}`;
 
 const SCREENS = [
   { screen: 'desktop', device: devices['Desktop Chrome'] },
@@ -38,8 +40,8 @@ export default defineConfig({
     })),
   ),
   webServer: {
-    command: `npm run preview -- --port ${PORT} --strictPort`,
-    url: SITE,
+    command: `npm run preview -- --port ${PORT} --strictPort --base ${FOLDER}/`,
+    url: `${SITE}/`,
     reuseExistingServer: !process.env.CI,
   },
 });
