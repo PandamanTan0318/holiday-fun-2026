@@ -6,7 +6,7 @@ the crowd. Once everyone’s back, only Gerald is missing. He’s a sausage dog,
 
 ## Open it
 
-`npm start` serves it at <http://localhost:5173/seen-gerald/>, and it is the ninth
+`npm start` serves it at <http://localhost:5173/seen-gerald/>, and it is the tenth
 globe on the home page.
 
 - **Drag** to look around, and **scroll or pinch** to zoom.
