@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Ding Dong Merrily on High Score at `/merrily-on-high/`: a pinball table from Christmas 1962.
+  Gloria the bell has dropped her clapper, and it is the ball. Put right the seven floors of
+  her tower, spell DING and DONG for three balls at once, and sing a whole Gloria by hitting
+  things. The tower remembers how far you got. Its globe is the twentieth on the home page.
 - The Aunts Go Marching at `/aunts-go-marching/`: tower defence, drawn in felt-tip on squared
   paper. Aunts come up the carpet for a kiss, and mince pies, Uncle Norman, the good chair and
   the cat make a fuss of them until they go home happy. Eight houses, thirteen visitors, seven

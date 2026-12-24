@@ -18,7 +18,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
       </button>
       <button class="key wordy" id="how" type="button">How to play</button>
-      <button class="key wordy" id="nudge" type="button">Nudge</button>
+      <button class="key wordy" id="nudge" type="button" aria-label="Nudge" title="Nudge">
+        <span>Nudge</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7v10h8V7zM5 8 2 12l3 4M19 8l3 4-3 4" /></svg>
+      </button>
     </header>
     <main>
       <section id="glass">
@@ -30,7 +33,7 @@
           <p id="story"></p>
           <form id="sign" hidden>
             <label for="who">That’s one for the peal board. Your initials?</label>
-            <input id="who" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            <input id="who" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
             <button class="soft" type="submit">Paint it on</button>
           </form>
           <fieldset>

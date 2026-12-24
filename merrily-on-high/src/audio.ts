@@ -14,7 +14,7 @@ export class Sound {
   constructor(public on: boolean) {}
 
   /** Browsers only let sound start from a press. */
-  wake(): void {
+  async wake(): Promise<void> {
     if (!this.on || document.hidden) return;
     if (!this.context) {
       if (typeof AudioContext === 'undefined') return;
@@ -26,18 +26,18 @@ export class Sound {
       const data = this.hiss.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     }
-    if (this.context.state !== 'running') void this.context.resume().catch(() => undefined);
+    if (this.context.state !== 'running') await this.context.resume().catch(() => undefined);
   }
   set(on: boolean): void {
     this.on = on;
-    if (on) this.wake();
+    if (on) void this.wake();
     else this.rest();
   }
   rest(): void {
     if (this.context?.state === 'running') void this.context.suspend().catch(() => undefined);
   }
   again(): void {
-    if (this.context) this.wake();
+    if (this.context) void this.wake();
   }
 
   private tone(pitch: number, long: number, loud: number, type: OscillatorType = 'sine', wait = 0, slide = 1): void {

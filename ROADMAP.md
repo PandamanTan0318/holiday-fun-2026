@@ -70,6 +70,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **More of Gravy Than of Grave**, a card game about haunting misers (`more-of-gravy/`).
 - [x] **The First No L**, a picture book of puzzles about one letter (`first-no-l/`).
 - [x] **The Aunts Go Marching**, tower defence against being kissed (`aunts-go-marching/`).
+- [x] **Ding Dong Merrily on High Score**, a pinball table (`merrily-on-high/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

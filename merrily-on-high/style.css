@@ -142,6 +142,17 @@ main {
   box-shadow: 0 0 0 9px var(--teal), 0 0 0 13px var(--ink);
   overflow: hidden auto;
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+}
+body[data-stage='play'],
+body[data-stage='play'] main,
+body[data-stage='play'] #glass {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#nudge svg {
+  display: none;
 }
 #picture {
   grid-area: 1 / 1;
@@ -434,10 +445,27 @@ kbd {
   }
   #bulletin {
     padding: 0.4rem 0.8rem 0.5rem;
+    font-size: clamp(0.9rem, 2vw, 1.05rem);
     line-height: 1.25;
   }
   #front {
     padding: 0.5rem 0.8rem 0.7rem;
+  }
+  #reels {
+    font-size: clamp(1.1rem, 3.4vw, 1.9rem);
+  }
+  #nudge span {
+    display: none;
+  }
+  #nudge svg {
+    display: block;
+  }
+  /* So that Play is in sight without scrolling. */
+  #story {
+    order: 1;
+  }
+  #board {
+    order: 2;
   }
 }
 
@@ -510,21 +538,24 @@ kbd {
     height: 2.75rem;
     align-items: center;
     padding: 0;
-    font-size: clamp(1.1rem, 5.6vw, 2.1rem);
+    font-size: min(2.1rem, calc((100vw - 12.6rem) / 8.1));
     background: none;
   }
-  body[data-stage='play'] :is(#how, #nudge) {
+  body[data-stage='play'] .key {
     min-width: 2.5rem;
+    padding: 0.2rem;
   }
-  body[data-stage='play'] #nudge {
-    padding: 0 0.5rem;
-    font-size: 0.95rem;
+  #nudge span {
+    display: none;
+  }
+  #nudge svg {
+    display: block;
   }
   .reel.idle:nth-child(-n + 2) {
     display: none;
   }
   #bulletin {
-    min-height: 3.3em;
+    min-height: 4.4em;
     padding: 0.1rem 0.8rem 0.4rem;
     line-height: 1.2;
     font-size: 0.98rem;

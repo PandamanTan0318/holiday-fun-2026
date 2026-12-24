@@ -8,6 +8,7 @@ import { GrandHumbug } from './grand-humbug';
 import { KnotBeforeChristmas } from './knot-before-christmas';
 import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
+import { MerrilyOnHigh } from './merrily-on-high';
 import { MoreOfGravy } from './more-of-gravy';
 import { NotEvenAMouse } from './not-even-a-mouse';
 import { ParThree } from './par-three';
@@ -19,7 +20,7 @@ import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { auntsGoMarchingNote, bulbs, elephantInTheRoomNote, firesideNote, firstNoLNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { auntsGoMarchingNote, bulbs, elephantInTheRoomNote, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -58,6 +59,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#more-of-gravy'), new Globe(find('#more-of-gravy canvas'), new MoreOfGravy())),
   bring(find<HTMLAnchorElement>('#first-no-l'), new Globe(find('#first-no-l canvas'), new FirstNoL())),
   bring(find<HTMLAnchorElement>('#aunts-go-marching'), new Globe(find('#aunts-go-marching canvas'), new AuntsGoMarching())),
+  bring(find<HTMLAnchorElement>('#merrily-on-high'), new Globe(find('#merrily-on-high canvas'), new MerrilyOnHigh())),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -178,6 +180,7 @@ addEventListener('pageshow', () => {
   showNote('#more-of-gravy .note', moreOfGravyNote(read));
   showNote('#first-no-l .note', firstNoLNote(read));
   showNote('#aunts-go-marching .note', auntsGoMarchingNote(read));
+  showNote('#merrily-on-high .note', merrilyOnHighNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

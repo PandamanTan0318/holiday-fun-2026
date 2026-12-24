@@ -126,7 +126,8 @@ export class Game {
     return true;
   }
   nudge(): void {
-    if (this.stage !== 'playing' || this.tilted) return;
+    // With no ball on the table there is nothing to nudge, and tilting then would cancel the one on its way.
+    if (this.stage !== 'playing' || this.tilted || this.world.balls.length === 0) return;
     this.world.nudge((this.random() < 0.5 ? -1 : 1) * (60 + this.random() * 50), 110);
     this.shaken += 1;
     this.say({ kind: 'nudge' });
@@ -134,6 +135,7 @@ export class Game {
     this.tilted = true;
     this.safe = 0;
     this.toServe = 0;
+    this.merrily = false;
     this.world.flippers[0].up = this.world.flippers[1].up = false;
     this.say({ kind: 'tilt' });
   }

@@ -1,3 +1,4 @@
+import { readTower, SAVED_AS as TOWER_AS } from '../../merrily-on-high/src/store';
 import { HOUSES } from '../../aunts-go-marching/src/houses';
 import { heldCount, readPlans, SAVED_AS as PLANS_AS } from '../../aunts-go-marching/src/store';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
@@ -156,4 +157,9 @@ export function auntsGoMarchingNote(read: Read): string | null {
   if (plans.reunion > 0) return `${plans.reunion} ${plans.reunion === 1 ? 'wave' : 'waves'} at the reunion`;
   const count = heldCount(plans);
   return count === 0 ? null : `${count} of ${HOUSES.length} houses held`;
+}
+
+export function merrilyOnHighNote(read: Read): string | null {
+  const { best } = readTower(read(TOWER_AS));
+  return best === 0 ? null : `Best score ${best.toLocaleString('en-GB')}`;
 }

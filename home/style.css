@@ -136,6 +136,13 @@ nav a {
 #aunts-go-marching-name {
   font-size: calc(var(--globe) * 0.05);
 }
+/* Long enough for two lines. */
+#merrily-on-high-name {
+  font-size: calc(var(--globe) * 0.05);
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+}
 #knot-before-christmas-name {
   font-size: calc(var(--globe) * 0.055);
 }
@@ -297,6 +304,9 @@ body:has(.entering) #flurry {
   #par-three-name,
   #elephant-in-the-room-name,
   #aunts-go-marching-name {
+    font-size: calc(var(--globe) * 0.05);
+  }
+  #merrily-on-high-name {
     font-size: calc(var(--globe) * 0.05);
   }
   #knot-before-christmas-name {

@@ -120,6 +120,17 @@ function standingNews(): void {
   put(head, words);
 }
 
+let served = 0;
+/** Each new ball, out loud, with the score so far. */
+function announce(): void {
+  if (game.stage !== 'waiting' || game.ball === served) return;
+  served = game.ball;
+  reels.setAttribute('aria-label', `Score ${comma(game.score)}`);
+  find('#said').textContent = `Ball ${game.ball} of ${BALLS}. ${comma(game.score)} so far. ${touch.matches ? 'Hold anywhere' : 'Hold the space bar'} to pull the plunger, and let go.`;
+  // A key held since the last ball still means it.
+  hands();
+}
+
 let mood: Mood = 'worried';
 let moodFor = 0;
 let open = 0;
@@ -318,10 +329,12 @@ function showBoard(): void {
   }
   board.append(name, lines);
 }
+/** The slope of the game being played, whatever is picked for the next one. */
+let playing: Slope = slope;
 function begin(): void {
-  sound.wake();
   robot = null;
-  game = new Game(tower.floor, tower.year, slope, seed());
+  playing = slope;
+  game = new Game(tower.floor, tower.year, playing, seed());
   painter.pops = [];
   shown = 0;
   showReels();
@@ -329,8 +342,9 @@ function begin(): void {
   standing = '';
   signed = true;
   show('play');
-  sound.verse(0.15);
-  find('#said').textContent = 'Ball 1. Hold space to pull the plunger, and let go.';
+  void sound.wake().then(() => sound.verse(0.15));
+  reels.setAttribute('aria-label', 'Score 0');
+  served = 0;
 }
 let signed = true;
 function finish(): void {
@@ -376,7 +390,9 @@ find<HTMLFormElement>('#sign').addEventListener('submit', (event) => {
     return;
   }
   signed = true;
-  keep({ board: [...tower.board, { who, score: game.score, slope }] });
+  // Enter may still be held down.
+  quiet = performance.now() + 700;
+  keep({ board: [...tower.board, { who, score: game.score, slope: playing }] });
   find('#sign').hidden = true;
   showBoard();
   find('#play').focus();
@@ -417,7 +433,15 @@ soundKey.addEventListener('click', () => {
   write(SOUND_AS, sound.on ? 'on' : 'off');
   showSound();
 });
-find('#nudge').addEventListener('click', () => game.nudge());
+// A second finger makes no click, so this goes by the press. Keys still click.
+find('#nudge').addEventListener('pointerdown', () => game.nudge());
+find('#nudge').addEventListener('click', (event) => {
+  if (event.detail === 0) game.nudge();
+});
+// The space bar should go back to the plunger after a button is pressed with a mouse.
+find('header').addEventListener('click', (event) => {
+  if (stage === 'play' && !card.open && event.detail > 0 && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+});
 
 /* Hands. Each flipper is up while anything holds it. */
 const held = new Map<string, 'left' | 'right' | 'pull'>();
@@ -458,7 +482,9 @@ addEventListener('keydown', (event) => {
   if (stage !== 'play') {
     if ((event.code === 'Enter' || event.code === 'Space') && !event.repeat && !onControl(event.target) && performance.now() > quiet) {
       event.preventDefault();
-      begin();
+      // Don't throw away a score that hasn't been signed yet.
+      if (signed) begin();
+      else find('#who').focus();
     }
     return;
   }
@@ -473,7 +499,7 @@ addEventListener('keydown', (event) => {
   if ((event.code === 'Space' || event.code === 'Enter') && onControl(event.target)) return;
   event.preventDefault();
   if (event.repeat) return;
-  sound.wake();
+  void sound.wake();
   if (what === 'nudge') game.nudge();
   else {
     held.set(event.code, what);
@@ -486,18 +512,24 @@ addEventListener('keyup', (event) => {
 addEventListener('pointerdown', (event) => {
   if (stage !== 'play' || card.open || onControl(event.target) || (event.pointerType === 'mouse' && event.button !== 0)) return;
   event.preventDefault();
-  sound.wake();
+  void sound.wake();
   const { left, width } = table.getBoundingClientRect();
-  held.set(`pointer ${event.pointerId}`, game.world.waiting() ? 'pull' : event.clientX < left + width / 2 ? 'left' : 'right');
+  const middle = event.pointerType === 'mouse' ? left + width / 2 : innerWidth / 2;
+  held.set(`pointer ${event.pointerId}`, game.world.waiting() ? 'pull' : event.clientX < middle ? 'left' : 'right');
   hands();
 });
 for (const end of ['pointerup', 'pointercancel'] as const)
   addEventListener(end, (event) => {
     if (held.delete(`pointer ${event.pointerId}`)) hands();
   });
-find('#cabinet').addEventListener('contextmenu', (event) => event.preventDefault());
-find('#cabinet').addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
-addEventListener('blur', letGo);
+for (const kind of ['contextmenu', 'touchstart'] as const)
+  find('main').addEventListener(kind, (event) => {
+    if (stage === 'play') event.preventDefault();
+  }, { passive: false });
+addEventListener('blur', () => {
+  letGo();
+  if (stage === 'play') openCard();
+});
 
 /* Drawing. */
 const view = { wide: 0, tall: 0, ratio: 1, scale: 1, from: 0 };
@@ -570,6 +602,7 @@ function frame(now: number): void {
   open += seconds * (mood === 'singing' ? 9 : 3);
   if (stage === 'play') {
     turnReels();
+    announce();
     remark -= seconds;
     if (remark <= 0) standingNews();
   }
@@ -591,7 +624,9 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('storage', (event) => {
   if (event.key !== SAVED_AS && event.key !== null) return;
   tower = join(tower, readTower(read(SAVED_AS)));
-  if (stage !== 'play') showBoard();
+  if (stage === 'play') return;
+  showBoard();
+  if (stage === 'title') story();
 });
 new ResizeObserver(fit).observe(find('#cabinet'));
 new ResizeObserver(fit).observe(find('#picture'));

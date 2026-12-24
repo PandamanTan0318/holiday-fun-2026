@@ -290,7 +290,9 @@ export class World {
     for (const aim of AIMS) {
       const dead = (Math.atan2(aim.x - ball.x, ball.y - aim.y) * 180) / Math.PI;
       const off = turn - dead;
-      if (Math.abs(off) < this.help) {
+      // Past the lanes there are panels to hit, so there is less help on that side.
+      const past = (aim.x < 54 && off < 0) || (aim.x > 410 && off > 0);
+      if (Math.abs(off) < (past ? 3 : this.help)) {
         turn = dead + off * 0.25;
         break;
       }
