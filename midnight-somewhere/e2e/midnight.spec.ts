@@ -145,6 +145,18 @@ test('fits every screen', async ({ page }) => {
   }
 });
 
+test('draws the whole world, from every side', async ({ page }) => {
+  await begin(page);
+  await page.locator('#over').focus();
+  const picture = () => page.locator('#over').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  for (let i = 0; i < 12; i++) {
+    const before = await picture();
+    for (let step = 0; step < 5; step++) await page.keyboard.press('ArrowRight');
+    // It stops drawing if anything goes wrong.
+    await expect.poll(async () => (await picture()) !== before).toBe(true);
+  }
+});
+
 test('works when the browser blocks storage', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {

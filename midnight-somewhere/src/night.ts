@@ -65,8 +65,8 @@ export interface Twist {
 
 const TWISTS: readonly Twist[] = [
   { name: 'Teething', says: 'The baby’s got a tooth coming. Loud parties upset it more, and quiet ones do more good.', fuss: { loud: 3, quiet: -3 } },
-  { name: 'A following wind', says: 'Warm air nearly everywhere. Find it, and you’ll go twice as fast.', winds: 6, storms: 1 },
-  { name: 'Foul weather', says: 'Storms all over. They take twice as long to get through, so go round.', storms: 7, winds: 1 },
+  { name: 'A following wind', says: 'There’s warm air nearly everywhere tonight, if you go and look for it.', winds: 6, storms: 1 },
+  { name: 'Foul weather', says: 'There’s one round nearly every corner. The scenic route’s the quick one tonight.', storms: 7, winds: 1 },
   { name: 'Lost property', says: 'Everybody’s left something at somebody else’s house. You’re going that way.', presents: 6 },
   { name: 'A quiet year', says: 'Small parties are the fashion. Quiet places cheer as loudly as lively ones.', cheers: { quiet: 3 } },
   { name: 'New shoes', says: 'You’ve got new shoes on and they pinch. A bit slower tonight.', speed: 0.85 },

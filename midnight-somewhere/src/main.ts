@@ -701,6 +701,7 @@ function follows(seconds: number): void {
 
 let previous = performance.now();
 function frame(at: number): void {
+  requestAnimationFrame(frame);
   const seconds = Math.max(0, Math.min(0.05, (at - previous) / 1000));
   previous = at;
   if (!document.hidden) {
@@ -708,7 +709,6 @@ function frame(at: number): void {
     follows(seconds);
     world.draw(view(), calm.matches ? 0 : at / 1000);
   }
-  requestAnimationFrame(frame);
 }
 new ResizeObserver(() => world.fit()).observe(find('#world'));
 document.addEventListener('visibilitychange', () => sound.hush(document.hidden));

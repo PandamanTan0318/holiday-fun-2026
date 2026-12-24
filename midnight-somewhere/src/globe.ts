@@ -338,7 +338,7 @@ export class World {
       const { x, y } = seen;
       pen.globalAlpha = Math.min(1, seen.front * 5);
       if (state === 'open' || state === 'chosen') {
-        const beat = (time * 0.7 + (place.lon % 7) / 7) % 1;
+        const beat = (time * 0.7 + (Math.abs(place.lon) % 7) / 7) % 1;
         pen.strokeStyle = state === 'chosen' ? '#ff7a59' : '#ffd36b';
         pen.lineWidth = 2;
         pen.globalAlpha *= 1 - beat;
