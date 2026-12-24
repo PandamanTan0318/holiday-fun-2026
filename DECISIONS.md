@@ -91,3 +91,11 @@
   has to be seen. Each figure is painted once and then copied, which keeps it quick.
 - **Going back a day loses nothing until another letter is sent.** Readers looking
   for other endings can look around first.
+- **Shoebox Winter has rules for things, not for finds.** Heat, wet and contact do the
+  work, so whatever somebody builds behaves, and the 24 finds are only names for what
+  can happen anyway. Its first box has a cold fire and a tree without a star, so that
+  the first two things to do are plain to see.
+- **Nobody in the shoebox can come to harm.** Folk that touch fire hop off covered in
+  soot, and ice keeps them until it melts. It is a toy, and people will try.
+- **Coal burns for ever, and wood does not.** A fire that lasts is needed for most
+  experiments, and water puts it out.

@@ -60,6 +60,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **The Grand Humbug**, twelve nights of deduction puzzles (`grand-humbug/`).
 - [x] **The Tinsel Line**, a toy train set to build and ride (`tinsel-line/`).
 - [x] **Please Stop Sending Birds**, a comic story in letters (`stop-sending-birds/`).
+- [x] **Shoebox Winter**, a box where everything reacts to everything (`shoebox-winter/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 
