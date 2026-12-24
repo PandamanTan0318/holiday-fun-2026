@@ -114,3 +114,11 @@
   so no box can be impossible, and the cat always has somewhere to bat a clip.
 - **A clip lying on a wire counts as tangled.** Otherwise wires could be hidden
   along one another and pass for untangled.
+- **The plays at the shadow theatre wait for the puppeteer.** A line ends when what it
+  asks for has happened on the stage, however long that takes and whatever else goes on
+  meanwhile. Only the goose is impatient.
+- **Roses are for what nobody asked for.** Following the script gets the play finished,
+  and the seven liberties are the reason to do it again. The review names one that was
+  missing, so there is no list to tick off.
+- **Puppets are paths, pinned together.** Each part swings on its own spring, so one
+  drag makes a whole performance, and no movement had to be drawn.

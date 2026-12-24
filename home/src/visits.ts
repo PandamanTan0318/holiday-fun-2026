@@ -6,6 +6,8 @@ import { BOOK_AS, nightsSolved, readBook } from '../../grand-humbug/src/store';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
 import { readWindow, WINDOW_AS, type Hung } from '../../paper-snow/src/store';
+import { PLAYS } from '../../pursued-by-a-goose/src/plays';
+import { putOn, readRoses, ROSES_AS } from '../../pursued-by-a-goose/src/store';
 import { BOOK_AS as GERALD_AS, everFound, readBook as readEvenings } from '../../seen-gerald/src/store';
 import { FINDS as SHOEBOX_FINDS, FOUND_AS, readFinds } from '../../shoebox-winter/src/finds';
 import { ENDINGS_AS, readEndings } from '../../stop-sending-birds/src/store';
@@ -90,4 +92,10 @@ export function knotNote(read: Read): string | null {
   if (hung === 0) return null;
   if (hung < BOXES.length) return `${hung} of ${BOXES.length} strings up`;
   return shed === 0 ? 'The whole house is lit' : `House lit, and ${shed} more untangled`;
+}
+
+export function pursuedByAGooseNote(read: Read): string | null {
+  const count = putOn(readRoses(read(ROSES_AS)));
+  if (count === 0) return null;
+  return count === PLAYS.length ? 'Every play put on' : `${count} of ${PLAYS.length} plays put on`;
 }

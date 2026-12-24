@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -134,5 +134,16 @@ describe('the Knot Before Christmas tag', () => {
   it('says nothing before the first', () => {
     expect(knotNote(house(0))).toBeNull();
     expect(knotNote(() => null)).toBeNull();
+  });
+});
+
+describe('the Enter, Pursued by a Goose tag', () => {
+  it('counts the plays', () => {
+    expect(pursuedByAGooseNote(saved('pursued-by-a-goose:roses', '{"dinner":4,"roof":10}'))).toBe('2 of 5 plays put on');
+    expect(pursuedByAGooseNote(saved('pursued-by-a-goose:roses', '{"dinner":4,"star":3,"nutcracker":5,"roof":10,"goose":3}'))).toBe('Every play put on');
+  });
+
+  it.each(['', 'nonsense', '[]', '{"dinner":0}'])('says nothing for %j', (value) => {
+    expect(pursuedByAGooseNote(saved('pursued-by-a-goose:roses', value))).toBeNull();
   });
 });
