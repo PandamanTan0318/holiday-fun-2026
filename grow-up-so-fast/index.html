@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>They Grow Up So Fast</title>
+    <meta name="description" content="The new year has arrived. It’s a small plastic toy, it’s crying, and it’s the only one we’ve got." />
+    <meta name="theme-color" content="#7fa6d6" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><ellipse cx='50' cy='52' rx='42' ry='46' fill='%23ff4f7b'/><rect x='24' y='28' width='52' height='40' rx='6' fill='%23ffd23f'/><rect x='30' y='34' width='40' height='28' fill='%23c3d0a2'/><path d='M42 42v6m16-6v6m-18 4q10 8 20 0' stroke='%2326321c' stroke-width='5' fill='none'/><circle cx='34' cy='80' r='5' fill='white'/><circle cx='50' cy='83' r='5' fill='white'/><circle cx='66' cy='80' r='5' fill='white'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-mode="title">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg></button>
+      <button class="tab" id="open-shelf" type="button">Years gone by</button>
+    </header>
+    <main>
+      <section id="toy" aria-label="The year">
+        <div id="chain" aria-hidden="true"></div>
+        <div id="shell">
+          <p id="brand" aria-hidden="true">NEW YEAR</p>
+          <div class="keys left">
+            <button class="act" data-act="feed" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h12v14H5zM17 9h3v10H8M8 8.5h6M8 12h6M8 15.5h4" /></svg><span>Feed</span></button>
+            <button class="act" data-act="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M4.5 9.5q7.5 5 15 0M12 4v16" /></svg><span>Play</span></button>
+            <button class="act" data-act="talk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4z" /></svg><span>Talk</span></button>
+          </div>
+          <div id="bezel"><canvas id="screen" role="img" aria-label="A baby year in a basket"></canvas><i id="tag" aria-hidden="true"></i></div>
+          <div class="keys right">
+            <button class="act" data-act="sweep" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 4-8 9M7 12l6 5-2 4-8-5zM7 15l-2 3M10 17l-1.5 3" /></svg><span>Sweep</span></button>
+            <button class="act" data-act="lights" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17h6M10 20h4M8.5 14a6 6 0 1 1 7 0v3h-7z" /></svg><span>Lights</span></button>
+            <button class="act" data-act="dose" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z" /></svg><span>Dose</span></button>
+          </div>
+          <div id="buttons" role="group" aria-label="The toy’s buttons">
+            <button type="button" data-key="0" aria-label="A"></button>
+            <button type="button" data-key="1" aria-label="B"></button>
+            <button type="button" data-key="2" aria-label="C"></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="paper" aria-label="The news">
+        <div id="title">
+          <h1>They Grow Up So Fast</h1>
+          <p>The new year’s been left on your doorstep. It’s small, it’s plastic, and it’s crying.</p>
+          <p>It’ll be an old man by December. How you bring it up is how the year goes, for everybody. No pressure.</p>
+          <div class="row"><button class="big" id="begin" type="button">Pull the tab</button><button class="plain" id="resume" type="button" hidden></button></div>
+        </div>
+        <div id="daily" hidden>
+          <p id="masthead"><span>The Daily Year</span><span id="today"></span></p>
+          <p id="call" role="status"></p>
+          <p id="aloud" class="unseen" role="status"></p>
+          <div id="ask" hidden>
+            <h2 id="question" tabindex="-1"></h2>
+            <div id="options">
+              <button type="button" data-key="0"></button>
+              <button type="button" data-key="1"></button>
+              <button type="button" data-key="2"></button>
+            </div>
+            <button class="plain" id="never" type="button">Never mind</button>
+          </div>
+          <ol id="news" aria-label="Headlines"></ol>
+          <button class="plain" id="hurry" type="button" aria-pressed="false">Time flies</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="review" aria-labelledby="review-name">
+      <p id="review-head"><span>Review of the Year</span><span id="review-year"></span></p>
+      <h2 id="review-name" tabindex="-1"></h2>
+      <div id="review-body">
+        <canvas id="portrait" width="96" height="80" role="img" aria-label="The year, at the end"></canvas>
+        <p id="review-says"></p>
+      </div>
+      <ol id="review-news"></ol>
+      <p id="review-sums"></p>
+      <div class="row"><button class="big" id="another" type="button"></button><button class="plain" id="to-shelf" type="button">Years gone by</button></div>
+    </dialog>
+    <dialog id="shelf" aria-labelledby="shelf-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="shelf-name" tabindex="-1">Years gone by</h2>
+      <p id="shelf-sum"></p>
+      <ul id="years"></ul>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
