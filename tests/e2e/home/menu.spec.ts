@@ -146,7 +146,8 @@ test('fits every screen without scrolling sideways', async ({ page }) => {
 });
 
 test('keeps growing past six globes', async ({ page }) => {
-  for (const count of [7, 8, 9, 10, 11, 14]) {
+  const now = await page.locator('nav a').count();
+  for (const count of [0, 1, 2, 3, 4, 7].map((more) => now + more)) {
     await page.evaluate((globes) => {
       const nav = document.querySelector('nav')!;
       while (nav.children.length < globes) nav.append(nav.lastElementChild!.cloneNode(true));
