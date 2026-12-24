@@ -3,7 +3,7 @@ import type { Line } from './pages';
 /** What each word means here, and what is said when it turns up. */
 export const WORDS: Readonly<Record<string, { readonly means: string; readonly says?: Line }>> = {
   COLD: { means: 'What Poor has had since October.' },
-  COD: { means: 'What Poor has now. It’s no better, but it’s less catching.', says: ['Poor', 'By dose is clear. Why can I smell fish?'] },
+  COD: { means: 'What Poor has now. It’s no better, but it’s less catching.', says: ['Poor', 'My nose is clear. Why can I smell fish?'] },
   CLOD: { means: 'A lump of earth. Also, a person with one on their head.', says: ['Poor', 'Put the cold back, please.'] },
   HOE: { means: 'For making a very small hole, slowly.' },
   HOLE: { means: 'Nothing, with a hedge round it.', says: ['Certain', 'There. A hole. I always said there was one.'] },

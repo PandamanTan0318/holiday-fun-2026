@@ -1,3 +1,4 @@
+import { ART } from './art';
 import { angel, at, B, box, D, dot, each, G, K, line, N, oval, path, R, S, text, W } from './ink';
 
 /** Colours behind a page: its sky, and the ground that runs off the bottom. */
@@ -67,7 +68,9 @@ export function place(id: string, tall: boolean): string {
       const y = tall ? 430 : 400;
       return dot(tall ? 520 : 960, 120, 70, G) + ground(y - 60, '#b5564f', 50) + firs(y - 40, '#8c3f45', 150, 0.8) + ground(y, B) +
         each(tall ? [30, 70, 130, 175] : [22, 60, 110], (dy, i) => line(`M${-FAR} ${y + dy}${'q20 -14 40 0t40 0t40 0t60 0'.repeat(30)}`, S, 5, `stroke-dasharray="${120 + i * 30} ${70 + i * 50}" opacity=".75"`)) +
-        (tall ? ground(615, soil, 0) : ground(500, soil, 16)) + ground(h - 30, D, 10);
+        (tall ? ground(615, soil, 0) : ground(500, soil, 16)) + ground(h - 30, D, 10) +
+        // The two that have nobody yet.
+        (tall ? at(62, 648, ART.GOAT!, 0.5) + at(606, 648, ART.OWL!, 0.45) : at(655, 588, ART.GOAT!, 0.72) + at(1135, 590, ART.OWL!, 0.7));
     }
     case 'hill': {
       return dot(tall ? 520 : 950, 110, 62, W, 'opacity=".8"') + path(`M${-FAR} ${tall ? 330 : 240}L${tall ? 700 : 1300} ${tall ? 420 : 400}L${FAR} 460V${FAR}H${-FAR}z`, '#b9e3e4') + firs(tall ? 390 : 330, D, 190, 0.8) +

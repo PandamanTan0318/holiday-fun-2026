@@ -330,6 +330,9 @@ header {
 .thing[aria-pressed='true'] .tag i {
   color: #c93a1c;
 }
+.ended .tag {
+  display: none;
+}
 /* It takes some finding, so it is not labelled like the rest. */
 [data-thing='lend'] .tag {
   display: none;
@@ -520,10 +523,10 @@ i.tile {
 }
 @keyframes parade {
   from {
-    transform: translateX(1000px);
+    transform: translateX(var(--edge));
   }
   to {
-    transform: translateX(calc(-1000px - var(--wide)));
+    transform: translateX(calc(-1 * var(--edge) - var(--wide)));
   }
 }
 @keyframes step {
@@ -834,7 +837,7 @@ i.tile {
     grid-template-rows: auto auto 1fr auto;
     gap: 7px 10px;
     /* Always the same, so that the picture keeps its size. */
-    height: 296px;
+    height: 306px;
     padding: 10px 14px max(12px, env(safe-area-inset-bottom));
   }
   #page:not(.holding, .ended) #speech {
@@ -842,8 +845,16 @@ i.tile {
   }
   #speech {
     gap: 4px;
-    min-height: 2.7em;
+    /* Room for four lines, so that the letters stay put when somebody speaks. */
+    min-height: 5.5em;
     line-height: 1.28;
+  }
+  #page:not(.holding) #speech {
+    min-height: 0;
+  }
+  /* Nobody needs all of the introduction once there is a word in hand. */
+  .holding #speech.intro > :not(:last-child) {
+    display: none;
   }
   #means {
     min-height: 2.7em;
@@ -854,6 +865,7 @@ i.tile {
   }
   #pocket {
     --tile: 28px;
+    flex-wrap: nowrap;
     justify-content: flex-start;
     gap: 4px;
   }
@@ -924,7 +936,13 @@ i.tile {
   #page:not(.holding, .ended) #speech {
     grid-column: 1;
   }
-  #speech,
+  .holding #speech {
+    min-height: 5.3em;
+  }
+  /* Nobody needs all of the introduction once there is a word in hand. */
+  .holding #speech.intro > :not(:last-child) {
+    display: none;
+  }
   #means {
     min-height: 0;
   }
@@ -994,7 +1012,14 @@ i.tile {
     padding: 8px 7px;
   }
   #desk {
-    height: 262px;
+    height: 278px;
+  }
+  #word {
+    --tile: min(46px, (100vw - 28px) / (var(--n) * 1.27 + 0.27));
+  }
+  #pocket {
+    --tile: 22px;
+    gap: 2px;
   }
 }
 

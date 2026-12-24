@@ -52,6 +52,8 @@ let held: string | null = null;
 let asked = 0;
 let slips = 0;
 let ended = false;
+/** When this page was opened. */
+let opened = 0;
 let scale = 1;
 
 const svg = (what: string, view: string, name = ''): string => `<svg class="${name}" viewBox="${view}" aria-hidden="true">${what}</svg>`;
@@ -78,6 +80,7 @@ function announce(text: string): void {
 }
 
 function say(...lines: readonly (Line | string)[]): void {
+  speech.classList.remove('intro');
   speech.replaceChildren(...lines.map((line) => {
     const one = document.createElement('span');
     if (typeof line === 'string') {
@@ -149,7 +152,7 @@ function drawThings(changed?: string): void {
     button.children[0]!.innerHTML = picture(word);
     button.children[1]!.innerHTML = word.replace('L', '<i>L</i>');
     if (thing.id === changed) {
-      button.classList.remove('changing');
+      button.classList.remove('changing', 'arriving');
       void button.offsetWidth;
       button.classList.add('changing');
     }
@@ -164,7 +167,8 @@ function fit(): void {
   const room = stage.clientHeight - top;
   scale = roomFor([w, h]);
   sheet.style.transform = `translate(${(stage.clientWidth - w * scale) / 2}px, ${top + Math.max(0, room - (h + 34) * scale) * 0.6}px) scale(${scale})`;
-  stage.style.setProperty('--tag', `${Math.max(27, 13 / scale)}px`);
+  stage.style.setProperty('--edge', `${stage.clientWidth / 2 / scale + 160}px`);
+  stage.style.setProperty('--tag', `${Math.max(27, 12 / scale)}px`);
 }
 
 // ---- The word in hand ----
@@ -194,7 +198,7 @@ function drawWord(): void {
     button.type = 'button';
     button.className = 'gap';
     button.dataset.gap = String(where);
-    button.setAttribute('aria-label', where === word.length ? `Put an L at the end` : where === 0 ? 'Put an L at the front' : `Put an L between the ${word[where - 1]} and the ${word[where]}`);
+    button.setAttribute('aria-label', where === word.length ? 'Put an L at the end' : where === 0 ? 'Put an L at the front' : `Put an L between the ${word[where - 1]} and the ${word[where]}`);
     button.addEventListener('click', (event) => event.detail < 2 && change(where));
     wordBox.append(button);
   };
@@ -319,6 +323,7 @@ function open(at: number): void {
   held = null;
   asked = 0;
   ended = false;
+  opened = performance.now();
   sound.hush();
   cover.hidden = true;
   pageView.hidden = false;
@@ -333,6 +338,7 @@ function open(at: number): void {
   ask.hidden = false;
   drawWord();
   say(...page().intro);
+  speech.classList.add('intro');
   drawSheet();
   save({ words: page().things.filter((thing) => isShown(thing, state.words)).map((thing) => state.words[thing.id]!) });
   announce([page().task, ...page().intro.map(spoken)].join(' '));
@@ -347,6 +353,7 @@ function finish(): void {
   drawWord();
   sound.nowell();
   pageView.classList.add('ended');
+  find('#task').textContent = 'Good news, with every letter in it.';
   const found = book.words.length;
   means.textContent = found === ALL_WORDS.length
     ? `You found all ${ALL_WORDS.length} words. There’s nothing left that an L could do for you.`
@@ -454,10 +461,11 @@ again.addEventListener('click', () => {
   held = null;
   arrive(begin(page()));
   say(...page().intro);
+  speech.classList.add('intro');
   find('#name').focus({ preventScroll: true });
 });
 // The second half of a double click on Go on should not count as a question.
-ask.addEventListener('click', (event) => event.detail < 2 && askPoor());
+ask.addEventListener('click', () => performance.now() - opened > 400 && askPoor());
 goOn.addEventListener('click', () => {
   sound.wake();
   if (!ended) return open(index + 1);

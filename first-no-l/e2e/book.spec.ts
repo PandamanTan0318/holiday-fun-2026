@@ -78,9 +78,10 @@ test('can be read with a keyboard, and keeps its place', async ({ page }) => {
 test('has a hint that always leads on', async ({ page }) => {
   await openPage(page, 'yard');
   const poor = page.getByRole('button', { name: 'Ask Poor' });
+  // Presses right after a page opens are taken for the end of a double click.
+  await page.waitForTimeout(500);
   await poor.click();
   await expect(page.locator('#speech')).toHaveText('Poor I keep looking at the BLOW.');
-  await page.waitForTimeout(600);
   await poor.click();
   await expect(page.locator('#speech')).toContainText('There’s an L in it');
   await page.getByRole('button', { name: 'Take the L out' }).click();
@@ -104,3 +105,16 @@ for (const [width, height] of [[568, 320], [320, 568], [390, 844], [1280, 720], 
     }
   });
 }
+
+test('keeps the letters where they are when somebody speaks', async ({ page }) => {
+  for (const [width, height] of [[390, 844], [320, 568], [568, 320]] as const) {
+    await page.setViewportSize({ width, height });
+    await openPage(page, 'gate');
+    await thing(page, 'fight').click();
+    const top = () => page.locator('#word').evaluate((word) => word.getBoundingClientRect().top);
+    const before = await top();
+    await page.locator('[data-gap="3"]').click();
+    await expect(page.locator('#speech')).toContainText('FIGLHT');
+    expect(Math.abs((await top()) - before), `${width} by ${height}`).toBeLessThan(2);
+  }
+});
