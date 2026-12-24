@@ -44,7 +44,7 @@ header nav { display: flex; flex: 1; align-items: center; justify-content: cente
 :is(.knob, .tab, .plain):hover { background: #ffe7a3; }
 [aria-disabled='true'] { opacity: 0.35; cursor: default; }
 [aria-pressed='true'] .off, [aria-pressed='false'] .on { display: none; }
-[data-stage='title'] .village, [data-stage='village'] #title { display: none; }
+[data-stage='title'] :is(.village, #talk), [data-stage='village'] #title { display: none; }
 
 #stage { position: relative; width: min(100%, calc((100dvh - var(--taken)) * 1.43), 1100px); min-width: min(100%, 300px); }
 #scene { display: block; width: 100%; aspect-ratio: 800 / 560; border-radius: 10px; overflow: hidden; user-select: none; -webkit-user-select: none; }
@@ -83,7 +83,7 @@ h1 span { display: block; margin-top: 0.15em; font-size: 0.48em; color: var(--pa
 #news { min-height: 3em; text-align: center; text-wrap: pretty; }
 #english:not(:empty) { color: var(--yellow); }
 #saying { position: sticky; z-index: 1; bottom: 0; background: var(--ink); padding: 4px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-#phrase { display: flex; flex: 1 0 min(100%, 250px); flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; min-width: 0; min-height: 52px; border-radius: 6px; padding: 4px; background: #3a352c; }
+#phrase { display: flex; flex: 1 0 min(100%, 250px); flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; min-width: 0; min-height: 52px; max-height: 108px; overflow: auto; border-radius: 6px; padding: 4px; background: #3a352c; }
 #phrase:empty::before { content: 'Tap some words'; padding-left: 10px; color: #c9c0b0; }
 #phrase.wordless:empty::before { content: 'You don’t know any words yet'; }
 #phrase button { min-height: 44px; border: 0; border-radius: 5px; padding: 4px 10px; background: var(--yellow); color: var(--ink); font: 400 17px/1 'Oi', 'Andika', sans-serif; }
@@ -161,7 +161,7 @@ dialog h3 { margin: 26px 0 10px; font-size: 20px; }
   #talk { gap: 6px; }
   #news { min-height: 0; }
   .word { font-size: 15px; }
-  #saying { gap: 6px; }
+  #saying { gap: 6px; top: 0; }
   #saying .big { min-height: 44px; padding: 6px 12px; font-size: 16px; }
   #saying .plain { padding: 4px 10px; }
 }

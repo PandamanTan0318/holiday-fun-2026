@@ -23,6 +23,10 @@ describe('understanding', () => {
     expect(does('hey ding', 'ding')).toBe(true);
     expect(does('nonny', 'hey nonny')).toBe(false);
   });
+  it('doesn’t mind being asked twice', () => {
+    expect(does('tra pan pan tra pat', 'tra pan+ pat+')).toBe(true);
+    expect(does('fa fum fa fum', 'fa fum+')).toBe(true);
+  });
   it('drags words out', () => expect(read('gloria~ nonny~').map(spell)).toEqual(['glo-o-o-oria', 'no-o-o-onny']));
 });
 

@@ -148,6 +148,7 @@ function step(): void {
   el.english.textContent = words.length && words.every((word) => sure.includes(word)) ? `“${english(line.say!)}”` : '';
   // A bubble’s only a picture, so this is where it’s said out loud.
   el.aloud.textContent = tokens.map((token) => spell(token) + token.after).join(' ');
+  clear();
   let long = 0;
   el.bubble.hidden = tokens.length === 0;
   if (tokens.length && line.who) {
@@ -264,6 +265,12 @@ el.say.addEventListener('click', () => {
 function lookUp(): void {
   if (el.scene.getBoundingClientRect().top < 0) scrollTo(0, 0);
 }
+/** On a small screen, moves what’s just been said out from under the bar at the bottom. */
+function clear(): void {
+  const under = Math.max(el.news.getBoundingClientRect().bottom, el.english.getBoundingClientRect().bottom, el.on.getBoundingClientRect().bottom);
+  const over = under + 6 - find('#saying').getBoundingClientRect().top;
+  if (over > 0) scrollBy(0, over);
+}
 function point(id: string): void {
   const lines = place().taps(stateOf(book, book.at))[id];
   if (!lines) return;
@@ -298,6 +305,7 @@ find('#stuck').addEventListener('click', () => {
   const strange = read(exactly.replace(/[“”]/g, ' ')).some(({ word }) => word !== 'in' && !book.heard.includes(word));
   el.news.textContent = strange ? 'You haven’t heard all the words you’ll need. Point at everybody and everything first.' : hinted === key ? exactly : `${nudge}${nudge === exactly ? '' : ' (Ask again to be told.)'}`;
   hinted = key;
+  clear();
 });
 
 // ——— Getting about ———
@@ -588,6 +596,8 @@ addEventListener('storage', (event) => {
   if (el.notebook.open) showNotebook();
   if (document.body.dataset.stage !== 'village' || el.dinner.open) return;
   hushed();
+  phrase = phrase.filter(({ word }) => book.heard.includes(word));
+  showPhrase();
   showWords();
   showWays();
   settle();

@@ -40,7 +40,7 @@ export function understand(tokens: readonly Pick<Token, 'word' | 'long'>[]): Say
 }
 /**
  * Whether a saying fits a pattern. `la la` is exactly two, `la+` is one or more, `la~` is dragged out and `la*` is
- * anything. “Hey” is only manners, so it’s only looked for when the pattern has it.
+ * anything. Saying “tra” or “fa” again is only being clear. “Hey” is only manners, so it’s only looked for when the pattern has it.
  */
 export function fits(saying: Saying, pattern: string): boolean {
   const wanted = new Map<string, { count: number; mark: string }>();
@@ -61,7 +61,7 @@ export function fits(saying: Saying, pattern: string): boolean {
       continue;
     }
     if (!said) return false;
-    if (want.mark === '*') continue;
+    if (want.mark === '*' || word === 'tra' || word === 'fa') continue;
     if (want.mark === '+' ? said.long : said.long !== (want.mark === '~')) return false;
     if (want.mark !== '+' && said.count !== want.count) return false;
   }

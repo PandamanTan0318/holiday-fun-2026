@@ -37,6 +37,7 @@ async function say(page: Page, words: string): Promise<void> {
 }
 
 test('learns some words, finds a goat and fills in a page', async ({ page, hasTouch }) => {
+  await expect(page.locator('#talk')).toBeHidden();
   await page.locator('#begin').click();
   await expect(page.locator('#words button')).toHaveCount(0);
   for (const [id, words] of [['goat-1', 'hey nonny.'], ['pen', 'fa nonny!'], ['snowman', 'hey nowell!']] as const) {
