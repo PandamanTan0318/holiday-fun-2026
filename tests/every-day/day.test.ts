@@ -76,7 +76,7 @@ describe('putting things right', () => {
   const toBathroom = ['go:landing', 'go:bathroom'];
   const down = ['go:landing', 'go:hall'];
 
-  it('the teeth, first thing', () => expect(wrongs([...toBathroom, 'take:teeth', ...down, 'go:kitchen', 'teeth'])).not.toContain('teeth'));
+  it('the teeth, first thing', () => expect(wrongs([...toBathroom, 'take:teeth', ...down, 'go:living', 'teeth'])).not.toContain('teeth'));
   it('the teeth, out of the manger and under the door', () => {
     const did = [...down, 'go:living', ...waits(5), 'take:teeth', 'go:hall', 'go:landing', 'teeth'];
     expect(said(did)).toEqual(expect.arrayContaining(['posted', 'bolted']));
@@ -87,6 +87,12 @@ describe('putting things right', () => {
     expect(day.you).toBe('landing');
     expect(barred(day, 'bathroom')).toBe('bolted');
     expect(act(day, 'go:bathroom')).toBeNull();
+  });
+
+  it('the teeth, if they’re left in the bathroom', () => {
+    const did = [...toBathroom, 'take:teeth', 'wait', 'drop:teeth'];
+    expect(said([...did, ...waits(4)])).toContain('returned');
+    expect(wrongs(did)).not.toContain('teeth');
   });
 
   it('Holly, by mending the bell', () => expect(wrongs([...down, 'go:kitchen', 'take:battery', 'go:hall', 'go:path', 'bell'])).not.toContain('holly'));
@@ -157,7 +163,7 @@ describe('daft days', () => {
     expect(daft(['go:landing'])).toContain('missing');
     expect(daft(['go:landing', 'go:hall', 'go:kitchen', 'go:garden', 'snowman', 'snowman', 'snowman'])).toContain('snowman');
     expect(daft(['go:landing', 'go:hall', 'go:kitchen', 'go:garden', ...waits(32), 'cracker'])).toContain('hat');
-    expect(daft(['tell:holly', 'go:landing', 'tell:noel', 'go:hall', 'go:kitchen', 'tell:mum', 'tell:gran', 'go:hall', 'go:living', 'tell:dad'])).toContain('loopy');
+    expect(daft(['tell:holly', 'go:landing', 'tell:noel', 'go:hall', 'go:kitchen', 'tell:gran', 'go:hall', 'go:living', 'tell:mum', 'tell:dad'])).toContain('loopy');
   });
 });
 

@@ -93,6 +93,9 @@ export function stick(diary: Diary, photo: Photo): Diary {
 }
 export const daftFound = (diary: Diary): Daft[] => DAFT.filter((daft) => diary.album.some((print) => print.daft.includes(daft)));
 /** The fewest things anybody noticed going wrong in one day. */
-export const best = (diary: Diary): number | null => (diary.album.length ? Math.min(...diary.album.filter((print) => !print.daft.includes('missing')).map((print) => print.wrong.filter((wrong) => wrong !== 'pym').length)) : null);
+export function best(diary: Diary): number | null {
+  const counts = diary.album.filter((print) => !print.daft.includes('missing')).map((print) => print.wrong.filter((wrong) => wrong !== 'pym').length);
+  return counts.length ? Math.min(...counts) : null;
+}
 /** What’s gone right in a photograph at least once. */
 export const fixed = (diary: Diary): Wrong[] => WRONGS.filter((wrong) => diary.album.some((print) => !print.wrong.includes(wrong)));

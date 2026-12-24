@@ -506,7 +506,7 @@ export function dressing(pen: Pen, room: Room, day: Day, h: number, time: number
   const spots = RESTS[room];
   let next = 0;
   for (const what of ['teeth', 'pole', 'string', 'battery', 'game', 'hedgehog', 'record', 'plate', 'fifty'] as const) {
-    if (day.things[what] !== room || hidden(day, what)) continue;
+    if (day.things[what] !== room || hidden(day, what) || (what === 'game' && day.played === 'game')) continue;
     const first = !day.dropped.includes(what);
     if (first && what === 'teeth' && !day.posted) thing(pen, 'teeth', 40, floor - 75, 20);
     else if (!first) {

@@ -38,6 +38,7 @@ const PAGES = [
   { page: 'itchy-gentlemen', testDir: 'itchy-gentlemen/e2e', path: '/itchy-gentlemen/' },
   { page: 'yonder-peasant', testDir: 'yonder-peasant/e2e', path: '/yonder-peasant/' },
   { page: 'herald-angels-swing', testDir: 'herald-angels-swing/e2e', path: '/herald-angels-swing/' },
+  { page: 'every-day', testDir: 'every-day/e2e', path: '/every-day/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */

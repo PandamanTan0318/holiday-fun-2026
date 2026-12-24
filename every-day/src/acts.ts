@@ -70,7 +70,7 @@ const takes = (['teeth', 'pole', 'string', 'battery', 'game', 'hedgehog', 'recor
     label: (day) => (thing === 'teeth' ? (day.posted ? 'Fish Gran’s teeth out of the manger' : 'Take Gran’s teeth') : ((thing in HOMES ? home(day) && TAKE[thing] : TAKE[thing]) || `Pick up ${CALLED[thing]}`)),
     kind: 'carry',
     when: (day) => lying(day, thing),
-    no: (day) => (thing === 'hedgehog' && home(day) && day.t < 6 && '“Not till nine o’clock,” says Dad, with his eyes shut. How does he do that?') || (thing === 'game' && day.t >= 43 && 'They’re in the middle of a game. You’d need an army.') || full(day),
+    no: (day) => (thing === 'hedgehog' && home(day) && day.t < 6 && '“Not till nine o’clock,” says Dad, with his eyes shut. How does he do that?') || (thing === 'game' && day.played === 'game' && 'They’re in the middle of a game. You’d need an army.') || full(day),
     do: (day) => ({ ...move(day, thing, 'you'), posted: thing === 'teeth' ? false : day.posted }),
     says: (day) => (thing === 'teeth' && day.posted ? 'You fish Gran’s teeth out of the manger and put Baby Jesus back how he was.' : ((thing in HOMES ? home(day) && PICKED[thing] : PICKED[thing]) || `You pick up ${CALLED[thing]}.`)),
     ...(thing === 'hedgehog' ? { sound: 'squeak' as const } : {}),
@@ -84,6 +84,7 @@ const drops = (['teeth', 'pole', 'string', 'battery', 'game', 'hedgehog', 'recor
   do: (day) => ({ ...move(day, thing, day.you), dropped: day.dropped.includes(thing) ? day.dropped : [...day.dropped, thing] }),
   says: (day) => {
     if (thing !== 'game') return `You put down ${CALLED[thing]}.`;
+    if (day.played) return 'You put the Mortgage box down. It can come out again next year.';
     return ['living', 'hall', 'kitchen'].includes(day.you) ? 'You put the Mortgage box down. Dad’s bound to spot it there.' : 'You put the Mortgage box where Dad would never think of looking.';
   },
 }));
@@ -268,7 +269,7 @@ const ACTS: readonly Act[] = [
       id: `tell:${who}`,
       label: `Tell ${NAMES[who]} it keeps being Christmas`,
       kind: 'tell',
-      when: (day) => with_(day, who) && !day.told.includes(who) && (who !== 'gran' || day.teethIn || day.t < 7),
+      when: (day) => with_(day, who) && !day.told.includes(who) && (who !== 'gran' || day.teethIn || day.t < 6),
       do: (day) => ({ ...day, told: [...day.told, who] }),
       says: TOLD[who]!,
     }),

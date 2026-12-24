@@ -243,3 +243,12 @@
   put you on. It can always be skipped.
 - **Going back after a pause never lands between a cue and its answer.** The band picks up from the
   start of a bar where nothing is half asked.
+- **I Wished It Could Be Christmas Every Day only moves its clock when you do.** Everything takes ten minutes,
+  except talking, which is free so that nobody’s afraid to. A day is a list of sixty things you did, and all the
+  rest is worked out from it, so any day can be lived again up to any moment.
+- **Going back is never a chore.** The puzzle is knowing what happens and fitting it into one day, not doing it all
+  over again, so the slider does the part you’ve already worked out.
+- **You see what you remember.** Rooms you aren’t in are dark, with outlines of whoever you’ve seen there at that time
+  on another day. They can be wrong if you’ve changed something, as memories can.
+- **The photograph is the score.** It shows every mistake, so nothing has to be counted, and Mrs Pym is in the
+  window of every one of them from the start. She isn’t mentioned until the rest is right.

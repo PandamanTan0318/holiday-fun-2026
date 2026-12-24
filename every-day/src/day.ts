@@ -128,10 +128,11 @@ export function where(who: Who, day: Day): Room | null {
     case 'mum':
       return timetable(t, [0, 'kitchen'], [6, 'living'], [10, 'kitchen'], [31, 'hall'], [34, 'kitchen'], [40, 'living'], [45, 'kitchen'], [58, 'living']);
     case 'dad':
-      return timetable(t, [0, 'living'], [16, 'garden'], [24, 'hall'], [25, 'living'], [35, 'kitchen'], [40, 'living'], ...(rowing(day) ? ([[49, 'garden'], [58, 'living']] as const) : []));
+      return timetable(t, [0, 'living'], [16, 'garden'], [24, 'hall'], [25, 'living'], [35, 'kitchen'], [40, 'living'], ...(rowing(day) ? ([[48, 'garden'], [58, 'living']] as const) : []));
     case 'gran':
-      if (bolted(day)) return 'bathroom';
-      return timetable(t, [0, 'kitchen'], [7, 'hall'], [8, day.teethIn ? 'living' : 'landing'], [9, 'living'], [35, 'kitchen'], [40, 'living']);
+      // She’ll come down for a photograph, but not for anything else.
+      if (bolted(day)) return t < 58 ? 'bathroom' : 'living';
+      return timetable(t, [0, 'kitchen'], [6, 'living'], [8, day.teethIn ? 'living' : 'landing'], [9, 'living'], [35, 'kitchen'], [40, 'living']);
     case 'holly':
       if (day.met !== null && t >= day.met && t < 35) return t < 26 ? 'hall' : 'living';
       return timetable(t, [0, 'ours'], [6, 'living'], [10, 'ours'], [35, 'kitchen'], [40, day.met === null ? 'ours' : 'living'], [58, 'living']);
@@ -145,7 +146,7 @@ export function where(who: Who, day: Day): Room | null {
       if (day.kevIn) return t < 23 ? 'hall' : null;
       return t < 20 ? 'path' : null;
     case 'dog':
-      if (squeaking(day)) return 'garden';
+      if (squeaking(day) && t < 58) return 'garden';
       if (t >= 33 && day.eaten) return t < 58 ? 'garden' : 'living';
       return timetable(t, [0, 'kitchen'], [6, 'living'], [10, 'kitchen'], [40, 'living']);
     case 'pym':

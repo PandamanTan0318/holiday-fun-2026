@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- I Wished It Could Be Christmas Every Day at `/every-day/`: a time loop in a doll’s house. It’s 1973,
+  you’re nine, and it’s the same Christmas Day every day. Ten rooms, nine people who don’t know, a dog with
+  his eye on the turkey, and a clock that only moves when you do. Every day ends with a photograph that
+  shows what went wrong. Your diary fills in where everybody goes, and you can slide the clock back and live
+  today again up to any moment. Its globe is the twenty-seventh on the home page.
 - Hark! The Herald Angels Swing at `/herald-angels-swing/`: a one-button rhythm game, cut out of
   coloured paper. The shepherds were told to expect a choir and are getting a dance band. Clap on two
   and four, sing it back, hit snowballs with a frying pan, march off the beat, salute ships, hold a

@@ -39,12 +39,12 @@ export function doing(who: Who, day: Day): string {
         [58, day.gift ? 'Mum’s got the record under her arm. She won’t put it down.' : 'Mum’s wearing the smile she keeps for Dad’s photographs.'],
       ]);
     case 'dad':
-      if (rowing(day) && t >= 49) return 'Dad’s washing the car, in the dark, in December.';
+      if (rowing(day)) return 'Dad’s washing the car, in the dark, in December.';
       return last(t, [
         [0, 'Dad’s asleep in the chair. He was up till four putting a tricycle together.'],
         [6, 'Dad’s giving out the presents and reading all the labels wrong.'],
         [10, 'Dad’s mending Noel’s new robot. It was working when he started.'],
-        [16, 'Dad’s in the shed, wrapping something flat and floppy.'],
+        [16, day.gift ? 'Dad’s in the shed, humming, and wrapping something square.' : 'Dad’s in the shed, wrapping something flat and floppy.'],
         [24, 'Dad’s saying hello to his brother through his teeth.'],
         [25, 'Dad’s having a small sherry with Uncle Clive.'],
         [35, 'Dad’s having seconds.'],
@@ -53,10 +53,11 @@ export function doing(who: Who, day: Day): string {
         [55, 'Dad’s asleep with his mouth open.'],
       ]);
     case 'gran':
-      if (bolted(day)) return 'Gran’s bolted herself in.';
+      if (bolted(day)) return t < 58 ? 'Gran’s bolted herself in.' : 'Gran’s come down with a scarf over her mouth. It’s only for the photograph.';
       return last(t, [
         [0, day.teethIn ? 'Gran’s eating toast, because she can.' : 'Gran’s dunking a biscuit. She never puts her teeth in before her tea.'],
-        [7, day.teethIn ? 'Gran’s on her way to the good chair.' : 'Gran’s on her way up to put her teeth in.'],
+        [6, day.teethIn ? 'Gran’s unwrapping slippers, and biting the ribbon off.' : 'Gran’s unwrapping slippers. She says they’re “thmashing”.'],
+        [8, day.teethIn ? 'Gran’s settling into the good chair.' : 'Gran’s on her way to put her teeth in.'],
         [9, 'Gran’s in the good chair, with a paper hat on already.'],
         [16, 'Gran’s having forty winks. She’s on about twelve.'],
         [30, 'Gran’s doing the crossword in pen.'],
@@ -83,7 +84,7 @@ export function doing(who: Who, day: Day): string {
         [5, day.things.teeth === 'elsewhere' && !day.teethIn ? 'Noel’s clacking.' : 'Noel’s trying all the doors.'],
         [6, 'Noel’s playing with a box. The present was in it.'],
         [16, 'Noel’s putting sprouts in the washing machine.'],
-        [35, 'Noel’s got gravy in his ear.'],
+        [35, day.eaten ? 'Noel’s got beans in his ear.' : 'Noel’s got gravy in his ear.'],
         [40, 'Noel’s dancing to nothing.'],
         [45, 'Noel’s asleep on your bed, face down, with a shoe on.'],
         [58, 'Noel’s been held up for the camera like a cup.'],
@@ -106,7 +107,7 @@ export function doing(who: Who, day: Day): string {
       if (day.eaten && t >= 33) return 'Biscuit’s lying on his back. He’s a different shape.';
       return last(t, [
         [0, 'Biscuit’s sitting by the oven, being good at it.'],
-        [6, 'Biscuit’s sniffing a parcel with his name on.'],
+        [6, day.things.hedgehog === 'living' && !day.dropped.includes('hedgehog') ? 'Biscuit’s sniffing a parcel with his name on.' : 'Biscuit’s looking for a parcel with his name on.'],
         [10, 'Biscuit’s watching the oven door as if it was the telly.'],
         [30, 'Biscuit’s looking at the turkey. The turkey’s looking worried.'],
         [35, 'Biscuit’s under the table, catching sprouts.'],
@@ -119,7 +120,9 @@ export function doing(who: Who, day: Day): string {
             [0, 'Mrs Pym’s at her window. She gives you a small wave, in case it’s for her.'],
             [20, 'Mrs Pym’s feeding a robin. She calls it Gerald.'],
             [30, 'Mrs Pym’s laying one place at the table.'],
-            [40, 'Mrs Pym’s standing up for the Queen, on her own.'],
+            [40, 'Mrs Pym’s waiting for the Queen, with her good shoes on.'],
+            [42, 'Mrs Pym’s standing up for the Queen, on her own.'],
+            [44, 'Mrs Pym’s doing a jigsaw. It’s of a lot of people.'],
             [47, 'Mrs Pym’s pulling a cracker with herself. She’s lost.'],
             [54, 'Mrs Pym’s at her window. She’s watching yours.'],
           ]);
@@ -135,12 +138,13 @@ export function talk(who: Who, day: Day): string {
       if (t >= 34 && day.eaten) return '“Every year I say it. Shut that dog out. Give that dog something else to think about. Does anybody listen?”';
       return last(t, [
         [0, '“Merry Christmas, Robin! You can help by being somewhere else, love.”'],
-        [6, '“Has anybody seen your gran’s teeth? No, don’t laugh.”'],
-        [10, '“That doorbell’s been dead since Tuesday. There’s a battery in the kitchen drawer, if your dad would ever look. He won’t ever look.”'],
+        [6, '“A satsuma! You lucky thing. Mind where that wrapping paper goes, it’s for next year.”'],
+        [10, day.bell ? '“Who’s mended that bell? It wasn’t your dad. It’s been dead since Tuesday.”' : '“That doorbell’s been dead since Tuesday. There’s a battery in the kitchen drawer, if your dad would ever look. He won’t ever look.”'],
         [20, '“It wants to rest for half an hour when it comes out, the turkey. So do I.”'],
         [34, '“Eat your sprouts. There’s plenty. There’s always plenty. I don’t know who I think’s coming.”'],
         [40, day.gift ? '“He trod on my foot, you know. The very first dance.”' : '“It’s lovely,” says Mum. “It’s got a pocket.”'],
         [45, day.gift ? '“Go and be with everybody, love. I’m having a nice time in here with my feet.”' : '“Eighteen years,” says Mum to a saucepan. “A pocket.”'],
+        [58, '“Stand up straight, love, and don’t do the face.”'],
       ]);
     case 'dad':
       if (rowing(day)) return '“He did it with the bicycle, he did it with the train set and he’s done it with Mayfair Gardens.”';
@@ -153,16 +157,18 @@ export function talk(who: Who, day: Day): string {
         [35, '“We’ll have a game of Mortgage after the Queen. It always ends in a row, but it’s tradition.”'],
         [40, day.gift ? '“I owe you one, Robin. I owe you about nine.”' : '“What’s wrong with it? It’s got a POCKET.”'],
         [55, '“Zzz. Ten seconds. I can make it in ten seconds. Zzz.”'],
+        [58, day.coming ? '“I’ve never stood still for one of these,” says Dad. “I don’t know what to do with my face.”' : '“Ten seconds,” says Dad, stretching. “I nearly did it last year.”'],
       ]);
     case 'gran':
-      if (bolted(day)) return '“I’m noth coming outh!”';
+      if (bolted(day)) return t < 58 ? '“I’m noth coming outh!”' : '“Jutht take it,” says Gran.';
+      if (!day.teethIn && t >= 6) return '“Thlipperth!” says Gran. “Thmathing. I’ll jutht go and put my teeth in.”';
       if (!day.teethIn) return '“Morning, love. Mind my teeth if you go up. They’re in the glath in the bathroom.”';
       return last(t, [
         [0, '“Your mum and dad met at the Palais, you know. 1955. He trod on her foot. She kept the record. It’ll be up in the attic with everything else that matters.”'],
         [16, '“Poor Kitty Pym next door. All on her own since Arthur. Took every wedding in this town for forty years, and nobody takes hers.”'],
         [30, '“They’re all the same, tricks. It’s only ever the one coin, and it’s only ever behind your ear. You let him, love, he’s got nothing else.”'],
         [35, '“Mrs Pym won’t come if you just ask her. She’s proud. You’ve to take her something, and give her a job.”'],
-        [45, '“That meter wants feeding. It always goes when it’s dark, does the dark.”'],
+        [45, day.meter ? '“Somebody’s fed that meter,” says Gran. “I can tell. It’s got a look about it.”' : dark(day) ? '“Fifty pence, it wants, that meter,” says Gran in the dark. “It’ll be behind somebody’s ear.”' : '“That meter wants feeding. It always runs out when it’s dark.”'],
       ]);
     case 'holly':
       if (day.met !== null && t >= day.met) return '“He made it himself. It’s a K. Don’t you dare tell Dad.” She gives you half her selection box.';
@@ -191,8 +197,8 @@ export function talk(who: Who, day: Day): string {
         [25, '“Magic’s all in the fingers. Come here and lend me your ear. You’ll get it back.”'],
         [35, '“So the bishop says, ‘That’s not a sprout!’” Uncle Clive has to be thumped on the back.'],
         [40, '“I hope it’s Mortgage. I like Mortgage. I always win at Mortgage.”'],
-        [44, '“Did you see my King Kong? I need something taller. That tree’d do.”'],
-        [51, '“Nobody told me it wasn’t fixed on.”'],
+        [44, day.played === 'game' ? '“I’ve got a feeling in my bottom about this one,” says Uncle Clive. “I think I’m going to win.”' : '“Did you see my King Kong? I need something taller. That tree’d do.”'],
+        [50, day.fallen ? '“Nobody told me it wasn’t fixed on.”' : '“Solid as a rock, that tree,” says Uncle Clive. “I gave it everything.”'],
         [58, '“Get my good side,” says Uncle Clive. “It’s this one. No, this one.”'],
       ]);
     case 'kev':
@@ -208,7 +214,8 @@ export function talk(who: Who, day: Day): string {
       return last(t, [
         [0, '“Merry Christmas, dear. Isn’t it quiet? I do like it quiet,” says Mrs Pym, and leaves the door open a bit longer than she needs to.'],
         [20, '“You’ve a houseful, haven’t you?” says Mrs Pym. “I can hear you all through the wall. No, don’t stop.”'],
-        [40, '“I saw your uncle’s King Kong,” says Mrs Pym. “Is it always King Kong?”'],
+        [40, '“They’ll be putting the Queen on in a minute,” says Mrs Pym. “She’s company.”'],
+        [44, day.played === 'charades' ? '“I saw your uncle’s King Kong,” says Mrs Pym. “Is it always King Kong?”' : '“Is it that board game again?” says Mrs Pym. “I can tell by the shouting.”'],
         [52, '“I always watch you having your photograph taken,” says Mrs Pym. “Your dad’s ever so quick, isn’t he? Not quick enough.”'],
       ]);
   }

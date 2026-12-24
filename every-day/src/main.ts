@@ -49,7 +49,7 @@ let busy = false;
 let drawn = performance.now();
 let circling: number | null = null;
 // Anything saved by a day that worked differently stops where it stops making sense.
-if (day.t !== diary.did.length) diary = { ...diary, did: diary.did.slice(0, day.t), last: diary.did.slice(0, day.t) };
+diary = { ...diary, did: diary.did.slice(0, day.t), last: diary.last.slice(0, relive(MORNING, diary.last).t) };
 
 const keep = (): void => save(SAVED_AS, JSON.stringify(diary));
 
@@ -84,10 +84,23 @@ function step(id: string): boolean | null {
 }
 const nap = (long: number): Promise<void> => new Promise((done) => setTimeout(done, calm.matches ? 0 : long));
 
+/** What had been pressed in the panel, if that’s where you are. */
+function pressed(): string | null {
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  return active?.closest('#day') ? (active.dataset.id ?? active.id) : null;
+}
+/** On a phone, what you pressed can be a long way below what came of it. */
+function reveal(): void {
+  const said = find('#said');
+  const { top, bottom } = said.getBoundingClientRect();
+  if (top < 0 || bottom > innerHeight) said.scrollIntoView({ block: bottom - top > innerHeight ? 'start' : 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+}
+
 /** Does things one after another, and stops for anything new. */
 async function go(ids: () => string | null, until: (news: boolean) => boolean): Promise<void> {
   if (busy || day.t >= LAST) return;
   busy = true;
+  const from = pressed();
   document.body.classList.add('busy');
   lines = [];
   for (let id = ids(); id; id = ids()) {
@@ -101,10 +114,9 @@ async function go(ids: () => string | null, until: (news: boolean) => boolean): 
   if (day.t >= LAST) await nap(700);
   busy = false;
   document.body.classList.remove('busy');
-  show();
+  show(from);
   if (day.t >= LAST) develop();
-  // On a phone, what you pressed can be a long way below what came of it.
-  else if (find('#said').getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  else reveal();
 }
 const once = (id: string): Promise<void> => {
   let left = 1;
@@ -113,6 +125,7 @@ const once = (id: string): Promise<void> => {
 const WHY = {
   bolted: '“I’m noth coming outh,” says Gran, through the door, “and you’re noth coming inth.”',
   hatch: 'The loft hatch is shut, and it’s a long way up. There’s a pole with a hook for it somewhere.',
+  pole: 'The loft hatch is shut. That’s what the pole’s for: hook the ladder down first.',
 } as const;
 function visit(to: Room): void {
   if (busy || day.t >= LAST) return;
@@ -126,7 +139,7 @@ function visit(to: Room): void {
       if (!next) return null;
       const why = barred(day, next);
       if (!why) return `go:${next}`;
-      lines.push({ text: WHY[why], how: 'seen', t: day.t });
+      lines.push({ text: WHY[why === 'hatch' && held(day).includes('pole') ? 'pole' : why], how: 'seen', t: day.t });
       return null;
     },
     (news) => news || day.you === to,
@@ -142,10 +155,10 @@ function linger(): void {
 
 // ------------------------------------------------------------ Mornings
 function wake(did: readonly string[], last: readonly string[]): void {
-  diary = { ...diary, count: diary.count + 1, did: [...did], last: [...last] };
   day = relive(MORNING, did);
+  diary = { ...diary, count: diary.count + 1, did: did.slice(0, day.t), last: [...last] };
   circling = null;
-  lines = did.length === 0 ? [{ text: morning(diary.count), how: 'seen', t: 0 }] : [{ text: `Christmas Day again, just the same as before, up to ${clock(did.length)}. From here it’s up to you.`, how: 'seen', t: day.t }];
+  lines = did.length === 0 ? [{ text: morning(diary.count), how: 'seen', t: 0 }] : [{ text: `Christmas Day again, just the same as before, up to ${clock(day.t)}. From here it’s up to you.`, how: 'seen', t: day.t }];
   look();
   keep();
   noises.carol(did.length > 0 || diary.count > 3);
@@ -183,7 +196,8 @@ function button(label: string, id: string, name: string, press: () => void): HTM
   const one = make('button', label, name);
   one.type = 'button';
   one.dataset.id = id;
-  one.addEventListener('click', press);
+  // The second half of a double click would land on whatever came next.
+  one.addEventListener('click', (event) => event.detail < 2 && press());
   return one;
 }
 /** Says something without the clock moving. */
@@ -191,6 +205,7 @@ function aside(text: string): void {
   if (busy) return;
   lines = [{ text, how: 'seen', t: day.t }];
   showSaid();
+  reveal();
 }
 
 function showSaid(): void {
@@ -206,11 +221,9 @@ function showSaid(): void {
   );
 }
 
-function show(): void {
+function show(from = pressed()): void {
   const stage = diary.count === 0 ? 'eve' : day.t >= LAST && !busy ? 'photo' : 'day';
   document.body.dataset.stage = stage;
-  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const from = active?.closest('#day') ? active.dataset.id ?? active.id : null;
 
   const known = memories();
   for (const [room, one] of view.rooms) {
@@ -236,7 +249,7 @@ function show(): void {
       // Nobody has anything to tell on the first one.
       if (tell && diary.count > 1) {
         const one = button('It’s today again!', tell.id, 'tell', () => void once(tell.id));
-        one.setAttribute('aria-label', tell.label);
+        one.setAttribute('aria-label', `It’s today again! ${tell.label}`);
         row.append(one);
       }
       return row;
@@ -290,7 +303,6 @@ function showLine(): void {
     ...HAPPENINGS.filter(({ id }) => diary.notes[id]).map((one) => {
       const mark = make('i');
       mark.style.left = `${(one.at / LAST) * 100}%`;
-      mark.title = `${clock(one.at)} ${one.note}`;
       return mark;
     }),
   );
@@ -304,7 +316,8 @@ function showLine(): void {
   find('#sky').style.backgroundImage = `linear-gradient(90deg, ${shades.join(', ')})`;
 }
 when.addEventListener('input', () => {
-  const far = Math.max(diary.last.length, day.t);
+  // A day that’s over is a photograph, so the furthest you can go is just before.
+  const far = Math.max(Math.min(diary.last.length, LAST - 1), day.t);
   if (busy) {
     when.value = String(day.t);
     return;
@@ -320,11 +333,6 @@ find('#relive').addEventListener('click', () => {
   const to = Number(when.value);
   const past = to <= diary.did.length ? diary.did : diary.last;
   const last = diary.last.length > diary.did.length ? diary.last : diary.did;
-  // At six o’clock it’s the photograph again, so there’s nothing left to live.
-  if (to >= LAST) {
-    showLine();
-    return;
-  }
   wake(past.slice(0, to), last);
 });
 find('#never').addEventListener('click', () => {
@@ -503,12 +511,16 @@ for (const dialog of document.querySelectorAll('dialog')) {
     if (event.target === dialog) dialog.close();
   });
 }
+let asked = 0;
 find('#forget').addEventListener('click', () => {
   const button = find('#forget');
   if (button.textContent !== 'Really? Press again to forget them all') {
     button.textContent = 'Really? Press again to forget them all';
+    asked = performance.now();
     return;
   }
+  // Not on the second half of a double click.
+  if (performance.now() - asked < 700) return;
   diary = BLANK;
   day = MORNING;
   lines = [];
