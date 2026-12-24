@@ -83,3 +83,11 @@
   also after the points have changed or the train has turned back.
 - **The Tinsel Line draws a plainer picture without a graphics card.** Half the
   sharpness and no shadows is about six times quicker there, and keeps it playable.
+- **Please Stop Sending Birds saves only which replies were sent.** The day, the
+  house, the letters' postscripts and the endings on offer all follow from that
+  list, so going back to an earlier day is just a shorter list.
+- **Every present in Please Stop Sending Birds is really drawn.** All 364 of them,
+  and the cows, are in the house by the twelfth day. The joke is the number, so it
+  has to be seen. Each figure is painted once and then copied, which keeps it quick.
+- **Going back a day loses nothing until another letter is sent.** Readers looking
+  for other endings can look around first.

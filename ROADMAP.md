@@ -59,6 +59,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Paper Snow**, a table to cut paper snowflakes on (`paper-snow/`).
 - [x] **The Grand Humbug**, twelve nights of deduction puzzles (`grand-humbug/`).
 - [x] **The Tinsel Line**, a toy train set to build and ride (`tinsel-line/`).
+- [x] **Please Stop Sending Birds**, a comic story in letters (`stop-sending-birds/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

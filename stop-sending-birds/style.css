@@ -1,0 +1,450 @@
+@font-face {
+  font-family: Chango;
+  src: url('./fonts/chango-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Livvic;
+  src: url('./fonts/livvic-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Livvic;
+  src: url('./fonts/livvic-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Merienda;
+  src: url('./fonts/merienda-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  --navy: #17195c;
+  --blue: #2f4fd8;
+  --sky: #8fb4ff;
+  --red: #ff4f38;
+  --yellow: #ffb91f;
+  --pink: #ffd3da;
+  --white: #fffdf6;
+  --desk: var(--yellow);
+  --ink: var(--navy);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  background: var(--blue);
+  color: var(--navy);
+  font: 500 17px/1.45 Livvic, 'Trebuchet MS', sans-serif;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+main {
+  display: grid;
+  grid-template: 100vh / minmax(0, 1fr) clamp(320px, 36vw, 520px);
+  grid-template-rows: 100svh;
+}
+#stage {
+  position: relative;
+  overflow: hidden;
+}
+#stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+#tally,
+#quip {
+  position: absolute;
+  padding: 0.35em 0.8em;
+  border-radius: 4px;
+  pointer-events: none;
+}
+#tally {
+  left: 16px;
+  bottom: 14px;
+  background: var(--navy);
+  color: var(--white);
+}
+#tally b {
+  color: var(--yellow);
+  font: 400 1.35em/1 Chango, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#quip {
+  max-width: min(260px, 80%);
+  background: var(--white);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+#desk {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--desk);
+  color: var(--ink);
+  transition: background-color 0.5s;
+}
+/* The day is over once your letter is in the post. */
+#desk.evening {
+  --desk: var(--navy);
+  --ink: var(--white);
+}
+header {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+  justify-content: space-between;
+  padding: 22px 28px 0;
+}
+article h3 {
+  font-size: 1em;
+}
+h1 {
+  font: 400 clamp(20px, 1.9vw, 28px) / 1.05 Chango, sans-serif;
+  text-wrap: balance;
+}
+#controls {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+#controls > * {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+}
+#controls svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 28px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* In the middle when there is room, and still reachable when there is not. */
+article::before,
+article::after {
+  content: '';
+  margin: auto;
+}
+article h2 {
+  font: 400 clamp(24px, 2.5vw, 36px) / 1.08 Chango, sans-serif;
+  text-wrap: balance;
+}
+article h2:focus {
+  outline: none;
+}
+.came {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.card {
+  position: relative;
+  padding: 18px 20px 16px;
+  background: var(--white);
+  color: var(--navy);
+}
+/* From your true love, who has a hand like this and a great deal of pink paper. */
+.love {
+  background: var(--pink);
+  font: 500 16px/1.6 Merienda, cursive;
+  rotate: -0.8deg;
+}
+.love p + p {
+  margin-top: 0.7em;
+}
+.love .sign {
+  text-align: right;
+}
+.mine {
+  rotate: 0.6deg;
+}
+.mine .sign {
+  margin-top: 0.4em;
+  font-weight: 700;
+}
+.replies {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.replies button {
+  position: relative;
+  width: 100%;
+  padding: 13px 46px 13px 16px;
+  border: 2px solid var(--navy);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--navy);
+  text-align: left;
+  line-height: 1.35;
+  transition: translate 0.15s;
+}
+/* A stamp in the corner, stuck on when you point at it. */
+.replies button::after {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 22px;
+  height: 26px;
+  border: 2px dotted var(--white);
+  background: var(--red);
+  content: '';
+  opacity: 0.25;
+  transition: 0.15s;
+}
+.replies button:hover,
+.replies button:focus-visible {
+  translate: -4px 0;
+}
+.replies button:hover::after,
+.replies button:focus-visible::after {
+  rotate: 7deg;
+  scale: 1.15;
+  opacity: 1;
+}
+.main {
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--red);
+  color: var(--navy);
+  font-weight: 700;
+}
+.main:hover {
+  background: #ff6d59;
+}
+.plain {
+  padding: 11px 20px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: none;
+  font-weight: 700;
+}
+.plain:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ended {
+  font-size: 18px;
+}
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  padding: 10px 20px max(16px, env(safe-area-inset-bottom));
+}
+nav button {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+nav button:not(:disabled):hover {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+nav button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+nav button[aria-current] {
+  background: var(--ink);
+  color: var(--desk);
+}
+nav :focus-visible {
+  outline-offset: 0;
+}
+
+dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100svh - 32px);
+  margin: auto;
+  padding: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--sky);
+  color: var(--navy);
+}
+dialog::backdrop {
+  background: rgb(23 25 92 / 0.7);
+}
+dialog h2:focus {
+  outline: none;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+dialog h2 {
+  font: 400 26px/1.1 Chango, sans-serif;
+}
+dialog ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 10px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+dialog li {
+  padding: 12px 14px;
+  border: 2px dashed var(--navy);
+  line-height: 1.3;
+}
+dialog li.found {
+  border-style: solid;
+  background: var(--white);
+  font-weight: 700;
+}
+.noscript {
+  padding: 40px;
+  color: var(--white);
+}
+
+@media (width <= 1100px) and (orientation: landscape) {
+  header {
+    padding: 14px 18px 0;
+  }
+  article {
+    gap: 12px;
+    padding: 14px 18px;
+  }
+  nav {
+    padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  /* Clear of a notch. */
+  #desk {
+    padding-right: env(safe-area-inset-right);
+  }
+  #tally {
+    margin-left: env(safe-area-inset-left);
+  }
+}
+/* Phones held sideways. */
+@media (height <= 480px) and (orientation: landscape) {
+  main {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 54%);
+  }
+  body {
+    font-size: 15px;
+  }
+  h1 {
+    font-size: 16px;
+  }
+  article h2 {
+    font-size: 21px;
+  }
+  .love {
+    font-size: 14px;
+  }
+  #controls > * {
+    width: 34px;
+    height: 34px;
+  }
+  nav button {
+    height: 30px;
+  }
+  #tally {
+    left: 8px;
+    bottom: 8px;
+    font-size: 13px;
+  }
+}
+@media (orientation: portrait) {
+  main {
+    grid-template: min(42svh, 84vw) minmax(0, 1fr) / 100%;
+    height: 100svh;
+  }
+  header {
+    padding: 14px 18px 0;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  article {
+    padding: 14px 18px 18px;
+  }
+  nav {
+    padding: 6px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  #tally {
+    left: 10px;
+    bottom: 8px;
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) and (height <= 640px) {
+  main {
+    grid-template-rows: 34svh minmax(0, 1fr);
+  }
+}
+@media (orientation: portrait) and (width >= 700px) {
+  header,
+  article,
+  nav {
+    width: min(100%, 680px);
+    margin-inline: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::after {
+    transition: none !important;
+  }
+}

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
+import { ENDINGS } from '../../stop-sending-birds/src/story';
 import { readPage, SONGBOOK } from '../../holiday/src/songs';
 
 const saved = (key: string, value: string) => (asked: string) => (asked === key ? value : null);
@@ -84,5 +85,16 @@ describe('the Tinsel Line tag', () => {
 
   it.each(['', '0', '-3', 'nonsense'])('says nothing for %j', (value) => {
     expect(tinselLineNote(saved('tinsel-line:carried', value))).toBeNull();
+  });
+});
+
+describe('the Please Stop Sending Birds tag', () => {
+  it('counts the endings', () => {
+    expect(stopSendingBirdsNote(saved('stop-sending-birds:endings', '["yes","away"]'))).toBe('2 of 8 endings found');
+    expect(stopSendingBirdsNote(saved('stop-sending-birds:endings', JSON.stringify(ENDINGS.map(({ id }) => id))))).toBe('Every ending found');
+  });
+
+  it.each(['', '[]', '{}', '["nonsense"]'])('says nothing for %j', (value) => {
+    expect(stopSendingBirdsNote(saved('stop-sending-birds:endings', value))).toBeNull();
   });
 });
