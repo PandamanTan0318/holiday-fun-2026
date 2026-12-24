@@ -79,8 +79,15 @@ test('opens the Gingerbread Bakery', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'Gingerbread Bakery' })).toBeVisible();
 });
 
+test('opens Has Anybody Seen Gerald?', async ({ page, hasTouch }) => {
+  const market = page.getByRole('link', { name: 'Has Anybody Seen Gerald?' });
+  await (hasTouch ? market.tap() : market.click());
+  await expect(page).toHaveURL(/\/seen-gerald\/$/);
+  await expect(page.getByRole('heading', { name: 'Has Anybody Seen Gerald?' })).toBeVisible();
+});
+
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas']) {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas']) {
     await page.locator(globe).scrollIntoViewIfNeeded();
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();
