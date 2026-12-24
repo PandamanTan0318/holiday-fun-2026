@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -119,5 +119,20 @@ describe('the Has Anybody Seen Gerald? tag', () => {
 
   it.each(['', 'nonsense', '[]', '{"nights":{}}'])('says nothing for %j', (value) => {
     expect(seenGeraldNote(saved('seen-gerald:book', value))).toBeNull();
+  });
+});
+
+describe('the Knot Before Christmas tag', () => {
+  const house = (hung: number, shed = 0) => saved('knot-before-christmas:house', JSON.stringify({ hung, shed }));
+
+  it('counts the strings, then what came after', () => {
+    expect(knotNote(house(3))).toBe('3 of 12 strings up');
+    expect(knotNote(house(12))).toBe('The whole house is lit');
+    expect(knotNote(house(12, 4))).toBe('House lit, and 4 more untangled');
+  });
+
+  it('says nothing before the first', () => {
+    expect(knotNote(house(0))).toBeNull();
+    expect(knotNote(() => null)).toBeNull();
   });
 });

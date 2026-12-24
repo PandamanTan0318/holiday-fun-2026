@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Knot Before Christmas at `/knot-before-christmas/`: drag tangled fairy lights
+  until no wires cross, and light a house one string at a time.
 - Has Anybody Seen Gerald? at `/seen-gerald/`: a Christmas market with nearly 800
   people in it, eight of whom are lost. Find them from what was said at the
   booth, and then find Gerald, who runs. Four Sundays, each with a twist, and
