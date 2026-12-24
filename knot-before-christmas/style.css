@@ -334,6 +334,7 @@ dialog div {
   }
   dialog div {
     grid-area: buttons;
+    align-self: start;
     margin: 0;
   }
 }

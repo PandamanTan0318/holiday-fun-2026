@@ -42,6 +42,8 @@ const big = find<HTMLCanvasElement>('#card canvas');
 const status = find('#status');
 const sound = new Sound(read(MUTED_AS) === '1');
 const rug = document.createElement('canvas');
+// Not painted yet, whatever size the board turns out to be.
+rug.width = 0;
 
 let progress: Progress = readProgress(read(HOUSE_AS));
 let game = open(boxAfter(progress));
@@ -62,6 +64,12 @@ function save(): void {
   // Another tab has moved on: leave its half-done box alone.
   if (game.box < boxAfter(readProgress(read(HOUSE_AS)))) return;
   write(KNOT_AS, writeKnot({ box: game.box, clips: game.clips, tugs: game.tugs }));
+}
+
+/** Drop the half-done knot, unless another tab has since saved one of its own. */
+function forget(): void {
+  const saved = readKnot(read(KNOT_AS));
+  if (!saved || saved.box === game.box) write(KNOT_AS, null);
 }
 
 function label(): void {
@@ -96,7 +104,7 @@ function settle(): void {
   chosen = null;
   progress = afterSolving(readProgress(read(HOUSE_AS)), game.box);
   write(HOUSE_AS, JSON.stringify(progress));
-  write(KNOT_AS, null);
+  forget();
   status.textContent = 'Every wire is free!';
   sound.solved();
   showing = setTimeout(() => show(true), calm.matches ? 300 : PARTY_MS);
@@ -154,7 +162,9 @@ card.addEventListener('close', () => {
 find('#next').addEventListener('click', () => card.close());
 const again = find<HTMLButtonElement>('#again');
 const AGAIN = again.textContent;
-again.addEventListener('click', () => {
+again.addEventListener('click', (event) => {
+  // The second half of a double-click is not a second thought.
+  if (event.detail > 1) return;
   // It undoes everything, so it asks once.
   if (!again.dataset.sure) {
     again.dataset.sure = 'yes';
@@ -187,7 +197,7 @@ function help(): void {
 
 function restart(): void {
   if (solvedAt !== null) return;
-  write(KNOT_AS, null);
+  forget();
   start(game.box);
 }
 

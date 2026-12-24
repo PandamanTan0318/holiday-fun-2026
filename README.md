@@ -1,10 +1,10 @@
 # Holiday fun
 
-Eight things to play with in the browser, and a home page to pick between them.
+Nine things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: eight snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: nine snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -18,9 +18,9 @@ Eight things to play with in the browser, and a home page to pick between them.
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
 how many surprises you have found by the fire, how many snowflakes you have cut,
+how many pudding thieves you have caught, how many toys have had a ride, how
 many endings you have found, what you have found out about the shoebox and how
 many strings of lights are up.
-many endings you have found and what you have found out about the shoebox.
 
 ## Snowball Panda
 

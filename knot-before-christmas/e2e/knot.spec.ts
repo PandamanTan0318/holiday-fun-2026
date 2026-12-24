@@ -133,3 +133,19 @@ test('works when the browser blocks storage', async ({ page }) => {
   await page.getByRole('button', { name: 'Open the next box' }).click();
   await expect(page.locator('#box-name')).toHaveText('Box 2 of 12');
 });
+
+test('paints the floor on a board 300 pixels wide', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.reload();
+  // The corner is floorboard, not the clear canvas.
+  await expect.poll(() => board(page).evaluate((canvas: HTMLCanvasElement) => canvas.getContext('2d')!.getImageData(4, 4, 1, 1).data[3])).toBe(255);
+});
+
+test('does not take a double-click for a second thought', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('knot-before-christmas:house', '{"hung":12,"shed":2}'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Look at the house' }).click();
+  await page.getByRole('button', { name: 'Take it all down and start again' }).dblclick();
+  await expect(card(page)).toBeVisible();
+  await expect(page.locator('#box-name')).toHaveText('From the shed, no. 3');
+});
