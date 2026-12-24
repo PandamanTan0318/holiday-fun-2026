@@ -45,6 +45,8 @@ import { count, spell } from '../../snow-on-snow/src/numbers';
 import { COURSES } from '../../lords-a-leaping/src/dishes';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
+import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
+import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
 import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
 import { read as readWinter, SAVED_AS as WINTER_AS } from '../../snow-on-snow/src/store';
@@ -265,4 +267,12 @@ export function lordsALeapingNote(read: Read): string | null {
   const sum = reached(readMinutes(read(MINUTES_AS)));
   if (sum === 0) return null;
   return sum === COURSES.length * LORDS ? `All ${sum} conclusions, none of them sound` : `${sum} ${sum === 1 ? 'conclusion' : 'conclusions'} reached`;
+}
+
+export function lostInTranslationNote(read: Read): string | null {
+  const book = readNotebook(read(REFRAINS_AS));
+  const sure = known(book).length;
+  if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
+  if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
+  return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
 }

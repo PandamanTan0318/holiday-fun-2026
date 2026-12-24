@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fa La La Lost in Translation at `/lost-in-translation/`: you’re snowed in at a village where nobody speaks a word of English,
+  and all they ever seem to say is the choruses of carols. Point at things to hear what they’re called, match the words to the
+  drawings in your notebook, and say something back. There are seven places, 19 words to work out, a choir that sings every one of
+  them, and a former colleague’s notes, which are wrong. Its globe is the thirty-first on the home page.
 - The home page has an outside: a night sky under the globes for New Year's pages, with a firework for each instead of
   a snow globe. It stays hidden until the first of them is there.
 - Ten Lords A-Leaping to Conclusions at `/lords-a-leaping/`: ten lords are loose on the good china, and they walk until
