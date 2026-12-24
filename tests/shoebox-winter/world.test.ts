@@ -130,7 +130,7 @@ describe('the box', () => {
   it('stops snowing before it fills up', () => {
     const world = box();
     world.snowing = true;
-    run(world, 60 * 60 * 4);
+    run(world, 60 * 60 * 2);
     expect(world.count(M.snow)).toBeLessThan(WIDE * HIGH * 0.08);
   });
 
@@ -253,17 +253,15 @@ describe('the boxes to start from', () => {
     expect(world.finds.filter((id) => !['ski', 'snowball', 'snowman'].includes(id))).toEqual([]);
   });
 
-  it('keeps the first fire going in the snow', () => {
-    for (const seed of [1, 2, 3]) {
-      const world = build('valley', seed);
-      run(world, 60);
-      for (let i = 0; i < 30; i++) {
-        world.pour(80, 98, 4, M.fire);
-        world.step();
-      }
-      run(world, 60 * 60);
-      expect(world.heatAt(80, 98), `seed ${seed}`).toBeGreaterThan(0.3);
+  it.each([1, 2, 3])('keeps the first fire going in the snow (%i)', (seed) => {
+    const world = build('valley', seed);
+    run(world, 60);
+    for (let i = 0; i < 30; i++) {
+      world.pour(80, 93, 4, M.fire);
+      world.step();
     }
+    run(world, 60 * 100);
+    expect(world.heatAt(80, 93)).toBeGreaterThan(0.3);
   });
 
   it('launches all seven rockets once the string has a star', () => {

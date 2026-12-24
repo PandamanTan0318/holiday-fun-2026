@@ -46,8 +46,11 @@ export const NATURE: readonly Nature[] = [
   { kind: 'fixed', letter: 'u', inks: [0x7a4a30, 0x6d4029, 0x865538], burns: 420, catches: 0.03 },
 ];
 
-export const kindOf = (matter: number): Kind => NATURE[matter]!.kind;
-export const burnsFor = (matter: number): number => NATURE[matter]!.burns ?? 0;
+// Looked up for every cell on every tick, so kept to hand.
+const KINDS = NATURE.map(({ kind }) => kind);
+const BURNS = NATURE.map(({ burns = 0 }) => burns);
+export const kindOf = (matter: number): Kind => KINDS[matter]!;
+export const burnsFor = (matter: number): number => BURNS[matter]!;
 
 /** What somebody can pour or put in the box. */
 export type ToolId =

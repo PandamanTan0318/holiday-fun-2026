@@ -646,6 +646,7 @@ export class World {
     warmed.fill(0);
     for (let i = 0; i < cells.length; i++) {
       const matter = cells[i]!;
+      if (matter <= M.felt || matter === M.snow) continue;
       if (matter !== M.fire && matter !== M.cocoa && (aux[i] === 0 || burnsFor(matter) === 0)) continue;
       const patch = Math.floor(i / WIDE / PATCH) * PATCHES_WIDE + Math.floor((i % WIDE) / PATCH);
       if (matter !== M.cocoa) warmed[patch]! += 0.11;
