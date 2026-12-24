@@ -63,6 +63,13 @@ export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
     { x: 0, y: 0.66, colour: '#ffd23f', size: 2 },
     { x: 0.32, y: 0.58, colour: '#8fe57f', size: 2 },
   ],
+  // Somebody in a paper hat. It’ll come to you.
+  'auld-acquaintance': [
+    ...ring(38, 0.72, '#ffc79a').filter((star) => star.y > -0.42).map((star) => ({ ...star, y: star.y + 0.3 })),
+    ...path([[-0.62, -0.18], [-0.7, -0.78], [-0.34, -0.44], [0, -0.96], [0.34, -0.44], [0.7, -0.78], [0.62, -0.18], [-0.62, -0.18]], 48, '#c58bff'),
+    ...path([[-0.24, 0.12], [-0.17, -0.02], [0, -0.06], [0.18, 0], [0.25, 0.14], [0.17, 0.3], [0.02, 0.4], [0, 0.56]], 17, '#ffcf5e', 1.2),
+    { x: 0, y: 0.76, colour: '#ffcf5e', size: 2.2 },
+  ],
   // A stork with a bundle, over the edge of the world.
   'midnight-somewhere': [
     ...fill([[-0.45, -0.06], [-0.62, -0.5], [-0.46, -0.92], [-0.16, -0.62], [0.02, -0.12], [0.16, 0], [0.02, 0.14], [-0.3, 0.16], [-0.5, 0.08]], 0.098, '#ffffff'),

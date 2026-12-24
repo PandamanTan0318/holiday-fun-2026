@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Should Auld Acquaintance Be Forgot at `/auld-acquaintance/`, a New Year's firework: a party where everybody knows you, and
+  you can’t remember anybody. Eighteen guests over six New Year’s Eves, who change their hair, wear masks and lose the lights.
+  Three ways out of not knowing, room for three names on your hand, and at midnight whoever you can name sings.
 - They Grow Up So Fast at `/grow-up-so-fast/`, the first of the New Year's fireworks: a virtual pet. The new year’s been
   left on your doorstep, on a keyring. It’s a baby in January and an old man by December, and however you bring it up
   is how the year goes for the whole town behind it. It eats news, leaves Mondays on the carpet, and gets a job in
