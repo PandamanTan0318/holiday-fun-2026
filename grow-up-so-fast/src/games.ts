@@ -177,6 +177,7 @@ export class Pans implements Play {
     this.order.push(Math.min(2, Math.floor(this.random() * 3)) as Key);
   }
   get aloud(): string {
+    if (this.ending) return this.lost ? 'Oops.' : 'Bravo.';
     return this.yours ? `${this.order.map((key) => this.keys[key]).join(', ')}.` : 'Listen.';
   }
   get went(): number {

@@ -13,7 +13,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { background: #7fa6d6; }
+html { background: #7fa6d6; overflow-x: clip; }
 body { min-height: 100svh; color: var(--ink); font: 400 16px/1.4 Domine, Georgia, serif; -webkit-tap-highlight-color: transparent; overflow-x: clip; }
 button, a { font: inherit; color: inherit; touch-action: manipulation; }
 button { cursor: pointer; }

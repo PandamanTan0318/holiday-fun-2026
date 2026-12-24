@@ -17,10 +17,11 @@ const get = <T extends HTMLElement>(id: string): T => document.getElementById(id
 /** For when there’s nowhere to keep things. */
 const kept = new Map<string, string | null>();
 const read = (key: string): string | null => {
+  if (kept.has(key)) return kept.get(key)!;
   try {
-    return localStorage.getItem(key) ?? kept.get(key) ?? null;
+    return localStorage.getItem(key);
   } catch {
-    return kept.get(key) ?? null;
+    return null;
   }
 };
 const write = (key: string, value: string | null): void => {
@@ -129,6 +130,7 @@ function unask(): void {
   if (get('ask').hidden) return;
   const inside = get('ask').contains(document.activeElement);
   get('ask').hidden = true;
+  aloud('');
   news.hidden = hurry.hidden = false;
   picked = null;
   if (inside) (before?.isConnected && before.offsetParent ? before : acts[0]!).focus({ preventScroll: true });
@@ -304,7 +306,7 @@ function review(): void {
   );
   const plural = (many: number, one: string, more: string): string => `${many} ${many === 1 ? one : more}`;
   get('review-sums').textContent = `${plural(life.meals, 'helping', 'helpings')} of news, ${plural(life.games, 'game', 'games')}, ${plural(life.swept, 'Monday', 'Mondays')} swept up${life.flights ? `, and ${plural(life.flights, 'fortnight', 'fortnights')} that just went` : ''}.`;
-  get('another').textContent = `${life.year + 1}’s crying`;
+  get('another').textContent = `${following()}’s crying`;
   const picture = new Lcd();
   picture.box(0, 71, 96, 1);
   drawPet(picture, 44, 70, 'grown', life.job, { face: 'grin', arms: 'up' });
@@ -386,10 +388,11 @@ function arrive(next: Life): void {
   else if (life.day < 1) say('It’s yours now. Feed it, play with it, talk to it.', 6);
   save();
 }
-const newborn = (): Life => {
-  const latest = Math.max(0, ...readShelf(read(SHELF_AS)).map((past) => past.year));
-  return born(Math.max(nextYear(new Date()), latest + 1), Math.floor(Math.random() * 2 ** 32));
-};
+/** The next year nobody’s had yet. */
+function following(): number {
+  return Math.max(nextYear(new Date()), ...readShelf(read(SHELF_AS)).map((past) => past.year + 1));
+}
+const newborn = (): Life => born(following(), Math.floor(Math.random() * 2 ** 32));
 const half = readLife(read(LIFE_AS));
 if (half?.over) get('begin').textContent = `Read the review of ${half.year}`;
 else if (half) {
@@ -402,7 +405,8 @@ get('begin').addEventListener('click', () => {
   arrive(half ?? newborn());
 });
 get('resume').addEventListener('click', () => {
-  const sure = `Really? It’s only ${MONTHS[month(half!)]}. Yes, start again`;
+  const at = month(half!);
+  const sure = at < 8 ? `Really? It’s only ${MONTHS[at]}. Yes, start again` : 'Really? It’s nearly done. Yes, start again';
   if (get('resume').textContent !== sure) {
     get('resume').textContent = sure;
     return;
@@ -421,6 +425,8 @@ get('review').addEventListener('close', () => {
   arrive(newborn());
 });
 get('review').addEventListener('cancel', (event) => event.preventDefault());
+// Pressed twice, a browser would shut it anyway.
+get('review').addEventListener('keydown', (event) => event.key === 'Escape' && event.preventDefault());
 get('to-shelf').addEventListener('click', openShelf);
 get('open-shelf').addEventListener('click', openShelf);
 get('shelf').querySelector('.shut')!.addEventListener('click', () => get<HTMLDialogElement>('shelf').close());
@@ -548,8 +554,8 @@ function tick(seconds: number): void {
   if (mode === 'live' && life.asking && act !== 'flew' && !due) ask();
   if (mode === 'game') {
     hear(game!.step(seconds));
-    if (game!.aloud) aloud(game!.aloud);
     if (game!.over) finish();
+    else if (game!.aloud) aloud(game!.aloud);
   } else if (mode === 'leaving') leavingStep(seconds);
   else if (mode === 'live' && act !== 'flew' && !due) {
     const was = month(life);
