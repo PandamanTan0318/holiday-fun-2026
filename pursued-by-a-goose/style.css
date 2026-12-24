@@ -319,6 +319,13 @@ h1 small {
   font-size: clamp(13px, 1.15vw, 15px);
   line-height: 1.1;
 }
+/* Nutcracker is a long word. */
+@media (max-width: 1200px) {
+  #cast.four span {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
 #cast [data-on='true'] {
   background: #a87238;
 }

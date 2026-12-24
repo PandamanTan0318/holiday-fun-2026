@@ -213,6 +213,7 @@ function drawCast(play: Play): void {
   castList.replaceChildren();
   const ids = IDS.filter((id) => id in play.cast);
   castList.classList.toggle('many', ids.length > 5);
+  castList.classList.toggle('four', ids.length === 4);
   castList.style.setProperty('--across', String(Math.min(7, ids.length)));
   for (const id of ids) {
     const button = document.createElement('button');
