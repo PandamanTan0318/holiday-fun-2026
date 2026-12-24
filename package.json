@@ -17,7 +17,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm test",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage src tests/core",
     "test:smoke": "playwright test"
   },
   "devDependencies": {

@@ -27,11 +27,18 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
+      # Only the game's core is measured. Measuring makes the long simulations three times slower.
       - run: npm run test:coverage
 
   smoke:
-    name: Build and boot in a browser
+    name: Build and boot in a browser (${{ matrix.part }} of 3)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      # Every new page makes this longer.
+      matrix:
+        part: [1, 2, 3]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -42,10 +49,10 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:smoke
+      - run: npm run test:smoke -- --shard=${{ matrix.part }}/3
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: smoke-test-results
+          name: smoke-test-results-${{ matrix.part }}
           path: test-results/
           retention-days: 7

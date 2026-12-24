@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -108,6 +108,17 @@ describe('the Shoebox Winter tag', () => {
 
   it.each(['', 'nonsense', '[]'])('says nothing for %j', (value) => {
     expect(shoeboxWinterNote(saved('shoebox-winter:found', value))).toBeNull();
+  });
+});
+
+describe('the Has Anybody Seen Gerald? tag', () => {
+  it('counts who has been found', () => {
+    expect(seenGeraldNote(saved('seen-gerald:book', '{"at":1,"nights":{"1":{"found":["klaus"],"sightings":0,"pickles":[]}}}'))).toBe('1 lost soul found');
+    expect(seenGeraldNote(saved('seen-gerald:book', '{"at":1,"nights":{"1":{"found":["klaus","ida"],"sightings":0,"pickles":[]}}}'))).toBe('2 lost souls found');
+  });
+
+  it.each(['', 'nonsense', '[]', '{"nights":{}}'])('says nothing for %j', (value) => {
+    expect(seenGeraldNote(saved('seen-gerald:book', value))).toBeNull();
   });
 });
 

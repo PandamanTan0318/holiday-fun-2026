@@ -99,6 +99,16 @@
   soot, and ice keeps them until it melts. It is a toy, and people will try.
 - **Coal burns for ever, and wood does not.** A fire that lasts is needed for most
   experiments, and water puts it out.
+- **Everybody lost at the market is the only one who fits.** What was said at the
+  booth is written by hand, with the traits it mentions beside it. The crowd is
+  generated round them, and anybody who would answer to one of the descriptions is
+  sent back. Half of those who nearly do are there on purpose.
+- **Nobody lost is ever out of sight.** Spots behind stalls, trees and the carousel's
+  roof are ruled out, and whoever stands in front of one is moved on.
+- **A wrong guess at the market costs nothing.** Everybody has something to say, and
+  poking people is half the fun.
+- **An evening is only its number.** The crowd follows from it, so only who has been
+  found needs saving.
 - **Every knot in Knot Before Christmas is laid flat before it is tangled.** The
   clips are scattered, wired without crossings and only then thrown into a ring,
   so no box can be impossible, and the cat always has somewhere to bat a clip.
