@@ -70,19 +70,25 @@ const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String
 const minorsIn = (n: number): string => (n === 0 ? 'No minors' : n === 1 ? '1 minor' : `${n} minors`);
 
 /* What Brenda says */
-let queue: { text: string; hold: number; step: number | undefined }[] = [];
+let queue: { text: string; hold: number; step: number | undefined; matters: boolean }[] = [];
+/** Whether she is saying something that matters, and for how long she has been. */
+let told = false;
+let said = 0;
 let quiet = 0;
 /** What `matters` waits its turn. Anything else is only said if she isn’t talking. */
 function speak(text: string, hold = 2.4, matters = false, step?: number): void {
-  if (matters || (quiet <= 0 && !queue.length)) queue.push({ text, hold, step });
+  if (matters || (quiet <= 0 && !queue.length)) queue.push({ text, hold, step, matters });
 }
 function talk(dt: number): void {
   quiet -= dt;
+  said += dt;
   // No use telling anybody about a barn that is behind them.
   queue = queue.filter(({ step }) => step === undefined || step === drive.now);
-  if (queue.some(({ step }) => step !== undefined)) quiet = Math.min(quiet, 2.4);
+  if (queue.some(({ step }) => step)) quiet = Math.min(quiet, 2.4);
   if (quiet > 0 || !queue.length) return;
-  const { text, hold } = queue.shift()!;
+  const { text, hold, matters } = queue.shift()!;
+  told = matters;
+  said = 0;
   write('#says', text);
   quiet = hold;
   const brenda = find('#brenda');
@@ -136,6 +142,7 @@ function home(): void {
   loose();
   list();
   (was === 'free' ? find('#free') : was ? find(`[data-lesson="${was}"]`) : find('h1')).focus({ preventScroll: true });
+  if (was) document.activeElement?.scrollIntoView({ block: 'nearest' });
 }
 
 /* A second press meant for a button that has gone does nothing to what came instead. */
@@ -235,7 +242,8 @@ function hear(news: News): void {
       world.burst(news.at, news.kind === 'brush' ? '#5f9a86' : news.stuff === 'sea' ? '#9fc6de' : '#ffffff');
       if (!calm.matches) navigator.vibrate?.(news.kind === 'brush' ? 20 : 60);
       if (line) {
-        quiet = Math.min(quiet, queue.length ? quiet : 0);
+        // Instructions get a moment to be read. Chatter doesn’t.
+        if (!queue.length && !(told && said < 2.2)) quiet = 0;
         speak(line, 2.6);
       }
       break;
@@ -287,7 +295,7 @@ function heading(): { at: Spot; name: string } | undefined {
   return { at: { ...chosen.at, y: chosen.at.y + 5 }, name: chosen.target.name };
 }
 function point(): void {
-  const to = running() || waiting ? heading() : undefined;
+  const to = driving() && !waiting ? heading() : undefined;
   pin.hidden = !to || !world;
   if (!to || !world) return;
   const { x, y, ahead } = world.onScreen(to.at);
@@ -364,6 +372,7 @@ function finish(late: boolean): void {
   const stamp = find('#stamp');
   stamp.textContent = free ? 'Everybody!' : !passed ? 'Not today' : going === 'test' ? 'Full licence' : drive.minors ? 'Passed' : 'Clean sheet';
   stamp.classList.toggle('bad', !passed);
+  find('#report table').hidden = free;
   find('#faults').innerHTML = (Object.keys(COLUMNS) as Column[]).map((key) => `<tr><th scope="row">${COLUMNS[key]}</th><td>${tally(faults[key])}</td></tr>`).join('');
   write('#took', `Time taken: ${clock(took ?? drive.time)}`);
   write('#remark', free ? 'Every chimney there is. You know he’s going to want his job back.' : late ? LATE : many ? MANY : verdict(going as LessonId, drive.minors));
@@ -390,6 +399,7 @@ find('#back').addEventListener('click', () => {
 // Escape puts the form away too, and there is nothing behind it to go back to.
 report.addEventListener('cancel', (event) => {
   event.preventDefault();
+  if (!settled()) return;
   report.close('back');
   home();
 });
@@ -404,6 +414,7 @@ function hold(): void {
 }
 paused.addEventListener('close', () => {
   void sound.wake();
+  fresh();
   if (driving()) find('#dash').focus({ preventScroll: true });
   last = performance.now();
 });
@@ -501,14 +512,21 @@ addEventListener('keyup', (event) => {
 addEventListener('blur', loose);
 
 canvas.addEventListener('pointerdown', (event) => {
-  if (!running() || drag || event.button || !settled()) return;
+  if (!running() || event.button) return;
+  // One finger steers. Another can tap to drop.
+  if (drag) {
+    letGo();
+    return;
+  }
+  // The second half of a double press may hold on and steer, but it isn’t a tap.
+  const early = !settled();
   void sound.wake();
   canvas.setPointerCapture(event.pointerId);
-  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at: waiting ? -Infinity : performance.now(), moved: false, dx: 0, dy: 0 };
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, at: waiting || early ? -Infinity : performance.now(), moved: false, dx: 0, dy: 0 };
   stick.style.translate = `${event.clientX}px ${event.clientY}px`;
   stick.style.setProperty('--x', '0px');
   stick.style.setProperty('--y', '0px');
-  moveOff();
+  if (!early) moveOff();
 });
 canvas.addEventListener('pointermove', (event) => {
   if (drag?.id !== event.pointerId) return;
@@ -516,6 +534,7 @@ canvas.addEventListener('pointermove', (event) => {
   const far = Math.hypot(x, y);
   if (far > 7) drag.moved = true;
   if (!drag.moved) return;
+  moveOff();
   const most = far > REACH ? REACH / far : 1;
   drag.dx = x * most;
   drag.dy = y * most;
@@ -542,7 +561,7 @@ for (const id of ['whoa', 'gee'] as const) {
     if (on) moveOff();
   };
   button.addEventListener('pointerdown', (event) => {
-    if (event.button) return;
+    if (event.button || !settled()) return;
     button.setPointerCapture(event.pointerId);
     set(true);
   });
@@ -551,7 +570,7 @@ for (const id of ['whoa', 'gee'] as const) {
   button.addEventListener('click', (event) => event.detail === 0 && set(!pedals[id]));
 }
 find('#drop').addEventListener('pointerdown', (event) => {
-  if (event.button) return;
+  if (event.button || !settled()) return;
   if (waiting) moveOff();
   else letGo();
 });
@@ -570,12 +589,14 @@ function toggleSound(): void {
 find('#sound').setAttribute('aria-pressed', String(sound.on));
 find('#sound').addEventListener('click', toggleSound);
 // The mouse leaves a button behind it, and Space would press that instead of dropping.
-for (const id of ['#sound', '#light']) find(id).addEventListener('click', (event) => event.detail > 0 && running() && find('#dash').focus({ preventScroll: true }));
+for (const id of ['#sound', '#light', '#whoa', '#gee', '#drop']) find(id).addEventListener('click', (event) => event.detail > 0 && running() && find('#dash').focus({ preventScroll: true }));
 find('#light').addEventListener('click', () => {
   light = LIGHTS[(LIGHTS.indexOf(light) + 1) % LIGHTS.length]!;
   world?.light(light);
 });
 find('#free').addEventListener('click', () => start('free'));
+// Browsers only make clicks of the first finger, and that one is steering.
+for (const key of document.querySelectorAll<HTMLElement>('header .key')) key.addEventListener('pointerup', (event) => event.pointerType === 'touch' && !event.isPrimary && key.click());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     hold();
@@ -622,12 +643,16 @@ function frame(now: number): void {
     if (ending) {
       ending = Math.max(0, ending - dt);
       if (!ending) finish(false);
-    } else if (plan?.limit && drive.time > plan.limit) finish(true);
+    } else if (plan?.limit && drive.time > plan.limit && !(drive.pad && drive.now === drive.steps.length - 1)) finish(true);
     else if (going === 'test' && drive.minors > MOST_MINORS) finish(false);
   }
-  world.still = calm.matches;
   sound.air(drive.speed, dt, running() && !waiting && !drive.parked);
-  world.draw(drive, plan?.train ?? 0, report.open ? dt * 0.3 : dt, !driving(), innerWidth > 900 ? 0.22 : 0);
+  paint(report.open ? dt * 0.3 : dt);
+}
+function paint(dt: number): void {
+  if (!world) return;
+  world.still = calm.matches;
+  world.draw(drive, plan?.train ?? 0, dt, !driving(), innerWidth > 900 ? 0.22 : 0);
   point();
 }
 
@@ -641,6 +666,7 @@ requestAnimationFrame(() =>
       light = titleLight();
       world.light(light);
       new ResizeObserver(() => world?.resize()).observe(canvas);
+      new ResizeObserver(() => paused.open && paint(0)).observe(canvas);
       document.body.classList.add('ready');
     } catch (error) {
       console.warn(error);

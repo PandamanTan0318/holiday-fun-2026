@@ -266,7 +266,8 @@ export class Drive {
       this.y = floor;
       const wet = ground(this.x, this.z) < 0;
       if ((falling < -15 || wet) && this.time - this.bumped > 1.8) {
-        this.fault('bump', wet ? 'sea' : 'ground', this.spot(), wet || falling < -15);
+        if (!wet && this.step?.kind === 'park' && this.over(this.step.pad)) this.hurry(this.step.pad);
+        else this.fault('bump', wet ? 'sea' : 'ground', this.spot());
         this.bumped = this.time;
         this.kick.y = 12;
       }
@@ -293,7 +294,8 @@ export class Drive {
     this.hurried = this.time;
   }
   private over({ x, z, w, d }: Pad): boolean {
-    return Math.hypot(this.x - x, this.z - z) < (w + d) / 2;
+    // No pad is turned, and the reindeer go in front.
+    return Math.abs(this.x - x) < w / 2 + AHEAD + 1 && Math.abs(this.z - z) < d / 2 + AHEAD + 1;
   }
   private spot(): Spot {
     return { x: this.x, y: this.y, z: this.z };

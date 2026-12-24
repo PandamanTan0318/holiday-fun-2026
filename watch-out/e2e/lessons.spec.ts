@@ -55,10 +55,21 @@ test('pulls over, carries on and gets out', async ({ page }) => {
   // Space is for parcels, not for the button that was pressed last.
   await page.keyboard.press('Space');
   await expect(paused).toBeHidden();
+  await settle(page);
   await button(page, 'Pause').click();
   await button(page, 'Get out').click();
   await expect(page.getByRole('heading', { name: 'You Better Watch Out' })).toBeVisible();
   await expect(button(page, /Low bridges/)).toBeFocused();
+});
+
+test('Space drops a parcel whatever the mouse pressed last', async ({ page }) => {
+  await button(page, /Deliveries/).click();
+  await settle(page);
+  await button(page, 'Whoa').click();
+  await expect(page.locator('#keys')).toBeEmpty();
+  await page.keyboard.press('Space');
+  await expect(button(page, 'Whoa')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#minors')).not.toHaveText('No minors', { timeout: 20_000 });
 });
 
 test('goes for a drive in any light, and remembers what was passed', async ({ page }) => {

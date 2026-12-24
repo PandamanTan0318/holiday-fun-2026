@@ -156,6 +156,16 @@ describe('parking', () => {
     expect(kinds(sit(gently, 5, down(-1)))).toContain('parked');
     expect(gently.minors).toBe(0);
   });
+
+  it('forgives a hard landing on the roof or field that was asked for', () => {
+    for (const step of lesson('park').steps) {
+      if (step.kind !== 'park') continue;
+      const drive = new Drive({ x: step.pad.x - 34, y: step.pad.y + 20, z: step.pad.z, heading: Math.PI / 2 }, [step]);
+      const news = sit(drive, 1.9, () => ({ ...LOOSE, climb: -1 }));
+      expect(kinds(news), step.pad.id).toContain('fast');
+      expect(news.filter((one) => one.kind === 'bump' && one.minor && one.stuff !== 'house'), step.pad.id).toEqual([]);
+    }
+  });
 });
 
 describe('the valley', () => {

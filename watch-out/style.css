@@ -153,6 +153,7 @@ input { width: 22px; height: 22px; accent-color: var(--blue); }
 #report h2 { outline: 0; padding-right: 9rem; }
 #report { position: fixed; background: var(--pink); }
 .small { font-size: 0.8rem; margin-bottom: 0.5rem; }
+#report .small { padding-right: 8.5rem; text-wrap: balance; }
 #stamp { position: absolute; top: 2.4rem; right: 1.1rem; padding: 0.3rem 0.7rem 0.1rem; font-weight: 900; font-size: 1.35rem; color: #1f7a4d; border: 4px solid; border-radius: 6px; rotate: 9deg; animation: thump 0.35s 0.15s both cubic-bezier(0.3, 0, 0.6, 1); }
 #stamp.bad { color: var(--red); }
 @keyframes thump { from { opacity: 0; scale: 2.4; } }
@@ -190,7 +191,7 @@ td svg { height: 1.4rem; margin-right: 0.6rem; vertical-align: middle; fill: non
   #title { width: min(33rem, 58vw); padding-top: calc(var(--safe-t) + 52px); align-content: start; }
   h1 { font-size: 2.1rem; }
   #sign { padding: 1rem 1.2rem 0.8rem; }
-  #keys { top: 62px; max-width: 40vw; padding: 0.45rem 0.8rem 0.3rem; font-size: 0.9rem; }
+  #keys { top: 96px; max-width: 40vw; padding: 0.45rem 0.8rem 0.3rem; font-size: 0.9rem; }
   #brenda { width: 48vw; gap: 8px; }
   #brenda svg { width: 54px; }
   #says { margin-bottom: 4px; padding: 0.45rem 0.7rem 0.3rem; font-size: 0.88rem; }

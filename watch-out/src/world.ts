@@ -523,7 +523,14 @@ export class World {
       const size = wide * clamp(far / 130, 0.6, 2.4);
       this.beams.setMatrixAt(beam++, place.compose(new Vector3(x, y, z), spin.identity(), new Vector3(size, 1, size)));
     };
-    if (step?.kind === 'drops') for (const target of drive.wanted) shaft(target.at(drive.time));
+    if (step?.kind === 'drops') {
+      // With the whole valley to do, only what is near gets one.
+      const near = drive.wanted.length > 12 ? 260 : Infinity;
+      for (const target of drive.wanted) {
+        const at = target.at(drive.time);
+        if (Math.hypot(at.x - drive.x, at.z - drive.z) < near) shaft(at);
+      }
+    }
     if (step?.kind === 'park' && !drive.pad) shaft(step.pad, 3.4);
     this.beams.count = beam;
     this.beams.instanceMatrix.needsUpdate = true;
