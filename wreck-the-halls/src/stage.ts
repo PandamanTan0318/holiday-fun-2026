@@ -38,12 +38,14 @@ interface Bit {
   life: number;
 }
 interface Word {
-  readonly text: string;
+  text: string;
   readonly x: number;
   y: number;
-  readonly size: number;
+  size: number;
   readonly colour: string;
   life: number;
+  /** Pounds, for a bill that’s still going up. */
+  sum?: number;
 }
 export interface Aim {
   readonly vx: number;
@@ -110,6 +112,20 @@ export class Stage {
     this.words.push({ text, x: Math.min(1120, Math.max(80, x)), y: Math.max(50, at), size, colour, life: 1.3 });
   }
 
+  /** A pile of glasses is one bill, not fifteen. */
+  private charge(price: number, dear: boolean, x: number, y: number): void {
+    const bill = dear ? undefined : this.words.find((word) => word.sum !== undefined && word.life > 0.95 && Math.hypot(word.x - x, word.y - y) < 260);
+    const sum = price + (bill?.sum ?? 0);
+    const size = dear ? 74 : 34 + Math.min(26, Math.log10(sum + 1) * 7);
+    const text = `£${sum.toLocaleString('en-GB')}`;
+    if (bill) {
+      Object.assign(bill, { sum, size, text, life: 1.15 });
+      return;
+    }
+    this.say(text, x, y, size, dear ? GOLD : PAPER);
+    if (!dear) this.words[this.words.length - 1]!.sum = sum;
+  }
+
   /** Shows what just happened. */
   hear(happening: Happening): void {
     const x = happening.x * UNIT;
@@ -124,7 +140,7 @@ export class Stage {
       }
       case 'spoil': {
         const { price, dear, id } = happening.spoil;
-        this.say(`£${price.toLocaleString('en-GB')}`, x, y - 30, dear ? 74 : 34 + Math.min(26, Math.log10(price + 1) * 7), dear ? GOLD : PAPER);
+        this.charge(price, !!dear, x, y - 30);
         if (KINDS[id].w * KINDS[id].h > 1) this.jolt(8);
         break;
       }
@@ -303,7 +319,7 @@ export class Stage {
       pen.scale(1 + this.landed * 1.4, 1 - this.landed * 2);
       pen.translate(0, -CAT.h * 50);
     }
-    drawCat(pen, { pose, way: this.way, angle: Math.atan2(v.y, v.x), pull: aim ? Math.min(1, Math.hypot(aim.vx, aim.vy) / LEAP) : 0, time: this.time });
+    drawCat(pen, { pose, way: this.way, angle: Math.atan2(at.y > FLOOR - 0.6 ? Math.min(0, v.y) : v.y, v.x), pull: aim ? Math.min(1, Math.hypot(aim.vx, aim.vy) / LEAP) : 0, time: this.time });
     pen.restore();
   }
 
