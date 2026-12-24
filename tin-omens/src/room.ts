@@ -94,9 +94,9 @@ vec3 burst(vec2 p) {
     float turn = atan(d.y, d.x) / 6.28318 * ways;
     vec2 q = vec2(length(d), (fract(turn) - 0.5) * 6.28318 / ways * length(d));
     float reach = pane.z * 0.17 * (1.0 - pow(1.0 - age, 3.0));
-    float dot = smoothstep(pane.z * 0.014, 0.0, length(q - vec2(reach, 0.0))) + 0.4 * smoothstep(pane.z * 0.01, 0.0, length(q - vec2(reach * 0.62, 0.0)));
+    float spark = smoothstep(pane.z * 0.014, 0.0, length(q - vec2(reach, 0.0))) + 0.4 * smoothstep(pane.z * 0.01, 0.0, length(q - vec2(reach * 0.62, 0.0)));
     vec3 hue = 0.55 + 0.45 * cos(6.28318 * (spin(n + 5.0) + vec3(0.0, 0.33, 0.67)));
-    light += hue * dot * (1.0 - age) * 1.6;
+    light += hue * spark * (1.0 - age) * 1.6;
   }
   return light;
 }
@@ -167,7 +167,11 @@ export class Room {
     front.position.set(1.5, -0.4, 2.5);
     this.room.add(this.back, this.lump, this.candle, blue, front, new AmbientLight(0x304060, 0.4));
     this.room.environment = this.surroundings();
-    canvas.addEventListener('webglcontextlost', (event) => event.preventDefault());
+    // Three puts everything back but the reflections, which it made itself.
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.room.environment?.dispose();
+      this.room.environment = this.surroundings();
+    });
   }
 
   /** What the tin reflects: a dark room, a candle, and a blue window. */

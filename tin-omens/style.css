@@ -343,6 +343,14 @@ header {
   background: #a02c22;
 }
 
+@media (max-width: 900px) and (min-width: 761px) {
+  #speech h1 {
+    font-size: 32px;
+  }
+  body[data-stage='title'] #mummo {
+    display: none;
+  }
+}
 @media (max-width: 760px) and (orientation: portrait) {
   body {
     font-size: 18px;
@@ -398,7 +406,7 @@ header {
     font-size: 16.5px;
   }
   #table-edge {
-    height: 224px;
+    height: 236px;
   }
   #speech {
     line-height: 1.2;
@@ -413,10 +421,10 @@ header {
 @media (max-height: 480px) and (orientation: landscape) {
   body {
     font-size: 16px;
-    line-height: 1.22;
+    line-height: 1.17;
   }
   #table-edge {
-    height: calc(124px + env(safe-area-inset-bottom));
+    height: calc(130px + env(safe-area-inset-bottom));
     gap: 0 12px;
     padding-top: 14px;
   }
@@ -424,7 +432,10 @@ header {
     width: 84px;
   }
   #speech h1 {
-    font-size: 25px;
+    font-size: 23px;
+  }
+  #speech p + p {
+    margin-top: 0;
   }
   #actions {
     min-width: 160px;

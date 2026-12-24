@@ -100,7 +100,7 @@ export const LAST_OMENS: Record<LastName, { readonly name: string; readonly ridd
     name: 'a chair',
     riddle: 'Has it got legs? I can feel legs.',
     tell: 'Tell her it’s a chair',
-    says: ['A chair. That’s somebody who comes and sits.', 'Not for the coffee. Not because there’s something to mend. Just to sit.', 'Well. You know where the chair is.'],
+    says: ['A chair. That’s somebody who comes and sits.', 'Not for the coffee. Not to mend anything. Just to sit.', 'Well. You know where the chair is.'],
     book: 'Somebody comes and sits with Mummo. It’s you.',
   },
 };

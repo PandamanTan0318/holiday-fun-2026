@@ -5,7 +5,7 @@ import { paintFront } from './paint';
 import { Room } from './room';
 import { SHAPES, type ShapeName } from './shapes';
 import { Sounds } from './sound';
-import { readAlmanac, SAVED_AS, type Almanac } from './store';
+import { BLANK, readAlmanac, SAVED_AS, type Almanac } from './store';
 import { comesUp, isThere, isUpsideDown, nearest, push, warmth, type Side } from './turn';
 
 const MUTED_AS = 'tin-omens:muted';
@@ -66,9 +66,10 @@ const upper = (text: string): string => text.charAt(0).toUpperCase() + text.slic
 const bare = (name: string): string => name.replace(/^an? /, '');
 
 function keep(changes: Partial<Almanac>): void {
-  // Another tab may have found some too.
+  // Another tab may have got further.
   const other = readAlmanac(read(SAVED_AS));
-  book = { ...book, ...changes, found: [...new Set([...book.found, ...other.found, ...(changes.found ?? [])])], years: Math.max(changes.years ?? book.years, other.years) };
+  const { kept, last } = other === BLANK ? book : other;
+  book = { kept, last, ...changes, found: [...new Set([...book.found, ...other.found, ...(changes.found ?? [])])], years: Math.max(changes.years ?? book.years, other.years) };
   save(SAVED_AS, JSON.stringify(book));
 }
 
@@ -178,8 +179,7 @@ function start(room: Room): void {
 
   function look(): void {
     to('look');
-    sure = 0;
-    hush = 0;
+    [sure, step, hush] = [0, 0, 4];
     if (seen.length) say('There’s something else in it, is there? Go on, then. I’ve got all night.');
     else if (hers()) say('Turn it for me. I can feel it’s got corners.');
     else if (month === 0) say(flat.matches ? 'Drag the tin to turn it, and watch the wall.' : 'Drag the tin to turn it, or use the arrow keys. Watch the wall.', 'It’s two things at once. It always is. You only need the one.');
@@ -204,10 +204,8 @@ function start(room: Room): void {
   }
 
   function got(side: Side, there: Quaternion): void {
-    held.clear();
-    keys.clear();
-    leaning = 0;
-    table.classList.remove('held');
+    letGo();
+    const leaned = find('#lean').contains(document.activeElement);
     seen.push(side);
     moving = { from: turn.clone(), to: there.clone(), at: 0, long: 0.5 };
     sounds.found();
@@ -218,6 +216,7 @@ function start(room: Room): void {
       say({ name: `It’s ${LAST_OMENS[name].name}.` }, 'Well? What is it? Don’t tell me it’s a lump.');
       const tells = seen.map((one): Action => [LAST_OMENS[LAST[one]].tell, () => tell(LAST[one])]);
       offer(...tells, ...(more ? [['See what else it is', look, true] as Action] : []));
+      if (leaned) actions.querySelector('button')?.focus({ preventScroll: true });
       return;
     }
     const isNew = !book.found.includes(name);
@@ -228,6 +227,7 @@ function start(room: Room): void {
       return [`Keep the ${bare(OMENS[omen].name)}`, () => choose(omen)];
     });
     offer(...keeps, ...(more ? [['See what else it is', look, true] as Action] : []));
+    if (leaned) actions.querySelector('button')?.focus({ preventScroll: true });
   }
 
   function choose(omen: OmenName): void {
@@ -275,7 +275,7 @@ function start(room: Room): void {
   let leaning = 0;
   const reach = (): number => Math.max(90, room.plan.lump.size * 1.5);
   table.addEventListener('pointerdown', (event) => {
-    if (now !== 'look' || event.button !== 0 || held.size > 1) return;
+    if ((now !== 'look' && now !== 'pour') || event.button !== 0 || held.size > 1) return;
     held.set(event.pointerId, { x: event.clientX, y: event.clientY });
     table.setPointerCapture(event.pointerId);
     table.classList.add('held');
@@ -284,7 +284,9 @@ function start(room: Room): void {
   });
   table.addEventListener('pointermove', (event) => {
     const was = held.get(event.pointerId);
-    if (!was || now !== 'look') return;
+    if (!was) return;
+    held.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (now !== 'look') return;
     const [dx, dy] = [event.clientX - was.x, event.clientY - was.y];
     const other = [...held].find(([id]) => id !== event.pointerId)?.[1];
     if (other) {
@@ -294,7 +296,6 @@ function start(room: Room): void {
       const round = Math.atan2(Math.sin(after - before), Math.cos(after - before));
       turn = push(turn, dx / reach() / 2, dy / reach() / 2, round);
     } else turn = push(turn, dx / reach(), dy / reach());
-    held.set(event.pointerId, { x: event.clientX, y: event.clientY });
   });
   const drop = (event: PointerEvent): void => {
     held.delete(event.pointerId);
@@ -305,9 +306,11 @@ function start(room: Room): void {
   for (const [id, way] of [['#lean-left', -1], ['#lean-right', 1]] as const) {
     const button = find<HTMLButtonElement>(id);
     button.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || now !== 'look') return;
       moving = null;
       leaning = way;
+      // However short the press is.
+      turn = push(turn, 0, 0, way * 0.03);
       button.setPointerCapture(event.pointerId);
     });
     for (const over of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) button.addEventListener(over, () => (leaning = 0));
@@ -356,11 +359,15 @@ function start(room: Room): void {
   let seconds = 0;
   let slow = 0;
   let finest = 2;
+  let stale = false;
+  let drawnFor = 0;
   function frame(time: number): void {
     requestAnimationFrame(frame);
     const passed = Math.min(0.15, (time - last) / 1000);
     last = time;
     if (document.hidden) return;
+    // Changing the size empties the picture, so it’s only done when there’s about to be another.
+    if (stale || devicePixelRatio !== drawnFor) fit();
     // An old machine gets a softer picture, so that the tin still turns when it’s told to.
     slow = passed > 0.045 ? slow + 1 : Math.max(0, slow - 0.5);
     if (slow > 14 && finest > 0.5) {
@@ -408,24 +415,33 @@ function start(room: Room): void {
       near += (1 - near) * Math.min(1, passed * 4);
     }
     const flicker = calm.matches ? 0 : (Math.sin(seconds * 7.3) * 0.5 + Math.sin(seconds * 11.9 + 1) * 0.3 + Math.sin(seconds * 23.1) * 0.2) * (1.05 - near) * (0.6 + 0.4 * Math.sin(seconds * 0.9));
-    room.draw({ turn, heat, risen: clamp((poured - RISE) / (1 - RISE)), shade, warmth: near, found: sure, flicker, seconds });
+    room.draw({ turn, heat, risen: clamp((poured - RISE) / (1 - RISE)), shade, warmth: near, found: sure, flicker, seconds: calm.matches ? 0 : seconds });
     const sharp = table.width / room.plan.width;
     pen.setTransform(sharp, 0, 0, sharp, 0, 0);
     paintFront(pen, room.plan, { pour: now === 'pour' ? poured : 0, left: Math.max(0, MONTHS.length + 1 - month - (now === 'wait' || now === 'title' ? 0 : 1)), warmth: near, flicker, seconds, calm: calm.matches });
   }
 
   function fit(): void {
+    stale = false;
+    drawnFor = devicePixelRatio;
     const { width, height } = stage.getBoundingClientRect();
     if (width < 2 || height < 2) return;
     const sharp = Math.min(finest, devicePixelRatio || 1);
     [table.width, table.height] = [Math.round(width * sharp), Math.round(height * sharp)];
     room.size(width, height, sharp);
   }
-  new ResizeObserver(fit).observe(stage);
+  new ResizeObserver(() => (stale = true)).observe(stage);
   fit();
   document.addEventListener('visibilitychange', () => {
     sounds.rest(document.hidden);
     if (document.hidden) letGo();
+  });
+  addEventListener('storage', (event) => {
+    if (event.key !== SAVED_AS && event.key !== null) return;
+    book = readAlmanac(read(SAVED_AS));
+    // The year’s being told in another tab.
+    if (now === 'title' || book.last || book.kept.length !== month) title();
+    if (dialog.open) fillAlmanac();
   });
   title();
   document.body.dataset.ready = '';
@@ -497,6 +513,7 @@ try {
 } catch {
   // No WebGL.
   document.body.dataset.stage = 'broken';
+  find<HTMLElement>('#open-almanac').hidden = true;
   say('This browser can’t light the candle. It needs WebGL, and that’s turned off here.');
 }
 if (room) start(room);
