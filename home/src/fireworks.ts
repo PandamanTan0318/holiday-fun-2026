@@ -32,8 +32,38 @@ export function path(corners: readonly (readonly [number, number])[], count: num
   });
 }
 
+/** Stars all over the inside of a shape, `gap` apart. */
+export function fill(corners: readonly (readonly [number, number])[], gap: number, colour: string, size = 1): Star[] {
+  const inside = (x: number, y: number): boolean =>
+    corners.reduce((odd, [x0, y0], i) => {
+      const [x1, y1] = corners[(i + 1) % corners.length]!;
+      return y0 > y !== y1 > y && x < x0 + ((y - y0) / (y1 - y0)) * (x1 - x0) ? !odd : odd;
+    }, false);
+  const stars: Star[] = [];
+  for (let row = -Math.ceil(1 / gap); row * gap <= 1; row++) {
+    for (let column = -Math.ceil(1 / gap); column * gap <= 1; column++) {
+      const [x, y] = [(column + (row % 2 ? 0.5 : 0)) * gap, row * gap];
+      if (inside(x, y)) stars.push({ x, y, colour, size });
+    }
+  }
+  return stars;
+}
+
 /** By the `id` of the link in index.html. A link with none gets a plain round one. */
-export const SHELLS: Readonly<Record<string, readonly Star[]>> = {};
+export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
+  // A stork with a bundle, over the edge of the world.
+  'midnight-somewhere': [
+    ...fill([[-0.45, -0.06], [-0.62, -0.5], [-0.46, -0.92], [-0.16, -0.62], [0.02, -0.12], [0.16, 0], [0.02, 0.14], [-0.3, 0.16], [-0.5, 0.08]], 0.098, '#ffffff'),
+    ...path([[0.12, -0.02], [0.28, -0.08], [0.32, -0.24], [0.36, -0.38]], 7, '#ffffff', 1.2),
+    ...ring(5, 0.06, '#ffffff', 1, 0.1).map((star) => ({ ...star, x: star.x + 0.38, y: star.y - 0.42 })),
+    ...path([[0.5, -0.4], [0.8, -0.3]], 6, '#ff8a3c'),
+    ...path([[-0.5, 0.1], [-0.86, 0.24]], 6, '#ff8a3c'),
+    ...fill([[0.78, -0.26], [0.9, 0.02], [0.86, 0.18], [0.72, 0.24], [0.6, 0.18], [0.62, 0]], 0.082, '#ff8fbe'),
+    ...path([[-0.8, 0.62], [-0.56, 0.5], [-0.28, 0.43], [0, 0.4], [0.28, 0.43], [0.56, 0.5], [0.8, 0.62]], 26, '#8fd6e8'),
+    ...fill([[-0.42, 0.5], [-0.06, 0.48], [-0.12, 0.7], [-0.34, 0.76]], 0.1, '#8fe3a0'),
+    ...fill([[0.16, 0.52], [0.46, 0.56], [0.42, 0.78], [0.2, 0.74]], 0.1, '#8fe3a0'),
+  ],
+};
 
 export const PLAIN: readonly Star[] = [
   ...ring(30, 0.95, '#ffd66e'),

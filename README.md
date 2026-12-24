@@ -1,6 +1,6 @@
 # Holiday fun
 
-Thirty-one things to play with in the browser, and a home page to pick between them.
+Thirty-two things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
@@ -36,6 +36,7 @@ Thirty-one things to play with in the browser, and a home page to pick between t
 | Wreck the Halls, a demolition game in which you’re the cat | `/wreck-the-halls/` | `wreck-the-halls/` ([more](wreck-the-halls/README.md)) |
 | Ten Lords A-Leaping to Conclusions, ten hopeless lords to get to a door | `/lords-a-leaping/` | `lords-a-leaping/` ([more](lords-a-leaping/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
@@ -128,7 +129,7 @@ each. Do the same as above, except for the globe:
    ```
 
 2. Give it a shell in `SHELLS` in `home/src/fireworks.ts`, under the same `id`:
-   the picture it bursts into, as a list of stars. `ring` and `path` help. Without
+   the picture it bursts into, as a list of stars. `ring`, `path` and `fill` help. Without
    one it's a plain round firework.
 3. For something from the last visit, write a note in `home/src/visits.ts` and add
    `showNote('#your-page .note', …)` to `home/src/main.ts`.
