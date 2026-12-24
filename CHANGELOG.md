@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The home page has an outside: a night sky under the globes for New Year's pages, with a firework for each instead of
+  a snow globe. It stays hidden until the first of them is there.
 - Ten Lords A-Leaping to Conclusions at `/lords-a-leaping/`: ten lords are loose on the good china, and they walk until
   something stops them. You can’t steer them, but you can give them honours, and they take their titles literally. The
   Master of the Rolls lays a staircase of bread, the Lord Privy Seal sits down with a seal, and the Lord Chancellor
