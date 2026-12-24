@@ -1,10 +1,10 @@
 # Holiday fun
 
-Eight things to play with in the browser, and a home page to pick between them.
+Nine things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: eight snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: nine snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -13,6 +13,7 @@ Eight things to play with in the browser, and a home page to pick between them.
 | The Tinsel Line, a toy train set to build and ride | `/tinsel-line/` | `tinsel-line/` ([more](tinsel-line/README.md)) |
 | Please Stop Sending Birds, a comic story in letters | `/stop-sending-birds/` | `stop-sending-birds/` ([more](stop-sending-birds/README.md)) |
 | Shoebox Winter, a box where everything reacts to everything | `/shoebox-winter/` | `shoebox-winter/` ([more](shoebox-winter/README.md)) |
+| Gingerbread Bakery, ice cookies for a queue of customers | `/gingerbread-bakery/` | `gingerbread-bakery/` ([more](gingerbread-bakery/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
