@@ -60,3 +60,49 @@ test('a shift ends after six customers, and can be started again', async ({ page
   await expect(page.locator('#shift')).toBeHidden();
   await expect(page.locator('#customer')).toContainText(', 1 of 6');
 });
+
+test('ticks off the order as the cookie comes along, and takes a step back', async ({ page }) => {
+  const wanted = (await page.locator('#wants').textContent())!;
+  const icing = /with (\w+) icing/.exec(wanted)![1]!;
+  const shape = /Wants a (.+?) with/.exec(wanted)![1]!;
+  await page.getByRole('radio', { name: shape, exact: true }).click();
+  await page.getByRole('radio', { name: icing, exact: true }).click();
+  await expect(page.locator('#checks li').first()).toHaveClass('right');
+  await expect(page.locator('#checks li').nth(1)).not.toHaveClass('right');
+  await board(page).click();
+  await expect(page.locator('#checks li').nth(1)).toHaveClass('right');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('#checks li').nth(1)).not.toHaveClass('right');
+});
+
+test('opens the days that have been earned, with what came in on them', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('gingerbread-bakery:days', '[3,1,2,1]'));
+  await page.reload();
+  await expect(page.locator('#day')).toHaveText('Day 5');
+  await expect(page.getByRole('radio', { name: 'Bell' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Silver balls' })).toBeHidden();
+  await page.locator('#day').click();
+  await expect(page.getByRole('button', { name: 'Day 6, not yet' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Day 1, 3 of 3 stars' }).click();
+  await expect(page.locator('#day')).toHaveText('Day 1');
+  await expect(page.getByRole('radio', { name: 'Bell' })).toHaveCount(0);
+});
+
+test('nobody loses patience before the first touch', async ({ page }) => {
+  const left = async () => Number(await page.locator('#patience').getAttribute('aria-valuenow'));
+  await page.waitForTimeout(1500);
+  expect(await left()).toBe(100);
+  await board(page).click();
+  await expect.poll(left).toBeLessThan(100);
+});
+
+test('fits every screen', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('gingerbread-bakery:days', '[1,1,1,1,1,1,1,1,1,1,1]'));
+  for (const size of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 820, height: 1180 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(size);
+    await page.reload();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `sideways at ${size.width}`).toBe(0);
+    await page.getByRole('button', { name: 'Serve' }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button', { name: 'Serve' })).toBeInViewport({ ratio: 1 });
+  }
+});

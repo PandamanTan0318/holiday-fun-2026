@@ -291,7 +291,7 @@ let running = false;
 let previous = 0;
 function frame(now: number): void {
   // After a pause, such as a hidden tab, go on from where it was.
-  scene.advance(Math.min(0.05, (now - previous) / 1000));
+  scene.advance(Math.max(0, Math.min(0.05, (now - previous) / 1000)));
   previous = now;
   // Moved to another screen, or zoomed.
   if (density !== devicePixelRatio) {

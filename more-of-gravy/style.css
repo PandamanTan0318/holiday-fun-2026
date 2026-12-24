@@ -1322,6 +1322,11 @@ kbd {
     height: 208px;
     padding: 8px 8px 9px;
   }
+  /* The candle is right above. */
+  #hand .card:focus-visible,
+  #hand .card.lifted {
+    translate: 0 -6px;
+  }
 }
 
 @media (max-width: 760px) and (max-height: 740px) {

@@ -693,6 +693,11 @@ h2 {
     right: -4px;
     font-size: 13px;
   }
+  /* On the window, because the cards are too narrow to share with a name. */
+  .stamp {
+    top: -25px;
+    right: 0;
+  }
   #actions {
     position: sticky;
     z-index: 3;

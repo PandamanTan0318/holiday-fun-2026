@@ -17,7 +17,7 @@ import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, elephantInTheRoomNote, firesideNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { bulbs, elephantInTheRoomNote, firesideNote, gingerbreadBakeryNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -165,6 +165,7 @@ addEventListener('pageshow', () => {
   showNote('#shoebox-winter .note', shoeboxWinterNote(read));
   showNote('#seen-gerald .note', seenGeraldNote(read));
   knot.hung = strings(read);
+  showNote('#gingerbread-bakery .note', gingerbreadBakeryNote(read));
   showNote('#knot-before-christmas .note', knotNote(read));
   showNote('#pursued-by-a-goose .note', pursuedByAGooseNote(read));
   showNote('#par-three .note', parThreeNote(read));
@@ -186,7 +187,8 @@ let previous = performance.now();
 let ticking = false;
 function frame(now: number): void {
   ticking = !calm.matches;
-  const seconds = Math.min(0.05, (now - previous) / 1000);
+  // The first frame can be stamped earlier than the script that asked for it.
+  const seconds = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
   if (ticking) {
     for (const globe of globes) globe.advance(seconds);

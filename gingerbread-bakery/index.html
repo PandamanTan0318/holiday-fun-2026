@@ -13,50 +13,69 @@
     <main>
       <header>
         <h1>Gingerbread Bakery</h1>
-        <a class="key" href="../" aria-label="Back to the home page" title="Home">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
-        </a>
+        <div id="corner">
+          <button class="key" id="day" type="button" title="All the days"></button>
+          <button class="key round" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+          <a class="key round" href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+          </a>
+        </div>
       </header>
 
-      <section id="queue" aria-label="The customer" aria-live="polite">
-        <p id="customer"></p>
-        <p id="wants"></p>
+      <div id="shop">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <p id="news"></p>
+        <p id="till"><span class="unseen">Coins so far: </span><i aria-hidden="true"></i><b id="coins">0</b></p>
+      </div>
+
+      <div id="ticket">
+        <canvas id="picture" width="224" height="224" aria-hidden="true"></canvas>
+        <section id="queue" aria-label="The customer" aria-live="polite">
+          <p id="customer"></p>
+          <p id="wants"></p>
+        </section>
+        <ul id="checks" aria-label="How your cookie is coming along"></ul>
         <div id="patience" role="meter" aria-label="How long the customer will wait" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
-      </section>
+      </div>
 
       <section id="counter" aria-label="Your cookie">
         <div id="stage">
-          <canvas id="board" width="400" height="400" tabindex="0" role="application" aria-label="Your cookie. Pipe with the mouse, or with the arrow keys and Space. Sprinkle with S."></canvas>
+          <canvas id="board" width="800" height="800" tabindex="0" role="application" aria-label="Your cookie. Pipe with the mouse, or with the arrow keys and Space. S goes through the jars, and Z takes back the last thing."></canvas>
           <p id="notice" role="status"></p>
         </div>
       </section>
 
       <section id="tray" aria-label="Choose and decorate">
-        <div id="cookies" role="radiogroup" aria-label="Cookie">
-          <button type="button" role="radio" aria-checked="true" data-shape="star">Star</button>
-          <button type="button" role="radio" aria-checked="false" data-shape="tree">Tree</button>
-          <button type="button" role="radio" aria-checked="false" data-shape="bauble">Bauble</button>
-          <button type="button" role="radio" aria-checked="false" data-shape="man">Gingerbread man</button>
-        </div>
-        <div id="icings" role="radiogroup" aria-label="Icing">
-          <button type="button" role="radio" aria-checked="true" data-icing="pink" style="--ice: #ff7aa8">Pink</button>
-          <button type="button" role="radio" aria-checked="false" data-icing="white" style="--ice: #fff7ec">White</button>
-          <button type="button" role="radio" aria-checked="false" data-icing="green" style="--ice: #6fcf8a">Green</button>
-          <button type="button" role="radio" aria-checked="false" data-icing="blue" style="--ice: #6fb8ff">Blue</button>
+        <div id="cookies" role="radiogroup" aria-label="Cookie"></div>
+        <div id="icings" role="radiogroup" aria-label="Icing"></div>
+        <div id="jars">
+          <button type="button" id="sprinkle" data-jar="sprinkles" aria-pressed="false"><span class="jar"></span>Sprinkles</button>
+          <button type="button" data-jar="button" aria-pressed="false" hidden><span class="jar"></span>Buttons</button>
+          <button type="button" data-jar="ball" aria-pressed="false" hidden><span class="jar"></span>Silver balls</button>
         </div>
         <div id="actions">
-          <button type="button" id="sprinkle" aria-pressed="false">Sprinkles</button>
+          <button type="button" id="undo" title="Undo (Z)">Undo</button>
           <button type="button" id="clear">Wipe clean</button>
           <button type="button" id="serve">Serve</button>
         </div>
       </section>
-
-      <section id="shift" aria-label="The shift" hidden>
-        <h2>Shift over</h2>
-        <p id="summary"></p>
-        <button type="button" id="again">Another shift</button>
-      </section>
     </main>
+
+    <dialog id="shift" aria-labelledby="shift-title">
+      <h2 id="shift-title" tabindex="-1">Shift over</h2>
+      <p id="stars" role="img"></p>
+      <ol id="served" aria-label="The cookies you served"></ol>
+      <p id="summary"></p>
+      <div id="calendar" role="group" aria-label="The days so far"></div>
+      <div id="choices">
+        <button type="button" id="tomorrow"></button>
+        <button type="button" id="again">Another shift</button>
+        <button type="button" id="back">Back to the shop</button>
+      </div>
+    </dialog>
+    <noscript><p>The bakery needs JavaScript to open.</p></noscript>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

@@ -111,7 +111,8 @@ let previous = performance.now();
 let pushed: Point = { x: 0, y: 0 };
 function frame(now: number): void {
   requestAnimationFrame(frame);
-  const seconds = Math.min(0.05, (now - previous) / 1000);
+  // The first frame can be stamped earlier than the script that asked for it.
+  const seconds = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
   if (resized) {
     resized = false;
