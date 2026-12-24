@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The Elephant in the Room at `/elephant-in-the-room/`: a present-swapping party
+  against up to seven guests. Unwrap a parcel or take a present off somebody, read
+  their faces, and pull a face of your own. Six parties with different house rules,
+  then as many as you like, and a shelf for the 42 presents. One of them is an
+  elephant, and she goes where the food is. Its globe is the fourteenth on the home
+  page.
 - A Partridge in a Par Three at `/par-three/`: crazy golf with a hole for each of the
   twelve days of Christmas. Hens pass the ball on, a swan ferries it over the water,
   and the cows are on ice. One to four players, a scorecard, a commentating partridge

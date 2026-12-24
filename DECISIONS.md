@@ -134,3 +134,12 @@
   and only the picture turns, so phones get the same course at nearly the full width.
 - **Everybody finishes a hole before the next player starts it.** Balls never meet, and
   cows are where the first player found them.
+- **The player always goes first at an Elephant in the Room party.** It is the worst
+  go, because there is nothing to take yet, and so it earns the last one, which is
+  the best. Every party then builds up to a choice the player makes.
+- **Guests’ faces never lie, and nothing about them has to be remembered.** Picking a
+  present shows what everybody thinks of it, so the game is about what they will do
+  next, not about taking notes.
+- **A party is saved as a seed and the player’s own moves.** Guests always answer the
+  same way, so playing those moves again brings back the same room, and a save that
+  could not have happened is thrown away.

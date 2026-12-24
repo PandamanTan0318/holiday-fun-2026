@@ -1,3 +1,4 @@
+import { ElephantInTheRoom } from './elephant-in-the-room';
 import { Fireside } from './fireside';
 import { GingerbreadBakery } from './gingerbread-bakery';
 import { Globe } from './globe';
@@ -13,7 +14,7 @@ import { ShoeboxWinter } from './shoebox-winter';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, firesideNote, grandHumbugNote, knotNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { bulbs, elephantInTheRoomNote, firesideNote, grandHumbugNote, knotNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -46,6 +47,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#knot-before-christmas'), new Globe(find('#knot-before-christmas canvas'), knot)),
   bring(find<HTMLAnchorElement>('#pursued-by-a-goose'), new Globe(find('#pursued-by-a-goose canvas'), new PursuedByAGoose())),
   bring(find<HTMLAnchorElement>('#par-three'), new Globe(find('#par-three canvas'), new ParThree())),
+  bring(find<HTMLAnchorElement>('#elephant-in-the-room'), new Globe(find('#elephant-in-the-room canvas'), new ElephantInTheRoom())),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -160,6 +162,7 @@ addEventListener('pageshow', () => {
   showNote('#knot-before-christmas .note', knotNote(read));
   showNote('#pursued-by-a-goose .note', pursuedByAGooseNote(read));
   showNote('#par-three .note', parThreeNote(read));
+  showNote('#elephant-in-the-room .note', elephantInTheRoomNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

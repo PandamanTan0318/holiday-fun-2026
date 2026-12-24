@@ -100,6 +100,13 @@ test('opens A Partridge in a Par Three', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'A Partridge in a Par Three' })).toBeVisible();
 });
 
+test('opens The Elephant in the Room', async ({ page, hasTouch }) => {
+  const party = page.getByRole('link', { name: 'The Elephant in the Room' });
+  await (hasTouch ? party.tap() : party.click());
+  await expect(page).toHaveURL(/\/elephant-in-the-room\/$/);
+  await expect(page.getByRole('heading', { name: 'The Elephant in the Room' })).toBeVisible();
+});
+
 test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
   const knot = page.getByRole('link', { name: 'Knot Before Christmas' });
   await (hasTouch ? knot.tap() : knot.click());
@@ -108,7 +115,7 @@ test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
 });
 
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas']) {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas', '#elephant-in-the-room canvas']) {
     await page.locator(globe).scrollIntoViewIfNeeded();
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();

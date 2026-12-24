@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { SHELF } from '../../elephant-in-the-room/src/gifts';
+import { elephantInTheRoomNote, bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -156,5 +157,16 @@ describe('the A Partridge in a Par Three tag', () => {
 
   it.each(['', 'nonsense', '[]', '{"best":[0,"x",99],"round":4}'])('says nothing for %j', (value) => {
     expect(parThreeNote(saved('par-three:card', value))).toBeNull();
+  });
+});
+
+describe('the Elephant in the Room tag', () => {
+  it('counts what is on the shelf', () => {
+    expect(elephantInTheRoomNote(saved('elephant-in-the-room:shelf', '{"shelf":["cat","elephant","cat","sofa"]}'))).toBe('2 of 42 presents brought home');
+    expect(elephantInTheRoomNote(saved('elephant-in-the-room:shelf', JSON.stringify({ shelf: SHELF.map(({ id }) => id) })))).toBe('Every present brought home');
+  });
+
+  it.each(['', 'nonsense', '[]', '{"shelf":"cat"}'])('says nothing for %j', (value) => {
+    expect(elephantInTheRoomNote(saved('elephant-in-the-room:shelf', value))).toBeNull();
   });
 });

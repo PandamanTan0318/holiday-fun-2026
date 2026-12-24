@@ -1,3 +1,5 @@
+import { SHELF } from '../../elephant-in-the-room/src/gifts';
+import { read as readShelf, SAVED_AS as SHELF_AS } from '../../elephant-in-the-room/src/store';
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
 import { STAY } from '../../grand-humbug/src/cases';
 import { BOXES } from '../../knot-before-christmas/src/knots';
@@ -107,4 +109,10 @@ export function parThreeNote(read: Read): string | null {
   if (card.round) return `Best round: ${card.round}, ${against(card.round, PAR)}`;
   const count = played(card);
   return count === 0 ? null : `${count} of ${ROUND} holes played`;
+}
+
+export function elephantInTheRoomNote(read: Read): string | null {
+  const count = readShelf(read(SHELF_AS)).shelf.length;
+  if (count === 0) return null;
+  return count === SHELF.length ? 'Every present brought home' : `${count} of ${SHELF.length} presents brought home`;
 }
