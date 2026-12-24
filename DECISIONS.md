@@ -267,3 +267,10 @@
 - **She can go again as soon as she’s on her feet**, while things are still falling. Waiting for a room to settle is dull.
 - **Legs of tables only stand on the floor.** She goes past them, and a tablecloth notices when she does.
 - **Every hall has three paws’ worth in nine pounces.** A robot found the pounces, and the tests play them.
+- **The lords leap off whatever they come to the end of.** The song says so, and it makes a gap something to aim over
+  rather than only something to fall into.
+- **You can always take back five seconds.** A sitting is a list of who was given what and when, so going back is only
+  playing it again and stopping sooner. Losing a lord is a reason to try something, not to start over.
+- **Everything waits while your finger is on the dish.** Ten lords on a phone are too small and too quick otherwise.
+- **An honour that would be wasted is refused**, or kept, like Black Rod’s rod, for something it can do.
+- **Every dish can be cleared with all ten.** The orders are in the tests, which play them.
