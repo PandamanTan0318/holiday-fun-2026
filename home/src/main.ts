@@ -21,6 +21,7 @@ import { PursuedByAGoose } from './pursued-by-a-goose';
 import { Room } from './room';
 import { SeenGerald } from './seen-gerald';
 import { ShoeboxWinter } from './shoebox-winter';
+import { Sky } from './sky';
 import { SnowOnSnow } from './snow-on-snow';
 import { SocksByNight } from './socks-by-night';
 import { SomeAssemblyRequired } from './some-assembly-required';
@@ -81,6 +82,16 @@ const globes = [
   bring(find<HTMLAnchorElement>('#wreck-the-halls'), new Globe(find('#wreck-the-halls canvas'), new WreckTheHalls())),
   bring(find<HTMLAnchorElement>('#lords-a-leaping'), new Globe(find('#lords-a-leaping canvas'), new LordsALeaping())),
 ];
+
+const [night, sparks] = document.querySelectorAll<HTMLCanvasElement>('#new-year > canvas');
+const sky = new Sky(find('#new-year'), night!, sparks!);
+for (const link of document.querySelectorAll<HTMLAnchorElement>('#new-year li a')) {
+  link.addEventListener('click', (event) => {
+    if (calm.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!document.querySelector('.entering')) enter(link);
+  });
+}
 
 // Written once in the page, on the plate. On phones the tag says it in a size that can be read.
 for (const link of document.querySelectorAll('nav a')) {
@@ -224,10 +235,12 @@ function showNote(selector: string, text: string | null | undefined): void {
 function draw(time: number): void {
   room.draw(time);
   for (const globe of globes) globe.draw();
+  sky.draw(calm.matches);
 }
 
 function paint(): void {
   room.paint();
+  sky.paint();
   draw(performance.now() / 1000);
 }
 
@@ -275,6 +288,7 @@ addEventListener('pageshow', () => {
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));
+new ResizeObserver(paint).observe(find('#new-year'));
 void document.fonts.ready.then(paint);
 
 // What is off the screen is not drawn, so it has to be when it comes into view.
@@ -291,6 +305,7 @@ function frame(now: number): void {
   previous = now;
   if (ticking) {
     for (const globe of globes) globe.advance(seconds);
+    sky.advance(seconds);
     requestAnimationFrame(frame);
   }
   draw(now / 1000);
