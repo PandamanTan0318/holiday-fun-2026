@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Please Stop Sending Birds</title>
+    <meta name="description" content="Your true love is sending you all twelve days of Christmas, and it’s cumulative. A comic story in letters, with eight endings and 364 presents to find room for." />
+    <meta name="theme-color" content="#2f4fd8" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232f4fd8'/><path fill='%23fffdf6' d='M14 62q12 4 22-1 12-10 26-4 6-6 2-22-4-22 12-24 16 0 14 16-2 6-6 8 4 20-2 34-8 18-32 18-30-2-36-25z'/><path fill='%23ff4f38' d='M89 20l11 6-11 6z'/><circle cx='78' cy='22' r='3.500' fill='%2317195c'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <section id="stage" aria-label="Your house">
+        <canvas role="img"></canvas>
+        <p id="tally" hidden></p>
+        <p id="quip" hidden></p>
+      </section>
+      <section id="desk">
+        <header>
+          <h1>Please Stop Sending Birds</h1>
+          <div id="controls">
+            <a href="../" aria-label="Back to the home page" title="Home">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.500 10v9.5h11V10M10.500 19.5v-5h3v5" /></svg>
+            </a>
+            <button id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500V5.500L7.500 9.5z" /><path class="on" d="M15 9q2 3 0 6M17.800 6.500q4 5.500 0 11" /><path class="off" d="m15.500 9.5 5 5m0-5-5 5" /></svg>
+            </button>
+          </div>
+        </header>
+        <article></article>
+        <nav aria-label="Go to a day"></nav>
+      </section>
+    </main>
+    <dialog id="album" aria-labelledby="album-title">
+      <h2 id="album-title">The endings</h2>
+      <ol></ol>
+      <form method="dialog"><button class="main">Close</button></form>
+    </dialog>
+    <noscript><p class="noscript">The post needs JavaScript to arrive.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

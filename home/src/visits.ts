@@ -4,6 +4,8 @@ import { BOOK_AS, nightsSolved, readBook } from '../../grand-humbug/src/store';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
 import { readWindow, WINDOW_AS, type Hung } from '../../paper-snow/src/store';
+import { ENDINGS_AS, readEndings } from '../../stop-sending-birds/src/store';
+import { ENDINGS } from '../../stop-sending-birds/src/story';
 import { CARRIED_AS, readCarried } from '../../tinsel-line/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
@@ -56,4 +58,10 @@ export function tinselLineNote(read: Read): string | null {
   const count = readCarried(read(CARRIED_AS));
   if (count === 0) return null;
   return count === 1 ? '1 toy given a ride' : `${count.toLocaleString('en')} toys given a ride`;
+}
+
+export function stopSendingBirdsNote(read: Read): string | null {
+  const count = readEndings(read(ENDINGS_AS)).length;
+  if (count === 0) return null;
+  return count === ENDINGS.length ? 'Every ending found' : `${count} of ${ENDINGS.length} endings found`;
 }

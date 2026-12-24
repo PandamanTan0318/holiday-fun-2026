@@ -4,9 +4,10 @@ import { GrandHumbug } from './grand-humbug';
 import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
 import { Room } from './room';
+import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, snowflakes, streetVisit, tinselLineNote } from './visits';
+import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -31,6 +32,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#paper-snow'), new Globe(find('#paper-snow canvas'), paperSnow)),
   bring(find<HTMLAnchorElement>('#grand-humbug'), new Globe(find('#grand-humbug canvas'), new GrandHumbug())),
   bring(find<HTMLAnchorElement>('#tinsel-line'), new Globe(find('#tinsel-line canvas'), new TinselLine())),
+  bring(find<HTMLAnchorElement>('#stop-sending-birds'), new Globe(find('#stop-sending-birds canvas'), new StopSendingBirds())),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -138,6 +140,7 @@ addEventListener('pageshow', () => {
   showNote('#paper-snow .note', paperSnowNote(read));
   showNote('#grand-humbug .note', grandHumbugNote(read));
   showNote('#tinsel-line .note', tinselLineNote(read));
+  showNote('#stop-sending-birds .note', stopSendingBirdsNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

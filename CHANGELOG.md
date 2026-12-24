@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Please Stop Sending Birds at `/stop-sending-birds/`: a comic story in letters.
+  Your true love sends all twelve days of Christmas, everything that comes moves
+  into a house drawn with its front off, and your replies lead to eight endings.
+  Its globe is the seventh on the home page.
 - A round of bug fixes on the finished pages. The controls of the Singing Street
   fit small phones held sideways. An unfinished paper snowflake survives opening
   someone else's link, and every snowflake in the window falls outside. The

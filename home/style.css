@@ -122,6 +122,9 @@ nav a {
 #grand-humbug-name {
   font-size: calc(var(--globe) * 0.061);
 }
+#stop-sending-birds-name {
+  font-size: calc(var(--globe) * 0.054);
+}
 
 .tag {
   display: flex;
@@ -270,6 +273,9 @@ body:has(.entering) #flurry {
   #fireside-name,
   #grand-humbug-name {
     font-size: calc(var(--globe) * 0.061);
+  }
+  #stop-sending-birds-name {
+    font-size: calc(var(--globe) * 0.054);
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
