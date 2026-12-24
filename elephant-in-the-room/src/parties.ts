@@ -72,7 +72,7 @@ export function house(number: number): House {
   const limit = roll() < 0.3 ? Infinity : 2;
   const rules = [
     elephants === 0 ? 'No elephants, as far as anybody knows.' : elephants === 1 ? 'There’s an elephant, and she’s hungry.' : 'There are two elephants, and they’re hungry.',
-    pass ? 'After every third turn, everybody passes to the left, even what’s safe.' : '',
+    pass ? `After every third turn, everybody passes to the left${limit === Infinity ? '.' : ', even what’s safe.'}` : '',
     limit === Infinity ? 'Nothing is ever safe.' : '',
   ];
   return {

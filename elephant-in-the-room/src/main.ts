@@ -81,7 +81,7 @@ function save(change: (was: Saved) => Saved): void {
 
 function wait(ms: number): Promise<void> {
   if (hurried) return Promise.resolve();
-  return new Promise((resolve) => {
+  return new Promise<void>((resolve) => {
     const done = (): void => {
       clearTimeout(timer);
       waits.delete(done);
@@ -89,7 +89,7 @@ function wait(ms: number): Promise<void> {
     };
     const timer = setTimeout(done, ms);
     waits.add(done);
-  });
+  }).then(untilWatched);
 }
 
 function stopWaiting(): void {
@@ -162,7 +162,7 @@ function drawHall(): void {
 }
 
 /** "Drinks next door" after "at", but names stay as they are. */
-const inSentence = (name: string): string => name.replace(/^The (?!Hend)/, 'the ').replace(/^Drinks/, 'drinks').replace(/^Bring/, 'bring');
+const inSentence = (name: string): string => name.replace(/^The (?!Hend)/, 'the ').replace(/^Drinks/, 'drinks').replace(/^Bring/, 'bring').replace(/^Your/, 'your').replace(/^Both/, 'both').replace(/^Upstairs/, 'upstairs');
 
 function invite(number: number): void {
   const party = house(number);
@@ -271,6 +271,7 @@ function dress(thing: number): void {
   button.classList.toggle('she', open && isElephant(gift));
   const safe = open && party.isSafe(thing);
   button.classList.toggle('safe', safe);
+  button.dataset.taken = String(party.things[thing]!.taken);
   button.querySelector('.label')?.remove();
   if (!open && felt) {
     const label = document.createElement('span');
@@ -647,6 +648,9 @@ function update(): void {
     button.setAttribute('aria-pressed', String(button.closest('.picked') !== null));
   }
   drawLap();
+  const now = JSON.stringify(picked);
+  if (detail.dataset.picked !== now) find('#words').scrollTop = 0;
+  detail.dataset.picked = now;
   detail.replaceChildren(...describe());
   drawActions();
 }
@@ -680,19 +684,20 @@ function describe(): HTMLElement[] {
     ];
   }
   const { thing } = picked;
-  const { gift, where, felt } = party.things[thing]!;
-  if (where === 'heap') return [paragraph('A parcel', 'headline'), paragraph(felt ? FELT[felt] : 'It could be anything.')];
+  const { gift, felt } = party.things[thing]!;
+  // From the page, because the party may already know what nobody has seen yet.
+  const { open, taken } = evening!.things[thing]!.dataset;
+  if (open !== 'true') return [paragraph('A parcel', 'headline'), paragraph(felt ? FELT[felt] : 'It could be anything.')];
   const holder = lapOf(thing);
   const feeling = (which: string): string[] => party.seats.flatMap((seat, i) => (seat.guest && i !== holder && mood(seat, gift) === which ? [CAST[seat.guest].name] : []));
   const [wow, smile] = [feeling('wow'), feeling('smile')];
   const wanted = [wow.length ? `${capital(and(wow))} would love it.` : '', smile.length ? `${capital(and(smile))} would like it.` : ''].filter(Boolean).join(' ');
-  const taken = party.things[thing]!.taken;
-  const state = party.isSafe(thing) ? 'It’s been taken twice, so it’s safe.' : taken && here.limit !== Infinity ? 'It’s been taken once. After the next time, it’s safe.' : '';
+  const state = Number(taken) >= here.limit ? 'It’s been taken twice, so it’s safe.' : Number(taken) && here.limit !== Infinity ? 'It’s been taken once. After the next time, it’s safe.' : '';
   return [
     paragraph(`${capital(gift.name)} ${heartsOf(hearts(party.seats[YOU]!, gift))}`, 'headline'),
+    paragraph(`${wanted || 'Nobody else wants it.'} ${state}`),
     // Her tags would promise what she isn't worth.
     paragraph(isElephant(gift) ? `${gift.about} Worth nothing to anybody, unless they’ve always wanted one.` : `${gift.about} ${gift.tags.map((tag) => `<b class="tag ${party.seats[YOU]!.loves.includes(tag) ? 'love' : party.seats[YOU]!.dislikes === tag ? 'hate' : ''}">${tag}</b>`).join(' ')}`),
-    paragraph(`${wanted || 'Nobody else wants it.'} ${state}`),
   ];
 }
 
@@ -709,6 +714,8 @@ function drawActions(): void {
   };
   const go = (choice: Move) => () => void act(choice);
   if (busy) {
+    // The same button stays, so that a press is not lost when something happens under it.
+    if (!hurried && actions.dataset.busy) return;
     if (!hurried) add('Hurry along', () => {
       hurried = true;
       stopWaiting();
@@ -731,6 +738,8 @@ function drawActions(): void {
     }
     if (last) add(`Keep ${the(giftOf(heldAt(YOU)!))}`, go({ do: 'keep' }), buttons.length > 0);
   }
+  if (busy && !hurried) actions.dataset.busy = 'yes';
+  else delete actions.dataset.busy;
   // The button that was pressed is often gone, and focus must not go with it.
   const focused = actions.contains(document.activeElement) ? document.activeElement!.textContent : null;
   actions.replaceChildren(...buttons);
@@ -875,7 +884,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', () => sound.rest());
 addEventListener('pageshow', (event) => {
   if (!event.persisted) return;
-  saved = read(load(SAVED_AS));
+  if (isStored) saved = read(load(SAVED_AS));
   if (!evening) drawHall();
 });
 new ResizeObserver(settleFloor).observe(list);

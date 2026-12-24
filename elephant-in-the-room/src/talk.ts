@@ -88,7 +88,7 @@ const VOICES: Readonly<Record<GuestId, Voice>> = {
       meh: ['It’s within budget.', 'I’ll allow it.'],
       ugh: ['My eyes are going. Are my eyes going?', 'I’ll need to fill in a form about this.'],
     },
-    takes: ['I’ve run the numbers, and {it}’s mine.', 'I’m reallocating this.'],
+    takes: ['I’ve run the numbers. They all say {it}.', 'I’m reallocating this.'],
     robbed: ['That’s coming out of your expenses.', 'I had plans for that. I had a chart.'],
     elephant: ['Atchoo. Is she looking at me? Atchoo.', 'She’s not deductible.'],
     freed: ['I can breathe! Was that my trifle?'],

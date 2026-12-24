@@ -425,6 +425,12 @@ header .plain {
   font-size: clamp(12px, 8.6cqw, 17px);
   white-space: nowrap;
 }
+@container guest (max-width: 72px) {
+  .person .name {
+    padding: 1px 5px;
+    font-size: 11px;
+  }
+}
 @container guest (max-width: 104px) {
   .kin {
     display: none;
@@ -690,6 +696,10 @@ header .plain {
   gap: 6px;
   min-height: 0;
   overflow-y: auto;
+  /* A shadow at the bottom while there is more to scroll to. */
+  background:
+    linear-gradient(var(--cream), var(--cream)) bottom / 100% 14px no-repeat local,
+    linear-gradient(transparent, rgb(59 29 20 / 28%)) bottom / 100% 8px no-repeat scroll;
 }
 #wish {
   color: var(--soft);
@@ -985,7 +995,7 @@ dialog > p + p {
     max-width: none;
   }
 }
-@media (max-width: 860px), (max-height: 560px) {
+@media (max-width: 1100px), (max-height: 560px) {
   /* There is only room for the present that is being looked at. */
   #words:has(.headline) #news {
     position: absolute;
@@ -994,6 +1004,8 @@ dialog > p + p {
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+@media (max-width: 860px), (max-height: 560px) {
   #heap::before {
     inset-inline: -24px;
   }
