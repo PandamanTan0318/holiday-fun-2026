@@ -41,6 +41,9 @@ export function visited(saved: Saved, id: string, { steps, cheese }: Visit): Sav
   return { ...saved, [id]: { steps: Math.min(steps, before?.steps ?? steps), cheese: cheese || (before?.cheese ?? false) } };
 }
 
+/** The best of both. */
+export const together = (one: Saved, other: Saved): Saved => Object.entries(other).reduce((sum, [id, visit]) => visited(sum, id, visit), one);
+
 /** Whether a room can be gone into: those that are done, and the next few that are not. */
 export function open(saved: Saved, number: number): boolean {
   const room = ROOMS[number];

@@ -83,6 +83,35 @@ test('play by pressing the floor', async ({ page, hasTouch }) => {
   await expect(page.locator('#around')).toContainText('Home 1 left');
 });
 
+test('quick flicks go the way they were flicked', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'Only fingers flick');
+  await attic(page);
+  await page.locator('#floor').evaluate((floor) => {
+    const { left, bottom } = floor.getBoundingClientRect();
+    const [x, y] = [left + 40, bottom - 40];
+    const send = (kind: string, clientX: number): boolean => floor.dispatchEvent(new PointerEvent(kind, { pointerId: 1, pointerType: 'touch', clientX, clientY: y, bubbles: true }));
+    floor.setPointerCapture = () => undefined;
+    for (let i = 0; i < 3; i++) {
+      send('pointerdown', x);
+      send('pointermove', x + 60);
+      send('pointerup', x + 60);
+    }
+  });
+  await expect(steps(page)).toContainText('3 steps');
+  await page.keyboard.press('l');
+  await expect(page.locator('#around')).toContainText('Home 3 left');
+});
+
+test('Space keeps still, whatever was pressed before', async ({ page }) => {
+  await attic(page);
+  await button(page, 'Sound').click();
+  await walk(page, 'R.');
+  await expect(steps(page)).toContainText('2 steps');
+  await button(page, 'Which way?').click();
+  await walk(page, '.');
+  await expect(steps(page)).toContainText('3 steps');
+});
+
 test('a held key does not press the next button', async ({ page }) => {
   await attic(page);
   await walk(page, 'URRRDDDRRUUDDLLUULL');

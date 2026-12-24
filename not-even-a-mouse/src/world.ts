@@ -155,6 +155,8 @@ export class World {
   private state: State | null = null;
   private frame: Frame = { left: 0, top: 0, right: 1, bottom: 1 };
   private readonly size = { wide: 1, tall: 1 };
+  /** The size the canvas has now. */
+  private drawn = '';
   private time = 0;
   private warmth = 0;
   private snore = 0;
@@ -641,8 +643,12 @@ export class World {
     const { wide, tall } = this.size;
     if (wide < 2 || tall < 2) return;
     this.stir();
-    this.renderer.setPixelRatio(this.sharp);
-    this.renderer.setSize(wide, tall, false);
+    // Setting the size wipes the canvas, even when it stays the same.
+    if (this.drawn !== `${wide} ${tall}`) {
+      this.drawn = `${wide} ${tall}`;
+      this.renderer.setPixelRatio(this.sharp);
+      this.renderer.setSize(wide, tall, false);
+    }
     // Upright screens have height to spare, so there the camera looks more steeply down.
     const { left, top, right, bottom } = this.frame;
     if (this.room) this.aim(this.room, this.frame, wide, tall, right - left < bottom - top ? 1.12 : 0.97);
@@ -716,7 +722,6 @@ export class World {
     const warmth = this.warmth;
     this.warmth = lit ? 1 : 0;
     this.light(room);
-    const ratio = this.renderer.getPixelRatio();
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(wide, tall, false);
     this.aim(room, { left: 0, top: 0, right: wide, bottom: tall }, wide, tall, 0.34);
@@ -726,7 +731,7 @@ export class World {
     clear(group);
     for (const one of kept) this.scene.add(one);
     this.warmth = warmth;
-    this.renderer.setPixelRatio(ratio);
+    this.drawn = '';
     this.fit();
     return taken;
   }

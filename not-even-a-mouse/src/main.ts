@@ -2,7 +2,7 @@ import { Sound } from './audio';
 import { ROOMS } from './rooms';
 import { beside, lookouts, parcels, read as readPlan, santa, step, STILL, type Action, type Face, type Room, type State, type Turn } from './rules';
 import type { Answer, Question } from './scout';
-import { MUTED_AS, open, read, SAVED_AS, visited, type Saved } from './store';
+import { MUTED_AS, open, read, SAVED_AS, together, visited, type Saved } from './store';
 import { caughtLine, finished, wayName } from './talk';
 import { World } from './world';
 
@@ -218,6 +218,7 @@ function act(action: Action): void {
     return;
   }
   asked++;
+  thinking = false;
   if (hinted) tell('');
   past.push(turn.state);
   world.show(turn.state, turn, action === STILL ? null : action);
@@ -235,7 +236,7 @@ function act(action: Action): void {
     const steps = past.length - 1;
     const visit = saved[place().id];
     // Another tab may have been busy in the meantime.
-    saved = visited(read(store.get(SAVED_AS) ?? JSON.stringify(saved)), place().id, { steps, cheese: state.cheese });
+    saved = visited(together(saved, read(store.get(SAVED_AS))), place().id, { steps, cheese: state.cheese });
     store.set(SAVED_AS, JSON.stringify(saved));
     world.finish();
     sound.home();
@@ -310,12 +311,14 @@ function nextRoom(): void {
 // Asking the way.
 
 let scout: Worker | null = null;
+let thinking = false;
 /** Counts up whenever things change, so that an old answer can be told from a new one. */
 let asked = 0;
 
 function askTheWay(): void {
   if (!room || now().won || now().caught) return;
   tell('Have a think…');
+  thinking = true;
   hinted = true;
   const id = ++asked;
   const question: Question = { id, room: number, state: now() };
@@ -324,6 +327,8 @@ function askTheWay(): void {
     scout.addEventListener('message', ({ data }: MessageEvent<Answer>) => showTheWay(data));
     scout.addEventListener('error', () => {
       scout = null;
+      if (!thinking || !room) return;
+      thinking = false;
       tell('No idea, sorry. It’s very dark.');
     });
   }
@@ -332,6 +337,7 @@ function askTheWay(): void {
 
 function showTheWay({ id, next }: Answer): void {
   if (id !== asked || !room) return;
+  thinking = false;
   if (next === undefined) tell('It’s too far to see from here.');
   else if (next === null) tell('There’s no way to finish from here. Take a few steps back.');
   else if (next === STILL) tell('Keep still for a moment.');
@@ -393,17 +399,19 @@ addEventListener('keydown', (event) => {
     event.preventDefault();
     return;
   }
-  const letter = event.key.toLowerCase();
+  // What is printed on the key, or where it is if that isn't one of our letters.
+  const printed = event.key.toLowerCase();
+  const letter = /^[a-z]$/.test(printed) ? printed : event.code.replace('Key', '').toLowerCase();
   if (letter === 'm') return void (event.repeat || toggleSound());
   if (!room) return;
-  const action = KEYS[event.code];
+  const action = 'zrhl'.includes(letter) ? undefined : KEYS[event.code];
   if (action !== undefined) {
     event.preventDefault();
     sound.wake();
     if (event.repeat && (now().caught || event.timeStamp - lastStep < PACE)) return;
     lastStep = event.timeStamp;
     // Space should keep still after this, and not press the last key again.
-    if (find('#keys').contains(document.activeElement)) floor.focus({ preventScroll: true });
+    if (!now().won) floor.focus({ preventScroll: true });
     return act(action);
   }
   if (letter === 'z' || event.code === 'Backspace') {
@@ -423,6 +431,8 @@ addEventListener('keydown', (event) => {
   else if (event.code === 'Escape') goHouse();
 });
 
+const towards = (across: number, down: number): Face => (Math.abs(across) > Math.abs(down) ? (across > 0 ? 1 : 3) : down > 0 ? 2 : 0);
+
 let finger: { id: number; x: number; y: number; stepped: boolean } | null = null;
 const letGo = (): void => void (finger = null);
 
@@ -440,13 +450,19 @@ floor.addEventListener('pointermove', (event) => {
   // Keep dragging to keep going.
   Object.assign(finger, { x: event.clientX, y: event.clientY, stepped: true });
   lastStep = performance.now();
-  act(Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0);
+  act(towards(x, y));
 });
 floor.addEventListener('pointerup', (event) => {
   if (!finger || event.pointerId !== finger.id) return;
-  const { stepped } = finger;
+  const { stepped, x, y } = finger;
   letGo();
-  if (!stepped) press(event.clientX, event.clientY);
+  if (stepped) return;
+  const [across, down] = [event.clientX - x, event.clientY - y];
+  // A flick can be over before the last step is.
+  if (event.pointerType !== 'mouse' && Math.max(Math.abs(across), Math.abs(down)) >= SWIPE) {
+    lastStep = performance.now();
+    act(towards(across, down));
+  } else press(event.clientX, event.clientY);
 });
 floor.addEventListener('pointercancel', (event) => {
   if (event.pointerId === finger?.id) letGo();
@@ -458,15 +474,16 @@ function press(x: number, y: number): void {
   const { mouse } = now();
   if (world.pick(x, y) === mouse) return act(STILL);
   const [fromX, fromY] = world.spot(mouse);
-  const [across, down] = [x - fromX, y - fromY];
-  act(Math.abs(across) > Math.abs(down) ? (across > 0 ? 1 : 3) : down > 0 ? 2 : 0);
+  act(towards(x - fromX, y - fromY));
 }
 
 const onPress = (key: HTMLElement, then: () => void): void =>
-  key.addEventListener('click', () => {
+  key.addEventListener('click', (event) => {
     if (key.getAttribute('aria-disabled') === 'true') return;
     sound.wake();
     then();
+    // After a press with a finger or a mouse, Space is for keeping still.
+    if (event.detail > 0 && find('#keys').contains(key) && room && !now().won) floor.focus({ preventScroll: true });
   });
 onPress(waitKey, () => act(STILL));
 onPress(backKey, takeBack);

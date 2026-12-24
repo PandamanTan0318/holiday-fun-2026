@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
-import { open, read, visited, type Saved } from '../../not-even-a-mouse/src/store';
+import { open, read, together, visited, type Saved } from '../../not-even-a-mouse/src/store';
 
 describe('what is saved', () => {
   it.each([null, '', 'nonsense', '[]', '4', '{"attic":[]}', '{"attic":{"steps":-1}}', '{"attic":{"steps":"20"}}', '{"cellar":{"steps":20}}'])('starts afresh from %j', (text) => {
@@ -18,6 +18,11 @@ describe('what is saved', () => {
     expect(saved).toEqual({ attic: { steps: 20, cheese: true } });
     expect(read(JSON.stringify(saved))).toEqual(saved);
   });
+});
+
+it('two tabs lose nothing of each other’s', () => {
+  const [one, other] = [{ attic: { steps: 24, cheese: true }, study: { steps: 40, cheese: false } }, { attic: { steps: 20, cheese: false }, nanny: { steps: 30, cheese: false } }];
+  expect(together(one, other)).toEqual({ attic: { steps: 20, cheese: true }, study: { steps: 40, cheese: false }, nanny: { steps: 30, cheese: false } });
 });
 
 it('three rooms that are not done are always open', () => {

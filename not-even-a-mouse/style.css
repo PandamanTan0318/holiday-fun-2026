@@ -478,6 +478,10 @@ h2 {
     gap: 6px;
     padding: 64px var(--right) 8px var(--left);
   }
+  header .word {
+    padding: 0 8px;
+    font-size: 16px;
+  }
   #below {
     display: contents;
   }
