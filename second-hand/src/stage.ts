@@ -74,7 +74,7 @@ export class Stage {
     pen.translate(this.x, this.y);
     pen.scale(this.unit, this.unit);
     this.drawTower(pen, party);
-    this.drawRim(pen, party, run, time);
+    this.drawRim(pen, party, run, scene.calm ? 0 : time);
     pen.save();
     pen.beginPath();
     pen.arc(0, 0, 100, 0, Math.PI * 2);
@@ -93,7 +93,7 @@ export class Stage {
     }
     pen.restore();
     stroke(pen, INK, 4, () => pen.arc(0, 0, 100, 0, Math.PI * 2));
-    if (run && run.phase !== 'over') this.drawNotices(pen, run);
+    if (run && run.phase !== 'over') this.drawNotices(pen, run, scene.calm);
     pen.restore();
     this.drawCrowd(pen, time, scene);
   }
@@ -242,14 +242,12 @@ export class Stage {
       at(pen, 0, 0, -0.05, grow, () => shout(pen, orderFor(task, party), 0, 0, 34, 164));
     }
     if (verdict !== null && !run.leaping) {
-      const pop = calm ? 1 : Math.min(1, ago * 7);
-      at(pen, 0, -4, -0.12, pop, () => shout(pen, verdict ? 'Done!' : run.late ? 'Too late!' : 'Oh dear!', 0, 0, 36, 150, verdict ? '#a9f59d' : '#ffb1a6'));
       if (verdict && !calm) confetti(pen, ago, 0, 0, 18);
     }
   }
 
   /** The order, kept in sight under the dial, and which second this is. */
-  private drawNotices(pen: Pen, run: Run): void {
+  private drawNotices(pen: Pen, run: Run, calm: boolean): void {
     if (run.phase === 'play' && !run.leaping) {
       const text = orderFor(run.task, run.party);
       pen.font = `400 17px ${DISPLAY}`;
@@ -257,6 +255,11 @@ export class Stage {
       poly(pen, '#c23b3b', [-wide / 2 - 16, 117, wide / 2 + 16, 117, wide / 2 + 8, 131, wide / 2 + 16, 145, -wide / 2 - 16, 145, -wide / 2 - 8, 131]);
       box(pen, RED, -wide / 2, 111, wide, 29, 4);
       write(pen, text, 0, 126.5, 17 * Math.min(1, (wide - 16) / pen.measureText(text).width), PAPER);
+    }
+    if (run.verdict !== null && !run.leaping) {
+      // Under the dial, so that nobody misses what they've done.
+      const pop = calm ? 1 : Math.min(1, 0.4 + run.ago * 7);
+      at(pen, 0, 122, -0.05, pop, () => shout(pen, run.verdict ? 'Done!' : run.late ? 'Too late!' : 'Oh dear!', 0, 0, 34, 190, run.verdict ? '#a9f59d' : '#ffb1a6'));
     }
     if (run.phase === 'count' || run.leaping || run.setup.mode === 'practice') return;
     const number = run.setup.mode === 'late' ? run.marks.length + (run.verdict === null ? 1 : 0) : SECONDS - run.marks.length + (run.verdict === null ? 0 : 1);

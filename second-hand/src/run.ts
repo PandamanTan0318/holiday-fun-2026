@@ -62,6 +62,9 @@ export class Run {
   /** How long the picture has been up, and how long since it was settled. */
   time = 0;
   ago = 0;
+  /** Whether it was the time that settled it, and how much had gone. */
+  late = false;
+  private spent = 0;
   private readonly queue: Task[] = [];
   private lastDealt: Task | null = null;
 
@@ -109,11 +112,7 @@ export class Run {
   /** What's left of it, from 1 to 0. */
   get left(): number {
     if (this.phase === 'count' || this.phase === 'order' || this.limit === Infinity) return 1;
-    return Math.max(0, 1 - this.time / this.limit);
-  }
-  /** Whether it was the time that settled it. */
-  get late(): boolean {
-    return this.time >= this.limit;
+    return Math.max(0, 1 - (this.verdict === null ? this.time : this.spent) / this.limit);
   }
   get leaping(): boolean {
     return this.task === LEAP;
@@ -154,7 +153,11 @@ export class Run {
         this.hand = this.glove.step(seconds);
         const eager = this.hand.pressed && this.since > 0.3 && !this.task.careful;
         if (!eager && this.since < ORDER) break;
-        if (!eager) this.glove.forget();
+        if (!eager) {
+          this.glove.forget();
+          // A finger that's already down has already taken hold.
+          if (!this.task.careful) this.glove.renew();
+        }
         this.enter('play');
         // Nobody should have to press again because they were quick.
         if (eager) this.settle(this.play.step(seconds, this.hand, this.cue));
@@ -180,6 +183,8 @@ export class Run {
   private settle(verdict: boolean | undefined): void {
     if (verdict === undefined || this.verdict !== null) return;
     this.verdict = verdict;
+    this.spent = this.time;
+    this.late = this.time >= this.limit;
     if (!this.leaping) this.marks.push({ task: this.task, done: verdict });
     this.enter('after');
   }

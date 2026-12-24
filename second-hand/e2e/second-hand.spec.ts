@@ -87,6 +87,28 @@ test('the clock can be stopped, carried on and given up on', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'The Second Hand' })).toBeVisible();
 });
 
+test('a tap outside a dialog closes it and nothing else', async ({ page, hasTouch }) => {
+  await open(page);
+  await page.locator('#begin').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#stopped')).toBeVisible();
+  // Right over the way home.
+  await (hasTouch ? page.touchscreen.tap(33, 33) : page.mouse.click(33, 33));
+  await expect(page.locator('#stopped')).toBeHidden();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/second-hand\/$/);
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'run');
+});
+
+test('Escape leaves a result', async ({ page }) => {
+  await open(page, { met: ['button'] });
+  await page.getByRole('button', { name: 'Practise' }).click();
+  await page.getByRole('button', { name: /Don’t/ }).click();
+  await expect(verdict(page)).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#begin')).toBeFocused();
+});
+
 test('the way in is in sight on every screen', async ({ page }) => {
   await open(page, { best: [7, 8, 9, 9, 9, 9], late: 20, met: ['cork'] });
   for (const size of [{ width: 320, height: 568 }, { width: 568, height: 320 }, { width: 820, height: 1180 }, { width: 1920, height: 1080 }]) {

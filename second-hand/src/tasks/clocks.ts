@@ -47,6 +47,7 @@ export const year: Task = {
   order: ({ year }) => `Make it ${year}!`,
   how: 'Tap a number to turn it on by one, until the year’s right.',
   seconds: 4.8,
+  careful: true,
   ground: '#ee6c5b',
   done: 'The calendar was right on the very first day, which is a record.',
   undone: 'The calendar was wrong until some time in April.',
@@ -358,7 +359,7 @@ export const midnight: Task = {
       step(seconds, hand, cue) {
         const [tx, ty] = [Math.sin(angle) * 58, -Math.cos(angle) * 58];
         const to = Math.atan2(hand.x, -hand.y);
-        if (hand.down && (near(hand, tx, ty, 32) || (held && Math.abs(to - angle) < 1.1))) held = true;
+        if (hand.down && (near(hand, tx, ty, 32) || held)) held = true;
         else held = false;
         snore -= seconds;
         twitch = Math.max(0, twitch - seconds * 2.4);
@@ -460,8 +461,8 @@ export const leap: Task = {
           said('There’s one second nobody was counting.', 58, 1.4, 11);
           said('It’s for you.', 73, 2.6, 12);
         } else {
-          fit(pen, 'And there’s a hand, my trusty fiere,', 0, -66, 12, 150);
-          fit(pen, 'and gie’s a hand o’ thine.', 0, 66, 12, 150);
+          fit(pen, 'And there’s a hand, my trusty fiere,', 0, -62, 12, 134);
+          fit(pen, 'and gie’s a hand o’ thine.', 0, 62, 12, 134);
         }
       },
     };

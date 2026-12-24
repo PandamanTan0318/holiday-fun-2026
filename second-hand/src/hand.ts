@@ -2,8 +2,10 @@
 export const REACH = 100;
 /** How far from the middle the glove can go. */
 const LIMIT = 94;
-/** Units a second under the arrow keys. */
+/** Units a second under the arrow keys, at first and after a moment. A tap should be a nudge. */
+const CREEP = 55;
 const WALK = 235;
+const GATHER = 0.2;
 
 export interface Hand {
   readonly x: number;
@@ -31,6 +33,7 @@ export class Glove {
   /** Which way the arrow keys lean, from -1 to 1. */
   walkX = 0;
   walkY = 0;
+  private walking = 0;
 
   /** `jump` for a finger that lands somewhere new, which has not dragged anything on its way. */
   move(x: number, y: number, jump = false): void {
@@ -64,12 +67,20 @@ export class Glove {
     this.lastY = this.y;
   }
 
+  /** Count a hand that's already down as just pressed. */
+  renew(): void {
+    this.wasDown = false;
+    this.presses = this.held ? 1 : 0;
+  }
+
   /** The hand for the next step. A tap shorter than a step still counts. */
   step(seconds: number): Hand {
     if (this.walkX || this.walkY) {
       const lean = Math.hypot(this.walkX, this.walkY);
-      this.move(this.x + (this.walkX / lean) * WALK * seconds, this.y + (this.walkY / lean) * WALK * seconds);
-    }
+      const far = (CREEP + (WALK - CREEP) * Math.min(1, this.walking / GATHER)) * seconds;
+      this.walking += seconds;
+      this.move(this.x + (this.walkX / lean) * far, this.y + (this.walkY / lean) * far);
+    } else this.walking = 0;
     const pressed = this.presses > 0 && !this.wasDown;
     if (pressed) this.presses--;
     // Down for at least the step it was pressed in.

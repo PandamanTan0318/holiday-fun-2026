@@ -24,6 +24,8 @@ const CHORUS_BASS = [53, 50, 46, 46, 53, 53, 48, 48, 46, 48, 53];
 export class Noises {
   private context: AudioContext | null = null;
   private out: GainNode | null = null;
+  /** What the chorus goes through, so that it can be cut short. */
+  private song: GainNode | null = null;
   private hush: AudioBuffer | null = null;
   private readonly last = new Map<string, number>();
 
@@ -43,7 +45,18 @@ export class Noises {
     void (resting ? this.context.suspend() : this.context.resume()).catch(() => undefined);
   }
 
-  /** Browsers only let a page make a sound once it's been pressed. */
+  /** Call from inside a press. Safari lets a page make a sound only if it starts there. */
+  wake(): void {
+    this.ready();
+  }
+
+  /** Fade out a chorus that's still going. */
+  cutSong(): void {
+    if (!this.song || !this.context) return;
+    this.song.gain.setTargetAtTime(0, this.context.currentTime, 0.06);
+    this.song = null;
+  }
+
   private ready(): boolean {
     if (!this.on) return false;
     try {
@@ -63,7 +76,7 @@ export class Noises {
     }
   }
 
-  private note(form: OscillatorType, from: number, to: number, start: number, long: number, loud: number): void {
+  private note(form: OscillatorType, from: number, to: number, start: number, long: number, loud: number, into: AudioNode = this.out!): void {
     const context = this.context!;
     const at = context.currentTime + 0.01 + start;
     const voice = context.createOscillator();
@@ -74,7 +87,7 @@ export class Noises {
     level.gain.setValueAtTime(0, at);
     level.gain.linearRampToValueAtTime(loud, at + 0.006);
     level.gain.exponentialRampToValueAtTime(0.0008, at + long);
-    voice.connect(level).connect(this.out!);
+    voice.connect(level).connect(into);
     voice.start(at);
     voice.stop(at + long + 0.02);
   }
@@ -97,10 +110,10 @@ export class Noises {
     voice.stop(at + long + 0.02);
   }
 
-  private chime(note: number, start: number, long: number, loud: number): void {
-    this.note('triangle', hertz(note), hertz(note), start, long, loud);
-    this.note('sine', hertz(note + 12), hertz(note + 12), start, long * 0.6, loud * 0.4);
-    this.note('sine', hertz(note + 24), hertz(note + 24), start, long * 0.2, loud * 0.22);
+  private chime(note: number, start: number, long: number, loud: number, into?: AudioNode): void {
+    this.note('triangle', hertz(note), hertz(note), start, long, loud, into);
+    this.note('sine', hertz(note + 12), hertz(note + 12), start, long * 0.6, loud * 0.4, into);
+    this.note('sine', hertz(note + 24), hertz(note + 24), start, long * 0.2, loud * 0.22, into);
   }
 
   /** The next bar of the tune, off key if the last thing went wrong. */
@@ -123,15 +136,19 @@ export class Noises {
   /** The whole chorus. A poor midnight gets it slower. */
   chorus(well: boolean): void {
     if (!this.ready()) return;
+    this.cutSong();
+    const song = this.context!.createGain();
+    song.connect(this.out!);
+    this.song = song;
     const beat = well ? 0.34 : 0.46;
     let when = 0.6;
     for (const [note, beats] of CHORUS) {
-      this.chime(note + (well ? 12 : 11.6), when * beat, beats * beat + 0.5, 0.2);
-      if (well) this.chime(note + 7, when * beat, beats * beat + 0.4, 0.07);
+      this.chime(note + (well ? 12 : 11.6), when * beat, beats * beat + 0.5, 0.2, song);
+      if (well) this.chime(note + 7, when * beat, beats * beat + 0.4, 0.07, song);
       when += beats;
     }
     CHORUS_BASS.forEach((note, i) => {
-      for (const n of [0, 1]) this.note('triangle', hertz(note - n * 5), hertz(note - n * 5), (0.6 + i * 2 + n) * beat, 0.4, 0.2);
+      for (const n of [0, 1]) this.note('triangle', hertz(note - n * 5), hertz(note - n * 5), (0.6 + i * 2 + n) * beat, 0.4, 0.2, song);
     });
   }
 

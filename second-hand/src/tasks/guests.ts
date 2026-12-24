@@ -109,15 +109,14 @@ export const zip: Task = {
     let t = 0;
     let held = false;
     return {
-      step(_, hand, cue) {
+      step(seconds, hand, cue) {
         const [x, y] = curve(t);
         if (hand.pressed && near(hand, x, y, 24)) held = true;
         if (!hand.down) held = false;
         if (!held) return undefined;
         let best = t;
         let least = Infinity;
-        for (let n = -3; n <= 8; n++) {
-          const to = clamp(t + n * 0.012, 0, 1);
+        for (let to = Math.max(0, t - 0.04); to <= 1; to += 0.01) {
           const [px, py] = curve(to);
           const far = Math.hypot(hand.x - px, hand.y - py);
           if (far < least) [best, least] = [to, far];
@@ -129,8 +128,9 @@ export const zip: Task = {
           return undefined;
         }
         if (least < 22) {
+          // However quick the hand is, the zip goes tooth by tooth.
           if (Math.abs(best - t) > 0.008) cue('zip');
-          t = best;
+          t = clamp(best, t - 3 * seconds, t + 3 * seconds);
         }
         return t >= 0.985 ? true : undefined;
       },

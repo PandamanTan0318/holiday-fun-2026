@@ -108,7 +108,8 @@ export const pour: Task = {
           cue('smash');
           return false;
         }
-        return !pouring && level >= low && level <= high && tilt < 0.4 ? true : undefined;
+        if (pouring || tilt >= 0.4 || level < low) return undefined;
+        return level <= high;
       },
       pose: () => 'grip',
       place: () => [58, -34 - tilt * 8],
@@ -280,7 +281,7 @@ export const grapes: Task = {
 export const cake: Task = {
   id: 'cake',
   order: 'Exactly half!',
-  how: 'Move the knife to the middle of the cake, and tap once to cut.',
+  how: 'Move the knife to the middle of the cake, and tap to cut. It cuts when you let go, so you can hold it and take aim.',
   seconds: 4.4,
   careful: true,
   ground: '#ffc93c',
@@ -292,17 +293,19 @@ export const cake: Task = {
     const middle = from + wide / 2;
     let cut: number | null = null;
     let x = 0;
+    let ready = false;
     return {
       step(_, hand, cue) {
         x = clamp(hand.x, -76, 76);
-        if (!hand.pressed) return undefined;
+        ready ||= hand.pressed;
+        if (!ready || hand.down) return undefined;
         cut = x;
         cue('squeak');
         return Math.abs(cut - middle) <= 6.5 && cut > from;
       },
       pose: () => 'grip',
       place: () => [x, cut === null ? -66 : -10],
-      guide: (hand) => ({ x: middle, y: -10, down: Math.abs(hand.x - middle) < 2 }),
+      guide: (hand) => ({ x: middle, y: -10, down: !ready && Math.abs(hand.x - middle) < 2 }),
       draw(pen, { verdict, ago }) {
         const mood = verdict === null ? 'flat' : verdict ? 'grin' : 'sad';
         for (const side of [-1, 1]) {

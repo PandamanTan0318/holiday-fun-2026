@@ -98,6 +98,37 @@ describe('a countdown', () => {
   });
 });
 
+describe('a finger that is already down', () => {
+  const held = (id: string, move: (time: number) => readonly [number, number]): Run => {
+    const only = EVERY.find((task) => task.id === id)!;
+    const glove = new Glove();
+    const run = new Run({ mode: 'practice', party: PARTIES[0]!, chance: seededRandom(2), only }, glove);
+    glove.press();
+    for (let i = 0; i < 1200 && run.phase !== 'over'; i++) {
+      glove.move(...move(run.time));
+      run.step(STEP);
+    }
+    return run;
+  };
+
+  it('has hold of the bottle when the shaking starts', () => {
+    expect(held('cork', (time) => [0, 14 + Math.sin(time * 22) * 40]).done).toBe(1);
+  });
+
+  it('keeps hold of the big hand, however far ahead it gets', () => {
+    expect(held('midnight', (time) => (time < 0.05 ? [-55, -18] : [0, -80])).done).toBe(1);
+  });
+
+  it('does not press the button, or cut the cake', () => {
+    expect(held('button', () => [0, 20]).done).toBe(1);
+    expect(held('cake', () => [0, 0]).marks[0]!.done).toBe(false);
+  });
+
+  it('can pull the zip as fast as it likes', () => {
+    expect(held('zip', (time) => (time < 0.1 ? [0, 62] : [0, -46])).done).toBe(1);
+  });
+});
+
 describe('after hours', () => {
   it('ends at the third slip', () => {
     expect(play({ mode: 'late' }, idle).slips).toBe(3);
@@ -152,7 +183,10 @@ describe('the hand', () => {
   it('walks with the arrow keys', () => {
     const glove = new Glove();
     glove.walkX = 1;
+    // A tap is a nudge, and holding on gets there.
+    for (let i = 0; i < 9; i++) glove.step(STEP);
+    expect(glove.step(STEP).x).toBeLessThan(9);
     for (let i = 0; i < 24; i++) glove.step(STEP);
-    expect(glove.step(STEP).x).toBeGreaterThan(40);
+    expect(glove.step(STEP).x).toBeGreaterThan(30);
   });
 });

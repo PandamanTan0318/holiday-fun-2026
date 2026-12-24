@@ -70,6 +70,7 @@ function show(which: 'title' | 'run' | 'result'): void {
 }
 
 function showTitle(): void {
+  noises.cutSong();
   run = null;
   midnight = null;
   phase = null;
@@ -111,9 +112,14 @@ function fillParties(): void {
 
 /** Whether the hand is showing how it's done, by itself. */
 let showing = false;
+/** The records as they stood when this countdown began. */
+let before = { best: 0, late: 0 };
 
 function start(setup: Pick<Setup, 'mode' | 'party' | 'only'>, demo = false): void {
   showing = demo;
+  noises.wake();
+  noises.cutSong();
+  before = { best: book.best[PARTIES.indexOf(setup.party)] ?? 0, late: book.late };
   for (const dialog of [drawer, stopped]) if (dialog.open) dialog.close();
   glove.walkX = glove.walkY = 0;
   keysDown.clear();
@@ -143,6 +149,14 @@ function turn(now: Run): void {
     case 'after':
       if (!now.leaping) noises.ruling(now.verdict ?? false);
       else noises.chorus(true);
+      if (!showing) {
+        // As it happens, for anybody who leaves before the end.
+        const midnightStruck = now.setup.mode === 'party' && now.at === SECONDS;
+        keep({
+          best: midnightStruck ? PARTIES.map((party) => (party === now.setup.party ? now.done : 0)) : [],
+          late: now.setup.mode === 'late' ? now.done : 0,
+        });
+      }
       if (!showing) keep({ met: [now.task.id].filter((id) => EVERY.some((task) => task.id === id)), held: now.leaping });
       break;
     case 'over':
@@ -164,9 +178,9 @@ function finish(now: Run): void {
   again.hidden = false;
   again.textContent = 'Same again';
   if (mode === 'party') {
-    const better = now.done > (book.best[i] ?? 0);
-    keep({ best: PARTIES.map((_, n) => (n === i ? now.done : 0)) });
-    noises.chorus(well);
+    const better = now.done > before.best;
+    // The hand in the last second has already set the song going.
+    if (!now.leaping) noises.chorus(well);
     head = well ? (last ? `Happy ${party.year}!` : `It’s ${party.year}!`) : `It’s still ${party.year - 1}.`;
     const score = `${now.done} of the ${SECONDS} seconds went right`;
     sum = well
@@ -189,8 +203,7 @@ function finish(now: Run): void {
       };
     }
   } else if (mode === 'late') {
-    const best = book.late;
-    keep({ late: now.done });
+    const best = before.late;
     noises.chorus(false);
     head = `${now.done} ${now.done === 1 ? 'second' : 'seconds'} after hours`;
     sum = now.done > best && best > 0 ? `That’s your longest yet. It was ${best}.` : best > now.done ? `Your longest is ${best}.` : 'Three slips, and the clock’s nodded off at last.';
@@ -267,8 +280,11 @@ const soundButton = find<HTMLButtonElement>('#sound');
 const showSound = (): void => soundButton.setAttribute('aria-pressed', String(noises.playing));
 soundButton.addEventListener('click', () => {
   noises.playing = !noises.playing;
+  noises.wake();
   save(MUTED_AS, noises.playing ? 'no' : 'yes');
   showSound();
+  // Space goes back to being the hand's.
+  if (running()) view.focus({ preventScroll: true });
 });
 showSound();
 
@@ -288,7 +304,10 @@ stopped.addEventListener('close', () => {
   if (running()) view.focus({ preventScroll: true });
 });
 find('#stop').addEventListener('click', stop);
-find('#carry-on').addEventListener('click', () => stopped.close());
+find('#carry-on').addEventListener('click', () => {
+  noises.wake();
+  stopped.close();
+});
 find('#give-up').addEventListener('click', () => {
   stopped.close();
   showTitle();
@@ -297,14 +316,21 @@ find('#give-up').addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stop();
 });
-for (const dialog of [stopped, drawer]) dialog.addEventListener('pointerdown', (event) => {
+for (const dialog of [stopped, drawer]) {
   // Its padding is part of it, and what's outside isn't.
-  const box = dialog.getBoundingClientRect();
-  if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) {
-    event.preventDefault();
-    dialog.close();
-  }
-});
+  const outside = (event: MouseEvent): boolean => {
+    const box = dialog.getBoundingClientRect();
+    return event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+  };
+  let began = false;
+  dialog.addEventListener('pointerdown', (event) => {
+    began = outside(event);
+  });
+  // Only once the tap is over, or the end of it would press what's underneath.
+  dialog.addEventListener('click', (event) => {
+    if (began && outside(event)) dialog.close();
+  });
+}
 
 // The pointer. Only one finger is the hand.
 let finger: number | null = null;
@@ -338,6 +364,13 @@ function lean(): void {
   glove.walkY = Math.sign(leans.reduce((sum, [, y]) => sum + y, 0));
 }
 addEventListener('keydown', (event) => {
+  // Held down from the last button, it must not press the next one.
+  if (event.repeat && event.target instanceof HTMLButtonElement && (event.code === 'Enter' || event.code === 'Space')) event.preventDefault();
+  if (event.code === 'Escape' && document.body.dataset.stage === 'result' && !event.repeat) {
+    showTitle();
+    beginButton.focus({ preventScroll: true });
+    return;
+  }
   if (event.ctrlKey || event.metaKey || event.altKey || !running() || stopped.open) return;
   if (event.code === 'Escape' || event.code === 'KeyP') {
     event.preventDefault();
