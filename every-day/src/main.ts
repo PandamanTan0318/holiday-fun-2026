@@ -154,7 +154,20 @@ function linger(): void {
 }
 
 // ------------------------------------------------------------ Mornings
+/** When you last woke up. */
+let woke = -Infinity;
+// The second half of a double click shouldn’t be the first thing you do.
+addEventListener(
+  'click',
+  (event) => {
+    if (event.detail < 2 || performance.now() - woke > 600) return;
+    event.preventDefault();
+    event.stopPropagation();
+  },
+  true,
+);
 function wake(did: readonly string[], last: readonly string[]): void {
+  woke = performance.now();
   day = relive(MORNING, did);
   diary = { ...diary, count: diary.count + 1, did: did.slice(0, day.t), last: [...last] };
   circling = null;

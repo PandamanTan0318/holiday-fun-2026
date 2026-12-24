@@ -91,7 +91,7 @@ const NEXT: Readonly<Record<Room, readonly Room[]>> = {
 };
 
 /** Gran has bolted herself in the bathroom, and won’t come out without her teeth. */
-export const bolted = (day: Day): boolean => day.t >= 9 && !day.teethIn;
+export const bolted = (day: Day): boolean => day.t >= 9 && day.t < 58 && !day.teethIn;
 /** What stops you going from one room to the one beside it. */
 export function barred(day: Day, to: Room): 'bolted' | 'hatch' | null {
   if (to === 'bathroom' && bolted(day)) return 'bolted';
@@ -131,7 +131,7 @@ export function where(who: Who, day: Day): Room | null {
       return timetable(t, [0, 'living'], [16, 'garden'], [24, 'hall'], [25, 'living'], [35, 'kitchen'], [40, 'living'], ...(rowing(day) ? ([[48, 'garden'], [58, 'living']] as const) : []));
     case 'gran':
       // She’ll come down for a photograph, but not for anything else.
-      if (bolted(day)) return t < 58 ? 'bathroom' : 'living';
+      if (bolted(day)) return 'bathroom';
       return timetable(t, [0, 'kitchen'], [6, 'living'], [8, day.teethIn ? 'living' : 'landing'], [9, 'living'], [35, 'kitchen'], [40, 'living']);
     case 'holly':
       if (day.met !== null && t >= day.met && t < 35) return t < 26 ? 'hall' : 'living';

@@ -11,7 +11,7 @@ export function mood(who: Who, day: Day): Mood {
     case 'mum':
       return t >= 34 && t < 40 && day.eaten ? 'cross' : t >= 40 ? (day.gift ? 'beam' : 'glare') : 'happy';
     case 'dad':
-      return t < 6 || (t >= 55 && t < 58) ? 'asleep' : day.played === 'game' && t >= 48 ? 'cross' : t >= 40 && !day.gift && t < 44 ? 'oh' : 'happy';
+      return day.played === 'game' && t >= 48 ? 'cross' : t < 6 || (t >= 55 && t < 58) ? 'asleep' : t >= 40 && !day.gift && t < 44 ? 'oh' : 'happy';
     case 'gran':
       return day.teethIn ? (t >= 16 && t < 27 ? 'asleep' : 'beam') : 'flat';
     case 'holly':
@@ -204,10 +204,10 @@ export class House {
         look: who === 'you' ? 0 : Math.sign(middle - spot.x) * 0.8,
         lean: face === 'asleep' ? 0 : beat * 0.018,
         hop: (who === 'you' ? Math.min(26, far * 0.16) : 0) + (calm ? 0 : Math.max(0, beat) * (face === 'beam' ? 4 : 1.5)),
-        ...(day.t >= 35 && who !== 'dog' && who !== 'kev' && who !== 'pym' && !(who === 'holly' && day.met === null) ? { hat: HATS[(PEOPLE as readonly Doll[]).indexOf(who) + 1] ?? HATS[0] } : {}),
+        ...(day.t >= 35 && !day.eaten && who !== 'dog' && who !== 'kev' && who !== 'pym' && !(who === 'holly' && day.met === null) ? { hat: HATS[(PEOPLE as readonly Doll[]).indexOf(who) + 1] ?? HATS[0] } : {}),
         ...(who === 'dog' && day.hat ? { hat: '#7a4fb3' } : {}),
         ...(who === 'gran' && !day.teethIn ? { teeth: 'none' as const } : {}),
-        round: who === 'dog' && day.eaten && day.t >= 33,
+        round: who === 'dog' && day.eaten,
         green: who === 'you' && day.chocolates >= 3,
         pyjamas: who === 'you' && !day.up,
       });

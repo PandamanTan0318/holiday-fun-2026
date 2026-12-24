@@ -70,7 +70,7 @@ const takes = (['teeth', 'pole', 'string', 'battery', 'game', 'hedgehog', 'recor
     label: (day) => (thing === 'teeth' ? (day.posted ? 'Fish Gran’s teeth out of the manger' : 'Take Gran’s teeth') : ((thing in HOMES ? home(day) && TAKE[thing] : TAKE[thing]) || `Pick up ${CALLED[thing]}`)),
     kind: 'carry',
     when: (day) => lying(day, thing),
-    no: (day) => (thing === 'hedgehog' && home(day) && day.t < 6 && '“Not till nine o’clock,” says Dad, with his eyes shut. How does he do that?') || (thing === 'game' && day.played === 'game' && 'They’re in the middle of a game. You’d need an army.') || full(day),
+    no: (day) => (thing === 'hedgehog' && home(day) && day.t < 6 && '“Not till nine o’clock,” says Dad, with his eyes shut. How does he do that?') || (thing === 'game' && rowing(day) && 'It’s evidence, says Dad. Nobody’s to touch it.') || (thing === 'game' && day.played === 'game' && 'They’re in the middle of a game. You’d need an army.') || full(day),
     do: (day) => ({ ...move(day, thing, 'you'), posted: thing === 'teeth' ? false : day.posted }),
     says: (day) => (thing === 'teeth' && day.posted ? 'You fish Gran’s teeth out of the manger and put Baby Jesus back how he was.' : ((thing in HOMES ? home(day) && PICKED[thing] : PICKED[thing]) || `You pick up ${CALLED[thing]}.`)),
     ...(thing === 'hedgehog' ? { sound: 'squeak' as const } : {}),
