@@ -288,3 +288,7 @@
   teaches you a word.
 - **The notebook only goes in ink a page at a time**, but it does say how many are right. Guessing works, slowly.
 - **The people are cut from coloured paper as SVG**, and the same pieces draw on a canvas for the globe.
+- **A lump of tin is made from its two shadows**, not modelled. It starts as every cube that both shadows allow, and
+  loses whatever neither would miss. So any two shapes can share a lump, and the tests can prove that the shadows are right.
+- **A shadow back to front counts, and one leaning a little counts.** Whoever’s turning it can see that it’s a duck.
+- **Mummo turns it for you if you ask.** Everybody should be able to read their whole year, so the hints never run out.

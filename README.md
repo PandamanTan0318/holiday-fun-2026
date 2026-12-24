@@ -1,6 +1,6 @@
 # Holiday fun
 
-Thirty-three things to play with in the browser, and a home page to pick between them.
+Thirty-four things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
@@ -37,6 +37,7 @@ Thirty-three things to play with in the browser, and a home page to pick between
 | The Second Hand, ten quick jobs before midnight on New Year’s Eve | `/second-hand/` | `second-hand/` ([more](second-hand/README.md)) |
 | Ten Lords A-Leaping to Conclusions, ten hopeless lords to get to a door | `/lords-a-leaping/` | `lords-a-leaping/` ([more](lords-a-leaping/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click

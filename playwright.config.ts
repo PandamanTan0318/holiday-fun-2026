@@ -44,6 +44,7 @@ const PAGES = [
   { page: 'lords-a-leaping', testDir: 'lords-a-leaping/e2e', path: '/lords-a-leaping/' },
   { page: 'lost-in-translation', testDir: 'lost-in-translation/e2e', path: '/lost-in-translation/' },
   { page: 'second-hand', testDir: 'second-hand/e2e', path: '/second-hand/' },
+  { page: 'tin-omens', testDir: 'tin-omens/e2e', path: '/tin-omens/' },
   { page: 'midnight-somewhere', testDir: 'midnight-somewhere/e2e', path: '/midnight-somewhere/' },
 ];
 

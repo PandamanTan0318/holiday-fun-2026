@@ -7,6 +7,10 @@
   champagne, wake Grandad, zip up Aunt Beryl, let in the tall dark stranger, don’t press the button. There are
   twenty-four of them, six New Year’s Eves from 1926 to 2027, a list afterwards of what went wrong, practice with
   somebody to show you how, longer seconds for anybody who’d like them, and after hours that go on until you slip.
+- Tin Omens at `/tin-omens/`: a Finnish New Year’s Eve. Melt a tin horseshoe, tip it into cold water, and turn what comes
+  out by candlelight until its shadow is something. Every lump’s two things at once, one from the front and one from the
+  side. Keep one for each month, hear what your grandmother makes of it, and read the year back in her almanac, where the
+  months have things to say about each other. There are 24 omens to see, and one more horseshoe at the bottom of the box.
 - It’s Always Midnight Somewhere at `/midnight-somewhere/`: the first of the New Year’s pages. The New Year’s a baby, it has to
   be there in person at midnight, everywhere, and you’re the stork. Pick your way west through 26 hours of real midnights
   on a real globe, past storms and along warm winds. Loud parties cheer louder and upset the baby. There are presents to

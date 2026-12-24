@@ -226,6 +226,13 @@ test('opens The Second Hand from the New Year\u2019s sky', async ({ page, hasTou
   await expect(page.getByRole('heading', { name: 'The Second Hand' })).toBeVisible();
 });
 
+test('opens Tin Omens from the New Year\u2019s sky', async ({ page, hasTouch }) => {
+  const tin = page.getByRole('link', { name: 'Tin Omens' });
+  await (hasTouch ? tin.tap() : tin.click());
+  await expect(page).toHaveURL(/\/tin-omens\/$/);
+  await expect(page.getByRole('heading', { name: 'Tin Omens' })).toBeVisible();
+});
+
 test('opens Fa La La Lost in Translation', async ({ page, hasTouch }) => {
   const fala = page.getByRole('link', { name: 'Fa La La' });
   await (hasTouch ? fala.tap() : fala.click());
