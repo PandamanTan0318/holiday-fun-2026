@@ -37,6 +37,12 @@ describe.each(numbers)('evening %i', (number) => {
     }
   });
 
+  it('starts with nobody in the way, for those who see it stand still', () => {
+    for (const { x, y } of [...market.dens, ...lost.filter(({ move }) => move.kind !== 'ride')]) {
+      expect(market.people.filter((other) => !other.bust && other.move.kind !== 'ride' && other.y > y && other.y < y + 50 && Math.abs(other.x - x) < 22)).toHaveLength(0);
+    }
+  });
+
   it('is crowded, with pickles, and Gerald in the open', () => {
     expect(market.people.length).toBeGreaterThan(480);
     expect(market.pickles).toHaveLength(PICKLES);

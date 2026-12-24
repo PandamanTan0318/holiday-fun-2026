@@ -103,6 +103,7 @@ export class Market {
     this.pickles = Array.from({ length: PICKLES }, () => ({ ...hooks.splice(Math.floor(random() * hooks.length), 1)[0]!, found: false }));
     this.clearViews();
     this.people.forEach((person) => this.step(person, 0));
+    this.clearFirstSight();
   }
 
   private add(role: Role, look: Look, at: Point, random: Random, more: Partial<Pick<Person, 'move' | 'bust' | 'lost' | 'z'>> = {}): Person {
@@ -227,6 +228,15 @@ export class Market {
       if (shy.some(({ x, y, wide, high }) => to > x - wide && from < x + wide && person.y > y - 1 && person.y < y + high)) person.away = true;
     }
     for (let i = this.people.length - 1; i >= 0; i--) if (this.people[i]!.away) this.people.splice(i, 1);
+  }
+
+  /** With reduced motion everybody stays where they start, so nobody may start in the way. */
+  private clearFirstSight(): void {
+    const shy = [...this.dens, ...this.people.filter(({ lost, move }) => lost && move.kind !== 'ride')];
+    for (let i = this.people.length - 1; i >= 0; i--) {
+      const { role, x, y } = this.people[i]!;
+      if ((role === 'visitor' || role === 'skater') && shy.some((other) => Math.abs(other.x - x) < 32 && y > other.y - 1 && y < other.y + 60)) this.people.splice(i, 1);
+    }
   }
 
   /** Those being asked after now, in the order they were reported. Gerald comes last, on his own. */

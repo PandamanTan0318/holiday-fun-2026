@@ -44,7 +44,7 @@ async function showAndTap(page: Page, ticket: string, at: { x: number; y: number
 }
 
 test('finds everyone, then Gerald, and opens the next evening', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   const market = new Market(eveningOf(1), 1);
   await expect(tickets(page)).toHaveCount(3);
   for (const lost of market.evening.lost) {

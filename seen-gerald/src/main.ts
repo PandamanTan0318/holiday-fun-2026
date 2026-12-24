@@ -102,6 +102,8 @@ let lantern: Point | null = null;
 let sighting = false;
 /** Whoever is being shown, wherever they get to. */
 let ring: (() => Point) | null = null;
+/** Keep up with them, until somebody takes the camera elsewhere. */
+let following = false;
 
 const middle = (): Point => ({ x: camera.x, y: camera.y });
 
@@ -120,6 +122,7 @@ function frame(now: number): void {
     settled();
     stir();
   }
+  if (ring && following && !calm.matches) camera.goTo(ring(), Math.max(camera.zoom, 1.1), false);
   camera.advance(seconds);
   const far = Math.hypot(CAROUSEL.x - camera.x, CAROUSEL.y - camera.y);
   sound.play(Math.max(0, 1 - far / 1500), Math.max(-1, Math.min(1, (CAROUSEL.x - camera.x) / 900)), market.evening.twist !== 'dark' || market.finished);
@@ -211,6 +214,7 @@ function lookNear(who: () => Point): void {
   // Not quite the middle, or there would be nothing left to find.
   const [dx, dy] = [((at.x * 7) % 90) - 45, ((at.y * 5) % 50) - 25];
   ring = () => ({ x: who().x + dx, y: who().y - 28 + dy });
+  following = true;
   camera.goTo(ring(), Math.max(camera.zoom, 1.1), calm.matches);
   stir();
 }
@@ -318,7 +322,9 @@ function foundGerald(): void {
   view.celebrate();
   deal();
   const { gerald } = market;
-  camera.goTo({ x: gerald.x, y: gerald.y - 200 }, Math.max(camera.least, Math.min(camera.zoom, 0.95)), calm.matches);
+  const close = Math.max(camera.least, Math.min(camera.zoom, 0.95));
+  // Him, and as much of the tree as there is room for.
+  camera.goTo({ x: gerald.x, y: gerald.y - Math.min(200, ((camera.frame.bottom - camera.frame.top) * 0.3) / close) }, close, calm.matches);
   say(GERALD.caught[market.loot], () => ({ x: gerald.x, y: gerald.y - 44 }), true, 5200);
   stir(6000);
   soon(showHomeSafe, 5600);
@@ -451,6 +457,7 @@ function mute(): void {
 find('#sound').setAttribute('aria-pressed', String(sound.audible));
 find('#sound').addEventListener('click', mute);
 const zoom = (factor: number, about?: Point): void => {
+  following = false;
   camera.zoomBy(factor, about);
   stir();
 };
@@ -477,6 +484,7 @@ canvas.addEventListener('keydown', (event) => {
   if (ARROWS[event.key]) {
     event.preventDefault();
     camera.hold();
+    following = false;
     sighting = true;
     down.add(event.key);
     push();
@@ -527,6 +535,7 @@ canvas.addEventListener('pointerdown', (event) => {
   canvas.setPointerCapture(event.pointerId);
   sighting = false;
   camera.hold();
+  following = false;
   tap = holding.size ? null : pointOf(event);
   holding.set(event.pointerId, pointOf(event));
   lantern = pointOf(event);

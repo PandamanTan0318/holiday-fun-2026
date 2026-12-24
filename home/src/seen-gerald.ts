@@ -1,6 +1,6 @@
 import { begin } from '../../seen-gerald/src/ink';
-import { anybody, randomFrom } from '../../seen-gerald/src/looks';
-import { drawPerson } from '../../seen-gerald/src/people';
+import { anybody, randomFrom, type Look } from '../../seen-gerald/src/looks';
+import { drawPerson, REACH } from '../../seen-gerald/src/people';
 import { drawGerald } from '../../seen-gerald/src/props';
 import { SIZE, type Pen, type Scene } from './scene';
 
@@ -15,6 +15,8 @@ export class SeenGerald implements Scene {
   private open = 0;
   private run = 0.55;
   private hop = 0;
+  private paintedAt = 0;
+  private readonly pictures = new Map<string, HTMLCanvasElement>();
   private readonly crowd = (() => {
     const random = randomFrom(31);
     return ROWS.flatMap(({ y, size, count }, row) =>
@@ -37,7 +39,7 @@ export class SeenGerald implements Scene {
     this.hop = 1;
   }
 
-  draw(pen: Pen): void {
+  draw(pen: Pen, scale: number): void {
     const sky = pen.createLinearGradient(0, 0, 0, 220);
     sky.addColorStop(0, '#f2a48f');
     sky.addColorStop(1, '#ffe3bd');
@@ -64,10 +66,33 @@ export class SeenGerald implements Scene {
       const looking = this.open > 0.5 ? gerald.x - way * 90 > x : beat > 0.5;
       pen.scale(looking ? size : -size, size);
       pen.rotate(Math.sin(this.time * (1.4 + beat) + beat * TAU) * 0.035);
-      drawPerson(pen, look, { arms: this.hop > 0.05 ? 'up' : 'down' });
+      pen.drawImage(this.pictureOf(i, look, scale, size, this.hop > 0.05), -REACH.side, -REACH.up, REACH.side * 2, REACH.up + REACH.down);
       pen.restore();
     });
     if (inFront) this.drawDog(pen, gerald, way, 2.3);
+  }
+
+  /** Each of them is painted once, and then copied. */
+  private pictureOf(i: number, look: Look, globe: number, size: number, up: boolean): HTMLCanvasElement {
+    const scale = globe * size;
+    if (this.paintedAt !== globe) {
+      this.paintedAt = globe;
+      this.pictures.clear();
+    }
+    const key = `${i}${up ? ' up' : ''}`;
+    let picture = this.pictures.get(key);
+    if (!picture) {
+      picture = document.createElement('canvas');
+      picture.width = Math.ceil(REACH.side * 2 * scale);
+      picture.height = Math.ceil((REACH.up + REACH.down) * scale);
+      const pen = picture.getContext('2d')!;
+      pen.scale(picture.width / (REACH.side * 2), picture.height / (REACH.up + REACH.down));
+      pen.translate(REACH.side, REACH.up);
+      begin(pen);
+      drawPerson(pen, look, { arms: up ? 'up' : 'down' });
+      this.pictures.set(key, picture);
+    }
+    return picture;
   }
 
   private drawDog(pen: Pen, { x, y }: { x: number; y: number }, way: number, size: number): void {
