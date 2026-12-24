@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "elephant-in-the-room", "every-day", "aunts-go-marching", "do-you-hear", "fireside", "first-no-l", "gingerbread-bakery", "grand-humbug", "holiday", "home", "herald-angels-swing", "itchy-gentlemen", "yonder-peasant", "knot-before-christmas", "merrily-on-high", "more-of-gravy", "not-even-a-mouse", "paper-snow", "par-three", "pursued-by-a-goose", "seen-gerald", "shoebox-winter", "socks-by-night", "snow-on-snow", "some-assembly-required", "stop-sending-birds", "tinsel-line", "watch-out", "tests", "*.config.ts"]
+  "include": ["src", "elephant-in-the-room", "every-day", "aunts-go-marching", "do-you-hear", "fireside", "first-no-l", "gingerbread-bakery", "grand-humbug", "holiday", "home", "herald-angels-swing", "itchy-gentlemen", "yonder-peasant", "knot-before-christmas", "merrily-on-high", "more-of-gravy", "not-even-a-mouse", "paper-snow", "par-three", "pursued-by-a-goose", "seen-gerald", "shoebox-winter", "socks-by-night", "snow-on-snow", "some-assembly-required", "stop-sending-birds", "tinsel-line", "watch-out", "wreck-the-halls", "tests", "*.config.ts"]
 }
