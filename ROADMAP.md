@@ -77,6 +77,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **While Shepherds Washed Their Socks**, a sheepdog game in a manuscript (`socks-by-night/`).
 - [x] **God Rest Ye Itchy Gentlemen**, picture puzzles in knitting (`itchy-gentlemen/`).
 - [x] **Yonder Peasant, Who Is He?**, a text adventure (`yonder-peasant/`).
+- [x] **Hark! The Herald Angels Swing**, a rhythm game (`herald-angels-swing/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)

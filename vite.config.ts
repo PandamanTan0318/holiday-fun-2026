@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       // Every page is its own document.
-      input: ['index.html', 'panda/index.html', 'holiday/index.html', 'fireside/index.html', 'paper-snow/index.html', 'grand-humbug/index.html', 'tinsel-line/index.html', 'stop-sending-birds/index.html', 'shoebox-winter/index.html', 'gingerbread-bakery/index.html', 'seen-gerald/index.html', 'knot-before-christmas/index.html', 'pursued-by-a-goose/index.html', 'par-three/index.html', 'elephant-in-the-room/index.html', 'not-even-a-mouse/index.html', 'some-assembly-required/index.html', 'more-of-gravy/index.html', 'first-no-l/index.html', 'aunts-go-marching/index.html', 'merrily-on-high/index.html', 'do-you-hear/index.html', 'watch-out/index.html', 'socks-by-night/index.html', 'itchy-gentlemen/index.html', 'yonder-peasant/index.html'],
+      input: ['index.html', 'panda/index.html', 'holiday/index.html', 'fireside/index.html', 'paper-snow/index.html', 'grand-humbug/index.html', 'tinsel-line/index.html', 'stop-sending-birds/index.html', 'shoebox-winter/index.html', 'gingerbread-bakery/index.html', 'seen-gerald/index.html', 'knot-before-christmas/index.html', 'pursued-by-a-goose/index.html', 'par-three/index.html', 'elephant-in-the-room/index.html', 'not-even-a-mouse/index.html', 'some-assembly-required/index.html', 'more-of-gravy/index.html', 'first-no-l/index.html', 'aunts-go-marching/index.html', 'merrily-on-high/index.html', 'do-you-hear/index.html', 'watch-out/index.html', 'socks-by-night/index.html', 'itchy-gentlemen/index.html', 'yonder-peasant/index.html', 'herald-angels-swing/index.html'],
     },
   },
   test: {

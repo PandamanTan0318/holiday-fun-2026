@@ -6,6 +6,7 @@ import { FirstNoL } from './first-no-l';
 import { GingerbreadBakery } from './gingerbread-bakery';
 import { Globe } from './globe';
 import { GrandHumbug } from './grand-humbug';
+import { HeraldAngelsSwing } from './herald-angels-swing';
 import { ItchyGentlemen } from './itchy-gentlemen';
 import { KnotBeforeChristmas } from './knot-before-christmas';
 import { Mountain } from './mountain';
@@ -25,7 +26,7 @@ import { Street } from './street';
 import { TinselLine } from './tinsel-line';
 import { WatchOut } from './watch-out';
 import { YonderPeasant } from './yonder-peasant';
-import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from './visits';
+import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -70,6 +71,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#socks-by-night'), new Globe(find('#socks-by-night canvas'), new SocksByNight())),
   bring(find<HTMLAnchorElement>('#itchy-gentlemen'), new Globe(find('#itchy-gentlemen canvas'), new ItchyGentlemen())),
   bring(find<HTMLAnchorElement>('#yonder-peasant'), new Globe(find('#yonder-peasant canvas'), new YonderPeasant())),
+  bring(find<HTMLAnchorElement>('#herald-angels-swing'), new Globe(find('#herald-angels-swing canvas'), new HeraldAngelsSwing())),
 ];
 
 // Written once in the page, on the plate. On phones the tag says it in a size that can be read.
@@ -257,6 +259,7 @@ addEventListener('pageshow', () => {
   showNote('#socks-by-night .note', socksByNightNote(read));
   showNote('#itchy-gentlemen .note', itchyGentlemenNote(read));
   showNote('#yonder-peasant .note', yonderPeasantNote(read));
+  showNote('#herald-angels-swing .note', heraldAngelsSwingNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));
