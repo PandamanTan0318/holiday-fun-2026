@@ -1,3 +1,5 @@
+import { HOUSES } from '../../aunts-go-marching/src/houses';
+import { heldCount, readPlans, SAVED_AS as PLANS_AS } from '../../aunts-go-marching/src/store';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
 import { read as readShelf, SAVED_AS as SHELF_AS } from '../../elephant-in-the-room/src/store';
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
@@ -147,4 +149,11 @@ export function firstNoLNote(read: Read): string | null {
   const count = readWords(read(WORDS_AS)).words.length;
   if (count === 0) return null;
   return count === ALL_WORDS.length ? 'Every word found' : `${count} of ${ALL_WORDS.length} words found`;
+}
+
+export function auntsGoMarchingNote(read: Read): string | null {
+  const plans = readPlans(read(PLANS_AS));
+  if (plans.reunion > 0) return `${plans.reunion} ${plans.reunion === 1 ? 'wave' : 'waves'} at the reunion`;
+  const count = heldCount(plans);
+  return count === 0 ? null : `${count} of ${HOUSES.length} houses held`;
 }

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Aunts Go Marching</title>
+    <meta name="description" content="They’re coming for your cheeks. Hold the house with mince pies, Uncle Norman and the cat, in a tower defence game drawn in felt-tip." />
+    <meta name="theme-color" content="#fdfeff" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'><path d='M-10 0Q-5-9 0-4Q5-9 10 0Q0-1.6-10 0M-9 2Q0 .6 9 2Q0 12-9 2' fill='%23e0243c'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="key wordy" id="file" type="button">Aunts</button>
+      <button class="key wordy" id="houses" type="button" hidden>Houses</button>
+      <div id="hud" hidden>
+        <span id="count"><span class="word">Wave </span><span></span></span>
+        <span id="purse"></span>
+        <span id="cheeks" role="img"><canvas aria-hidden="true"></canvas><b></b></span>
+      </div>
+    </header>
+    <main id="cover">
+      <div id="words">
+        <h1 aria-label="The Aunts Go Marching"><span>The</span> <span>Aunts</span> <span>Go</span> <span>Marching</span></h1>
+        <p>It’s Christmas, they’re all coming, and every one of them wants a kiss. I’ve got ten kisses’ worth of face and a plan.</p>
+        <p>Put things in their way. An aunt who’s had enough fuss made of her goes home happy, and gives you a bit of money on the way out.</p>
+        <button class="go" id="carry" type="button" hidden></button>
+        <noscript><p>This one needs JavaScript.</p></noscript>
+      </div>
+      <ol id="plans" aria-label="Houses"></ol>
+      <canvas id="parade" aria-hidden="true"></canvas>
+    </main>
+    <main id="play" hidden>
+      <h2 id="where" class="unseen" tabindex="-1"></h2>
+      <canvas id="board" tabindex="0" role="application" aria-label="Plan of the house. Arrow keys move, Enter puts something down or picks what is there."></canvas>
+      <section id="side" aria-label="What you’ve got">
+        <div id="note"></div>
+        <div id="tray" role="group" aria-label="Things to put in the way"></div>
+        <div id="thing" hidden></div>
+        <div id="acts">
+          <button class="go" id="in" type="button"></button>
+          <button class="soft" id="baby" type="button">Show them the baby</button>
+          <button class="soft" id="pause" type="button" aria-pressed="false">Pause</button>
+          <button class="soft" id="pace" type="button"></button>
+        </div>
+      </section>
+    </main>
+    <p id="said" class="unseen" role="status"></p>
+    <dialog id="letter" aria-labelledby="letter-name"></dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
