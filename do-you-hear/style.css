@@ -1,0 +1,894 @@
+@font-face {
+  font-family: 'Grand Hotel';
+  src: url('./fonts/grand-hotel-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Cabin;
+  src: url('./fonts/cabin-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Cabin;
+  font-style: italic;
+  src: url('./fonts/cabin-latin-400-italic.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Cabin;
+  font-weight: 600;
+  src: url('./fonts/cabin-latin-600-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Cabin;
+  font-weight: 700;
+  src: url('./fonts/cabin-latin-700-normal.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --night: #16241f;
+  --panel: #1f5a4c;
+  --deep: #174639;
+  --cream: #f6ecd4;
+  --ink: #241c2b;
+  --red: #d8412f;
+  --brass: #e0ae48;
+  --lamp: #ffdc6b;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  color: var(--cream);
+  font: 1.1rem/1.4 Cabin, 'Gill Sans', 'Trebuchet MS', sans-serif;
+  background: var(--night);
+}
+button {
+  font: inherit;
+  touch-action: manipulation;
+}
+p,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--lamp);
+  outline-offset: 3px;
+}
+h1:focus {
+  outline: none;
+}
+
+header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: max(0.6rem, env(safe-area-inset-top)) max(0.8rem, env(safe-area-inset-right)) 0 max(0.8rem, env(safe-area-inset-left));
+}
+.key {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--cream);
+  background: #29423a;
+  cursor: pointer;
+}
+.key.wordy {
+  padding: 0 0.9rem;
+  font-weight: 600;
+}
+.key:hover {
+  background: #37574c;
+}
+.key svg {
+  width: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[aria-pressed='true'] .off,
+[aria-pressed='false'] .on {
+  display: none;
+}
+#time {
+  margin-left: auto;
+  text-align: right;
+}
+#time i {
+  font-style: normal;
+}
+#time b {
+  margin-right: 0.5rem;
+  color: var(--lamp);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.75fr) minmax(19rem, 1fr);
+  gap: 1rem;
+  width: 100%;
+  max-width: 100rem;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0.7rem max(0.8rem, env(safe-area-inset-right)) max(0.8rem, env(safe-area-inset-bottom)) max(0.8rem, env(safe-area-inset-left));
+}
+#picture-house {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The film */
+#film {
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: #000;
+}
+[data-stage='talking'] #film {
+  cursor: pointer;
+}
+.pane,
+#crowd,
+#grain,
+#split {
+  position: absolute;
+  inset: 0;
+}
+.pane svg,
+.cell svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pane,
+.cell {
+  filter: grayscale(1) contrast(1.1) sepia(0.14);
+}
+.two .pane {
+  transition: filter 1.6s;
+}
+.pane.colour,
+.cell {
+  filter: grayscale(0) contrast(1) sepia(0);
+}
+.pane:nth-child(2),
+#crowd,
+#split {
+  display: none;
+}
+.two .pane {
+  width: 56%;
+}
+.two .pane:nth-child(1) {
+  clip-path: polygon(0 0, 100% 0, 78.57% 100%, 0 100%);
+}
+.two .pane:nth-child(2) {
+  display: block;
+  left: 44%;
+  clip-path: polygon(21.43% 0, 100% 0, 100% 100%, 0 100%);
+}
+/* Wider than its half, so that whoever it is stands clear of the split. */
+.two .pane svg {
+  width: 120%;
+}
+.two .pane:nth-child(1) svg {
+  left: -20%;
+}
+.two #split {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#split path {
+  stroke: var(--cream);
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+.where {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 0.6rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.2rem;
+  color: var(--ink);
+  background: var(--cream);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.two .pane:nth-child(2) .where {
+  right: 0.6rem;
+  left: auto;
+}
+.many .pane,
+.many #split {
+  display: none;
+}
+.many #crowd {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--cream);
+}
+.strip {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+.cell {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+#grain {
+  inset: -10%;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 3 -1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1 {
+  position: absolute;
+  top: 7%;
+  right: 5%;
+  left: 5%;
+  color: var(--cream);
+  font: 400 clamp(2.6rem, 6.6vw, 7rem) / 0.95 'Grand Hotel', cursive;
+  text-shadow: 0 0.05em 0 var(--red), 0 0.1em 0.3em #0008;
+}
+h1 span {
+  display: block;
+  margin-left: 0.9em;
+}
+body:not([data-stage='title']) h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.open {
+  display: none;
+}
+
+/* What they say */
+#wire {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  min-height: 10.5rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  color: var(--ink);
+  background: var(--cream);
+}
+#words {
+  flex: 1;
+  max-width: 46rem;
+}
+.name {
+  color: #a92c1c;
+}
+.speech {
+  font-size: 1.3rem;
+  line-height: 1.32;
+}
+.aside {
+  color: #57495c;
+  font-style: italic;
+}
+[data-stage='title'] .aside,
+[data-stage='board'] .aside {
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-style: normal;
+}
+.aside + .aside {
+  margin-top: 0.4rem;
+}
+.sung {
+  font: 400 clamp(1.8rem, 3.4vw, 3rem) / 1.1 'Grand Hotel', cursive;
+}
+.slip {
+  margin-top: 0.4rem;
+  color: #57495c;
+}
+.slip b {
+  color: var(--ink);
+}
+.slip.gladly {
+  color: #1c6a4a;
+  font-weight: 700;
+}
+#buttons,
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+#buttons {
+  flex: none;
+  flex-direction: column;
+}
+.go,
+.soft {
+  min-height: 2.9rem;
+  padding: 0.4rem 1.2rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.go {
+  color: #fff;
+  background: #bf3322;
+}
+.go:hover {
+  background: #a5291a;
+}
+.soft {
+  color: var(--ink);
+  background: #dfd0ac;
+}
+.soft:hover {
+  background: #d1bf95;
+}
+#wire :focus-visible,
+dialog :focus-visible {
+  outline-color: var(--panel);
+}
+
+/* The switchboard */
+#board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 25rem;
+  padding: 0.7rem 0.7rem 0;
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+#sockets {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#sockets li {
+  display: grid;
+}
+.socket {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  min-height: 3.6rem;
+  padding: 0.25rem 0.2rem;
+  border: 0;
+  border-radius: 0.4rem;
+  color: var(--cream);
+  background: var(--deep);
+  cursor: pointer;
+}
+.socket[aria-disabled='true'] {
+  cursor: default;
+}
+[data-stage='asking'] .socket:hover,
+.socket.lit:hover {
+  background: #2c7462;
+}
+.hole {
+  width: clamp(1.5rem, 4.4vh, 2.5rem);
+  aspect-ratio: 1;
+  border: 0.36rem solid var(--brass);
+  border-radius: 50%;
+  background: #0b100e;
+}
+.lamp {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  width: 0.95rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0f3329;
+}
+.lit .lamp {
+  background: var(--lamp);
+  box-shadow: 0 0 0 3px #ffdc6b55, 0 0 1.1rem 0.35rem #ffdc6b;
+  animation: ring 1.1s infinite;
+}
+.waiting .lamp {
+  background: #c9a84a;
+}
+.live .lamp {
+  background: #ff6b57;
+}
+.lit {
+  background: #2a6d5c;
+}
+.plate {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 0.1rem 0.15rem;
+  border-radius: 0.2rem;
+  color: var(--ink);
+  background: var(--cream);
+  font-size: clamp(0.8rem, 1vw, 0.98rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.glad .plate {
+  background: var(--brass);
+}
+
+.socket.glad::after {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 1.05rem;
+  aspect-ratio: 1;
+  content: '';
+  background: var(--brass);
+  clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 61%, 81% 98%, 50% 77%, 19% 98%, 30% 61%, 0 38%, 38% 36%);
+}
+#desk {
+  display: flex;
+  flex: none;
+  justify-content: space-around;
+  margin: 0.7rem -0.7rem 0;
+  padding: 0.7rem 22%;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: #7a4a2c;
+}
+#desk i {
+  width: 1.9rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #2a1710;
+}
+#cords {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* The notebook */
+dialog {
+  width: min(56rem, calc(100vw - 1.6rem));
+  max-height: calc(100dvh - 1.6rem);
+  padding: 1.2rem 1.4rem;
+  border: 0;
+  border-radius: 0.6rem;
+  color: var(--ink);
+  background: var(--cream);
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+dialog::backdrop {
+  background: #0b1411cc;
+}
+h2 {
+  font: 400 2.3rem/1 'Grand Hotel', cursive;
+}
+#notes {
+  flex: 1 1 auto;
+  min-height: 5rem;
+  overflow: auto;
+  columns: 17rem;
+  column-gap: 1.6rem;
+}
+#notes section {
+  margin-bottom: 1rem;
+  break-inside: avoid;
+}
+#notes h3 {
+  font-size: 1.1rem;
+}
+#notes .glad h3::after {
+  color: #1c6a4a;
+  content: ' happy now';
+  font-weight: 400;
+}
+#notes .who {
+  color: #6a5b6e;
+}
+#notes ul {
+  margin: 0.15rem 0 0;
+  padding-left: 1.1rem;
+}
+#hint:not(:empty) {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.4rem;
+  background: #ecd9a2;
+}
+
+@keyframes ring {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes talk {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes gab {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes sway {
+  50% {
+    transform: translateY(2.5px) rotate(0.5deg);
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes beak {
+  50% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes flicker {
+  25% {
+    transform: translate(3%, -4%);
+  }
+  50% {
+    transform: translate(-4%, 2%);
+  }
+  75% {
+    transform: translate(2%, 5%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sway {
+    transform-origin: 240px 270px;
+    animation: sway 3.4s infinite ease-in-out;
+  }
+  .blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 4.6s infinite;
+  }
+  #grain {
+    animation: flicker 0.5s steps(1) infinite;
+  }
+  .speaking .open,
+  .singing .open {
+    display: inline;
+    animation: gab 0.26s steps(1) var(--wait, 0s) 8 forwards;
+  }
+  .speaking .shut {
+    animation: talk 0.26s steps(1) var(--wait, 0s) 8;
+  }
+  .singing .open {
+    animation: gab 1.8s ease-in-out var(--late, 0s) infinite;
+    animation-direction: normal;
+  }
+  .singing .shut {
+    display: none;
+  }
+  .singing .sway {
+    animation-duration: 3.6s;
+  }
+  .speaking .beak {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+    animation: beak 0.26s var(--wait, 0s) 8;
+  }
+  .singing .beak {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+    animation: beak 0.9s infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit .lamp {
+    animation: none;
+  }
+  .two .pane {
+    transition: none;
+  }
+  .singing .open {
+    display: inline;
+  }
+  .singing .shut {
+    display: none;
+  }
+}
+
+/* Held upright: the film, what they say, and the board under it. */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 560px) and (min-height: 481px) {
+  main {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0.6rem;
+    padding-top: 0.5rem;
+  }
+  body {
+    height: auto;
+    min-height: 100dvh;
+    font-size: 1rem;
+  }
+  #film {
+    flex: none;
+    aspect-ratio: 16 / 8;
+  }
+  #wire {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 10.6rem;
+    padding: 0.7rem 0.8rem;
+  }
+  #words {
+    flex: none;
+  }
+  .speech {
+    font-size: 1.12rem;
+  }
+  [data-stage='title'] .aside,
+  [data-stage='board'] .aside {
+    font-size: 1rem;
+  }
+  #buttons {
+    flex-direction: row;
+  }
+  #buttons button {
+    flex: 1;
+  }
+  #board {
+    min-height: 0;
+  }
+  #time span {
+    display: block;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  #time b {
+    margin: 0;
+  }
+  .where {
+    bottom: 0.3rem;
+    left: 0.3rem;
+    font-size: 0.72rem;
+  }
+}
+@media (max-width: 350px) {
+  #time i {
+    display: none;
+  }
+  .key.wordy {
+    padding: 0 0.5rem;
+  }
+}
+/* Not much height: the names go beside the sockets. */
+@media (max-width: 760px) and (max-height: 800px) and (orientation: portrait) {
+  .socket {
+    grid-template: 1fr / auto 1fr;
+    gap: 0.3rem;
+    min-height: 2.5rem;
+    padding: 0.15rem 0.3rem;
+  }
+  .hole {
+    width: 1.5rem;
+    border-width: 0.25rem;
+  }
+  .lamp {
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 0.7rem;
+  }
+  .lit .hole {
+    background: var(--lamp);
+  }
+  .plate {
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+  .socket.glad::after {
+    display: none;
+  }
+  #film {
+    aspect-ratio: 16 / 6.5;
+  }
+  #wire {
+    min-height: 10.4rem;
+    padding: 0.5rem 0.8rem;
+  }
+  .go,
+  .soft {
+    min-height: 2.7rem;
+  }
+  .key.wordy {
+    padding: 0 0.6rem;
+  }
+  #sockets {
+    gap: 0.25rem;
+  }
+  #desk {
+    margin-top: 0.35rem;
+    padding-block: 0.35rem;
+  }
+}
+/* A phone on its side. */
+@media (max-height: 480px) and (orientation: landscape) {
+  body {
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+  header {
+    padding-top: 0.3rem;
+  }
+  .key {
+    height: 2.4rem;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.4rem;
+  }
+  /* Nobody's ringing yet, so the title can have the board's half. */
+  [data-stage='title'] #board {
+    display: none;
+  }
+  [data-stage='title'] main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-stage='title'] #picture-house {
+    flex-direction: row;
+  }
+  [data-stage='title'] #wire {
+    width: 48%;
+  }
+  h1 {
+    font-size: clamp(2rem, 6.4vw, 3.4rem);
+  }
+  #film {
+    min-height: 5rem;
+  }
+  #wire {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 7.6rem;
+    padding: 0.35rem 0.6rem;
+  }
+  .speech {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  #words {
+    flex: none;
+  }
+  #buttons {
+    flex-direction: row;
+  }
+  #buttons button {
+    flex: 1;
+  }
+  .slip,
+  .aside + .aside {
+    margin-top: 0.15rem;
+  }
+  [data-stage='title'] .aside,
+  [data-stage='board'] .aside {
+    font-size: 0.92rem;
+  }
+  .go,
+  .soft {
+    min-height: 2.6rem;
+    padding: 0.2rem 0.7rem;
+  }
+  #board {
+    min-height: 0;
+    padding: 0.35rem 0.35rem 0;
+  }
+  #sockets {
+    gap: 0.2rem;
+  }
+  .socket {
+    grid-template: 1fr / auto 1fr;
+    gap: 0.25rem;
+    min-height: 2.5rem;
+    padding: 0.1rem 0.25rem;
+  }
+  .hole {
+    width: 1.3rem;
+    border-width: 0.22rem;
+  }
+  .lamp {
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 0.65rem;
+  }
+  .lit .hole {
+    background: var(--lamp);
+  }
+  .plate {
+    font-size: 0.72rem;
+    line-height: 1.1;
+  }
+  .socket.glad::after {
+    display: none;
+  }
+  #desk {
+    margin: 0.25rem -0.35rem 0;
+    padding-block: 0.15rem;
+  }
+}
+@media (max-height: 480px) {
+  dialog {
+    padding: 0.6rem 0.9rem;
+  }
+  dialog[open] {
+    gap: 0.35rem;
+  }
+  h2 {
+    font-size: 1.6rem;
+  }
+  #notes {
+    min-height: 2.5rem;
+  }
+  #hint:not(:empty) {
+    padding: 0.3rem 0.6rem;
+  }
+}

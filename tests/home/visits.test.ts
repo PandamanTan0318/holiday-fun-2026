@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -235,5 +235,15 @@ describe('the Ding Dong Merrily on High Score tag', () => {
 
   it.each(['', 'nonsense', 'null', '{"best":-3}'])('says nothing for %j', (value) => {
     expect(merrilyOnHighNote(saved('merrily-on-high:tower', value))).toBeNull();
+  });
+});
+
+describe('the Do You Hear What I Hear? tag', () => {
+  it('counts the voices at midnight', () => {
+    expect(doYouHearNote(saved('do-you-hear:best', '9'))).toBe('9 of 13 singing at midnight');
+  });
+
+  it.each(['', 'nonsense', '0', '-2', '14', '2.5'])('says nothing for %j', (value) => {
+    expect(doYouHearNote(saved('do-you-hear:best', value))).toBeNull();
   });
 });

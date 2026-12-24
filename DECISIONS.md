@@ -199,3 +199,8 @@
   helped a little.
 - **The tower is kept between games.** Seven jobs in one game of pinball is a lot to ask, so
   floors stay put right. The score starts again and the climb does not.
+- **Nothing is lost by putting somebody through as they asked.** In Do You Hear What I Hear? a
+  caller you haven't helped rings again, and an evening has room for 33 calls when 12 would do.
+  So listening in is never a waste, and the clock only punishes not listening at all.
+- **The film is in black and white until somebody is happy.** It shows who still needs a call
+  without a meter, and makes the moment it comes right the brightest thing on the page.

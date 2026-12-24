@@ -160,7 +160,8 @@ nav a {
   font-size: calc(var(--globe) * 0.05);
 }
 /* Long enough for two lines. */
-#merrily-on-high-name {
+#merrily-on-high-name,
+#do-you-hear-name {
   font-size: calc(var(--globe) * 0.05);
   text-align: center;
   text-wrap: balance;
@@ -343,7 +344,8 @@ body:has(.entering) #flurry {
   #aunts-go-marching-name {
     font-size: calc(var(--globe) * 0.05);
   }
-  #merrily-on-high-name {
+  #merrily-on-high-name,
+  #do-you-hear-name {
     font-size: calc(var(--globe) * 0.05);
   }
   #knot-before-christmas-name {

@@ -1,10 +1,10 @@
 # Holiday fun
 
-Twenty things to play with in the browser, and a home page to pick between them.
+Twenty-one things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: twenty snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: twenty-one snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -25,6 +25,7 @@ Twenty things to play with in the browser, and a home page to pick between them.
 | The First No L, a picture book of puzzles about one letter | `/first-no-l/` | `first-no-l/` ([more](first-no-l/README.md)) |
 | The Aunts Go Marching, tower defence against being kissed | `/aunts-go-marching/` | `aunts-go-marching/` ([more](aunts-go-marching/README.md)) |
 | Ding Dong Merrily on High Score, a pinball table from 1962 | `/merrily-on-high/` | `merrily-on-high/` ([more](merrily-on-high/README.md)) |
+| Do You Hear What I Hear?, a village telephone exchange to listen in on | `/do-you-hear/` | `do-you-hear/` ([more](do-you-hear/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
@@ -36,8 +37,8 @@ people you have found at the market,
 how many plays you have put on, your best round of golf, how many presents
 you have brought home, how many rooms you have tiptoed through, how many toys
 you have got working, how many misers you have thawed, how many words you have
-found with and without an L, how many houses you have held against the aunts and
-your best score at pinball.
+found with and without an L, how many houses you have held against the aunts,
+your best score at pinball and how many of a village you have got singing.
 
 Can’t choose? **Pick one for me** opens a page you have not been to yet.
 
