@@ -22,7 +22,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 h1, h2, h3, #ruin, #song, .big, .tab { font-family: Rakkas, 'Cooper Black', serif; font-weight: 400; line-height: 1; }
 :focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 h2:focus { outline: none; }
-.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.unseen { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 main { display: flex; align-items: center; min-height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #room { position: relative; flex: none; width: min(calc(100vw - var(--side) - env(safe-area-inset-left) - env(safe-area-inset-right)), calc(100dvh * 4 / 3)); aspect-ratio: 4 / 3; }
@@ -40,7 +40,8 @@ header { display: flex; flex-wrap: wrap; gap: 8px; }
 .knob, .tab { min-width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); }
 .knob { display: grid; place-items: center; padding: 0; }
 .knob svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.knob:hover, .tab:hover { background: var(--gold); }
+:is(.knob, .tab):disabled { background: #2c6b55; color: #c8dccf; cursor: default; }
+:is(.knob, .tab):hover:not(:disabled) { background: var(--gold); }
 .tab { padding: 3px 16px 0; font-size: 22px; }
 #sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
 [data-stage='title'] :is(#romp, .romping), [data-stage='romp'] #title { display: none; }
@@ -105,7 +106,7 @@ dialog h2 { font-size: clamp(32px, 5vw, 48px); }
 .firm { padding-bottom: 5px; margin-bottom: 14px; border-bottom: 5px double var(--ink); font-weight: 700; }
 #form dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; margin: 14px 0; }
 #form dt { color: #5d5358; }
-#form dd { font-weight: 700; }
+#form dd { font-weight: 700; overflow-wrap: anywhere; }
 #form table { width: 100%; border-collapse: collapse; }
 #form :is(td, th) { padding: 4px 0; border-bottom: 1px solid #b9aea6; font-weight: 400; text-align: left; vertical-align: top; }
 #form td:last-child { padding-left: 12px; text-align: right; white-space: nowrap; }
@@ -128,6 +129,13 @@ dialog h2 { font-size: clamp(32px, 5vw, 48px); }
   #form { padding: 14px 20px; font-size: 15px; }
   #form h2 { font-size: 30px; }
   #form dl { margin: 9px 0; }
+}
+@media (min-width: 1500px) and (min-height: 800px) {
+  body { font-size: 23px; }
+}
+@media (max-width: 640px) {
+  #form dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #form dd { margin-bottom: 7px; }
 }
 @media (max-width: 900px) and (orientation: landscape) {
   body { font-size: 16px; }
@@ -162,6 +170,21 @@ dialog h2 { font-size: clamp(32px, 5vw, 48px); }
   dialog { padding: 18px 14px; }
   #claim { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   #form { padding: 18px 16px 24px; }
+}
+/* When there isn’t room for everything, the buttons come before the reading. */
+@media (max-height: 480px) and (orientation: landscape), (max-height: 640px) and (orientation: portrait) {
+  #title { display: flex; flex-direction: column; align-items: flex-start; }
+  #title h1, #title .big { order: -1; }
+  #title .big { margin: 10px 0 0; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  [data-stage='romp'] #romp { display: flex; flex-direction: column; }
+  #hall-name, #note, #meter, #finish { order: -1; }
+  #meter { margin-top: 5px; }
+  #finish { align-self: flex-start; margin-top: 5px; min-height: 44px; padding-block: 5px; }
+  .knob { min-width: 42px; }
+  .tab { min-width: 0; padding-inline: 8px; }
+  #form { padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #stamp { animation: none; }

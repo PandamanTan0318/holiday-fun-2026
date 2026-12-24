@@ -7,6 +7,7 @@ const hertz = (note: number): number => 440 * 2 ** ((note - 69) / 12);
 export class Noises {
   private context: AudioContext | null = null;
   private out: GainNode | null = null;
+  private tune: GainNode | null = null;
   private hush: AudioBuffer | null = null;
   /** When each sort of crash was last heard, so that forty at once don’t deafen anybody. */
   private readonly last: Partial<Record<string, number>> = {};
@@ -45,7 +46,7 @@ export class Noises {
     this.last[what] = now;
     return false;
   }
-  private note(shape: OscillatorType, from: number, to: number, start: number, long: number, loud: number): void {
+  private note(shape: OscillatorType, from: number, to: number, start: number, long: number, loud: number, into = this.out!): void {
     const context = this.context!;
     const at = context.currentTime + 0.01 + start;
     const voice = context.createOscillator();
@@ -56,7 +57,7 @@ export class Noises {
     level.gain.setValueAtTime(0, at);
     level.gain.linearRampToValueAtTime(loud, at + 0.006);
     level.gain.exponentialRampToValueAtTime(0.0006, at + long);
-    voice.connect(level).connect(this.out!);
+    voice.connect(level).connect(into);
     voice.start(at);
     voice.stop(at + long + 0.05);
   }
@@ -112,10 +113,15 @@ export class Noises {
   /** Deck the Halls with boughs of holly, on something small and polite. */
   verse(): void {
     if (!this.ready()) return;
+    const context = this.context!;
+    // A new one cuts off the last.
+    this.tune?.disconnect();
+    this.tune = context.createGain();
+    this.tune.connect(this.out!);
     let at = 0;
     for (const [note, beats] of VERSE) {
-      this.note('triangle', hertz(note + 12), hertz(note + 12), at, 0.5, 0.16);
-      this.note('sine', hertz(note + 24), hertz(note + 24), at, 0.25, 0.05);
+      this.note('triangle', hertz(note + 12), hertz(note + 12), at, 0.5, 0.16, this.tune);
+      this.note('sine', hertz(note + 24), hertz(note + 24), at, 0.25, 0.05, this.tune);
       at += beats * 0.25;
     }
   }

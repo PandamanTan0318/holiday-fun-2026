@@ -61,7 +61,7 @@ export const KINDS = {
   clock: { name: some('grandfather clock'), price: 400, made: 'wood', w: 0.62, h: 2.5, heft: 1, tips: true },
   candles: { name: some('candelabra', 'candelabras'), price: 180, made: 'metal', w: 0.6, h: 0.9, heft: 1.2, tips: true, parts: [{ box: [0.6, 0.14, 0, -0.3] }, { box: [0.1, 0.8, 0, 0.02] }, { box: [0.36, 0.1, 0, 0.4] }] },
   globe: { name: some('globe'), price: 70, made: 'paper', w: 0.66, h: 0.66, heft: 1.1, tough: 9, parts: [{ ball: [0.33] }] },
-  trampoline: { name: some('trampoline'), price: 0, made: 'soft', w: 1.8, h: 0.4, heft: 1, fixed: true, bounce: 1.05 },
+  trampoline: { name: some('trampoline'), price: 0, made: 'soft', w: 1.8, h: 0.4, heft: 1, fixed: true, bounce: 1 },
   glass: { name: some('glass', 'glasses'), price: 9, made: 'glass', w: 0.22, h: 0.36, heft: 0.7, tough: 2.6 },
 
   // ---------------------------------------------------------------- 1. The front hall
@@ -96,7 +96,7 @@ export const KINDS = {
   // ---------------------------------------------------------------- 4. The town hall
   bust: { name: some('bust of an alderman', 'busts of aldermen'), price: 300, made: 'stone', w: 0.56, h: 0.8, heft: 2, tough: 5 },
   files: { name: some('filing cabinet'), price: 110, made: 'metal', w: 0.8, h: 2, heft: 1.3, tips: true, spills: ['folder', 5] },
-  folder: { name: some('folder of minutes', 'folders of minutes'), price: 1, made: 'paper', w: 0.42, h: 0.12, heft: 0.6 },
+  folder: { name: some('folder of minutes', 'folders of minutes'), price: 0, made: 'paper', w: 0.42, h: 0.12, heft: 0.6 },
   mayor: { name: some('portrait of the Mayor', 'portraits of the Mayor'), price: 2500, made: 'glass', w: 1.5, h: 1.9, heft: 1, tough: 8, hung: 'nail', hold: 6 },
   model: { name: some('model of the new bypass', 'models of the new bypass'), price: 1200, made: 'glass', w: 1.8, h: 0.7, heft: 0.8, tough: 4 },
   desk: { name: some('desk'), price: 200, made: 'wood', w: 2.6, h: 1.1, heft: 1.8, parts: table(2.6, 1.1), tips: true },

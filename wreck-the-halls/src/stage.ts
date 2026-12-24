@@ -4,7 +4,8 @@ import type { Hall } from './halls';
 import { BLUE, DARK, GOLD, ICE, INK, PAPER, RED, STEEL, STONE, WOOD, cut, disc, flat, line, shape, type Pen } from './ink';
 import { drawPerson } from './people';
 import { PICTURES } from './pictures';
-import { CAT, FLOOR, GRAVITY, LEAP, STEP, TALL, WIDE, type Happening, type Romp } from './romp';
+import type { Happening, Romp } from './romp';
+import { CAT, FLOOR, GRAVITY, LEAP, STEP, TALL, WIDE } from './size';
 import { KINDS, kind, type Made } from './things';
 
 /** Units to a metre. The room is 1200 by 900 of them. */

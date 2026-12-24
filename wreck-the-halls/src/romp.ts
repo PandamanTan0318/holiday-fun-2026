@@ -1,18 +1,8 @@
 import { Box, Circle, Polygon, RevoluteJoint, Vec2, World, type Body, type Contact, type Joint } from 'planck';
+import { CAT, FLOOR, GRAVITY, LEAP, POUNCES, STEP, TALL, WIDE } from './size';
 import { kind, type Kind, type ThingId } from './things';
 
-/** The room is twelve metres by nine. Y goes down, as it does on a screen. */
-export const WIDE = 12;
-export const TALL = 9;
-export const FLOOR = 8.4;
-export const GRAVITY = 20;
-export const STEP = 1 / 60;
-/** One for every fa and every la. */
-export const POUNCES = 9;
-/** The hardest she can jump, in metres a second. */
-export const LEAP = 16.5;
 const PUFF = 2.4;
-export const CAT = { w: 0.62, h: 0.5 } as const;
 
 export interface Put {
   readonly id: ThingId;
@@ -58,7 +48,7 @@ export interface Report {
   readonly worth: number;
   readonly pounces: number;
   readonly puffs: number;
-  /** Times she came off something springy. */
+  /** Pounces with a bounce off something springy in them. */
   readonly bounces: number;
   /** Pounces that ended on the floor. */
   readonly floored: number;
@@ -97,6 +87,8 @@ export class Romp {
   /** She can puff herself up once a pounce. */
   puffable = false;
   over = false;
+  /** Bounces in this pounce. */
+  private sprung = 0;
   private since = 0;
   private stood = 0;
   private quiet = 0;
@@ -120,7 +112,7 @@ export class Romp {
     this.cat = this.world.createBody({ type: 'dynamic', position: new Vec2(cat[0], cat[1] - CAT.h / 2), fixedRotation: true, bullet: true });
     const { w, h } = CAT;
     this.cat.createFixture({ shape: new Polygon([[-w / 2, -h / 5], [-w / 4, -h / 2], [w / 4, -h / 2], [w / 2, -h / 5], [w / 2, h / 4], [w / 3, h / 2], [-w / 3, h / 2], [-w / 2, h / 4]].map(([x, y]) => new Vec2(x!, y!))), density: 8.5, friction: 0.55, restitution: 0.05 });
-    this.world.on('post-solve', (contact, impulse) => this.felt(contact, Math.max(...impulse.normalImpulses.slice(0, contact.getManifold().pointCount))));
+    this.world.on('post-solve', (contact, impulse) => this.felt(contact, impulse.normalImpulses.slice(0, contact.getManifold().pointCount).reduce((sum, one) => sum + one, 0)));
     this.world.on('begin-contact', (contact) => this.touched(contact));
   }
 
@@ -159,9 +151,13 @@ export class Romp {
     const [one, other] = [contact.getFixtureA().getBody(), contact.getFixtureB().getBody()];
     if (one !== this.cat && other !== this.cat) return;
     const thing = (one === this.cat ? other : one).getUserData() as Thing | null;
-    if ((thing?.kind.bounce ?? 0) >= 0.9 && this.cat.getLinearVelocity().y > 3 && this.pounces > 0) {
-      this.bounces++;
-      this.tell({ type: 'bounce', id: thing!.id, x: this.cat.getPosition().x, y: this.cat.getPosition().y });
+    // Only from on top, not from brushing past the side.
+    const above = thing && this.cat.getPosition().y < thing.body.getPosition().y - thing.kind.h * 0.3;
+    if ((thing?.kind.bounce ?? 0) >= 0.9 && above && this.cat.getLinearVelocity().y > 3 && this.pounces > 0) {
+      if (this.sprung++ === 0) this.bounces++;
+      // Two good ones, and then she’d like to get on.
+      else contact.setRestitution(0.35);
+      this.tell({ type: 'bounce', id: thing.id, x: this.cat.getPosition().x, y: this.cat.getPosition().y });
     }
   }
   private felt(contact: Contact, impulse: number): void {
@@ -205,7 +201,7 @@ export class Romp {
     this.pounces++;
     this.ready = false;
     this.puffable = true;
-    this.since = this.stood = this.quiet = 0;
+    this.since = this.stood = this.quiet = this.sprung = 0;
     this.cat.setAwake(true);
     this.cat.setLinearVelocity(new Vec2(vx * most, vy * most));
     const { x, y } = this.cat.getPosition();

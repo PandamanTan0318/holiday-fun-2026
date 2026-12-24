@@ -1,6 +1,7 @@
 import { bestPounce, causeOf, itemise, SONG } from './claim';
 import { HALLS, PAWS, pawsFor, type Hall } from './halls';
-import { LEAP, POUNCES, Romp, STEP, type Happening } from './romp';
+import { Romp, type Happening } from './romp';
+import { LEAP, POUNCES, STEP } from './size';
 import { Noises } from './sound';
 import { Stage, type Aim, type Caught } from './stage';
 import { bestIn, claim, lodging, open, pounds, readFile, SAVED_AS, SOUND_AS } from './store';
@@ -15,11 +16,13 @@ function read(key: string): string | null {
     return null;
   }
 }
-function write(key: string, value: string): void {
+/** Says whether it worked. If not, it’ll be remembered until the page is closed. */
+function write(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch {
-    // It’ll be remembered until the page is closed.
+    return false;
   }
 }
 
@@ -31,6 +34,13 @@ stage.calm = calm.matches;
 calm.addEventListener('change', () => (stage.calm = calm.matches));
 
 let file = readFile(read(SAVED_AS));
+/** False once a claim couldn’t be saved, because then this page knows better than the last save. */
+let saving = true;
+/** Another window may have been wrecking things too. */
+function refresh(): void {
+  const saved = saving ? read(SAVED_AS) : null;
+  if (saved !== null) file = readFile(saved);
+}
 let at = lodging(file);
 let hall: Hall = HALLS[at]!;
 let romp = new Romp(hall.room, hall.cat);
@@ -96,6 +106,8 @@ function score(): void {
     items[i]!.classList.toggle('got', bestIn(file, hall).mischief.includes(one.id) || one.done(report));
   });
   find<HTMLButtonElement>('#finish').disabled = romp.pounces === 0 || romp.over;
+  // Nobody gets out of filling in the form.
+  find<HTMLButtonElement>('#restart').disabled = find<HTMLButtonElement>('#open-halls').disabled = !!caught;
 }
 function hint(): void {
   let words = '';
@@ -131,6 +143,8 @@ function leave(): void {
   if (caught || romp.pounces === 0) return;
   romp.finish();
   drag = keyed = null;
+  // The button’s about to be disabled.
+  view.focus({ preventScroll: true });
   caught = { shout: hall.shout, since: 0 };
   noises.door();
   text('#news', `Somebody’s at the door. “${hall.shout}”`);
@@ -140,8 +154,7 @@ function leave(): void {
 
 // ------------------------------------------------------------------ The claim
 function fill(): void {
-  // Another window may have been wrecking things too.
-  file = readFile(read(SAVED_AS) ?? JSON.stringify(file));
+  refresh();
   const report = romp.report();
   const got = pawsFor(report.ruin, report.worth);
   const done = hall.mischief.filter((one) => one.done(report)).map(({ id }) => id);
@@ -149,7 +162,7 @@ function fill(): void {
   const cause = causeOf(hall, file.claims);
   const last = at === HALLS.length - 1;
   file = claim(file, hall, got, report.ruin, done);
-  write(SAVED_AS, JSON.stringify(file));
+  saving = write(SAVED_AS, JSON.stringify(file));
   learnt = true;
 
   text('#who', hall.owner);
@@ -202,16 +215,21 @@ function fill(): void {
   again.hidden = last;
   again.className = moving ? 'plain' : 'big';
   form.showModal();
+  shown = performance.now();
   form.scrollTop = 0;
   find('#claim-name').focus({ preventScroll: true });
   if (got) noises.stamp(stage.calm ? 0 : 0.7);
 }
+let shown = 0;
+/** A tap meant for the door shouldn’t press whatever turns up in its place. */
+const meant = (): boolean => performance.now() - shown > 400;
 /** Closing a form any other way is as good as having another go. */
 form.addEventListener('close', () => {
   if (caught) start(at);
 });
 
 function list(): void {
+  refresh();
   find('#homes').replaceChildren(...HALLS.map((one, i) => {
     const item = document.createElement('li');
     const button = document.createElement('button');
@@ -243,6 +261,8 @@ function list(): void {
     return item;
   }));
   text('#tally', file.total ? `${pounds(file.total)} of damage in ${file.claims === 1 ? 'one claim' : `${file.claims.toLocaleString('en-GB')} claims`}.` : 'No claims so far.');
+  // Closing it goes back to wherever the focus was, and that’s better on the game than on the button.
+  if (document.body.dataset.stage === 'romp') view.focus({ preventScroll: true });
   homes.showModal();
   find('#halls-name').focus({ preventScroll: true });
 }
@@ -299,7 +319,9 @@ view.addEventListener('pointerup', (event) => {
   hint();
 });
 for (const type of ['pointercancel', 'lostpointercapture'] as const) view.addEventListener(type, (event) => {
-  if (event.pointerId === drag?.id) drag = null;
+  if (event.pointerId !== drag?.id) return;
+  drag = null;
+  hint();
 });
 view.addEventListener('contextmenu', (event) => event.preventDefault());
 
@@ -308,7 +330,10 @@ addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'm' && !event.repeat) return void find('#sound').click();
   if (document.body.dataset.stage !== 'romp') return;
   if (event.key.toLowerCase() === 'r' && !event.repeat && !caught) return start(at);
-  if (event.key === 'Escape' && drag) return void (drag = null);
+  if (event.key === 'Escape' && drag) {
+    drag = null;
+    return hint();
+  }
   const onButton = event.target instanceof Element && event.target.closest('button, a');
   if (event.key === ' ' || event.key === 'Enter') {
     if (onButton) return;
@@ -341,13 +366,15 @@ find('#begin').addEventListener('click', () => start(at));
 find('#restart').addEventListener('click', () => start(at));
 find('#open-halls').addEventListener('click', list);
 find('#finish').addEventListener('click', () => leave());
-find('#again').addEventListener('click', () => start(at));
-find('#next').addEventListener('click', () => start(Math.min(HALLS.length - 1, at === HALLS.length - 1 ? at : at + 1)));
+find('#again').addEventListener('click', () => meant() && start(at));
+find('#next').addEventListener('click', () => meant() && start(Math.min(HALLS.length - 1, at === HALLS.length - 1 ? at : at + 1)));
 homes.querySelector('.shut')!.addEventListener('click', () => homes.close());
 homes.addEventListener('click', (event) => event.target === homes && homes.close());
 const sound = find<HTMLButtonElement>('#sound');
 sound.setAttribute('aria-pressed', String(noises.playing));
-sound.addEventListener('click', () => {
+sound.addEventListener('click', (event) => {
+  // After a mouse click, Space is for pouncing again.
+  if (event.detail > 0 && document.body.dataset.stage === 'romp') view.focus({ preventScroll: true });
   noises.playing = !noises.playing;
   sound.setAttribute('aria-pressed', String(noises.playing));
   write(SOUND_AS, noises.playing ? 'on' : 'off');

@@ -1,4 +1,5 @@
-import { FLOOR, type Put, type Report } from './romp';
+import type { Put, Report } from './romp';
+import { FLOOR } from './size';
 import { kind, type ThingId } from './things';
 
 type Above = (x: number, y: number) => Put[];
@@ -123,7 +124,7 @@ export const HALLS: readonly Hall[] = [
     mischief: [
       mischief('dear', 'All four trophies', (report) => count(report, 'trophy') === 4),
       mischief('kings', 'Three kings in one pounce', (report) => inOne(report, 'king') === 3),
-      mischief('bounce', 'Bounce on the trampoline three times', (report) => report.bounces >= 3),
+      mischief('bounce', 'Bounce on the trampoline in three pounces', (report) => report.bounces >= 3),
     ],
   },
   {
@@ -220,7 +221,7 @@ export const HALLS: readonly Hall[] = [
     mischief: [
       mischief('dear', 'The grand piano', touched),
       mischief('pipes', 'Five organ pipes in one pounce', (report) => inOne(report, 'pipe') === 5),
-      mischief('drums', 'Bounce off a kettledrum three times', (report) => report.bounces >= 3),
+      mischief('drums', 'Bounce off a kettledrum in three pounces', (report) => report.bounces >= 3),
     ],
   },
   {

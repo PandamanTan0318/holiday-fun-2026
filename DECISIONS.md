@@ -260,3 +260,10 @@
   there, getting smaller. The world is round, too, which is why it turns into a snowball.
 - **Holding the sky is as good as tapping it.** Nobody should need a sore finger.
 - **A carrot counts even after it’s spent.** So there’s never a reason not to spend one.
+- **Wreck the Halls uses a physics library**, planck, which is Box2D in TypeScript. Piles of glasses that stand still until
+  they’re hit are hard to get right, and it’s been got right already.
+- **Nine pounces, because the song has nine.** She sings one each time, so the tune says how many are left.
+- **You can pull back from anywhere**, not only from the cat. She’s small on a phone, and a finger would cover her.
+- **She can go again as soon as she’s on her feet**, while things are still falling. Waiting for a room to settle is dull.
+- **Legs of tables only stand on the floor.** She goes past them, and a tablecloth notices when she does.
+- **Every hall has three paws’ worth in nine pounces.** A robot found the pounces, and the tests play them.

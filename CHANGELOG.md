@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Wreck the Halls at `/wreck-the-halls/`: a demolition game. Everybody’s decked the halls, and you’re the cat. Drag back
+  and let go to pounce, nine times, one for every fa and la. Tap in the air to puff up. Knock over trees, topple
+  suits of armour, take the tablecloth with you and bring down the chandelier, and then look innocent while somebody
+  fills in the insurance claim. There are nine halls, each with one thing they asked you not to touch. Its globe is
+  the twenty-ninth on the home page.
 - Snow on Snow on Snow at `/snow-on-snow/`: a counting game that gets out of hand. Little Shivering would like a
   light dusting. Tap the sky for a snowflake, then hire scissors, pillows, grannies, penguins and worse. The view backs
   away as it gets deeper, over the post box, the church and a good deal else. There are letters of complaint to
