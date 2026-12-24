@@ -8,6 +8,8 @@ export const BOX_AS = 'shoebox-winter:box';
 export const BEFORE_AS = 'shoebox-winter:before';
 /** The visitor's own box, from when one arrives by link until theirs is brought back. */
 export const OWN_AS = 'shoebox-winter:own';
+/** Set while the open box is one that came by link and nobody here has touched it. */
+export const POSTED_AS = 'shoebox-winter:posted';
 export const MUTED_AS = 'shoebox-winter:muted';
 
 const ALIGHT = '*';

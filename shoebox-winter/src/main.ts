@@ -6,7 +6,7 @@ import { kindOf, NATURE, TOOLS, type Tool } from './matter';
 import { Picture } from './picture';
 import { build, SCENES, type SceneId } from './scenes';
 import { mix, poseOf } from './sprites';
-import { BEFORE_AS, BOX_AS, MUTED_AS, OWN_AS, pack, unpack } from './store';
+import { BEFORE_AS, BOX_AS, MUTED_AS, OWN_AS, pack, POSTED_AS, unpack } from './store';
 import { HIGH, WIDE, type World } from './world';
 
 const TICK = 1000 / 60;
@@ -53,6 +53,8 @@ let world: World = kept ?? build('valley', seed());
 let before = read(BEFORE_AS);
 /** The visitor's own box, while they look at what came by link. */
 let own = read(OWN_AS);
+/** Whether the open box is still just as it came by link. Anything else counts as the visitor's own. */
+let posted = read(POSTED_AS) === 'yes';
 let tool: Tool = TOOLS[0]!;
 let size: number = SIZES[1];
 let lid = false;
@@ -216,15 +218,21 @@ function mute(): void {
   write(MUTED_AS, on ? 'no' : 'yes');
 }
 
+function setPosted(is: boolean): void {
+  if (is !== posted) write(POSTED_AS, is ? 'yes' : 'no');
+  posted = is;
+}
+
 /** Put `next` in the place of the box, which can then be brought back. */
 function swapBox(next: World, byPost = false): void {
-  if (byPost && !unpack(own, 0)) {
+  if (byPost && !posted) {
+    // A box put away earlier makes room, but is not thrown out.
+    if (unpack(own, 0)) before = own;
     own = pack(world);
-    write(OWN_AS, own);
-  } else {
-    before = pack(world);
-    write(BEFORE_AS, before);
-  }
+  } else before = pack(world);
+  write(OWN_AS, own ?? '');
+  write(BEFORE_AS, before ?? '');
+  setPosted(byPost);
   world = next;
   show('#snowing', world.snowing);
   pause(false);
@@ -258,7 +266,6 @@ press('#back', () => {
 press('#mine', () => {
   const mine = unpack(own, seed());
   own = null;
-  write(OWN_AS, '');
   if (mine) swapBox(mine);
 });
 find('#scenes').append(
@@ -339,6 +346,7 @@ function place(event: PointerEvent): Hand {
 const reach = (): number => (tool.way === 'pour' ? size : 1);
 
 function use(from: Hand, to: Hand): void {
+  setPosted(false);
   if (tool.way === 'thread') {
     world.thread(Math.round(from.x), Math.round(from.y), Math.round(to.x), Math.round(to.y));
     return;
@@ -349,6 +357,7 @@ function use(from: Hand, to: Hand): void {
 }
 
 function putDown({ x, y }: Hand): void {
+  setPosted(false);
   const [cx, cy] = [Math.round(x), Math.round(y)];
   if (tool.id === 'star') world.star(cx, cy);
   else if (tool.id === 'seed') world.seed(cx, cy);
