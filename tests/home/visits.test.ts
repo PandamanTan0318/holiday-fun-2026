@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { elephantInTheRoomNote, bulbs, firesideNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -204,5 +204,15 @@ describe('the More of Gravy Than of Grave tag', () => {
 
   it.each(['', 'nonsense', '{"thawed":3}'])('says nothing for %j', (value) => {
     expect(moreOfGravyNote(saved('more-of-gravy:book', value))).toBeNull();
+  });
+});
+
+describe('the First No L tag', () => {
+  it('counts the words, without the ones that are not in it', () => {
+    expect(firstNoLNote(saved('first-no-l:book', '{"words":["COLD","COD","XYLOPHONE"]}'))).toBe('2 of 103 words found');
+  });
+
+  it.each(['', 'nonsense', 'null', '{"words":3}'])('says nothing for %j', (value) => {
+    expect(firstNoLNote(saved('first-no-l:book', value))).toBeNull();
   });
 });

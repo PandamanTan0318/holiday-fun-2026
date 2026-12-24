@@ -1,0 +1,1038 @@
+@font-face {
+  font-family: 'Alfa Slab One';
+  src: url('./fonts/alfa-slab-one-latin-400-normal.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Averia Serif Libre';
+  src: url('./fonts/averia-serif-libre-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Averia Serif Libre';
+  font-weight: 700;
+  src: url('./fonts/averia-serif-libre-latin-700-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Averia Serif Libre';
+  font-style: italic;
+  src: url('./fonts/averia-serif-libre-latin-400-italic.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --ink: #1a1c4b;
+  --white: #fff7ea;
+  --red: #ee5a3a;
+  --gold: #f9b934;
+  --mint: #8ed1b2;
+  --slab: 'Alfa Slab One', Rockwell, serif;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--white);
+  font: 400 18px / 1.35 'Averia Serif Libre', Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--slab);
+  font-weight: 400;
+  line-height: 1.05;
+}
+:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 3px;
+}
+#name:focus {
+  outline: none;
+}
+svg {
+  display: block;
+  overflow: visible;
+}
+.type {
+  font-family: var(--slab);
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The keys along the top. */
+header {
+  position: absolute;
+  z-index: 5;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+.key {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--white);
+  pointer-events: auto;
+}
+.key:hover {
+  background: #343a8c;
+}
+.key svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.key .off,
+.key[aria-pressed='false'] .on {
+  display: none;
+}
+.key[aria-pressed='false'] .off {
+  display: inline;
+}
+.key.wordy {
+  display: block;
+  margin-left: auto;
+  padding: 0 14px;
+}
+.wordy b {
+  color: var(--gold);
+}
+
+.go,
+.soft {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.go {
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--slab);
+  font-size: 1.15em;
+}
+.go:hover {
+  background: #ffce62;
+}
+.soft {
+  background: #34397f;
+}
+.soft:hover {
+  background: #454ba0;
+}
+.soft:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The cover. */
+#cover {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  min-height: 0;
+  padding: 70px max(24px, 7vw) 60px;
+  overflow: hidden auto;
+}
+#cover > :not(svg) {
+  position: relative;
+  max-width: 33rem;
+}
+#cover .crowd {
+  position: absolute;
+  right: 3vw;
+  bottom: 5vh;
+  height: min(86vh, 62vw);
+}
+#cover .snow {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 90px;
+}
+#cover h1 {
+  max-width: none;
+  margin-bottom: 10px;
+  font-size: min(7.6vw, 12.5vh, 150px);
+  white-space: nowrap;
+  line-height: 0.95;
+}
+#cover h1 span {
+  display: block;
+}
+#cover .big {
+  font-size: 2.35em;
+  line-height: 0.92;
+}
+#cover h1 i {
+  display: inline-block;
+  color: var(--gold);
+  font-style: normal;
+  transform: translate(0.12em, 0.2em) rotate(17deg);
+  animation: drop 0.9s 0.25s backwards cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+@keyframes drop {
+  from {
+    transform: none;
+  }
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ways .go {
+  padding: 12px 30px;
+  font-size: 1.4em;
+}
+
+/* A page: the picture, and the desk under it. */
+#page {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+#stage {
+  position: relative;
+  overflow: hidden;
+}
+#title {
+  position: relative;
+  z-index: 3;
+  width: fit-content;
+  max-width: min(560px, 100% - 260px);
+  margin: 0 auto;
+  padding: 12px 18px 8px;
+  border-radius: 0 0 12px 12px;
+  background: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+}
+#name {
+  color: var(--gold);
+  font-size: 22px;
+}
+#task {
+  margin-top: 3px;
+  line-height: 1.22;
+}
+#sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+#sheet > .place {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.thing {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.thing:focus-visible {
+  outline: none;
+}
+.thing:focus-visible .tag {
+  outline: 5px solid var(--gold);
+  outline-offset: 4px;
+}
+.art,
+.art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.art {
+  transform-origin: 50% 100%;
+  transition: transform 0.18s;
+}
+.thing:hover .art {
+  transform: scale(1.04);
+}
+.thing[aria-pressed='true'] .art {
+  transform: scale(1.07);
+}
+.tag {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 50%;
+  padding: 0.18em 0.5em 0.14em;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--white);
+  font: 400 var(--tag, 27px) / 1.1 var(--slab);
+  letter-spacing: 0.02em;
+  transform: translate(-50%, -22%);
+}
+.tag i {
+  color: var(--gold);
+  font-style: normal;
+}
+.thing[aria-pressed='true'] .tag {
+  background: var(--white);
+  color: var(--ink);
+}
+.thing[aria-pressed='true'] .tag i {
+  color: #c93a1c;
+}
+.ended .tag {
+  display: none;
+}
+/* It takes some finding, so it is not labelled like the rest. */
+[data-thing='lend'] .tag {
+  display: none;
+}
+[data-thing='lend'][aria-pressed='true'] .art {
+  outline: 5px solid var(--gold);
+  outline-offset: 12px;
+}
+[data-thing='lend']:focus-visible .art {
+  outline: 5px solid var(--gold);
+}
+[data-page='sky'] #name {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* The desk. */
+#desk {
+  display: grid;
+  grid-template-areas: 'speech word pocket' 'speech means tools';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 6px 26px;
+  align-items: center;
+  min-height: 186px;
+  padding: 14px max(22px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  background: var(--ink);
+}
+#speech {
+  display: grid;
+  grid-area: speech;
+  gap: 7px;
+}
+#speech b {
+  color: var(--mint);
+}
+#speech b.certain {
+  color: #ff8d72;
+}
+#speech b.angel {
+  color: var(--gold);
+}
+.aside {
+  font-style: italic;
+}
+#word {
+  --tile: min(66px, 100cqw / (var(--n) * 1.34 + 0.34));
+  display: flex;
+  grid-area: word;
+  justify-content: center;
+  align-self: end;
+}
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tile);
+  height: calc(var(--tile) * 1.2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--ink);
+  font: 400 calc(var(--tile) * 0.75) / 1 var(--slab);
+}
+#word .tile:not(:first-child) {
+  margin-left: calc(var(--tile) * 0.08);
+}
+.ell,
+i.tile {
+  background: var(--gold);
+  color: #b52f12;
+}
+.ell {
+  position: relative;
+}
+.ell:hover,
+.ell:focus-visible {
+  background: #ffd578;
+  transform: translateY(-6px) rotate(-3deg);
+}
+.gap {
+  position: relative;
+  flex: none;
+  width: calc(var(--tile) * 0.26);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: width 0.12s;
+}
+#word .gap + .tile {
+  margin-left: 0;
+}
+/* Half of the letter on either side counts too. */
+.gap::before {
+  position: absolute;
+  z-index: 1;
+  inset: -8px calc(var(--tile) * -0.5);
+  content: '';
+}
+.gap::after {
+  position: absolute;
+  inset: 12% calc(50% - 2px);
+  border-radius: 2px;
+  background: var(--gold);
+  content: '';
+}
+.gap:focus-visible {
+  outline: none;
+}
+.gap:focus-visible::after {
+  inset: -4% calc(50% - 5px);
+}
+@media (hover: hover) {
+  .gap:hover::after {
+    inset: -4% calc(50% - 5px);
+  }
+}
+#means {
+  grid-area: means;
+  align-self: start;
+  min-height: 2.7em;
+  text-align: center;
+  text-wrap: balance;
+}
+#pocket {
+  --tile: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: pocket;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 41px;
+}
+#pocket span {
+  margin-right: 4px;
+}
+#pocket em {
+  opacity: 0.75;
+}
+#tools {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: tools;
+  gap: 8px;
+  justify-content: flex-end;
+}
+i.tile {
+  font-style: normal;
+}
+.flying {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+#word {
+  container-type: normal;
+}
+#page:not(.holding, .ended) #speech {
+  grid-column: 1 / 3;
+  max-width: 44rem;
+}
+#page:not(.holding, .ended) :is(#word, #means) {
+  display: none;
+}
+
+/* The parade of everything found. */
+#parade {
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  display: flex;
+  width: 0;
+  pointer-events: none;
+  animation: parade var(--long) linear infinite;
+}
+#parade span {
+  flex: none;
+  width: 105px;
+  height: 105px;
+  margin-right: 45px;
+  animation: step 0.55s infinite alternate ease-in-out;
+}
+#parade span:nth-child(even) {
+  animation-delay: -0.55s;
+}
+@keyframes parade {
+  from {
+    transform: translateX(var(--edge));
+  }
+  to {
+    transform: translateX(calc(-1 * var(--edge) - var(--wide)));
+  }
+}
+@keyframes step {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: translateY(-9px) rotate(4deg);
+  }
+}
+.ended [data-thing='lend'] {
+  translate: 0 -78px;
+  transition: translate 0.8s;
+}
+
+/* The baby in the cot minds the drip and the drum. */
+.asleep,
+#sheet:has([data-word='SLEEP']) .awake {
+  display: none;
+}
+#sheet:has([data-word='SLEEP']) .asleep {
+  display: inline;
+}
+
+/* When the wind drops, so does what it was carrying. */
+[data-thing='wind'] {
+  transition: translate 0.5s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+[data-thing='wind'][data-word='BOWL'] {
+  translate: 222px 278px;
+}
+.tall [data-thing='wind'][data-word='BOWL'] {
+  translate: 146px 292px;
+}
+/* Supper, and the door is free. */
+.done [data-word='SOW'] {
+  translate: 290px 20px;
+  transition: translate 1.8s 0.4s ease-in-out;
+}
+.done .tall [data-word='SOW'] {
+  translate: 170px 20px;
+}
+[data-thing='lend'] {
+  z-index: 2;
+}
+
+/* Things that move by themselves. */
+.changing .art {
+  animation: turn 0.42s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.arriving .art {
+  animation: turn 0.5s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+@keyframes turn {
+  from {
+    transform: scale(1.25, 0.2);
+  }
+}
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sway 2.6s calc(var(--n, 0) * -0.7s) infinite alternate ease-in-out;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.bob {
+  animation: bob 1.5s calc(var(--n, 0) * -0.6s) infinite alternate ease-in-out;
+}
+@keyframes bob {
+  to {
+    transform: translateY(-7px);
+  }
+}
+.hop {
+  animation: bob 0.24s calc(var(--n) * -0.09s) infinite alternate ease-out;
+}
+.rock {
+  animation: rock 2.4s infinite alternate ease-in-out;
+}
+@keyframes rock {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg) translateY(3px);
+  }
+}
+.wash,
+.gust {
+  animation: wash 1.7s infinite alternate ease-in-out;
+}
+@keyframes wash {
+  from {
+    transform: translateX(-7px);
+  }
+  to {
+    transform: translateX(7px);
+  }
+}
+.flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 0.38s infinite alternate ease-in-out;
+}
+@keyframes flicker {
+  from {
+    transform: scale(1.04, 0.94) skewX(-2deg);
+  }
+  to {
+    transform: scale(0.97, 1.05) skewX(3deg);
+  }
+}
+.spin,
+.whirl,
+.steer,
+.roll,
+.rays {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.spin {
+  animation: spin 40s infinite linear;
+}
+.whirl {
+  animation: spin 0.7s infinite linear;
+}
+.rays {
+  animation: spin 50s infinite linear;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.steer,
+.wave {
+  animation: steer 1.8s infinite alternate ease-in-out;
+}
+@keyframes steer {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+.roll {
+  animation: steer 0.9s infinite alternate ease-in-out;
+}
+.tussle {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: tussle 0.22s infinite alternate;
+}
+@keyframes tussle {
+  from {
+    transform: rotate(-2deg) scale(1.02, 0.98);
+  }
+  to {
+    transform: rotate(2deg) scale(0.98, 1.03);
+  }
+}
+.crash,
+.thump {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: thump 0.32s infinite alternate ease-in;
+}
+@keyframes thump {
+  from {
+    transform: scale(1.1, 1.02);
+  }
+  to {
+    transform: scale(0.94);
+  }
+}
+.drip {
+  animation: drip 1.3s calc(var(--n, 0) * -0.65s) infinite ease-in;
+}
+@keyframes drip {
+  from {
+    opacity: 1;
+    transform: translateY(-46px);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(66px);
+  }
+}
+.resting * {
+  animation-play-state: paused !important;
+}
+
+/* The words found so far. */
+#paper {
+  width: min(960px, 100% - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #dcdffb;
+  color: var(--ink);
+}
+#paper[open] {
+  display: flex;
+  flex-direction: column;
+}
+#paper::backdrop {
+  background: rgb(12 13 40 / 70%);
+}
+#paper form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--red);
+  color: var(--ink);
+}
+#paper h2 {
+  font-size: 26px;
+}
+#paper .soft {
+  color: var(--white);
+}
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 20px 24px;
+}
+#paper section {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin-top: 20px;
+}
+#paper h3 {
+  font-size: 21px;
+}
+#paper ul {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#paper li {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-content: center;
+  gap: 0 14px;
+  min-height: 92px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #c1c7f3;
+  font-size: 16px;
+  line-height: 1.25;
+}
+#paper li b {
+  font: 400 19px / 1.2 var(--slab);
+}
+#paper li i {
+  color: #a92a0e;
+  font-style: normal;
+}
+.little {
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 74px;
+  height: 74px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #4a56a8;
+}
+#paper li.blank {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: none;
+  box-shadow: inset 0 0 0 2px #a9b0e6;
+  text-align: center;
+}
+
+/* Held upright. */
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  body {
+    font-size: 17px;
+  }
+  #title {
+    max-width: none;
+    width: 100%;
+    padding: 62px 16px 8px;
+    border-radius: 0;
+  }
+  #desk {
+    grid-template-areas: 'speech speech' 'word word' 'means means' 'pocket tools';
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 7px 10px;
+    /* Always the same, so that the picture keeps its size. */
+    height: 306px;
+    padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+  }
+  #page:not(.holding, .ended) #speech {
+    grid-column: 1 / -1;
+  }
+  #speech {
+    gap: 4px;
+    /* Room for four lines, so that the letters stay put when somebody speaks. */
+    min-height: 5.5em;
+    line-height: 1.28;
+  }
+  #page:not(.holding) #speech {
+    min-height: 0;
+  }
+  /* Nobody needs all of the introduction once there is a word in hand. */
+  .holding #speech.intro > :not(:last-child) {
+    display: none;
+  }
+  #means {
+    min-height: 2.7em;
+    line-height: 1.28;
+  }
+  #word {
+    --tile: min(58px, (100vw - 28px) / (var(--n) * 1.27 + 0.27));
+  }
+  #pocket {
+    --tile: 28px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  #tools {
+    gap: 6px;
+  }
+  #tools .soft {
+    padding: 8px 10px;
+  }
+  #pocket span {
+    display: none;
+  }
+  #cover {
+    justify-content: flex-start;
+    padding: 84px 22px 44vh;
+  }
+  #cover h1 {
+    font-size: min(13.5vw, 11vh);
+  }
+  #cover .crowd {
+    right: 0;
+    left: 0;
+    bottom: 24px;
+    height: 40vh;
+    margin: auto;
+  }
+  #cover .snow {
+    height: 60px;
+  }
+}
+@media (min-width: 861px) and (min-aspect-ratio: 1/1) {
+  #word {
+    --tile: min(66px, 40vw / (var(--n) * 1.27 + 0.27));
+  }
+}
+
+/* Phones on their side: the desk goes beside the picture. */
+@media (max-height: 520px) and (orientation: landscape) {
+  body {
+    font-size: 14px;
+  }
+  #page {
+    grid-template-columns: minmax(0, 1.45fr) minmax(250px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #title {
+    max-width: calc(100% - 130px);
+    margin: 0 0 0 120px;
+    padding: 7px 12px 5px;
+    border-radius: 0 0 0 12px;
+  }
+  #name {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  #desk {
+    grid-template-areas: 'pocket' 'speech' 'word' 'means' 'tools';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 44px max-content max-content 1fr max-content;
+    gap: 5px;
+    align-content: space-between;
+    height: auto;
+    min-height: 0;
+    padding: 10px 12px;
+    line-height: 1.25;
+    overflow: auto;
+  }
+  #page:not(.holding, .ended) #speech {
+    grid-column: 1;
+  }
+  .holding #speech {
+    min-height: 5.3em;
+  }
+  /* Nobody needs all of the introduction once there is a word in hand. */
+  .holding #speech.intro > :not(:last-child) {
+    display: none;
+  }
+  #means {
+    min-height: 0;
+  }
+  #word {
+    --tile: min(42px, (40vw - 24px) / (var(--n) * 1.27 + 0.27));
+  }
+  #pocket {
+    --tile: 24px;
+    justify-content: flex-start;
+    min-height: 29px;
+  }
+  #tools {
+    position: sticky;
+    bottom: 0;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+  #tools :is(.soft, .go) {
+    padding: 6px 9px;
+  }
+  #tools {
+    padding-top: 4px;
+    background: var(--ink);
+  }
+  #cover {
+    gap: 7px;
+    justify-content: flex-start;
+    padding: 52px 22px 10px;
+  }
+  #cover > :not(svg) {
+    max-width: 62vw;
+  }
+  #cover h1 {
+    margin-bottom: 4px;
+    font-size: min(6vw, 10vh);
+  }
+  #cover .crowd {
+    right: 2vw;
+    left: auto;
+    bottom: 3vh;
+    height: 84vh;
+    margin: 0;
+  }
+  .ways .go {
+    padding: 8px 22px;
+  }
+  #cover p {
+    line-height: 1.22;
+  }
+  #cover .snow {
+    height: 24px;
+  }
+}
+/* The smallest phones. */
+@media (max-width: 380px) and (orientation: portrait) {
+  body {
+    font-size: 15px;
+  }
+  #cover {
+    gap: 10px;
+    padding: 62px 18px 170px;
+  }
+  #cover .crowd {
+    height: 180px;
+  }
+  #tools .soft {
+    padding: 8px 7px;
+  }
+  #desk {
+    height: 278px;
+  }
+  #word {
+    --tile: min(46px, (100vw - 28px) / (var(--n) * 1.27 + 0.27));
+  }
+  #pocket {
+    --tile: 22px;
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  #parade {
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+}
