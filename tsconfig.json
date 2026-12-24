@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "fireside", "grand-humbug", "holiday", "home", "paper-snow", "shoebox-winter", "stop-sending-birds", "tinsel-line", "tests", "*.config.ts"]
+  "include": ["src", "fireside", "grand-humbug", "holiday", "home", "paper-snow", "seen-gerald", "shoebox-winter", "stop-sending-birds", "tinsel-line", "tests", "*.config.ts"]
 }

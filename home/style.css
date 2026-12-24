@@ -122,7 +122,8 @@ nav a {
 #grand-humbug-name {
   font-size: calc(var(--globe) * 0.061);
 }
-#stop-sending-birds-name {
+#stop-sending-birds-name,
+#seen-gerald-name {
   font-size: calc(var(--globe) * 0.05);
 }
 
@@ -274,7 +275,8 @@ body:has(.entering) #flurry {
   #grand-humbug-name {
     font-size: calc(var(--globe) * 0.061);
   }
-  #stop-sending-birds-name {
+  #stop-sending-birds-name,
+  #seen-gerald-name {
     font-size: calc(var(--globe) * 0.05);
   }
 }

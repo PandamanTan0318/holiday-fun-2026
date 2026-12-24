@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Has Anybody Seen Gerald?</title>
+    <meta name="description" content="Nearly eight hundred people at one Christmas market, and somebody’s always lost in it. Find Klaus and his tree, the trombonist and the real Santa. Then find Gerald, who runs." />
+    <meta name="theme-color" content="#9fd0e8" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='none' stroke='%23e3b26c' stroke-width='7' stroke-linecap='round'><path d='M34 38 24 10M29 24l-14-4M62 38 72 10M67 24l14-4'/></g><path fill='%237c3f1d' d='M22 42q-16 8-12 38 14 2 20-22z'/><path fill='%23a2592d' d='M22 56c0-28 52-28 54 0l16 10q6 14-14 18-56 14-56-28z'/><circle cx='90' cy='66' r='7' fill='%2326304d'/><circle cx='60' cy='54' r='5' fill='%2326304d'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <canvas id="market" tabindex="0" role="application" aria-label="The market. Look around with the arrow keys, zoom with plus and minus, and press Space to ask whoever is in the middle."></canvas>
+      <p id="bubble" hidden></p>
+      <header>
+        <h1>Has Anybody Seen Gerald?</h1>
+        <button id="open-evenings" type="button"><span></span></button>
+      </header>
+      <div id="corner">
+        <a class="key" href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+        </a>
+        <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+        <button class="key" id="nearer" type="button" aria-label="Zoom in" title="Zoom in (+)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+        <button class="key" id="further" type="button" aria-label="Zoom out" title="Zoom out (-)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+        </button>
+        <p id="pickles" title="Glass pickles found"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5q6-3 8 3 3 9-3 13-6 1-7-6-1-7 2-10z" /></svg><span></span></p>
+      </div>
+      <section id="desk" aria-label="Lost and found">
+        <ol id="wanted"></ol>
+        <button id="onward" type="button" hidden></button>
+      </section>
+      <p id="news" class="unseen" role="status"></p>
+    </main>
+    <dialog id="evenings" aria-labelledby="evenings-title">
+      <h2 id="evenings-title" tabindex="-1" autofocus>Evenings at the market</h2>
+      <p>Everybody gets found, and then it’s the next evening.</p>
+      <div id="list"></div>
+      <form method="dialog"><button>Back to the market</button></form>
+    </dialog>
+    <dialog id="home-safe" aria-labelledby="home-safe-title">
+      <canvas id="wreath" width="520" height="260" aria-hidden="true"></canvas>
+      <h2 id="home-safe-title" tabindex="-1" autofocus></h2>
+      <p id="tally"></p>
+      <form method="dialog">
+        <button id="next" type="button"></button>
+        <button class="plain">Stay a while</button>
+      </form>
+    </dialog>
+    <noscript><p class="noscript">The market needs JavaScript to open.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

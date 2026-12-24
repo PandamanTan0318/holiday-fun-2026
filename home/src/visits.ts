@@ -4,6 +4,7 @@ import { BOOK_AS, nightsSolved, readBook } from '../../grand-humbug/src/store';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
 import { readWindow, WINDOW_AS, type Hung } from '../../paper-snow/src/store';
+import { BOOK_AS as GERALD_AS, everFound, readBook as readEvenings } from '../../seen-gerald/src/store';
 import { FINDS as SHOEBOX_FINDS, FOUND_AS, readFinds } from '../../shoebox-winter/src/finds';
 import { ENDINGS_AS, readEndings } from '../../stop-sending-birds/src/store';
 import { ENDINGS } from '../../stop-sending-birds/src/story';
@@ -71,4 +72,10 @@ export function shoeboxWinterNote(read: Read): string | null {
   const count = readFinds(read(FOUND_AS)).length;
   if (count === 0) return null;
   return count === SHOEBOX_FINDS.length ? 'Everything found out' : `${count} of ${SHOEBOX_FINDS.length} things found out`;
+}
+
+export function seenGeraldNote(read: Read): string | null {
+  const count = everFound(readEvenings(read(GERALD_AS)));
+  if (count === 0) return null;
+  return count === 1 ? '1 lost soul found' : `${count.toLocaleString('en')} lost souls found`;
 }

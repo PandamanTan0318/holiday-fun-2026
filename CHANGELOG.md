@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Has Anybody Seen Gerald? at `/seen-gerald/`: a Christmas market with nearly 800
+  people in it, eight of whom are lost. Find them from what was said at the
+  booth, and then find Gerald, who runs. Four Sundays, each with a twist, and
+  then as many evenings as you like. Its globe is the ninth on the home page.
 - Shoebox Winter at `/shoebox-winter/`: pour a winter into a box and see how it reacts.
 - Please Stop Sending Birds at `/stop-sending-birds/`: a comic story in letters.
   Your true love sends all twelve days of Christmas, everything that comes moves
