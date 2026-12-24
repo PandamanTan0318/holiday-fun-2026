@@ -50,8 +50,6 @@ export interface Report {
   readonly puffs: number;
   /** Pounces with a bounce off something springy in them. */
   readonly bounces: number;
-  /** Pounces that ended on the floor. */
-  readonly floored: number;
   /** How many of these are still as they were. */
   readonly left: Readonly<Partial<Record<ThingId, number>>>;
 }
@@ -80,7 +78,6 @@ export class Romp {
   pounces = 0;
   puffs = 0;
   bounces = 0;
-  floored = 0;
   time = 0;
   /** On her feet, and could go again. */
   ready = true;
@@ -338,15 +335,11 @@ export class Romp {
   private watch(): void {
     const { x: vx, y: vy } = this.cat.getLinearVelocity();
     let standing = false;
-    let floor = false;
     for (let edge = this.cat.getContactList(); edge; edge = edge.next ?? null) {
       if (!edge.contact.isTouching()) continue;
       const normal = edge.contact.getWorldManifold(null)?.normal;
       if (!normal) continue;
-      if ((edge.contact.getFixtureA().getBody() === this.cat ? normal.y : -normal.y) > 0.5) {
-        standing = true;
-        floor ||= edge.other === this.walls;
-      }
+      if ((edge.contact.getFixtureA().getBody() === this.cat ? normal.y : -normal.y) > 0.5) standing = true;
     }
     if (!this.ready && this.pounces > 0) {
       if (standing && this.since > 0.12) {
@@ -355,7 +348,6 @@ export class Romp {
       } else this.stood = 0;
       if (this.stood > 0.12 || this.since > 4) {
         this.puffable = false;
-        if (floor) this.floored++;
         if (this.pounces < POUNCES) this.ready = true;
         else this.stood = 1;
       }
@@ -377,7 +369,7 @@ export class Romp {
   report(): Report {
     const left: Partial<Record<ThingId, number>> = {};
     for (const thing of this.things) if (!thing.spoilt) left[thing.id] = (left[thing.id] ?? 0) + 1;
-    return { log: this.log, ruin: this.ruin, worth: this.worth, pounces: this.pounces, puffs: this.puffs, bounces: this.bounces, floored: this.floored, left };
+    return { log: this.log, ruin: this.ruin, worth: this.worth, pounces: this.pounces, puffs: this.puffs, bounces: this.bounces, left };
   }
 }
 

@@ -291,8 +291,10 @@ function go(): void {
   score();
 }
 view.addEventListener('pointerdown', (event) => {
-  if (!event.isPrimary || event.button !== 0 || drag) return;
+  // A thumb resting on the panel makes this the second finger, and that’s fine.
+  if (event.button !== 0 || drag) return;
   if (caught) {
+    if (!event.isPrimary) return;
     // They can be hurried along.
     if (caught.since > 0.8) caught.since = Infinity;
     return;
@@ -369,7 +371,11 @@ find('#finish').addEventListener('click', () => leave());
 find('#again').addEventListener('click', () => meant() && start(at));
 find('#next').addEventListener('click', () => meant() && start(Math.min(HALLS.length - 1, at === HALLS.length - 1 ? at : at + 1)));
 homes.querySelector('.shut')!.addEventListener('click', () => homes.close());
-homes.addEventListener('click', (event) => event.target === homes && homes.close());
+homes.addEventListener('click', ({ target, clientX, clientY }) => {
+  // Outside it, and not in its own padding.
+  const { left, right, top, bottom } = homes.getBoundingClientRect();
+  if (target === homes && (clientX < left || clientX > right || clientY < top || clientY > bottom)) homes.close();
+});
 const sound = find<HTMLButtonElement>('#sound');
 sound.setAttribute('aria-pressed', String(noises.playing));
 sound.addEventListener('click', (event) => {
