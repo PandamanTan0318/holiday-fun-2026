@@ -4,7 +4,7 @@ import { Cords, type Point } from './cords';
 import { connect, evening, happy, next, over, request, written, type Heard, type Night } from './night';
 import { HINTS, PEOPLE, SOCKETS, TURNS, VILLAGE, type Turn, type Who } from './people';
 import { lonely, room } from './rooms';
-import { curl, read, type Line, type Mood } from './script';
+import { curl, read, settled, type Line, type Mood } from './script';
 import { BEST_AS, readBest, readNight, SAVED_AS, SOUND_AS, writeNight } from './store';
 
 const find = <T extends Element>(selector: string): T => {
@@ -62,6 +62,7 @@ let mouse: Point | null = null;
 let hinted: Turn | null = null;
 /** Until when a press is only the end of a double click on something that has gone. */
 let held = 0;
+let moved = 0;
 const hold = (long = 450): void => {
   held = performance.now() + long;
 };
@@ -122,7 +123,9 @@ function paintBoard(): void {
   time.replaceChildren();
   if (stage === 'title') return;
   time.append(make('b', '', stage === 'gather' ? '11.55' : stage === 'carol' || stage === 'end' ? '12.00' : written(night.calls)));
-  time.append(make('span', '', ` ${glad.size} of ${VILLAGE.length} for midnight`));
+  const voices = make('span', '', ` ${glad.size} of ${VILLAGE.length}`);
+  voices.append(make('i', '', ' for midnight'));
+  time.append(voices);
 }
 
 // ---- The film ----
@@ -217,6 +220,7 @@ function answer(who: Who): void {
   hold();
   const ask = request(night, who);
   sound.plug();
+  film.style.setProperty('--wait', '0s');
   sound.speak(ask.line);
   film.className = 'one';
   show(panes[0], who, ask.line.mood, night.done, true);
@@ -231,6 +235,7 @@ function answer(who: Who): void {
 function putThrough(to: Who): void {
   if (!caller) return;
   held = 0;
+  moved = performance.now() + 350;
   const heard = connect(night, caller, to);
   const { lines } = heard;
   const glad = lines.findIndex((line, i) => line.mood === 'glad' && i >= lines.length * 0.55);
@@ -260,6 +265,7 @@ function step(wait = 0): void {
   show(panes[0], caller, face(caller), done, line.who === caller);
   show(panes[1], to, face(to), done, line.who === to);
   if (at === call.turns) sound.bloom();
+  film.style.setProperty('--wait', `${wait}s`);
   sound.speak(line, wait);
   const last = at === heard.lines.length - 1;
   if (last) hold(300);
@@ -278,10 +284,12 @@ function names(who: readonly Who[]): string {
   const text = all.length < 2 ? (all[0] ?? '') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)!}`;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
-function onward(): void {
-  if (early()) return;
+function onward(event?: MouseEvent): void {
+  // The page can scroll under a finger as somebody is put through. Keys can be as quick as they like.
+  if (early() || (event?.detail && performance.now() < moved)) return;
   if (stage === 'title') {
     void sound.wake();
+    sureAgain.forget();
     toBoard(true);
   } else if (stage === 'talking' && call) {
     if (call.at < call.heard.lines.length - 1) {
@@ -298,6 +306,7 @@ function onward(): void {
   } else if (stage === 'gather') {
     if (singers.length) return carol();
     singers = ['vicar'];
+    sound.hush();
     sound.plug();
     sound.hello('vicar', 0);
     gatherMore();
@@ -345,6 +354,7 @@ function carol(): void {
   hold(1200);
   scrollTo({ top: 0 });
   sound.hush();
+  sound.rests();
   gathered(true);
   paintBoard();
   plugIn();
@@ -388,7 +398,8 @@ function finish(): void {
   const lines = [make('b', 'name', count === VILLAGE.length ? 'Everybody' : `${count} of ${VILLAGE.length} at midnight`)];
   if (missing.length) {
     lines.push(make('p', 'speech', `“Merry Christmas, Operator.”`));
-    lines.push(tell(`${names(missing)} went to bed without a call. There's always another Christmas Eve on this board.`));
+    const who = missing.length > 4 ? `The other ${missing.length}` : names(missing);
+    lines.push(tell(`${who} went to bed without a call. There's always another Christmas Eve on this board.`));
   } else {
     lines.push(make('p', 'speech', '“Merry Christmas, Operator! You’ve a lovely voice!”'));
     lines.push(tell("You'd left your own key open. They've been listening to you sing all along."));
@@ -422,6 +433,7 @@ function press(who: Who): void {
   } else if (stage === 'gather') {
     if (!invited().includes(who) || singers.includes(who) || (who !== 'vicar' && !singers.length)) return;
     singers.push(who);
+    sound.hush();
     sound.plug();
     sound.hello(who, singers.length - 1);
     gatherMore();
@@ -438,35 +450,39 @@ function wait(): void {
   if (was) socket(was).focus({ preventScroll: true });
 }
 on.addEventListener('click', onward);
-film.addEventListener('click', () => {
-  if (stage === 'talking') onward();
+film.addEventListener('click', (event) => {
+  if (stage === 'talking') onward(event);
 });
 /** Ask twice before a whole evening goes. */
-function twice(button: HTMLButtonElement, then: () => void): () => void {
-  let sure = 0;
-  return () => {
-    if (performance.now() < sure) {
-      sure = 0;
-      then();
-      return;
-    }
-    if (sure) return;
-    const was = button.textContent;
-    button.textContent = 'Lose this evening?';
-    // Not at once, or a double click would be a yes.
-    setTimeout(() => (sure = performance.now() + 4000), 450);
-    setTimeout(() => {
-      if (button.textContent === 'Lose this evening?') button.textContent = was;
-      sure = 0;
-    }, 4450);
-    sure = -1;
+function twice(button: HTMLButtonElement, then: () => void): { press: () => void; forget: () => void } {
+  const asking = 'Lose this evening?';
+  let was = '';
+  let sure = false;
+  let timers: number[] = [];
+  const forget = (): void => {
+    timers.forEach(clearTimeout);
+    timers = [];
+    sure = false;
+    if (button.textContent === asking) button.textContent = was;
   };
+  const press = (): void => {
+    if (sure) {
+      forget();
+      then();
+    } else if (!timers.length) {
+      was = button.textContent;
+      button.textContent = asking;
+      // Not at once, or a double click would be a yes.
+      timers = [window.setTimeout(() => (sure = true), 450), window.setTimeout(forget, 4450)];
+    }
+  };
+  return { press, forget };
 }
 const sureAgain = twice(again, restart);
 again.addEventListener('click', () => {
   if (stage === 'asking') {
     if (!early()) wait();
-  } else if (stage === 'title') sureAgain();
+  } else if (stage === 'title') sureAgain.press();
   else if (!early()) restart();
 });
 // A held key says one thing, not the whole conversation.
@@ -508,7 +524,7 @@ function openNotebook(): void {
   const glad = happy(known.done);
   find('#tally').textContent = `${known.done.size} of ${TURNS.length} things put right. At midnight you’ll want everybody happy, and by a telephone.`;
   const cards = SOCKETS.flatMap((who) => {
-    const facts = known.notes.filter(([about]) => about === who);
+    const facts = known.notes.filter((note) => note[0] === who && !settled(note, known.done));
     if (!facts.length) return [];
     const card = make('section', glad.includes(who) ? 'glad' : '');
     const list = make('ul', '');
@@ -541,7 +557,8 @@ const sureRestart = twice(find('#restart'), () => {
   notebook.close();
   restart();
 });
-find('#restart').addEventListener('click', sureRestart);
+find('#restart').addEventListener('click', sureRestart.press);
+notebook.addEventListener('close', sureRestart.forget);
 
 // ---- Before anybody rings ----
 

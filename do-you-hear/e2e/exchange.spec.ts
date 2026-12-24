@@ -21,7 +21,7 @@ async function listen(page: Page): Promise<void> {
     await expect(last).toBeHidden({ timeout: 200 });
   }).toPass();
 }
-/** An evening with all of these put right, and 30 calls gone. */
+/** An evening with all of these put right, and no calls left. */
 const late = (page: Page, done: string[]) =>
   page.evaluate((put) => localStorage.setItem('do-you-hear:night', JSON.stringify({ calls: 33, done: put })), done);
 

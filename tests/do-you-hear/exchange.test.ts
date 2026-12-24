@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BAR, BARS, PARTS, WORDS } from '../../do-you-hear/src/carol';
 import { asks, CALLS, connect, evening, happy, next, over, ready, request, spoken, written, type Night } from '../../do-you-hear/src/night';
 import { SOCKETS, TURNS, VILLAGE, type Turn, type Who } from '../../do-you-hear/src/people';
-import { MANNERS, read, TALKS } from '../../do-you-hear/src/script';
+import { MANNERS, read, SETTLED, settled, TALKS } from '../../do-you-hear/src/script';
 import { readBest, readNight, writeNight } from '../../do-you-hear/src/store';
 import { room } from '../../do-you-hear/src/rooms';
 
@@ -18,7 +18,8 @@ function everyEvening(): Set<Turn>[] {
   return [...seen.values()];
 }
 const EVENINGS = everyEvening();
-const during = (done: Set<Turn>, rung: Night['rung'] = {}): Night => ({ ...evening(), done, rung });
+/** The Vicar only spreads the news once Mrs. Tripp has had it. */
+const during = (done: Set<Turn>, rung: Night['rung'] = {}, heard = ['tripp-vicar']): Night => ({ ...evening(), done, rung, heard: new Set(heard) });
 
 function play(pick: (night: Night) => readonly [Who, Who]): Night {
   let night = evening();
@@ -115,6 +116,12 @@ describe('the script', () => {
       { who: null, mood: 'plain', text: 'A pig.' },
     ]);
     expect(() => read('nothing')).toThrow();
+  });
+
+  it('crosses out old news, and nothing that has only just been said', () => {
+    const notes = TALKS.flatMap((talk) => talk.notes);
+    for (const [part] of SETTLED) expect(notes.some(([, text]) => text.includes(part)), part).toBe(true);
+    for (const { id, notes: said, does } of TALKS) if (does) for (const note of said) expect(settled(note, new Set([does])), `${id}: ${note[1]}`).toBe(false);
   });
 
   it('has a picture of everybody, before and after', () => {

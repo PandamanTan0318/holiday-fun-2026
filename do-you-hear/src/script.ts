@@ -228,7 +228,7 @@ either('toby', 'pocket',
   toby: Is that the North Pole?`,
   `
   toby: Hello? Is that the North Pole ringing me BACK?
-  pocket:o I wanted the clock.`,
+  pocket:o I must have the wrong number.`,
   `
   pocket: The... who's this?
   toby: It's Toby. I'm six. You've got the right voice. Have you got a beard?
@@ -364,7 +364,7 @@ talk('vicar', 'tripp', `
   vicar: You rang everybody?
   tripp: I opened the window.
   tripp: It's Enid Pym I feel for. Eleven children stuck at the school with her, all dressed up and singing their hearts out, and nobody to hear them.`,
-  { notes: [['pym', 'Snowed in at the school with eleven children, who are singing and singing.']] });
+  { when: (s) => before('carols')(s) && s.heard.has('tripp-vicar'), notes: [['pym', 'Kept at the school with eleven children, who are singing and singing.']] });
 
 talk('dunnock', 'pym', `
   pym: School House.
@@ -735,12 +735,12 @@ talk('vicar', 'surgery', `
   { when: before('admiral'), notes: [['surgery', "The parrot's called Bosun. He used to belong to the Admiral, and he keeps asking for Gussie."]] });
 talk('pocket', 'augusta', `
   augusta: Muffling Hall.
-  pocket: Beg pardon, my lady. I wanted the time.
+  pocket: Beg pardon, my lady. You're not who I asked for.
   augusta: It's late, Mr. Pocket. It seems to be late every night, don't you find?
   pocket:( I do, my lady.
   augusta: Well. Goodnight.
   pocket: Goodnight, my lady.
-  * Neither of them hangs up for a moment.`, {});
+  * Neither of them hangs up for a moment.`, { when: before('admiral') });
 talk('augusta', 'clock', `
   clock: At the third stroke, it will be {time}, precisely.
   augusta: That's what you said last time.`, {});
@@ -777,6 +777,23 @@ talk('joan', 'gale', `
 
 export const TALKS: readonly Talk[] = talks;
 
+/** What stops being news, and when. */
+export const SETTLED: readonly (readonly [string, Turn])[] = (
+  [
+    ['gone missing', 'pig'], ["found his pig", 'pig'], ['silent stranger', 'pig'],
+    ["tractor won't start", 'plough'], ['needs a tractor', 'plough'], ['is a tractor', 'plough'], ['for a tractor', 'plough'], ['wants a tractor', 'plough'], ['with a tractor', 'plough'],
+    ['It never came', 'pearl'], ["hasn't come", 'pearl'],
+    ['no way through', 'supper'], ["van's stuck", 'supper'], ['hungry', 'supper'], ['needs a lift', 'supper'],
+    ["can't find the doctor", 'baby'], ['black bag', 'baby'], ['for want of a room', 'baby'],
+    ["haven't spoken", 'sisters'], ['trifle bowl', 'sisters'], ["won't ask for it", 'sisters'],
+    ["can't say to Enid", 'engaged'], ['practise proposing', 'engaged'], ["He'll propose", 'engaged'], ['her locks', 'engaged'],
+    ['for company', 'santa'], ['wants to ask Father Christmas', 'santa'], ['looking for a man', 'santa'], ['He still has', 'santa'],
+    ['went very quiet', 'admiral'], ['gave it away', 'admiral'], ['asking for Gussie', 'admiral'], ['called Gussie', 'admiral'], ['liked having somebody', 'admiral'],
+    ['nobody to sing', 'carols'], ['could hear them', 'carols'], ['singing and singing', 'carols'],
+  ] as const
+).map(([part, turn]) => [curl(part), turn]);
+export const settled = ([, text]: Note, done: ReadonlySet<Turn>): boolean => SETTLED.some(([part, turn]) => done.has(turn) && text.includes(part));
+
 // ---- What they ask you for ----
 
 const ask = (to: Who | null, script: string, when?: Ask['when']): Ask => ({ to, line: read(script)[0]!, ...(when ? { when } : {}) });
@@ -787,7 +804,7 @@ export const ASKS: Partial<Record<Who, readonly Ask[]>> = {
     ask('pocket', "tripp: Nine Church Lane. Not the Fox. I'm not asking for the Fox. I only happen to have heard there's a baby at the Fox.", (s) => after('baby')(s) && before('sisters')(s)),
   ],
   vicar: [
-    ask('tripp', "vicar:( The Post Office, please, Operator. I've some sad news to spread, and she's quicker than a bell.", before('carols')),
+    ask('tripp', "vicar:( The Post Office, please, Operator. I've some sad news to spread, and she's quicker than a bell.", (s) => before('carols')(s) && s.heard.has('tripp-vicar')),
     ask('trunks', "vicar:( Trunks, please. I should like a word with the Bishop.", before('carols')),
     ask('ted', "vicar:( Mossop's Farm? I'm looking for a shovel. Or a miracle, but I'd start with a shovel.", (s) => before('carols', 'pig')(s)),
   ],
@@ -818,7 +835,7 @@ export const ASKS: Partial<Record<Who, readonly Ask[]>> = {
   pym: [
     ask('tripp', "pym: The Post Office, please. I'm sorry about the noise. That's the camel.", before('engaged')),
     ask('dunnock', "pym: The Police House, please. It's about my locks. It's always about my locks.", before('engaged')),
-    ask('desmond', "pym: The Bakery, please, before the shepherds turn on each other.", before('engaged')),
+    ask('desmond', "pym: The Bakery, please, before the shepherds turn on each other.", before('engaged', 'supper')),
   ],
   gale: [
     ask('trunks', "gale:( Trunks, please. I've a train where there oughtn't to be one.", before('pearl')),
@@ -850,13 +867,13 @@ export const ASKS: Partial<Record<Who, readonly Ask[]>> = {
 
 /** How each of them picks up, how they take a wrong number, and what they say when they get one. */
 export const MANNERS: Record<Who, { answer: string; wrong: string; oops: string }> = {
-  vicar: { answer: "vicar: The Vicarage.", wrong: "vicar:( No, no, don't apologise. It's the most anyone's said to me all evening.", oops: "vicar:( Oh dear. I seem to have been put through to the wrong person. It's a parable, really." },
+  vicar: { answer: "vicar: The Vicarage.", wrong: "vicar: No, no, don't apologise. Every wrong number is somebody's right one.", oops: "vicar:( Oh dear. I seem to have been put through to the wrong person. It's a parable, really." },
   tripp: { answer: "tripp: Post Office.", wrong: "tripp: Wrong number? Well, don't ring off, dear. What's the news?", oops: "tripp: That's not who I asked for. Still, now I've got you, what are you having for your dinner?" },
   dunnock: { answer: "dunnock: Police House.", wrong: "dunnock: No harm done. I'll put it down as an incident.", oops: "dunnock:o You're not who I wanted. Sorry. Carry on. Lock up." },
   queenie: { answer: "queenie: Fox and Firkin.", wrong: "queenie: Wrong number, love, and I've a bar four deep.", oops: "queenie:< That's never who I asked for! Is the operator ASLEEP?" },
   augusta: { answer: "augusta: Muffling Hall.", wrong: "augusta: You have the wrong number. How nice. Do stay on.", oops: "augusta: You're not who I asked for. I shan't make a fuss. I was brought up not to." },
   surgery: { answer: "surgery: Doctor's out!", wrong: "surgery: Who's a clever boy? Not you! Not you!", oops: "surgery: Wrong number! Wrong number! Where's Gussie?" },
-  ted: { answer: "ted: Mossop's.", wrong: "ted: Wrong number? I've had wrong everything today.", oops: "ted: I didn't want you. No offence. Mind how you go." },
+  ted: { answer: "ted: Mossop's.", wrong: "ted: Wrong number? You want to clear the snow off your dial.", oops: "ted: I didn't want you. No offence. Mind how you go." },
   pym: { answer: "pym: School House.", wrong: "pym: Wrong number, dear. Sit up straight and try again.", oops: "pym: I'm so sorry, I asked for somebody else. BALTHAZAR, PUT THAT DOWN. Not you." },
   gale: { answer: "gale: Muffling Halt.", wrong: "gale: You want the other platform, as it were.", oops: "gale: That's not who I asked for. We apologise for any inconvenience." },
   joan: { answer: "joan: Garage.", wrong: "joan: Wrong number. Nothing's broken, then? Shame.", oops: "joan: Crossed wires. I could fix that board of hers, you know, if she'd let me at it." },

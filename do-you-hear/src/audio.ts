@@ -29,6 +29,7 @@ export class Sound {
   /** Everything that isn't somebody's voice, so that it can be cut short. */
   private desk: GainNode | null = null;
   private choir: GainNode | null = null;
+  private echo: GainNode | null = null;
 
   constructor(public on: boolean) {}
 
@@ -91,7 +92,9 @@ export class Sound {
   /** The choir stops. */
   rests(): void {
     this.cut(this.choir);
+    this.cut(this.echo);
     this.choir = null;
+    this.echo = null;
   }
   private get live(): { context: AudioContext; out: GainNode; wire: AudioNode } | null {
     const { context, out, wire } = this;
@@ -160,7 +163,7 @@ export class Sound {
   speak({ who, mood, text }: Line, wait = 0): void {
     this.cut(this.saying);
     this.saying = null;
-    if (!who) return this.happens(text);
+    if (!who) return this.happens(text, wait);
     const live = this.live;
     if (!live) return;
     const { context } = live;
@@ -207,14 +210,14 @@ export class Sound {
     this.desk = null;
   }
   /** Things that aren't somebody talking. */
-  private happens(text: string): void {
+  private happens(text: string, wait: number): void {
     if (/^Pip/.test(text)) for (let i = 0; i < 3; i++) this.tone(1000, 0.1, 0.22, 0.1 + i * 0.6);
     else if (/grunt/.test(text)) for (let i = 0; i < 4; i++) this.tone(92 + i * 9, 0.16, 0.4, 0.1 + i * 0.24, 'sawtooth', 0.6);
     else if (/Waaa/.test(text)) for (let i = 0; i < 3; i++) this.tone(520, 0.5, 0.16, 0.5 + i * 0.6, 'sawtooth', 0.72);
     else if (/roar|engine/i.test(text)) for (let i = 0; i < 16; i++) this.tone(58 + i * 2, 0.09, 0.4, 0.2 + i * 0.08 * (1.4 - i / 24), 'sawtooth', 0.7);
     else if (/Eleven voices/.test(text)) [7, 9, 7, 4, 7, 9, 7, 4].forEach((step, i) => [0, 12].forEach((up) => this.tone(hertz(step + up), 0.7, 0.07, 0.1 + [0, 0.75, 1, 1.5, 3, 3.75, 4, 4.5][i]!, 'triangle')));
     else if (/hang up|gone|telephone down/.test(text)) this.unplug();
-    else this.noise(0.25, 0.12, 900);
+    else this.noise(0.25, 0.12, 900, wait);
   }
 
   /** One note, to say they're there. */
@@ -236,6 +239,7 @@ export class Sound {
       echo.delayTime.value = 0.21;
       const back = context.createGain();
       back.gain.value = 0.28;
+      this.echo = back;
       this.choir.connect(live.wire);
       this.choir.connect(echo).connect(back).connect(echo);
       back.connect(live.wire);

@@ -115,6 +115,9 @@ header {
   margin-left: auto;
   text-align: right;
 }
+#time i {
+  font-style: normal;
+}
 #time b {
   margin-right: 0.5rem;
   color: var(--lamp);
@@ -609,10 +612,10 @@ h2 {
   .speaking .open,
   .singing .open {
     display: inline;
-    animation: gab 0.26s steps(1) 8 forwards;
+    animation: gab 0.26s steps(1) var(--wait, 0s) 8 forwards;
   }
   .speaking .shut {
-    animation: talk 0.26s steps(1) 8;
+    animation: talk 0.26s steps(1) var(--wait, 0s) 8;
   }
   .singing .open {
     animation: gab 1.8s ease-in-out var(--late, 0s) infinite;
@@ -627,7 +630,7 @@ h2 {
   .speaking .beak {
     transform-box: fill-box;
     transform-origin: 0 0;
-    animation: beak 0.26s 8;
+    animation: beak 0.26s var(--wait, 0s) 8;
   }
   .singing .beak {
     transform-box: fill-box;
@@ -671,7 +674,7 @@ h2 {
     align-items: stretch;
     justify-content: space-between;
     gap: 0.5rem;
-    min-height: 11.2rem;
+    min-height: 10.6rem;
     padding: 0.7rem 0.8rem;
   }
   #words {
@@ -705,6 +708,14 @@ h2 {
     bottom: 0.3rem;
     left: 0.3rem;
     font-size: 0.72rem;
+  }
+}
+@media (max-width: 350px) {
+  #time i {
+    display: none;
+  }
+  .key.wordy {
+    padding: 0 0.5rem;
   }
 }
 /* Not much height: the names go beside the sockets. */
@@ -862,5 +873,22 @@ h2 {
   #desk {
     margin: 0.25rem -0.35rem 0;
     padding-block: 0.15rem;
+  }
+}
+@media (max-height: 480px) {
+  dialog {
+    padding: 0.6rem 0.9rem;
+  }
+  dialog[open] {
+    gap: 0.35rem;
+  }
+  h2 {
+    font-size: 1.6rem;
+  }
+  #notes {
+    min-height: 2.5rem;
+  }
+  #hint:not(:empty) {
+    padding: 0.3rem 0.6rem;
   }
 }
