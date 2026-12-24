@@ -12,10 +12,11 @@ import { PursuedByAGoose } from './pursued-by-a-goose';
 import { Room } from './room';
 import { SeenGerald } from './seen-gerald';
 import { ShoeboxWinter } from './shoebox-winter';
+import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, elephantInTheRoomNote, firesideNote, grandHumbugNote, knotNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { bulbs, elephantInTheRoomNote, firesideNote, grandHumbugNote, knotNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -50,6 +51,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#par-three'), new Globe(find('#par-three canvas'), new ParThree())),
   bring(find<HTMLAnchorElement>('#elephant-in-the-room'), new Globe(find('#elephant-in-the-room canvas'), new ElephantInTheRoom())),
   bring(find<HTMLAnchorElement>('#not-even-a-mouse'), new Globe(find('#not-even-a-mouse canvas'), new NotEvenAMouse())),
+  bring(find<HTMLAnchorElement>('#some-assembly-required'), new Globe(find('#some-assembly-required canvas'), new SomeAssemblyRequired())),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -166,6 +168,7 @@ addEventListener('pageshow', () => {
   showNote('#par-three .note', parThreeNote(read));
   showNote('#elephant-in-the-room .note', elephantInTheRoomNote(read));
   showNote('#not-even-a-mouse .note', notEvenAMouseNote(read));
+  showNote('#some-assembly-required .note', someAssemblyRequiredNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

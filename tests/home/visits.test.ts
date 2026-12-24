@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
+import { TOYS } from '../../some-assembly-required/src/toys';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { elephantInTheRoomNote, bulbs, firesideNote, grandHumbugNote, knotNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { elephantInTheRoomNote, bulbs, firesideNote, grandHumbugNote, knotNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -180,5 +181,18 @@ describe('the Not Even a Mouse tag', () => {
 
   it.each(['', 'nonsense', '[]', '{"attic":3}', '{"attic":{"steps":0}}'])('says nothing for %j', (value) => {
     expect(notEvenAMouseNote(saved('not-even-a-mouse:rooms', value))).toBeNull();
+  });
+});
+
+describe('the Some Assembly Required tag', () => {
+  const toys = (all: typeof TOYS, done: boolean) => JSON.stringify(Object.fromEntries(all.map(({ id, wheels }) => [id, { cams: wheels.map(() => '222222222222'), done }])));
+
+  it('counts the toys that work', () => {
+    expect(someAssemblyRequiredNote(saved('some-assembly-required:toys', toys(TOYS.slice(0, 3), true)))).toBe('3 of 10 toys working');
+    expect(someAssemblyRequiredNote(saved('some-assembly-required:toys', toys(TOYS, true)))).toBe('Every toy sold');
+  });
+
+  it.each(['', 'nonsense', '{"pudding":3}', toys(TOYS, false)])('says nothing for %j', (value) => {
+    expect(someAssemblyRequiredNote(saved('some-assembly-required:toys', value))).toBeNull();
   });
 });
