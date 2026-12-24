@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "elephant-in-the-room", "fireside", "gingerbread-bakery", "grand-humbug", "holiday", "home", "knot-before-christmas", "not-even-a-mouse", "paper-snow", "par-three", "pursued-by-a-goose", "seen-gerald", "shoebox-winter", "some-assembly-required", "stop-sending-birds", "tinsel-line", "tests", "*.config.ts"]
+  "include": ["src", "elephant-in-the-room", "fireside", "gingerbread-bakery", "grand-humbug", "holiday", "home", "knot-before-christmas", "more-of-gravy", "not-even-a-mouse", "paper-snow", "par-three", "pursued-by-a-goose", "seen-gerald", "shoebox-winter", "some-assembly-required", "stop-sending-birds", "tinsel-line", "tests", "*.config.ts"]
 }
