@@ -38,6 +38,8 @@ import { TOYS } from '../../some-assembly-required/src/toys';
 import { ENDINGS_AS, readEndings } from '../../stop-sending-birds/src/store';
 import { ENDINGS } from '../../stop-sending-birds/src/story';
 import { CARRIED_AS, readCarried } from '../../tinsel-line/src/store';
+import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
+import { MOST, score } from '../../yonder-peasant/src/world';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -207,4 +209,10 @@ export function itchyGentlemenNote(read: Read): string | null {
   if (count === GENTS.length) return 'Everybody itches';
   if (count > 0) return `${count} of ${GENTS.length} in ${count === 1 ? 'a jumper' : 'jumpers'}`;
   return book.cousins > 0 ? `${book.cousins} ${book.cousins === 1 ? 'cousin' : 'cousins'} kept warm` : null;
+}
+
+export function yonderPeasantNote(read: Read): string | null {
+  const { state, best } = readTape(read(TAPE_AS));
+  if (best > 0) return best === MOST ? 'The Best Page in the Book' : `Best score ${best} out of ${MOST}`;
+  return state && state.turns > 0 ? `${score(state)} out of ${MOST} so far` : null;
 }

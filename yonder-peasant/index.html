@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Yonder Peasant, Who Is He?</title>
+    <meta name="description" content="Good King Wenceslas looked out, and he’d like to know who that is. A text adventure from 1983, more or less. You’re the page." />
+    <meta name="theme-color" content="#17130f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='%230d0b1e' d='M0 0h16v16H0z'/><path fill='%23ffd264' d='M3 3h2v2h2V2h2v3h2V3h2v5H3z'/><path fill='%23e3ab7d' d='M4 8h8v3H4z'/><path fill='%23f8f6ff' d='M4 11h8v3H4z'/><path fill='%230d0b1e' d='M6 9h1v1H6zM9 9h1v1H9z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="knob" id="unfold" type="button" aria-label="The map" aria-expanded="false" aria-controls="paper" title="The map">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 6.500 5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13" /></svg>
+      </button>
+    </header>
+
+    <main id="set">
+      <div id="screen">
+        <canvas id="picture" width="320" height="140" aria-hidden="true"></canvas>
+        <section id="loader">
+          <h1>Yonder Peasant, <span>Who Is He?</span></h1>
+          <p id="ready">Good King Wenceslas looked out, and he’d like to know who that is. You’re the page. Type what you do next.</p>
+          <div class="choices">
+            <button class="big" id="begin" type="button">Press PLAY</button>
+            <button class="big soft" id="fresh" type="button" hidden>Start again</button>
+          </div>
+        </section>
+        <section id="game" hidden aria-label="The story">
+          <div id="log" role="log" tabindex="0" aria-label="What’s happened so far"></div>
+          <form id="ask" autocomplete="off">
+            <label for="line" aria-hidden="true">&gt;</label>
+            <input id="line" type="text" maxlength="160" aria-label="What do you do?" placeholder="What do you do?" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+            <button id="enter" type="submit">Enter</button>
+          </form>
+          <div id="keys">
+            <div id="ways" role="group" aria-label="Go"></div>
+            <div id="quick" role="group" aria-label="Handy things to type">
+              <button type="button" data-type="look">Look</button>
+              <button type="button" data-type="inventory">Pockets</button>
+              <button type="button" data-type="hint">Hint</button>
+              <button type="button" data-type="undo">Undo</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p id="badge" aria-hidden="true">Bohemia <b>48K</b></p>
+    </main>
+
+    <aside id="inlay" aria-label="The cassette inlay">
+      <p class="spine" aria-hidden="true">Yonder Peasant, Who Is He?</p>
+      <div>
+        <h2>Loading</h2>
+        <p>Rewind the tape. Press PLAY. Go and have your tea.</p>
+        <h2>Playing</h2>
+        <p>Type what you want to do, in plain words: <kbd>take the cushion</kbd>, <kbd>go down</kbd>, <kbd>talk to the cook</kbd>. Or press any word that’s <b class="lit">lit up</b> and pick something to do with it. You never have to type if you’d rather not.</p>
+        <h2>Stuck?</h2>
+        <p>Type <kbd>hint</kbd>. There’s a minstrel, and he already knows how it goes. Ask twice and he’ll be plainer. You can <kbd>undo</kbd> anything, nobody can die, and you can’t get stuck for good.</p>
+        <h2>The map</h2>
+        <p>It draws itself as you go. Press a place that you’ve been to and you’ll walk back there.</p>
+        <p class="small">For the Bohemia 48K. © 1983 Hither Software. Made in a back bedroom. £5.95. If this tape won’t load, clean your heads.</p>
+      </div>
+    </aside>
+
+    <aside id="paper" aria-label="The map" hidden>
+      <button class="knob" id="fold" type="button" aria-label="Put the map away">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+      <div id="sheet">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="lines" /><path id="dashes" /></svg>
+        <ul id="rooms"></ul>
+      </div>
+      <p id="tally"></p>
+    </aside>
+
+    <div id="menu" role="menu" hidden></div>
+    <noscript><p>This one needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
