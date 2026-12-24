@@ -3,8 +3,9 @@
 ## Unreleased
 
 - Upgrades across the finished pages. Nothing was taken away.
-  - Gingerbread Bakery is a proper shop now: nine days with new customers and sweets, cookies
-    iced by hand, a tip for good looks and quick hands, and music.
+  - Gingerbread Bakery is a proper shop now: twelve days that bring new cutters, icings and
+    toppings, customers to look at, a picture of each order that ticks off what is right,
+    Undo, stars and sound.
   - Knot Before Christmas has gold strings for untangling a box in few moves, Undo, every
     box to replay from the house, a cat who helps, and a house with some life in it.
   - The home page can pick a page for you, puts two globes on a shelf on phones, and has a
@@ -18,6 +19,11 @@
   - Smaller fixes: the home page, Gerald and the birds could stop drawing when their first frame
     came early, and the Grand Humbug, the toy bench, the party and the card game fit phones and
     small windows better.
+- The Aunts Go Marching at `/aunts-go-marching/`: tower defence, drawn in felt-tip on squared
+  paper. Aunts come up the carpet for a kiss, and mince pies, Uncle Norman, the good chair and
+  the cat make a fuss of them until they go home happy. Eight houses, thirteen visitors, seven
+  things to put in the way with two endings each, and a reunion that never ends. Its globe is
+  the nineteenth on the home page.
 - The First No L at `/first-no-l/`: a picture book of word puzzles. The angel's NOEL has
   lost its L, and two shepherds called Certain and Poor go to find another. Take the L out
   of a cold and it's a cod, put one in an adder and it's a ladder. Eleven pages, 103 words

@@ -1,3 +1,4 @@
+import { AuntsGoMarching } from './aunts-go-marching';
 import { ElephantInTheRoom } from './elephant-in-the-room';
 import { Fireside } from './fireside';
 import { FirstNoL } from './first-no-l';
@@ -18,7 +19,7 @@ import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { auntsGoMarchingNote, bulbs, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -56,6 +57,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#some-assembly-required'), new Globe(find('#some-assembly-required canvas'), new SomeAssemblyRequired())),
   bring(find<HTMLAnchorElement>('#more-of-gravy'), new Globe(find('#more-of-gravy canvas'), new MoreOfGravy())),
   bring(find<HTMLAnchorElement>('#first-no-l'), new Globe(find('#first-no-l canvas'), new FirstNoL())),
+  bring(find<HTMLAnchorElement>('#aunts-go-marching'), new Globe(find('#aunts-go-marching canvas'), new AuntsGoMarching())),
 ];
 
 // Written once in the page, on the plate. On phones the tag says it in a size that can be read.
@@ -236,6 +238,7 @@ addEventListener('pageshow', () => {
   showNote('#some-assembly-required .note', someAssemblyRequiredNote(read));
   showNote('#more-of-gravy .note', moreOfGravyNote(read));
   showNote('#first-no-l .note', firstNoLNote(read));
+  showNote('#aunts-go-marching .note', auntsGoMarchingNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

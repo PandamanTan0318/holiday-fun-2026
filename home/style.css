@@ -155,7 +155,8 @@ nav a {
 #seen-gerald-name,
 #pursued-by-a-goose-name,
 #par-three-name,
-#elephant-in-the-room-name {
+#elephant-in-the-room-name,
+#aunts-go-marching-name {
   font-size: calc(var(--globe) * 0.05);
 }
 #knot-before-christmas-name {
@@ -331,7 +332,8 @@ body:has(.entering) #flurry {
   #seen-gerald-name,
   #pursued-by-a-goose-name,
   #par-three-name,
-  #elephant-in-the-room-name {
+  #elephant-in-the-room-name,
+  #aunts-go-marching-name {
     font-size: calc(var(--globe) * 0.05);
   }
   #knot-before-christmas-name {

@@ -70,6 +70,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Some Assembly Required**, a workbench for wind-up toys (`some-assembly-required/`).
 - [x] **More of Gravy Than of Grave**, a card game about haunting misers (`more-of-gravy/`).
 - [x] **The First No L**, a picture book of puzzles about one letter (`first-no-l/`).
+- [x] **The Aunts Go Marching**, tower defence against being kissed (`aunts-go-marching/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)

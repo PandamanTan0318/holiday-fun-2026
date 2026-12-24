@@ -112,7 +112,7 @@ test('sprinkles dragged in from beside the cookie have their own step back', asy
   await page.getByRole('button', { name: 'Sprinkles' }).click();
   await page.locator('#board').scrollIntoViewIfNeeded();
   const box = (await page.locator('#board').boundingBox())!;
-  await page.mouse.move(box.x + 4, box.y + 4);
+  await page.mouse.move(box.x + 24, box.y + box.height / 8);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
   await page.mouse.up();

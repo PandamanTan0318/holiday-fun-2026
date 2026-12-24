@@ -185,3 +185,11 @@
   parties and snowflakes stored in their browsers and in messages to friends.
 - **A gap is as wide as half the letters beside it.** On a phone the gaps themselves are too
   thin to tap, and a wrong guess costs nothing.
+- **Nobody is beaten in The Aunts Go Marching.** Towers make a fuss, and an aunt with enough
+  of it goes home happy. It is a tower defence game with every rule in place and nobody hurt.
+- **No aunt can be kept for ever.** Cats leave her be for a moment afterwards, she has three
+  waltzes in her, and one go in each chair. Otherwise the best plan is one where nothing happens.
+- **An evening is only saved while the house is empty.** Going back means going back to before
+  the last knock, which is also what "Try that wave again" does.
+- **A robot sets the numbers for the aunts too.** It has to hold every house with a mixture of
+  things, and must not be able to hold the later ones with mince pies alone.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, elephantInTheRoomNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -214,5 +214,16 @@ describe('the First No L tag', () => {
 
   it.each(['', 'nonsense', 'null', '{"words":3}'])('says nothing for %j', (value) => {
     expect(firstNoLNote(saved('first-no-l:book', value))).toBeNull();
+  });
+});
+
+describe('the Aunts Go Marching tag', () => {
+  it('counts the houses, and then the waves at the reunion', () => {
+    expect(auntsGoMarchingNote(saved('aunts-go-marching:plans', '{"held":{"hall":3,"igloo":2}}'))).toBe('1 of 8 houses held');
+    expect(auntsGoMarchingNote(saved('aunts-go-marching:plans', '{"held":{"hall":3},"reunion":14}'))).toBe('14 waves at the reunion');
+  });
+
+  it.each(['', 'nonsense', 'null', '{"held":3}'])('says nothing for %j', (value) => {
+    expect(auntsGoMarchingNote(saved('aunts-go-marching:plans', value))).toBeNull();
   });
 });
