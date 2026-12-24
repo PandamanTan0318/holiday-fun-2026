@@ -512,9 +512,10 @@ window.addEventListener('hashchange', () => {
 
 function layout(): void {
   const title = find('#title').getBoundingClientRect();
+  const home = find('#home').getBoundingClientRect();
   const controls = find('#controls').getBoundingClientRect();
   // On wide screens the sleigh can fly beside the title instead of under it.
-  const top = innerWidth > 1200 ? title.bottom * 0.6 : title.bottom;
+  const top = innerWidth > 1200 ? title.bottom * 0.6 : Math.max(title.bottom, home.bottom);
   scene.resize(innerWidth, innerHeight, devicePixelRatio, top, innerHeight - controls.top);
 }
 

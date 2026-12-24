@@ -119,19 +119,18 @@ header {
   position: relative;
   align-self: end;
   padding: 28px 20px 16px;
-  background: var(--shutter);
-  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
   text-align: center;
 }
-/* Snow on the roof. */
+/* The roof, with snow on it. Clipping the header itself would hide its buttons. */
 header::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 24px;
-  background: radial-gradient(circle at 50% 0, #fff 17px, #0000 18px) 0 0 / 44px 24px;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0, #fff 17px, #0000 18px) 0 0 / 44px 24px repeat-x, var(--shutter);
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
 }
 h1 {
+  position: relative;
   color: var(--cream);
   font: 800 clamp(34px, 4.6vw, 60px) / 1 'Life Savers', Georgia, serif;
   white-space: nowrap;
@@ -633,6 +632,8 @@ h2 {
     align-self: stretch;
     margin-top: 0;
     padding: calc(env(safe-area-inset-top, 0px) + 72px) 12px 14px;
+  }
+  header::before {
     clip-path: none;
   }
   h1 {
