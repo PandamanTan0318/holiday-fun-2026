@@ -298,6 +298,12 @@ function advance(seconds: number): void {
   land(stop);
 }
 
+/** Back to the soonest departures, which the last look down the list may have left out of sight. */
+function toTop(): void {
+  find('#board').scrollTop = 0;
+  find('#flights').scrollTop = 0;
+}
+
 function land(stop: Stop): void {
   trip = stop.trip;
   chosen = null;
@@ -311,6 +317,7 @@ function land(stop: Stop): void {
   save(stamp(passport, place.id));
   saveFlight(trip.stops);
   showNight();
+  toTop();
   showCard(place, stop, first);
 }
 
@@ -334,6 +341,7 @@ function showCard(place: Place, stop: Stop | null, first = false): void {
 
 /** When a dialog last opened. The second half of a double click isn't meant for it. */
 let opened = 0;
+const DOUBLE = 400;
 function open(box: HTMLDialogElement, focus: string): void {
   if (!box.open) box.showModal();
   opened = performance.now();
@@ -380,7 +388,10 @@ function handIn(): void {
       : choices(night, trip).length
         ? `There’s still some midnight left out there, if you’d rather carry on.`
         : `${night.year} waved at the last of it over your shoulder, all the way back to the depot.`;
-  find('#next-baby').textContent = choices(night, trip).length ? 'Carry on flying' : `Next year: ${night.year + 1}`;
+  const more = choices(night, trip).length > 0;
+  find('#carry-on').hidden = !more;
+  find('#next-baby').textContent = `Next year: ${night.year + 1}`;
+  find('#next-baby').className = more ? 'plain' : 'big';
   find('#show-best').hidden = share >= 1;
   showNight();
   sound.sing();
@@ -395,6 +406,7 @@ function goBack(): void {
   better = [];
   saveFlight(stops);
   showNight();
+  toTop();
   glide = point(here(trip) ?? PLACES[0]!);
 }
 
@@ -514,9 +526,10 @@ card.addEventListener('close', () => {
 });
 let after: 'stay' | 'next' | 'best' = 'stay';
 find('#next-baby').addEventListener('click', () => {
-  after = choices(night, trip).length ? 'stay' : 'next';
+  after = 'next';
   report.close();
 });
+find('#carry-on').addEventListener('click', () => report.close());
 find('#back-a-stop').addEventListener('click', () => {
   goBack();
   after = 'stay';
@@ -551,13 +564,18 @@ passportBox.addEventListener('close', () => {
   if (!lookedAt) find('#open-passport').focus({ preventScroll: true });
 });
 for (const box of [briefing, card, report, passportBox]) {
+  box.addEventListener('click', (event) => {
+    if (event.detail < 2 || performance.now() - opened > DOUBLE) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, { capture: true });
   // A press on the dark outside closes it, but not the end of one that began inside.
   let outside = false;
   const beyond = (event: MouseEvent): boolean => {
     const { left, right, top, bottom } = box.getBoundingClientRect();
     return event.target === box && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom);
   };
-  box.addEventListener('pointerdown', (event) => (outside = beyond(event) && performance.now() - opened > 400));
+  box.addEventListener('pointerdown', (event) => (outside = beyond(event) && performance.now() - opened > DOUBLE));
   box.addEventListener('click', (event) => {
     if (outside && beyond(event)) box.close();
     outside = false;
@@ -707,10 +725,14 @@ function frame(at: number): void {
   if (!document.hidden) {
     advance(seconds);
     follows(seconds);
+    if (outgrown) world.fit();
+    outgrown = false;
     world.draw(view(), calm.matches ? 0 : at / 1000);
   }
 }
-new ResizeObserver(() => world.fit()).observe(find('#world'));
+// Resizing a canvas empties it, so that waits for the next time it's drawn.
+let outgrown = false;
+new ResizeObserver(() => (outgrown = true)).observe(find('#world'));
 document.addEventListener('visibilitychange', () => sound.hush(document.hidden));
 addEventListener('pageshow', (event) => {
   // Back from another page, with whatever's happened since.

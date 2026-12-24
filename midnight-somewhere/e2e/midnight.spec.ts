@@ -94,7 +94,8 @@ test('hands in a report, carries on, and goes on to the next baby', async ({ pag
   await page.locator('#undo').click();
   await page.getByRole('button', { name: /later flights/ }).click();
   await fly(page, 'Baker Island');
-  await page.locator('#onward').click();
+  // A double click hands it in, and stops there.
+  await page.locator('#onward').dblclick();
   await expect(page.getByRole('heading', { name: 'Left With a Neighbour' })).toBeVisible();
   await expect(page.locator('#figures')).toContainText('1 of a possible');
   await page.getByRole('button', { name: 'See the best way round' }).click();
