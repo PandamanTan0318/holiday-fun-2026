@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       // Every page is its own document.
-      input: ['index.html', 'panda/index.html', 'holiday/index.html', 'fireside/index.html', 'paper-snow/index.html', 'grand-humbug/index.html', 'tinsel-line/index.html', 'stop-sending-birds/index.html', 'shoebox-winter/index.html', 'gingerbread-bakery/index.html', 'seen-gerald/index.html', 'knot-before-christmas/index.html', 'pursued-by-a-goose/index.html'],
+      input: ['index.html', 'panda/index.html', 'holiday/index.html', 'fireside/index.html', 'paper-snow/index.html', 'grand-humbug/index.html', 'tinsel-line/index.html', 'stop-sending-birds/index.html', 'shoebox-winter/index.html', 'gingerbread-bakery/index.html', 'seen-gerald/index.html', 'knot-before-christmas/index.html', 'pursued-by-a-goose/index.html', 'par-three/index.html'],
     },
   },
   test: {

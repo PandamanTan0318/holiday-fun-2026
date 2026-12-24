@@ -127,3 +127,10 @@
   missing, so there is no list to tick off.
 - **Puppets are paths, pinned together.** Each part swings on its own spring, so one
   drag makes a whole performance, and no movement had to be drawn.
+- **Nothing on the golf course is left to chance.** It moves in fixed steps and every
+  bird keeps to its rounds, so a putt can be learned, the partridge can show a hole in
+  one, and the tests can prove that there is one on every hole.
+- **The golf course turns on its side for upright screens.** The holes are laid out once,
+  and only the picture turns, so phones get the same course at nearly the full width.
+- **Everybody finishes a hole before the next player starts it.** Balls never meet, and
+  cows are where the first player found them.

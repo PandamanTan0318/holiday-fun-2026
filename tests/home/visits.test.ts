@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { bulbs, firesideNote, grandHumbugNote, knotNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -145,5 +145,16 @@ describe('the Enter, Pursued by a Goose tag', () => {
 
   it.each(['', 'nonsense', '[]', '{"dinner":0}'])('says nothing for %j', (value) => {
     expect(pursuedByAGooseNote(saved('pursued-by-a-goose:roses', value))).toBeNull();
+  });
+});
+
+describe('the A Partridge in a Par Three tag', () => {
+  it('counts the holes, then gives the best round', () => {
+    expect(parThreeNote(saved('par-three:card', '{"best":[2,0,3]}'))).toBe('2 of 12 holes played');
+    expect(parThreeNote(saved('par-three:card', '{"best":[2,0,3],"round":33}'))).toBe('Best round: 33, 3 under par');
+  });
+
+  it.each(['', 'nonsense', '[]', '{"best":[0,"x",99],"round":4}'])('says nothing for %j', (value) => {
+    expect(parThreeNote(saved('par-three:card', value))).toBeNull();
   });
 });

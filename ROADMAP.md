@@ -63,6 +63,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Shoebox Winter**, a box where everything reacts to everything (`shoebox-winter/`).
 - [x] **Has Anybody Seen Gerald?**, a crowded picture to find people in (`seen-gerald/`).
 - [x] **Enter, Pursued by a Goose**, a shadow puppet theatre (`pursued-by-a-goose/`).
+- [x] **A Partridge in a Par Three**, crazy golf in twelve holes (`par-three/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

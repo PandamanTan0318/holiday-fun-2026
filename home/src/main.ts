@@ -5,6 +5,7 @@ import { GrandHumbug } from './grand-humbug';
 import { KnotBeforeChristmas } from './knot-before-christmas';
 import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
+import { ParThree } from './par-three';
 import { PursuedByAGoose } from './pursued-by-a-goose';
 import { Room } from './room';
 import { SeenGerald } from './seen-gerald';
@@ -12,7 +13,7 @@ import { ShoeboxWinter } from './shoebox-winter';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, firesideNote, grandHumbugNote, knotNote, strings, pandaNote, paperSnowNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { bulbs, firesideNote, grandHumbugNote, knotNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -44,6 +45,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#seen-gerald'), new Globe(find('#seen-gerald canvas'), new SeenGerald())),
   bring(find<HTMLAnchorElement>('#knot-before-christmas'), new Globe(find('#knot-before-christmas canvas'), knot)),
   bring(find<HTMLAnchorElement>('#pursued-by-a-goose'), new Globe(find('#pursued-by-a-goose canvas'), new PursuedByAGoose())),
+  bring(find<HTMLAnchorElement>('#par-three'), new Globe(find('#par-three canvas'), new ParThree())),
 ];
 
 /** Make a link shake, liven up and open like the globe it shows. */
@@ -157,6 +159,7 @@ addEventListener('pageshow', () => {
   knot.hung = strings(read);
   showNote('#knot-before-christmas .note', knotNote(read));
   showNote('#pursued-by-a-goose .note', pursuedByAGooseNote(read));
+  showNote('#par-three .note', parThreeNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));

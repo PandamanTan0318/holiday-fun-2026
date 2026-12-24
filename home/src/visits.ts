@@ -6,6 +6,8 @@ import { BOOK_AS, nightsSolved, readBook } from '../../grand-humbug/src/store';
 import { decodeSong } from '../../holiday/src/share';
 import { SONGBOOK } from '../../holiday/src/songs';
 import { readWindow, WINDOW_AS, type Hung } from '../../paper-snow/src/store';
+import { PAR, ROUND } from '../../par-three/src/holes';
+import { against, CARD_AS, played, readCard } from '../../par-three/src/store';
 import { PLAYS } from '../../pursued-by-a-goose/src/plays';
 import { putOn, readRoses, ROSES_AS } from '../../pursued-by-a-goose/src/store';
 import { BOOK_AS as GERALD_AS, everFound, readBook as readEvenings } from '../../seen-gerald/src/store';
@@ -98,4 +100,11 @@ export function pursuedByAGooseNote(read: Read): string | null {
   const count = putOn(readRoses(read(ROSES_AS)));
   if (count === 0) return null;
   return count === PLAYS.length ? 'Every play put on' : `${count} of ${PLAYS.length} plays put on`;
+}
+
+export function parThreeNote(read: Read): string | null {
+  const card = readCard(read(CARD_AS));
+  if (card.round) return `Best round: ${card.round}, ${against(card.round, PAR)}`;
+  const count = played(card);
+  return count === 0 ? null : `${count} of ${ROUND} holes played`;
 }
