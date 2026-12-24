@@ -1,0 +1,72 @@
+name: Publish
+
+# Puts the site on GitHub Pages after every merge to main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: pages
+  # A publish that has started finishes, and then the newest one waiting goes.
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ready: ${{ steps.pages.outputs.ready }}
+    steps:
+      # Only the repository's owner can switch Pages on. Until then there is nowhere to publish to.
+      - id: pages
+        name: See whether GitHub Pages is switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if answer=$(gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1); then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif grep -q 'HTTP 404' <<< "$answer"; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Not published. GitHub Pages is off: choose GitHub Actions as the source under Settings, Pages."
+          else
+            echo "$answer"
+            exit 1
+          fi
+      - if: steps.pages.outputs.ready == 'true'
+        uses: actions/checkout@v7
+      - if: steps.pages.outputs.ready == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.pages.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.pages.outputs.ready == 'true'
+        run: npm run build
+      - if: steps.pages.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

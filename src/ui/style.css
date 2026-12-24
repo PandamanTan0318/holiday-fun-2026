@@ -181,10 +181,10 @@ body {
   animation: banner 1.8s ease-out;
 }
 
-.hud-mute {
+.hud-button {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
+  box-sizing: border-box;
   width: 44px;
   height: 44px;
   padding: 10px;
@@ -196,19 +196,27 @@ body {
   pointer-events: auto;
 }
 
-.hud-mute:hover {
+.hud-button:hover {
   background: rgb(35 33 43 / 70%);
 }
 
-.hud-mute:focus-visible {
+.hud-button:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 
-.hud-mute svg {
+.hud-button svg {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.hud-home {
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.hud-mute {
+  right: max(12px, env(safe-area-inset-right));
 }
 
 /* Title and game over */

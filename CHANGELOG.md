@@ -7,6 +7,10 @@
   and the cows are on ice. One to four players, a scorecard, a commentating partridge
   who can do every hole in one, and a nineteenth hole. Its globe is the thirteenth on
   the home page.
+- Every merge to `main` publishes the site to GitHub Pages, once Pages is switched on.
+- Snowball Panda and the Singing Street have a home button, as every other page
+  does. In the game it shows on the title, pause and game-over screens.
+- The home and sound buttons of the Grand Humbug show on wide screens again.
 - Enter, Pursued by a Goose at `/pursued-by-a-goose/`: a shadow puppet theatre with
   14 jointed puppets, five very short plays in verse and an audience that reacts.
   What you do that is not in the script earns roses and gets into the review, and

@@ -114,6 +114,11 @@
   so no box can be impossible, and the cat always has somewhere to bat a clip.
 - **A clip lying on a wire counts as tangled.** Otherwise wires could be hidden
   along one another and pass for untangled.
+- **The browser tests run in a subfolder.** GitHub Pages serves the site from
+  `/holiday-fun-2026/`, so a link that only works from the root fails a test.
+- **The panda game's home button hides during a run.** The whole screen is the game's
+  one button, so a hurried tap could otherwise throw a good run away. A run is short,
+  and the button is there as soon as it ends.
 - **The plays at the shadow theatre wait for the puppeteer.** A line ends when what it
   asks for has happened on the stage, however long that takes and whatever else goes on
   meanwhile. Only the goose is impatient.

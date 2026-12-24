@@ -53,6 +53,15 @@ This installs what it needs and opens the home page. In the game, press **Space*
 **tap** to start, to burst the snowball and to try again. Press **M** or the
 speaker button to turn the sound off.
 
+## On the web
+
+Every merge to `main` publishes the site at
+<https://pandamantan0318.github.io/holiday-fun-2026/>, once GitHub Pages is
+switched on: under Settings, Pages, choose **GitHub Actions** as the source.
+GitHub offers Pages for public repositories, and for private ones on a paid plan.
+The site itself is open to anyone with the link either way. Until Pages is on,
+the Publish workflow says so and does nothing.
+
 ## Add a page
 
 1. Give it a folder with its own `index.html`, and list that file in
@@ -62,7 +71,10 @@ speaker button to turn the sound off.
    from the seventh on wide screens, and one on phones held upright.
 3. Write what is inside its globe as a `Scene` (`home/src/scene.ts`), and bring
    it to life in `home/src/main.ts`.
-4. Put its browser tests in `playwright.config.ts`, and its address in the table
+4. Give it a link back to the menu, `<a href="../" aria-label="Back to the home page">`,
+   in sight as soon as the page opens. `tests/e2e/home/way-back.spec.ts` checks every page
+   on the menu for it.
+5. Put its browser tests in `playwright.config.ts`, and its address in the table
    at the top of this file.
 
 ## Develop
