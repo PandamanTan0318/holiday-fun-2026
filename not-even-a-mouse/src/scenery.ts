@@ -275,7 +275,7 @@ export function burrow(room: Room, at: number, home: boolean, lit: boolean): Gro
   const front = hole(home, lit);
   front.position.set(x + out[0] * 0.49, 0, z + out[1] * 0.49);
   front.rotation.y = turn;
-  const mat = new Mesh(doormat(), new MeshBasicMaterial({ color: home ? '#d23a4c' : lit ? '#ffcf66' : '#8a6a4a', transparent: true, opacity: lit || home ? 0.85 : 0.6, depthWrite: false }));
+  const mat = new Mesh(doormat(), new MeshBasicMaterial({ color: home ? '#c23a55' : '#8a5a3c', transparent: true, opacity: 0.9, depthWrite: false }));
   mat.position.set(x, 0.012, z);
   mat.rotation.y = turn;
   mat.renderOrder = 1;

@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
+  CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
   Plane, PlaneGeometry, PointLight, Raycaster, RingGeometry, Scene, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { bauble, cat, cheese, child, fatherChristmas, mouse, present, sleepingCat, slipper, sweeper, type Figure } from './figures';
@@ -8,9 +8,11 @@ import { burrow, clear, place, scenery, WALL, wallOf, type Look } from './scener
 
 /** How long a step takes to see, in seconds. */
 const STEP = 0.16;
+/** The one with the sack should be easy to find, even on a phone. */
+const BIG = 1.18;
 /** How a figure turns to face up, right, down and left. */
 const TURNS = [Math.PI, Math.PI / 2, 0, -Math.PI / 2] as const;
-const BEAMS: Record<Creature, string> = { child: '#ffdf70', cat: '#b6f060', santa: '#ff9c8a', sweeper: '#fff' };
+const BEAMS: Record<Creature, string> = { child: '#ffe66e', cat: '#a8f24e', santa: '#ffb09e', sweeper: '#fff' };
 const COLD = { sky: new Color('#a9b4ff'), ground: new Color('#54386b'), light: new Color('#c9d2ff'), behind: new Color('#1d1738') };
 const WARM = { sky: new Color('#ffe9cf'), ground: new Color('#8a4f4a'), light: new Color('#ffdca8'), behind: new Color('#3a1f3c') };
 
@@ -129,6 +131,8 @@ export class World {
   private readonly squarePrint: CanvasTexture;
   private readonly arrowPrint: CanvasTexture;
   private readonly glowPrint: CanvasTexture;
+  private readonly wishPrint: SpriteMaterial;
+  private readonly homePrint: SpriteMaterial;
   private readonly words = new Map<string, SpriteMaterial>();
 
   private room: Room | null = null;
@@ -143,6 +147,8 @@ export class World {
   private readonly steps: { mesh: Mesh; along: number }[] = [];
   private readonly parcels = new Map<number, Group>();
   private cheese: Group | null = null;
+  /** Bubbles over the doors that still want something. */
+  private readonly wishes = new Map<number, Sprite>();
   private readonly families: { group: Group; door: number }[] = [];
   private beams = new Group();
   private puffs: Puff[] = [];
@@ -220,6 +226,53 @@ export class World {
       pen.fillStyle = out;
       pen.fillRect(0, 0, 64, 64);
     });
+    this.wishPrint = this.bubble((pen) => {
+      pen.fillStyle = '#d23a4c';
+      pen.fillRect(38, 42, 52, 38);
+      pen.fillRect(34, 34, 60, 13);
+      pen.fillStyle = '#ffcf66';
+      pen.fillRect(59, 34, 10, 46);
+      pen.strokeStyle = '#ffcf66';
+      pen.lineWidth = 6;
+      pen.beginPath();
+      pen.ellipse(54, 26, 9, 5, 0.5, 0, 7);
+      pen.moveTo(83, 26);
+      pen.ellipse(74, 26, 9, 5, -0.5, 0, 7);
+      pen.stroke();
+    });
+    this.homePrint = this.bubble((pen) => {
+      pen.fillStyle = '#d23a4c';
+      pen.beginPath();
+      pen.moveTo(30, 54);
+      pen.lineTo(64, 22);
+      pen.lineTo(98, 54);
+      pen.fill();
+      pen.fillStyle = '#1f8a86';
+      pen.fillRect(40, 54, 48, 28);
+      pen.fillStyle = '#ffcf66';
+      pen.beginPath();
+      pen.arc(64, 68, 8, Math.PI, 0);
+      pen.lineTo(72, 82);
+      pen.lineTo(56, 82);
+      pen.fill();
+    });
+  }
+
+  /** A speech bubble with a picture in it. */
+  private bubble(paint: (pen: CanvasRenderingContext2D) => void): SpriteMaterial {
+    const map = picture(128, 128, (pen) => {
+      pen.fillStyle = '#fffaf2';
+      pen.strokeStyle = '#1d1738';
+      pen.lineWidth = 5;
+      pen.beginPath();
+      pen.arc(64, 54, 48, Math.PI * 0.62, Math.PI * 2.38);
+      pen.lineTo(64, 122);
+      pen.closePath();
+      pen.fill();
+      pen.stroke();
+      paint(pen);
+    });
+    return new SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
   }
 
   /** Furnish a room. */
@@ -237,6 +290,7 @@ export class World {
     const under = this.print(this.glowPrint, '#ffe9b0', 0.4);
     under.scale.setScalar(1.25);
     figure.group.add(under);
+    figure.body.scale.setScalar(BIG);
     this.mouse = { figure, mover: new Mover(figure.group, 0.16) };
     this.baubles = start.baubles.map((_, i) => new Mover(bauble(i), 0));
     this.cats = start.cats.map((_, i) => {
@@ -280,6 +334,17 @@ export class World {
       this.cheese = this.put(cheese(), room, room.cheese);
       inside.add(this.cheese);
     }
+    for (const [i, at] of [room.home, ...room.doors].entries()) {
+      const wish = new Sprite(i ? this.wishPrint : this.homePrint);
+      wish.scale.setScalar(0.62);
+      wish.renderOrder = 8;
+      const { out } = wallOf(room, at);
+      const [x, y, z] = this.at(at, 0.95);
+      wish.position.set(x + out[0] * 0.2, y, z + out[1] * 0.35);
+      wish.userData.y = y;
+      this.wishes.set(at, wish);
+      inside.add(wish);
+    }
     this.warmth = 0;
     this.show(start);
     this.fit();
@@ -306,8 +371,7 @@ export class World {
   }
 
   private empty(): void {
-    for (const { thing } of this.puffs) this.scene.remove(thing);
-    this.puffs = [];
+    this.hush();
     // The prints are used again in the next room.
     this.inside.traverse((one) => {
       if (one instanceof Mesh && this.prints.has((one.material as MeshBasicMaterial).map)) (one.material as MeshBasicMaterial).map = null;
@@ -318,6 +382,7 @@ export class World {
     this.scene.add(this.inside);
     this.clearBeams();
     this.holes.clear();
+    this.wishes.clear();
     this.parcels.clear();
     this.steps.length = this.families.length = 0;
     this.mouse = this.santa = this.cheese = this.state = null;
@@ -393,6 +458,7 @@ export class World {
     for (const [at, group] of this.holes) {
       const door = room.doors.indexOf(at);
       const lit = door < 0 ? state.given === (1 << room.doors.length) - 1 : (state.given & (1 << door)) === 0;
+      this.wishes.get(at)!.visible = lit && !state.won;
       if (group.userData.lit === lit) continue;
       group.userData.lit = lit;
       clear(group);
@@ -408,7 +474,10 @@ export class World {
 
     this.shine(room, state);
     this.candle.position.set(...this.at(state.mouse, 0.9));
-    if (!turn) return;
+    if (!turn) {
+      this.hush();
+      return;
+    }
     if (turn.noise !== null) {
       this.ripple(turn.noise);
       this.say(turn.pushed === null ? 'creak!' : 'clink!', turn.noise, turn.pushed === null ? '#ffd79a' : '#c8f4ff', 1.1);
@@ -426,14 +495,23 @@ export class World {
     return [x, y, z];
   }
 
+  /** Take down everything that floats. */
+  private hush(): void {
+    for (const { thing } of this.puffs) {
+      this.scene.remove(thing);
+      if (thing instanceof Mesh) thing.material.dispose();
+    }
+    this.puffs = [];
+  }
+
   /** Two mice in nightcaps, come out to look at their present. */
   private family(room: Room, at: number): Group {
     const { turn, out } = wallOf(room, at);
     const [x, z] = place(room, at);
     const group = new Group();
-    for (const [i, side] of [-0.3, 0.28].entries()) {
+    for (const [i, side] of [-0.4, 0.4].entries()) {
       const one = mouse();
-      one.group.scale.setScalar(i ? 0.6 : 0.78);
+      one.group.scale.setScalar(i ? 0.6 : 0.74);
       one.group.position.set(side, 0, 0.14 + i * 0.05);
       one.group.rotation.y = -side * 0.8;
       group.add(one.group);
@@ -454,7 +532,7 @@ export class World {
     this.clearBeams();
     for (const { by, at, face, seen } of lookouts(room, state)) {
       if (seen.length === 0) continue;
-      const beam = new Mesh(this.beamShape, new MeshBasicMaterial({ map: this.beamPrint, color: BEAMS[by], transparent: true, opacity: 0.62, blending: AdditiveBlending, depthWrite: false, toneMapped: false }));
+      const beam = new Mesh(this.beamShape, new MeshBasicMaterial({ map: this.beamPrint, color: BEAMS[by], transparent: true, opacity: 0.66, depthWrite: false, toneMapped: false }));
       const [x, z] = place(room, at);
       const turn = TURNS[face];
       beam.position.set(x + Math.sin(turn) * 0.45, 0.016 + this.beams.children.length * 0.001, z + Math.cos(turn) * 0.45);
@@ -565,7 +643,9 @@ export class World {
     this.stir();
     this.renderer.setPixelRatio(this.sharp);
     this.renderer.setSize(wide, tall, false);
-    if (this.room) this.aim(this.room, this.frame, wide, tall, 0.97);
+    // Upright screens have height to spare, so there the camera looks more steeply down.
+    const { left, top, right, bottom } = this.frame;
+    if (this.room) this.aim(this.room, this.frame, wide, tall, right - left < bottom - top ? 1.12 : 0.97);
   }
 
   /** Stand back just far enough to see the whole room inside the frame. `height` is how far up to look from, in radians. */
@@ -718,7 +798,7 @@ export class World {
     if (this.mouse) {
       const { body, tail, head } = this.mouse.figure;
       const scared = state.caught ? Math.sin(time * 60) * 0.03 : 0;
-      body.scale.set(1 - breath * 0.015, 1 + breath * 0.025, 1);
+      body.scale.set(BIG * (1 - breath * 0.015), BIG * (1 + breath * 0.025), BIG);
       body.position.x = scared;
       tail.rotation.y = Math.sin(time * 3) * 0.4;
       head.rotation.y = Math.sin(time * 0.9) * 0.16;
@@ -730,7 +810,7 @@ export class World {
       this.snore -= seconds;
       if (this.snore <= 0) {
         this.snore = 2.4 / this.cats.length;
-        this.say('z', state.cats[Math.floor(time * 7) % state.cats.length]!.at, '#c9d2ff', 1.5);
+        this.say('z', state.cats[i]!.at, '#c9d2ff', 1.5);
       }
     });
     this.children.forEach(({ figure }, i) => (figure.head.rotation.z = Math.sin(time * 1.1 + i * 2) * 0.08));
@@ -740,6 +820,7 @@ export class World {
     }
     for (const { group, door } of this.families) group.position.y = Math.abs(Math.sin(time * 5 + door)) * 0.05;
     if (this.cheese) this.cheese.rotation.y = time * 0.8;
+    for (const [at, wish] of this.wishes) wish.position.y = (wish.userData.y as number) + Math.sin(time * 2.6 + at) * 0.05;
     for (const [i, { arrow }] of this.sweepers.entries()) (arrow.material as MeshBasicMaterial).opacity = 0.55 + Math.sin(time * 5 + i) * 0.25;
   }
 }

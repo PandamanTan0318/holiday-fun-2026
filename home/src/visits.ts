@@ -2,6 +2,8 @@ import { SHELF } from '../../elephant-in-the-room/src/gifts';
 import { read as readShelf, SAVED_AS as SHELF_AS } from '../../elephant-in-the-room/src/store';
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
 import { STAY } from '../../grand-humbug/src/cases';
+import { ROOMS } from '../../not-even-a-mouse/src/rooms';
+import { read as readRooms, SAVED_AS as ROOMS_AS } from '../../not-even-a-mouse/src/store';
 import { BOXES } from '../../knot-before-christmas/src/knots';
 import { HOUSE_AS, readProgress } from '../../knot-before-christmas/src/store';
 import { BOOK_AS, nightsSolved, readBook } from '../../grand-humbug/src/store';
@@ -115,4 +117,10 @@ export function elephantInTheRoomNote(read: Read): string | null {
   const count = readShelf(read(SHELF_AS)).shelf.length;
   if (count === 0) return null;
   return count === SHELF.length ? 'Every present brought home' : `${count} of ${SHELF.length} presents brought home`;
+}
+
+export function notEvenAMouseNote(read: Read): string | null {
+  const count = Object.keys(readRooms(read(ROOMS_AS))).length;
+  if (count === 0) return null;
+  return count === ROOMS.length ? 'Every mouse has a present' : `${count} of ${ROOMS.length} rooms done`;
 }

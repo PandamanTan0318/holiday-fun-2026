@@ -65,6 +65,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Enter, Pursued by a Goose**, a shadow puppet theatre (`pursued-by-a-goose/`).
 - [x] **A Partridge in a Par Three**, crazy golf in twelve holes (`par-three/`).
 - [x] **The Elephant in the Room**, a present-swapping party (`elephant-in-the-room/`).
+- [x] **Not Even a Mouse**, a tiptoe puzzle through a sleeping house (`not-even-a-mouse/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

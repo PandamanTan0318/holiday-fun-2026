@@ -147,6 +147,12 @@ header .word {
 }
 
 /* The front of the house. */
+[data-view='house'] {
+  background:
+    radial-gradient(circle at 9% 21%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 31% 12%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 47% 27%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 22% 84%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 94% 15%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 3% 58%, #fff 0 1px, transparent 1.6px),
+    linear-gradient(#1d1738, #3a2f6b);
+}
 #house {
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(0, 1.35fr);
@@ -155,6 +161,7 @@ header .word {
   max-width: 1360px;
   min-height: 100svh;
   margin: 0 auto;
+  overflow-x: clip;
   padding: 76px var(--right) 0 var(--left);
 }
 #title {
@@ -188,29 +195,22 @@ h1 span {
 #front {
   position: relative;
   align-self: end;
-  width: min(100%, calc((100svh - 40px) * 0.94));
+  width: min(93%, max(calc((100svh - 128px) / 1.31), 420px));
   min-width: 0;
   margin: 0 auto;
 }
 #roof {
-  height: 0;
+  display: block;
+  width: 107%;
   margin: 0 -3.5%;
-  padding-bottom: 19%;
-  background: #b8455a;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-#roof::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#fff 0 0) top / 100% 0 no-repeat;
+  overflow: visible;
 }
 #rooms {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.4%;
-  padding: 1.6%;
+  gap: 7px;
+  padding: 9px;
   background: #d98a5a;
 }
 #rooms button {
@@ -266,7 +266,7 @@ h1 span {
 }
 #snow {
   height: clamp(20px, 4svh, 40px);
-  margin: 0 -30%;
+  margin: 0 -14%;
   border-radius: 50% 50% 0 0 / 100% 100% 0 0;
   background: #e9edff;
 }
@@ -286,6 +286,7 @@ h1 span {
   inset: 0;
   display: grid;
   grid-template: 'about floor' 1fr 'below floor' auto / minmax(270px, 24vw) 1fr;
+  overflow-y: auto;
   gap: 16px 0;
   padding: 80px var(--right) max(28px, var(--low)) max(28px, var(--left));
 }
@@ -304,7 +305,7 @@ h1 span {
   touch-action: none;
   cursor: pointer;
 }
-#floor:focus-visible {
+[data-keys] #floor:focus-visible {
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
 }
 h2 {
@@ -374,8 +375,8 @@ h2 {
   gap: 8px;
 }
 
-/* Upright screens: the room in the middle, words above and keys below. */
-@media (max-aspect-ratio: 1/1) {
+/* Upright and narrow screens: the title above the house. */
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
   #house {
     grid-template-columns: minmax(0, 1fr);
     align-content: space-between;
@@ -396,10 +397,13 @@ h2 {
     margin-top: 18px;
   }
   #front {
-    width: 94%;
+    width: 93%;
   }
+}
+/* Upright: the room in the middle, words above and keys below. */
+@media (max-aspect-ratio: 1/1) {
   #room {
-    grid-template: 'about' auto 'floor' minmax(0, 1fr) 'below' auto / minmax(0, 1fr);
+    grid-template: 'about' auto 'floor' minmax(240px, 1fr) 'below' auto / minmax(0, 1fr);
     gap: 8px;
     padding: 68px 12px var(--low);
   }
@@ -422,7 +426,7 @@ h2 {
   }
   #news {
     align-content: center;
-    min-height: 3.9em;
+    min-height: 5.1em;
     margin-bottom: 6px;
     font-size: 17px;
     line-height: 1.25;
@@ -443,39 +447,74 @@ h2 {
     grid-template-columns: 1fr 1fr;
   }
 }
-/* Phones on their side. */
-@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+/* Short ones have no room for more than the room. */
+@media (max-aspect-ratio: 1/1) and (max-height: 620px) {
   #room {
-    grid-template-columns: minmax(230px, 34vw) 1fr;
+    grid-template-rows: auto minmax(200px, 1fr) auto;
+    gap: 5px;
+    padding-top: 62px;
+  }
+  #line,
+  .more {
+    display: none;
+  }
+  #news {
+    min-height: 4.9em;
+    margin-bottom: 4px;
+    font-size: 15px;
+    line-height: 1.2;
+  }
+}
+/* Phones on their side: words on the left, the room, and keys on the right. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  h1 {
+    font-size: 44px;
+  }
+  h1 span {
+    display: inline;
+  }
+  #room {
+    grid-template: 'about floor keys' auto 'news floor keys' 1fr / minmax(190px, 30vw) minmax(200px, 1fr) 100px;
     gap: 6px;
-    padding: 62px var(--right) 10px var(--left);
+    padding: 64px var(--right) 8px var(--left);
+  }
+  #below {
+    display: contents;
   }
   h2 {
-    font-size: 25px;
+    font-size: 24px;
   }
-  #line {
+  #line,
+  .more {
     display: none;
   }
   #todo {
+    gap: 2px 12px;
     margin-top: 6px;
     font-size: 16px;
   }
   #floor {
-    margin: -54px 0 0 8px;
+    margin: -56px 0 0;
   }
   #news {
-    min-height: 4.8em;
-    margin-bottom: 6px;
-    font-size: 16px;
+    grid-area: news;
+    align-content: start;
+    min-height: 0;
+    margin: 0;
+    font-size: 15.5px;
     line-height: 1.2;
   }
   #keys,
   #after {
+    grid-area: keys;
+    grid-template-columns: 1fr;
+    align-content: end;
     gap: 6px;
   }
   #keys button,
   #after button {
     padding: 4px 6px;
-    font-size: 16px;
+    font-size: 15px;
+    line-height: 1.1;
   }
 }
