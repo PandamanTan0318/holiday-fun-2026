@@ -67,12 +67,13 @@ export type Happening =
   | { readonly what: 'move'; readonly move: Move }
   | { readonly what: 'quirk'; readonly quirk: Quirk }
   /** A card left the hand, whether or not anything came of it. */
-  | { readonly what: 'played'; readonly id: CardId }
+  | { readonly what: 'played'; readonly id: CardId; readonly key: number }
   /** How everything stands as a turn begins. */
   | ({ readonly what: 'turn' } & Meters)
   | { readonly what: 'faint' | 'thawed' | 'out' | 'crown' | 'scrooge' | 'again' | 'unheard' };
 
 export interface Meters {
+  readonly nerve: number;
   readonly frost: number;
   readonly fright: number;
   readonly doubt: number;
@@ -137,8 +138,8 @@ export class Haunt {
   }
 
   get meters(): Meters {
-    const { frost, fright, doubt, shelter, homesick, drowsy, cross } = this.visit;
-    return { frost, fright, doubt, shelter, homesick, drowsy, cross, candle: this.night.candle };
+    const { nerve, frost, fright, doubt, shelter, homesick, drowsy, cross } = this.visit;
+    return { nerve, frost, fright, doubt, shelter, homesick, drowsy, cross, candle: this.night.candle };
   }
 
   /** The move they will make next. */
@@ -201,7 +202,7 @@ export class Haunt {
     const cost = this.cost(card);
     const { links = 0, fiddler = 0 } = visit.hauntings;
     const quirk = this.miser.quirk;
-    this.say({ what: 'played', id: card.id });
+    this.say({ what: 'played', id: card.id, key });
     visit.wisps -= cost;
     visit.hand.splice(at, 1);
     visit.played++;

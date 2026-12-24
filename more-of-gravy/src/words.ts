@@ -117,7 +117,7 @@ export function foretell(move: Move, haunt: Haunt): string {
   const said: string[] = [];
   const huff = haunt.huff(move);
   const verb = (one: string, two: string): string => (haunt.miser.plural ? two : one);
-  if (move.huff) said.push(`${verb('huffs', 'huff')} ${huff}${(move.times ?? 1) > 1 ? ` × ${move.times}` : ''}`);
+  if (move.huff) said.push(`${verb('huffs', 'huff')} ${huff}${(move.times ?? 1) > 1 ? `\u00a0×\u00a0${move.times}` : ''}`);
   if (move.doubt) said.push(`${verb('gains', 'gain')} ${move.doubt} Doubt`);
   if (move.freeze) said.push(`${verb('freezes', 'freeze')} over by ${move.freeze}`);
   if (move.cross) said.push(`${verb('adds', 'add')} ${move.cross} to every huff after this`);

@@ -36,8 +36,6 @@ export type Stage =
   | { readonly at: 'morning' | 'dark' };
 
 export interface Night extends Haunter {
-  /** Tells one night from another, for two tabs. */
-  readonly id: number;
   readonly spirit: Spirit;
   deck: Held[];
   thawed: MiserId[];
@@ -53,7 +51,6 @@ export function startNight(spirit: Spirit, cold: number, seed: number): Night {
   const ids = [...STARTERS, ...COMPANY[spirit], ...(cold >= 3 ? (['humbug'] as const) : [])];
   const candle = CANDLE - (cold >= 4 ? 8 : 0);
   const night: Night = {
-    id: Math.abs(seed | 0),
     dice: seed | 0,
     spirit,
     cold,

@@ -77,6 +77,9 @@ nav {
   width: min(100%, 1360px);
   margin: 0 auto;
 }
+nav a #more-of-gravy-name {
+  font-size: calc(var(--globe) * 0.046);
+}
 nav a {
   display: flex;
   flex-direction: column;

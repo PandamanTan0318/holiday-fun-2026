@@ -5,11 +5,11 @@ import type { Happening, Haunt, Meters } from './haunt';
 import type { KeepsakeId } from './keepsakes';
 import { KEEPSAKES } from './keepsakes';
 import { trinket } from './emblems';
-import { CROWN_RELIGHT } from './haunt';
+import { CROWN_RELIGHT, FAINT_NERVE } from './haunt';
 import { MISERS, QUIRKS, type MiserId } from './misers';
 import { buy, CALLS, choose, haunting, knock, leave, practise, startNight, stopAt, thank, throwOut, walkOn, type Night, type Stop } from './night';
 import { drawRoom, SPOTS } from './room';
-import { BOOK_AS, join, MUTED_AS, NIGHT_AS, nightId, readBook, readNight, record, type Book } from './store';
+import { BOOK_AS, join, MUTED_AS, NIGHT_AS, readBook, readNight, record, type Book } from './store';
 import { bookSheet, cardButton, coldAbout, company, deckSheet, helpSheet, step, title } from './views';
 import { foretell, HAUNTINGS, TERMS, type Term } from './words';
 
@@ -75,11 +75,14 @@ const keeps = ((): boolean => {
   write('more-of-gravy:try', null);
   return kept;
 })();
-/** Whether this is still the night that is put away. Another tab may have started one since, or finished this one. */
-const current = (): boolean => !keeps || nightId(read(NIGHT_AS)) === night?.id;
+/** The night as this tab last saved or found it. */
+let kept: string | null = null;
+/** Whether that is still what is put away. Another tab may have started a night since, or got further with this one. */
+const current = (): boolean => !keeps || read(NIGHT_AS) === kept;
 function save(fresh = false): void {
   if (!night || !(fresh || current())) return;
-  write(NIGHT_AS, night.stage.at === 'morning' || night.stage.at === 'dark' ? null : JSON.stringify(night));
+  kept = night.stage.at === 'morning' || night.stage.at === 'dark' ? null : JSON.stringify(night);
+  write(NIGHT_AS, kept);
 }
 
 function show(html: string, focus = true): void {
@@ -166,7 +169,7 @@ function resting(): Mood {
   const { visit } = haunt!;
   const now = shown!;
   if (now.frost <= 0) return 'thawed';
-  if (now.fright * 2 >= visit.nerve) return 'scared';
+  if (now.fright * 2 >= now.nerve) return 'scared';
   if (now.doubt >= 5) return 'doubt';
   return now.frost * 3 <= visit.frostMax ? 'soft' : 'cross';
 }
@@ -187,8 +190,8 @@ function paint(): void {
     find('b', meter).textContent = text;
   };
   bar('frosty', now.frost / visit.frostMax, `Frost ${now.frost} of ${visit.frostMax}`);
-  bar('frighty', now.fright / visit.nerve, `Fright ${now.fright}, faints at ${visit.nerve}`);
-  find('#them .frighty').classList.toggle('close', now.fright >= visit.nerve - 3);
+  bar('frighty', now.fright / now.nerve, `Fright ${now.fright}, faints at ${now.nerve}`);
+  find('#them .frighty').classList.toggle('close', now.fright >= now.nerve - 3);
   const tags = [now.doubt ? tag('doubt', now.doubt) : '', now.homesick ? tag('homesick', now.homesick) : '', now.drowsy ? tag('drowsy', now.drowsy) : '', now.cross ? tag('cross', `+${now.cross}`) : ''].join('');
   swap('#tags', tags);
   const over = theirs ? null : visit.over;
@@ -386,6 +389,7 @@ function tell(event: Happening): number {
       return 260;
     case 'faint':
       now.fright = 0;
+      now.nerve += FAINT_NERVE;
       now.mood = 'faint';
       say(lines.faint);
       float('miser', 'Fainted', 'fright');
@@ -395,7 +399,7 @@ function tell(event: Happening): number {
       now.helped = true;
       now.doubt = 0;
       now.self = 'thawed';
-      say('Jacob! I saw your light. You sat up with me once. Budge over.');
+      say(SCROOGE);
       sound.strike(1);
       return 2200;
     case 'crown':
@@ -422,8 +426,8 @@ function tell(event: Happening): number {
       said.textContent = `Your candle’s out. ${lines.out}`;
       return 900;
     case 'turn': {
-      const { frost, fright, doubt, shelter, homesick, drowsy, cross, candle } = event;
-      Object.assign(now, { frost, fright, doubt, shelter, homesick, drowsy, cross, candle });
+      const { nerve, frost, fright, doubt, shelter, homesick, drowsy, cross, candle } = event;
+      Object.assign(now, { nerve, frost, fright, doubt, shelter, homesick, drowsy, cross, candle });
       return 0;
     }
     case 'played':
@@ -437,6 +441,8 @@ function tell(event: Happening): number {
   }
 }
 
+const SCROOGE = 'Jacob! I saw your light. You sat up with me once. Budge over.';
+
 /** For anybody who cannot see the picture. */
 function sum(events: readonly Happening[]): void {
   const parts: string[] = [];
@@ -446,6 +452,11 @@ function sum(events: readonly Happening[]): void {
   if (total('fright')) parts.push(`${haunt!.visit.fright} Fright.`);
   if (events.some(({ what }) => what === 'faint')) parts.push('They fainted.');
   if (events.some(({ what }) => what === 'huff')) parts.push(`${total('huff')} off your candle, ${night!.candle} left.`);
+  if (total('relight')) parts.push(`${total('relight')} back on your candle.`);
+  if (events.some(({ what }) => what === 'crown')) parts.push(`It went out, and the paper crown lit it again. ${night!.candle} left.`);
+  if (events.some(({ what }) => what === 'scrooge')) parts.push(`Ebenezer Scrooge has come in with a candle. ${SCROOGE}`);
+  if (total('homesick')) parts.push(`${haunt!.visit.homesick} Homesick.`);
+  if (total('drowsy')) parts.push(`${haunt!.visit.drowsy} Drowsy.`);
   if (total('doubt')) parts.push(`${haunt!.visit.doubt} Doubt.`);
   if (total('shelter')) parts.push(`${haunt!.visit.shelter} Shelter.`);
   if (events.some(({ what }) => what === 'turn')) parts.push(warning());
@@ -468,19 +479,25 @@ function perform(events: readonly Happening[], focusAt?: number): void {
   theirs = turned || over;
   const after = settle();
   // A line for what you did, unless there is something better to say.
+  let line = '';
   if (!turned && !over) {
     const lines = MISERS[haunt.visit.who].lines;
     const loud = events.find(({ what }) => what === 'warm' || what === 'fright');
-    if (loud && !events.some(({ what }) => what === 'unheard' || what === 'scrooge') && quiet++ % 2 === 1) say(pick(loud.what === 'warm' ? lines.warm : lines.fright));
+    if (loud && !events.some(({ what }) => what === 'unheard' || what === 'scrooge') && quiet++ % 2 === 1) line = pick(loud.what === 'warm' ? lines.warm : lines.fright);
   }
   if (!theirs) hand(focusAt);
   else {
     lift(null);
     hint();
+    // The card that was played goes, and the rest wait to be swept up.
+    const played = events.find((event) => event.what === 'played');
+    if (played) find('#hand').querySelector(`[data-value="${played.key}"]`)?.remove();
+    spread();
     find('#hand').classList.add('waiting');
     if (!turned) hand();
   }
   queue = queue.then(async () => {
+    if (line && mine === telling) say(line);
     for (const event of events) {
       if (mine !== telling || !shown) return;
       const look = tell(event);
@@ -498,7 +515,7 @@ function perform(events: readonly Happening[], focusAt?: number): void {
       hand(over ? undefined : focusAt);
     }
     paint();
-    if (over && (document.activeElement === document.body || document.activeElement?.closest('#hand, #end'))) find('#end').focus({ preventScroll: true });
+    if (over && (document.activeElement === document.body || document.activeElement?.closest('#hand, #end, #visit h2'))) find('#end').focus({ preventScroll: true });
   });
 }
 
@@ -554,7 +571,8 @@ function act(what: string, value: string, event: MouseEvent): void {
   if (event.detail > 1 && performance.now() - opened < 500) return;
   switch (what) {
     case 'resume':
-      night = readNight(read(NIGHT_AS));
+      kept = read(NIGHT_AS);
+      night = readNight(kept);
       return go();
     case 'company':
       return toCompany();
@@ -608,6 +626,8 @@ const outside = (box: Element, { clientX: x, clientY: y }: MouseEvent): boolean 
 };
 
 let dragged = false;
+/** The press began outside the open sheet of paper. */
+let beside = false;
 document.addEventListener('click', (event) => {
   sound.wake();
   if (dragged) {
@@ -616,7 +636,7 @@ document.addEventListener('click', (event) => {
   }
   const key = (event.target as Element).closest<HTMLElement>('[data-act]');
   if (key) act(key.dataset.act!, key.dataset.value ?? '', event);
-  else if (event.target === paper && outside(paper, event)) paper.close();
+  else if (event.target === paper && beside && outside(paper, event)) paper.close();
   else if (lifted !== null && haunt) {
     lift(null);
     hint();
@@ -627,6 +647,7 @@ document.addEventListener('click', (event) => {
 let drag: { id: number; card: HTMLElement; x: number; y: number } | null = null;
 document.addEventListener('pointerdown', (event) => {
   pointer = event.pointerType;
+  beside = outside(paper, event);
   if (!event.isPrimary || event.button !== 0) return;
   dragged = false;
   if (theirs) return;

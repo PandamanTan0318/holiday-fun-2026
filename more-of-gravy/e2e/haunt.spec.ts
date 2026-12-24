@@ -108,6 +108,19 @@ test('leaves a newer night in another tab alone', async ({ page, context }) => {
   expect(await saved()).toBe(before);
 });
 
+test('does not wind a night back from a tab that has fallen behind', async ({ page, context }) => {
+  await setOut(page);
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await other.getByRole('button', { name: /^Carry on/ }).click();
+  await expect(other.locator('#hand .card')).toHaveCount(5);
+  await page.keyboard.press('e');
+  const saved = () => page.evaluate(() => localStorage.getItem('more-of-gravy:night'));
+  const before = await saved();
+  await other.keyboard.press('1');
+  expect(await saved()).toBe(before);
+});
+
 for (const [width, height] of [[320, 640], [568, 320], [375, 667], [1024, 600]] as const) {
   test(`keeps everything in reach at ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });

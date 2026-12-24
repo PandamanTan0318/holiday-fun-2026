@@ -111,19 +111,13 @@ function goodVisit(visit: unknown): boolean {
   );
 }
 
-/** Which night is put away, if any. */
-export function nightId(text: string | null): unknown {
-  const night = parse(text);
-  return object(night) ? night.id : undefined;
-}
-
 /** A night to carry on with, or nothing if it is over or damaged. */
 export function readNight(text: string | null): Night | null {
   const night = parse(text);
   if (
     !object(night) ||
     !Number.isSafeInteger(night.dice) ||
-    !numbers(night, 'id', 'candle', 'candleMax', 'cold') ||
+    !numbers(night, 'candle', 'candleMax', 'cold') ||
     (night.candle as number) > (night.candleMax as number) ||
     !SPIRITS.includes(night.spirit as Spirit) ||
     (night.cold as number) > COLDEST ||
