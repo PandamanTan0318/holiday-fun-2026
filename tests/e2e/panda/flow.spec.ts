@@ -111,6 +111,34 @@ test('mutes without pressing the game button, and remembers it', async ({ page }
   await expect(page.getByRole('heading', { name: 'Snowball Panda' })).toBeVisible();
 });
 
+test('offers the way home between runs only', async ({ page }) => {
+  const home = page.getByRole('link', { name: 'Back to the home page' });
+  await page.clock.runFor(100);
+  await expect(home).toBeVisible();
+  // Space still belongs to the game, even with the link focused.
+  await home.focus();
+  await press(page);
+  await page.clock.runFor(SECOND);
+  await expect(score(page)).toBeVisible();
+  await expect(home).toBeHidden();
+
+  await rollUntilCrash(page);
+  // Pressing down on it must not roll again.
+  await home.hover();
+  await page.mouse.down();
+  await page.clock.runFor(100);
+  await expect(gameOver(page)).toBeVisible();
+  await page.mouse.up();
+  await expect(page).toHaveTitle('Holiday fun');
+});
+
+test('goes home with the keyboard', async ({ page }) => {
+  await page.clock.runFor(100);
+  await page.getByRole('link', { name: 'Back to the home page' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveTitle('Holiday fun');
+});
+
 test('keeps text on the screen in every phase', async ({ page }) => {
   const outside = () =>
     page.locator('#hud :visible').evaluateAll((elements) =>

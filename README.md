@@ -70,7 +70,10 @@ the Publish workflow says so and does nothing.
    from the seventh on wide screens, and one on phones held upright.
 3. Write what is inside its globe as a `Scene` (`home/src/scene.ts`), and bring
    it to life in `home/src/main.ts`.
-4. Put its browser tests in `playwright.config.ts`, and its address in the table
+4. Give it a link back to the menu, `<a href="../" aria-label="Back to the home page">`,
+   in sight as soon as the page opens. `tests/e2e/home/way-back.spec.ts` checks every page
+   on the menu for it.
+5. Put its browser tests in `playwright.config.ts`, and its address in the table
    at the top of this file.
 
 ## Develop

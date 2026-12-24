@@ -1,7 +1,7 @@
 import { CONFIG, createStore, rankFor, type GameEvent, type GameState } from '../core';
 import { createBannerQueue } from './banners';
 import { buzz } from './haptics';
-import { createScreens } from './screens';
+import { createScreens, screenFor } from './screens';
 import { createSound } from './sound';
 import { burstValue, hintFor, milestoneFor, nextRock, ZONE_NAMES } from './view';
 
@@ -16,8 +16,9 @@ const SPEAKER = '<path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/>';
 const line = (d: string) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`;
 const ICON_ON = `<svg viewBox="0 0 24 24" aria-hidden="true">${SPEAKER}${line('M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11')}</svg>`;
 const ICON_OFF = `<svg viewBox="0 0 24 24" aria-hidden="true">${SPEAKER}${line('M16 9.5l5 5M21 9.5l-5 5')}</svg>`;
+const ICON_HOME = `<svg viewBox="0 0 24 24" aria-hidden="true">${line('M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5')}</svg>`;
 
-/** Everything on top of the canvas: score, screens, the mute button and sound. */
+/** Everything on top of the canvas: score, screens, the home and mute buttons, and sound. */
 export function createHud(root: HTMLElement): Hud {
   const add = (className: string, parent = root) => {
     const element = document.createElement('div');
@@ -41,6 +42,7 @@ export function createHud(root: HTMLElement): Hud {
   let lastScore = 0;
   let lastRank: string | undefined;
   const screens = createScreens(root);
+  const home = addHomeLink();
   const sound = createSound();
   const store = createStore(() => window.localStorage);
   let muted = store.get(MUTE_KEY) === '1';
@@ -51,10 +53,29 @@ export function createHud(root: HTMLElement): Hud {
     window.addEventListener(type, () => sound.unlock(), { capture: true });
   }
 
+  /** Shown between runs only, where no hurried press can hit it. */
+  function addHomeLink(): HTMLElement {
+    const link = document.createElement('a');
+    link.className = 'hud-button hud-home';
+    link.href = '../';
+    link.title = 'Home';
+    link.draggable = false;
+    link.setAttribute('aria-label', 'Back to the home page');
+    link.innerHTML = ICON_HOME;
+    link.hidden = true;
+    root.append(link);
+    // Following the link must not press the game's button as well.
+    link.addEventListener('pointerdown', (event) => event.stopPropagation());
+    link.addEventListener('keydown', (event) => {
+      if (event.code === 'Enter' || event.code === 'NumpadEnter') event.stopPropagation();
+    });
+    return link;
+  }
+
   function addMuteButton(): void {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'hud-mute';
+    button.className = 'hud-button hud-mute';
     root.append(button);
     const apply = () => {
       sound.setMuted(muted);
@@ -181,6 +202,7 @@ export function createHud(root: HTMLElement): Hud {
         goal.classList.toggle('reached', state.snow >= rock.height);
       }
       screens.update(state);
+      home.hidden = screenFor(state) === 'none';
     },
   };
 }
