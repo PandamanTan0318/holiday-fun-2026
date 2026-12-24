@@ -36,6 +36,8 @@ export type Stage =
   | { readonly at: 'morning' | 'dark' };
 
 export interface Night extends Haunter {
+  /** Tells one night from another, for two tabs. */
+  readonly id: number;
   readonly spirit: Spirit;
   deck: Held[];
   thawed: MiserId[];
@@ -51,6 +53,7 @@ export function startNight(spirit: Spirit, cold: number, seed: number): Night {
   const ids = [...STARTERS, ...COMPANY[spirit], ...(cold >= 3 ? (['humbug'] as const) : [])];
   const candle = CANDLE - (cold >= 4 ? 8 : 0);
   const night: Night = {
+    id: Math.abs(seed | 0),
     dice: seed | 0,
     spirit,
     cold,
@@ -166,7 +169,8 @@ export function stopAt(night: Night, stop: Stop): boolean {
     toDoors(night);
   } else if (stop === 'shop') night.stage = { at: 'shop', toys: some(night, toysLeft(night), 2) };
   else if (stop === 'stranger') {
-    const strangers = STRANGER_IDS.filter((id) => !night.met.includes(id));
+    const fresh = STRANGER_IDS.filter((id) => !night.met.includes(id));
+    const strangers = fresh.length ? fresh : STRANGER_IDS;
     const id = strangers[below(night, strangers.length)]!;
     night.met.push(id);
     night.stage = { at: 'stranger', id };
@@ -207,13 +211,13 @@ export function buy(night: Night, id: KeepsakeId): boolean {
 
 /** Nuisances go first, and then the cards everybody starts with. */
 function plainest(night: Night): Held | undefined {
-  const order = (card: Held): number => (CARDS[card.id].suit === 'nuisance' ? 0 : card.id === 'rattle' || card.id === 'word' || card.id === 'hands' ? 1 : 2) + (card.better ? 5 : 0);
+  const order = (card: Held): number => (CARDS[card.id].suit === 'nuisance' ? 0 : card.id === 'rattle' || card.id === 'word' || card.id === 'hands' ? 1 : 2) * 2 + (card.better ? 1 : 0);
   return [...night.deck].sort((a, b) => order(a) - order(b))[0];
 }
 
 /** What you can afford is never more candle than you have. */
 export const canChoose = (night: Night, choice: number): boolean =>
-  night.stage.at === 'stranger' && night.candle > ((STRANGERS[night.stage.id].choices[choice]?.gives as { burn?: number } | undefined)?.burn ?? 0);
+  night.stage.at === 'stranger' && night.candle > (STRANGERS[night.stage.id].choices[choice]?.gives.burn ?? 0);
 
 export function choose(night: Night, choice: number): boolean {
   if (night.stage.at !== 'stranger' || !canChoose(night, choice)) return false;

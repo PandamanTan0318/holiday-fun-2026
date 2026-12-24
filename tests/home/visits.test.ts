@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { elephantInTheRoomNote, bulbs, firesideNote, grandHumbugNote, knotNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
+import { elephantInTheRoomNote, bulbs, firesideNote, grandHumbugNote, knotNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -194,5 +194,15 @@ describe('the Some Assembly Required tag', () => {
 
   it.each(['', 'nonsense', '{"pudding":3}', toys(TOYS, false)])('says nothing for %j', (value) => {
     expect(someAssemblyRequiredNote(saved('some-assembly-required:toys', value))).toBeNull();
+  });
+});
+
+describe('the More of Gravy Than of Grave tag', () => {
+  it('counts who has thawed', () => {
+    expect(moreOfGravyNote(saved('more-of-gravy:book', '{"thawed":["pinch","marley","pudding"]}'))).toBe('2 of 11 hearts thawed');
+  });
+
+  it.each(['', 'nonsense', '{"thawed":3}'])('says nothing for %j', (value) => {
+    expect(moreOfGravyNote(saved('more-of-gravy:book', value))).toBeNull();
   });
 });

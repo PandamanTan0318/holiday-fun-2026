@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>More of Gravy Than of Grave</title>
+    <meta name="description" content="You’re Jacob Marley, and business is good. One night, one candle, and a street of misers to haunt until they thaw. A card game about frightening people kindly." />
+    <meta name="theme-color" content="#14262b" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2314262b'/><path d='M22 44q0-32 28-32t28 32v18q-2 26-28 28Q24 88 22 62z' fill='%23c5e6d6' stroke='%23eefaf2' stroke-width='9'/><path d='M36 46h7M57 46h7M42 68q8-6 16 0' stroke='%2315191d' stroke-width='7' stroke-linecap='round' fill='none'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="key" id="help" type="button" aria-label="How it works" title="How it works">?</button>
+      <button class="key wordy" id="deck" type="button" hidden>Cards</button>
+    </header>
+    <main id="stage">
+      <noscript><p>This one needs JavaScript.</p></noscript>
+    </main>
+    <p id="said" class="unseen" role="status"></p>
+    <dialog id="paper" aria-labelledby="paper-name"></dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

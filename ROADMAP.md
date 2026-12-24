@@ -67,6 +67,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **The Elephant in the Room**, a present-swapping party (`elephant-in-the-room/`).
 - [x] **Not Even a Mouse**, a tiptoe puzzle through a sleeping house (`not-even-a-mouse/`).
 - [x] **Some Assembly Required**, a workbench for wind-up toys (`some-assembly-required/`).
+- [x] **More of Gravy Than of Grave**, a card game about haunting misers (`more-of-gravy/`).
 
 ## Tests and CI (`tests/`, `.github/workflows/`)
 

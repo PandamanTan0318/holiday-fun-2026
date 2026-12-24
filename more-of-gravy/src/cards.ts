@@ -57,7 +57,7 @@ const CARD_LIST = {
   kerchief: { name: 'Undo the Kerchief', suit: 'marley', cost: 2, rare: 1, does: [fright(7), shelter(4)], better: { does: [fright(9), shelter(7)] }, line: 'The jaw comes right down. It never fails.' },
   boxes: { name: 'Cash-Boxes and Keys', suit: 'marley', cost: 1, rare: 2, does: [{ do: 'shelterPer', n: 4, per: 'chains' }], better: { does: [{ do: 'shelterPer', n: 6, per: 'chains' }] }, line: 'All that locking up, and good for something at last.' },
   links: { name: 'Link by Link', suit: 'marley', cost: 1, rare: 2, does: [haunt('links', 2)], better: { does: [haunt('links', 3)] }, line: 'And yard by yard.' },
-  grave: { name: 'More Grave Than Gravy', suit: 'marley', cost: 1, rare: 2, does: [{ do: 'clear', n: 'all' }, draw(1)], better: { cost: 0 }, line: 'An undigested bit of beef, am I?' },
+  grave: { name: 'More Grave Than Gravy', suit: 'marley', cost: 1, rare: 2, does: [{ do: 'clear', n: 'all' }, draw(1)], better: { does: [{ do: 'clear', n: 'all' }, draw(2)] }, line: 'An undigested bit of beef, am I?' },
   howl: { name: 'The Long Howl', suit: 'marley', cost: 1, rare: 3, once: true, does: [{ do: 'double', what: 'fright' }], better: { cost: 0 }, line: 'It was the same in life, before coffee.' },
   business: { name: 'Mankind Was My Business', suit: 'marley', cost: 2, rare: 3, does: [warm(3, 3)], better: { does: [warm(3, 4)] }, line: 'The only speech you ever really practised.' },
 
@@ -77,12 +77,12 @@ const CARD_LIST = {
   // Christmas Present has brought food.
   torch: { name: 'A Sprinkle From the Torch', suit: 'present', cost: 1, rare: 1, once: true, does: [{ do: 'relight', n: 4 }, shelter(4)], better: { does: [{ do: 'relight', n: 6 }, shelter(7)] }, line: 'Good on any dinner. On a poor one, most.' },
   seconds: { name: 'Second Helpings', suit: 'present', cost: 1, rare: 1, does: [draw(2)], better: { does: [draw(3)] }, line: 'There’s an atom of bone left on the dish.' },
-  pudding: { name: 'The Pudding, Alight', suit: 'present', cost: 1, rare: 1, does: [warm(4), shelter(4)], better: { does: [warm(6), shelter(6)] }, line: 'Like a speckled cannon-ball. With holly in it.' },
+  pudding: { name: 'The Pudding, Alight', suit: 'present', cost: 1, rare: 1, does: [warm(4), shelter(5)], better: { does: [warm(6), shelter(7)] }, line: 'Like a speckled cannon-ball. With holly in it.' },
   goose: { name: 'Goose for Seven', suit: 'present', cost: 2, rare: 1, does: [shelter(12)], better: { does: [shelter(16)] }, line: 'You can hide behind it.' },
   buff: { name: 'Blind Man’s Buff', suit: 'present', cost: 1, rare: 1, does: [fright(2), drowsy(2)], better: { does: [fright(4), drowsy(2)] }, line: 'He can see perfectly well, you know.' },
   punch: { name: 'Hot Punch', suit: 'present', cost: 0, rare: 2, once: true, does: [{ do: 'wisps', n: 2 }], better: { does: [{ do: 'wisps', n: 2 }, draw(1)] }, line: 'It goes straight through you. Everything does.' },
   shovel: { name: 'Shovel the Step', suit: 'present', cost: 0, rare: 2, does: [{ do: 'tidy' }, shelter(3)], better: { does: [{ do: 'tidy' }, shelter(6)] }, line: 'And a snowball for the neighbours.' },
-  robe: { name: 'The Green Robe', suit: 'present', cost: 1, rare: 2, does: [haunt('robe', 3)], better: { does: [haunt('robe', 5)] }, line: 'There’s room in here for everybody.' },
+  robe: { name: 'The Green Robe', suit: 'present', cost: 1, rare: 2, does: [haunt('robe', 4)], better: { does: [haunt('robe', 6)] }, line: 'There’s room in here for everybody.' },
   carols: { name: 'Carols Through the Wall', suit: 'present', cost: 1, rare: 2, does: [haunt('carols', 3)], better: { does: [haunt('carols', 5)] }, line: 'The miners sang it, and the lighthouse, and the ship.' },
   children: { name: 'Two Children, Hiding', suit: 'present', cost: 2, rare: 2, does: [fright(6), warm(5)], better: { does: [fright(7), warm(9)] }, line: 'This boy is Ignorance. This girl is Want.' },
   bless: { name: 'Every One', suit: 'present', cost: 1, rare: 3, does: [{ do: 'warmPer', n: 3, per: 'hand' }], better: { does: [{ do: 'warmPer', n: 4, per: 'hand' }] }, line: 'It’s the smallest one who says it.' },

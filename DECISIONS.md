@@ -162,3 +162,12 @@
 - **The drawn machinery is what moves the toy.** Every roller sits on its cam's rim, and
   rockers and side rollers do what they look as if they do, so the harder orders can be
   worked out by watching.
+- **Fright helps and then spoils everything in More of Gravy Than of Grave.** It is added to
+  every Warm, and one bit too much makes them faint and wastes it. That one rule makes the
+  order of cards matter from the first turn.
+- **What a card says is worked out from what it does.** In a visit it counts the Fright, the
+  hand and the effects before it, so the number on the card is the number you get, and a
+  test plays every card to check.
+- **A robot haunter set the numbers.** It plays whole nights without looking far ahead, and
+  wins about three in four ordinary ones. The tests check that each spirit can still win
+  and can still lose.

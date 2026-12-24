@@ -2,6 +2,8 @@ import { SHELF } from '../../elephant-in-the-room/src/gifts';
 import { read as readShelf, SAVED_AS as SHELF_AS } from '../../elephant-in-the-room/src/store';
 import { Finds, FINDS, SAVED_AS } from '../../fireside/src/finds';
 import { STAY } from '../../grand-humbug/src/cases';
+import { MISER_IDS } from '../../more-of-gravy/src/misers';
+import { BOOK_AS as THAWED_AS, readBook as readThawed } from '../../more-of-gravy/src/store';
 import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { read as readRooms, SAVED_AS as ROOMS_AS } from '../../not-even-a-mouse/src/store';
 import { BOXES } from '../../knot-before-christmas/src/knots';
@@ -131,4 +133,10 @@ export function someAssemblyRequiredNote(read: Read): string | null {
   const count = finished(readToys(read(TOYS_AS)));
   if (count === 0) return null;
   return count === TOYS.length ? 'Every toy sold' : `${count} of ${TOYS.length} toys working`;
+}
+
+export function moreOfGravyNote(read: Read): string | null {
+  const count = readThawed(read(THAWED_AS)).thawed.length;
+  if (count === 0) return null;
+  return count === MISER_IDS.length ? 'Everybody’s thawed' : `${count} of ${MISER_IDS.length} hearts thawed`;
 }

@@ -66,7 +66,22 @@ export type Happening =
   | { readonly what: 'nuisance'; readonly id: CardId; readonly n: number }
   | { readonly what: 'move'; readonly move: Move }
   | { readonly what: 'quirk'; readonly quirk: Quirk }
-  | { readonly what: 'faint' | 'thawed' | 'out' | 'crown' | 'scrooge' | 'turn' | 'again' | 'unheard' };
+  /** A card left the hand, whether or not anything came of it. */
+  | { readonly what: 'played'; readonly id: CardId }
+  /** How everything stands as a turn begins. */
+  | ({ readonly what: 'turn' } & Meters)
+  | { readonly what: 'faint' | 'thawed' | 'out' | 'crown' | 'scrooge' | 'again' | 'unheard' };
+
+export interface Meters {
+  readonly frost: number;
+  readonly fright: number;
+  readonly doubt: number;
+  readonly shelter: number;
+  readonly homesick: number;
+  readonly drowsy: number;
+  readonly cross: number;
+  readonly candle: number;
+}
 
 const has = (at: Haunter, id: KeepsakeId): boolean => at.keepsakes.includes(id);
 
@@ -121,6 +136,11 @@ export class Haunt {
     return MISERS[this.visit.who];
   }
 
+  get meters(): Meters {
+    const { frost, fright, doubt, shelter, homesick, drowsy, cross } = this.visit;
+    return { frost, fright, doubt, shelter, homesick, drowsy, cross, candle: this.night.candle };
+  }
+
   /** The move they will make next. */
   get coming(): Move {
     const { moves } = this.miser;
@@ -156,12 +176,19 @@ export class Haunt {
     return new Haunt({ ...this.night, keepsakes: [...this.night.keepsakes] }, structuredClone(this.visit));
   }
 
+  /** A copy in which a card has just left the hand, to see what each of its effects would come to. */
+  trial(card: Pick<Held, 'id' | 'better'>): Haunt {
+    const copy = this.copy();
+    copy.visit.hand = copy.visit.hand.filter(({ key }) => key !== (card as Partial<Held>).key);
+    if (face(card).suit === 'marley') copy.visit.chains++;
+    return copy;
+  }
+
   /** What an effect that counts something comes to now. The card being played has already left the hand. */
-  count(per: Counted, playing = false): number {
+  count(per: Counted): number {
     const { fright, hand, chains } = this.visit;
     if (per === 'fright') return fright;
-    if (per === 'chains') return chains + (playing ? 1 : 0);
-    return Math.max(0, hand.length - (playing ? 1 : 0));
+    return per === 'chains' ? chains : hand.length;
   }
 
   play(key: number): Happening[] {
@@ -170,9 +197,12 @@ export class Haunt {
     const at = visit.hand.findIndex((card) => card.key === key);
     const card = visit.hand[at];
     if (!card || !this.canPlay(card)) return [];
-    const { does, suit, once, cost } = face(card);
+    const { does, suit, once } = face(card);
+    const cost = this.cost(card);
+    const { links = 0, fiddler = 0 } = visit.hauntings;
     const quirk = this.miser.quirk;
-    visit.wisps -= this.cost(card);
+    this.say({ what: 'played', id: card.id });
+    visit.wisps -= cost;
     visit.hand.splice(at, 1);
     visit.played++;
     if (suit === 'marley') visit.chains++;
@@ -195,10 +225,11 @@ export class Haunt {
         for (const effect of does) this.apply(effect);
       }
     }
-    const { links = 0, fiddler = 0 } = visit.hauntings;
-    if (suit === 'marley' && links) this.shelter(links);
-    if (suit === 'past' && fiddler && card.id !== 'fiddler') this.melt(fiddler);
-    if (has(night, 'star') && visit.played === 3) this.draw(1);
+    if (!visit.over) {
+      if (suit === 'marley' && links) this.shelter(links);
+      if (suit === 'past' && fiddler) this.melt(fiddler);
+    }
+    if (!visit.over && has(night, 'star') && visit.played === 3) this.draw(1);
     // Hauntings stay in the room, and so do not come round again.
     if (!once && !stays) visit.discard.push(card);
     if (!visit.over && visit.fright >= visit.nerve) this.faint();
@@ -222,7 +253,7 @@ export class Haunt {
     this.doubt(doubt);
   }
 
-  private apply(effect: Effect): void {
+  apply(effect: Effect): void {
     const { visit } = this;
     if (visit.over) return;
     switch (effect.do) {
@@ -515,7 +546,7 @@ export class Haunt {
     visit.wisps = WISPS + visit.next.wisps + (third && has(night, 'matches') ? 1 : 0);
     const cards = Math.max(1, HAND + open + visit.next.draw);
     visit.next = { wisps: 0, draw: 0 };
-    this.say({ what: 'turn' });
+    this.say({ what: 'turn', ...this.meters });
     if (robe) this.shelter(robe);
     if (carols) this.melt(carols);
     if (visit.over) return;

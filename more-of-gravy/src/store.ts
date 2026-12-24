@@ -1,8 +1,9 @@
 import { CARDS, isCard, type Held, type Spirit } from './cards';
 import { isKeepsake } from './keepsakes';
-import { isMiser, MISER_IDS, type MiserId } from './misers';
-import { COLDEST, haunting, type Night } from './night';
+import { isMiser, MISER_IDS, MISERS, type MiserId } from './misers';
+import { CALLS, COLDEST, type Night } from './night';
 import { isStranger } from './strangers';
+import { HAUNTINGS } from './words';
 
 export const NIGHT_AS = 'more-of-gravy:night';
 export const BOOK_AS = 'more-of-gravy:book';
@@ -66,10 +67,13 @@ export function record(book: Book, night: Night): Book {
   };
 }
 
-const numbers = (thing: Record<string, unknown>, ...names: string[]): boolean => names.every((name) => Number.isSafeInteger(thing[name]));
+const numbers = (thing: Record<string, unknown>, ...names: string[]): boolean => names.every((name) => Number.isSafeInteger(thing[name]) && (thing[name] as number) >= 0);
 const cards = (thing: unknown): thing is Held[] =>
   Array.isArray(thing) && thing.length < 400 && thing.every((card) => object(card) && Number.isSafeInteger(card.key) && isCard(card.id) && typeof card.better === 'boolean');
 const list = <T>(thing: unknown, is: (item: unknown) => item is T): thing is T[] => Array.isArray(thing) && thing.every(is);
+
+/** Two from each street, one street after the other. */
+const inOrder = (thawed: readonly MiserId[]): boolean => thawed.length < CALLS && new Set(thawed).size === thawed.length && thawed.every((id, i) => MISERS[id].tier === 1 + Math.floor(i / 2));
 
 function goodStage(stage: unknown): boolean {
   if (!object(stage)) return false;
@@ -85,7 +89,7 @@ function goodStage(stage: unknown): boolean {
     case 'stranger':
       return isStranger(stage.id);
     case 'told':
-      return isStranger(stage.id) && (stage.choice === 0 || stage.choice === 1) && Array.isArray(stage.got) && stage.got.every((line) => typeof line === 'string');
+      return isStranger(stage.id) && (stage.choice === 0 || stage.choice === 1) && Array.isArray(stage.got) && stage.got.every((line) => typeof line === 'string' && (!line.startsWith('keepsake:') || isKeepsake(line.slice(9))));
     default:
       return ['visit', 'tinker', 'barrow'].includes(stage.at as string);
   }
@@ -98,10 +102,19 @@ function goodVisit(visit: unknown): boolean {
     numbers(visit, 'frostMax', 'frost', 'nerve', 'fright', 'doubt', 'cross', 'homesick', 'drowsy', 'move', 'turn', 'wisps', 'shelter', 'played', 'chains', 'nextKey') &&
     [visit.pile, visit.hand, visit.discard].every(cards) &&
     object(visit.hauntings) &&
+    Object.keys(visit.hauntings).every((key) => Object.hasOwn(HAUNTINGS, key)) &&
+    numbers(visit.hauntings, ...Object.keys(visit.hauntings)) &&
     object(visit.next) &&
-    numbers(visit.next, 'wisps', 'draw') &&
+    numbers(visit.next, 'wisps') &&
+    Number.isSafeInteger(visit.next.draw) &&
     [null, 'thawed', 'out'].includes(visit.over as null)
   );
+}
+
+/** Which night is put away, if any. */
+export function nightId(text: string | null): unknown {
+  const night = parse(text);
+  return object(night) ? night.id : undefined;
 }
 
 /** A night to carry on with, or nothing if it is over or damaged. */
@@ -109,19 +122,22 @@ export function readNight(text: string | null): Night | null {
   const night = parse(text);
   if (
     !object(night) ||
-    !numbers(night, 'dice', 'candle', 'candleMax', 'cold') ||
+    !Number.isSafeInteger(night.dice) ||
+    !numbers(night, 'id', 'candle', 'candleMax', 'cold') ||
+    (night.candle as number) > (night.candleMax as number) ||
     !SPIRITS.includes(night.spirit as Spirit) ||
-    (night.cold as number) < 0 ||
     (night.cold as number) > COLDEST ||
     !cards(night.deck) ||
     !night.deck.length ||
     !list(night.keepsakes, isKeepsake) ||
     !list(night.thawed, isMiser) ||
     !list(night.met, isStranger) ||
+    !inOrder(night.thawed) ||
     !goodStage(night.stage)
   )
     return null;
   const good = night as unknown as Night;
-  if (good.stage.at === 'visit' && (!goodVisit(night.visit) || !haunting(good))) return null;
+  if (good.stage.at === 'visit' && !goodVisit(night.visit)) return null;
+  if (good.candle === 0 && !(good.stage.at === 'visit' && good.visit?.over)) return null;
   return good;
 }

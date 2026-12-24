@@ -15,7 +15,7 @@ const LIST = {
   star: { name: 'A Gold Star', about: 'The third card you play in a turn draws a card.', from: 'gift' },
   pie: { name: 'The Last Mince Pie', about: 'Your candle is 12 longer.', from: 'gift' },
   mind: { name: 'An Open Mind', about: 'Everybody can take 3 more Fright before fainting.', from: 'gift' },
-  mitten: { name: 'One Mitten Each', about: 'The first trick you play on every visit happens twice.', from: 'gift' },
+  mitten: { name: 'One Mitten Each', about: 'The first card you play on every visit happens twice, unless it stays in the room.', from: 'gift' },
   violet: { name: 'A Violet, Thawed', about: 'Whenever you give Homesick, give 1 more.', from: 'gift' },
   trumpet: { name: 'An Ear Trumpet', about: 'The first Fright you give each turn is 2 stronger.', from: 'gift' },
   plume: { name: 'A Cheerful Plume', about: 'Fainting melts 12 Frost, and leaves no Doubt.', from: 'gift' },

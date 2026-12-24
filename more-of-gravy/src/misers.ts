@@ -42,6 +42,8 @@ export interface Miser {
   readonly frost: number;
   readonly nerve: number;
   readonly quirk?: Quirk;
+  /** There are two of them. */
+  readonly plural?: true;
   /** Played in order, round and round. */
   readonly moves: readonly [Move, ...Move[]];
   readonly gift?: KeepsakeId;
@@ -67,7 +69,7 @@ const LIST = {
     trade: 'Landlord',
     address: '1 Skinflint Row',
     tier: 1,
-    frost: 100,
+    frost: 50,
     nerve: 10,
     moves: [
       { name: 'Huffs at your candle', huff: 7 },
@@ -200,6 +202,7 @@ const LIST = {
     frost: 86,
     nerve: 15,
     quirk: 'chatter',
+    plural: true,
     moves: [
       { name: 'Blow, one after the other', huff: 6, times: 2 },
       { name: 'Argue about it', doubt: 6, cross: 1 },
@@ -224,7 +227,7 @@ const LIST = {
     trade: 'Has not received visitors since 1809',
     address: 'The East Wing, Rime Park',
     tier: 3,
-    frost: 78,
+    frost: 100,
     nerve: 13,
     quirk: 'rime',
     moves: [

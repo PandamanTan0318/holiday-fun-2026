@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- More of Gravy Than of Grave at `/more-of-gravy/`: a card game. You are Jacob Marley,
+  with one candle and one night to haunt a street of misers until they thaw. Fright
+  makes every kind word warmer, unless they faint. Three spirits to bring along, 46
+  cards, ten misers and one more name on the list. Its globe is the seventeenth on the
+  home page.
 - Some Assembly Required at `/some-assembly-required/`: a toymaker's bench. Ten customers
   want wind-up wooden toys. Carve the cams under the stage, turn the handle, and see
   whether the goose gets away with the pie. A finished toy is painted and goes on the

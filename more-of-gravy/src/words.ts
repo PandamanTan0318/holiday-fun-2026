@@ -17,10 +17,10 @@ export const TERMS = {
   warm: ['Warm', 'Melts Frost. Every bit of Fright makes it 1 warmer. Doubt soaks it up first.'],
   melt: ['Melt', 'Takes off Frost directly. Doubt can’t stop it, and Fright doesn’t help it.'],
   fright: ['Fright', 'Makes every Warm stronger. Half of it fades after their go. Too much and they faint.'],
-  faint: ['Faint', 'Ends your turn. They miss their go and lose all their Fright, but wake up with 6 Doubt, and harder to frighten.'],
-  doubt: ['Doubt', 'You’re only a bit of cheese. Soaks up Fright and Warm until it’s gone.'],
+  faint: ['Faint', 'Ends your turn and puts off their next go. They lose all their Fright, wake up with 6 Doubt, and get harder to frighten.'],
+  doubt: ['Doubt', 'You’re only a bit of cheese. Soaks up your Warm and the Fright you give, until it’s gone.'],
   shelter: ['Shelter', 'Keeps huffs off your candle until your next turn.'],
-  homesick: ['Homesick', 'Melts that much Frost on each of their goes, then drops by 1.'],
+  homesick: ['Homesick', 'Melts that much Frost after each of your turns, then drops by 1.'],
   drowsy: ['Drowsy', 'Huffs are a third weaker. Drops by 1 on each of their goes.'],
   cross: ['Cross', 'Adds to every huff.'],
   wisps: ['Wisps', 'What you spend to play cards. You have 3 each turn.'],
@@ -59,7 +59,7 @@ function sentence(effect: Effect, haunt?: Haunt): string {
     }
     case 'warmPer': {
       const each = effect.per === 'hand' ? 'card left in your hand' : effect.per === 'chains' ? 'Marley card this turn' : 'Fright';
-      return `Warm ${effect.n} for every ${each}${now(effect.n * (haunt?.count(effect.per, true) ?? 0) + fright)}.`;
+      return `Warm ${effect.n} for every ${each}${now(effect.n * (haunt?.count(effect.per) ?? 0) + fright)}.`;
     }
     case 'warmScared':
       return `Warm ${effect.n + fright} more if they’re halfway to fainting.`;
@@ -70,7 +70,7 @@ function sentence(effect: Effect, haunt?: Haunt): string {
     case 'shelter':
       return `${effect.n} Shelter.`;
     case 'shelterPer':
-      return `${effect.n} Shelter for ${effect.per === 'chains' ? 'every Marley card this turn, this one too' : 'each Fright they have'}${now(effect.n * (haunt?.count(effect.per, true) ?? 0))}.`;
+      return `${effect.n} Shelter for ${effect.per === 'chains' ? 'every Marley card this turn, this one too' : 'each Fright they have'}${now(effect.n * (haunt?.count(effect.per) ?? 0))}.`;
     case 'draw':
       return `Draw ${cards(effect.n)}.`;
     case 'wisps':
@@ -96,10 +96,16 @@ function sentence(effect: Effect, haunt?: Haunt): string {
   }
 }
 
+/** What a card says. In a visit, each effect counts on the ones before it. */
 export function describe(card: Pick<Held, 'id' | 'better'>, haunt?: Haunt): string {
   const { does, once, suit } = face(card);
   const stays = does.some((effect) => effect.do === 'haunt');
-  const said = does.map((effect) => sentence(effect, haunt));
+  const trial = haunt?.trial(card);
+  const said = does.map((effect) => {
+    const words = sentence(effect, trial);
+    trial?.apply(effect);
+    return words;
+  });
   if (stays) return `For the rest of the visit: ${said[0]![0]!.toLowerCase()}${said[0]!.slice(1)}`;
   if (suit === 'nuisance') said.push(HELD[card.id] ?? '', 'Play it to be rid of it.');
   else if (once) said.push('Once a visit.');
@@ -110,11 +116,12 @@ export function describe(card: Pick<Held, 'id' | 'better'>, haunt?: Haunt): stri
 export function foretell(move: Move, haunt: Haunt): string {
   const said: string[] = [];
   const huff = haunt.huff(move);
-  if (move.huff) said.push(`huffs ${huff}${(move.times ?? 1) > 1 ? ` × ${move.times}` : ''}`);
-  if (move.doubt) said.push(`gains ${move.doubt} Doubt`);
-  if (move.freeze) said.push(`freezes over by ${move.freeze}`);
-  if (move.cross) said.push('gets crosser');
-  if (move.nuisance) said.push(`gives you ${move.nuisance.n === 1 ? 'a nuisance' : `${move.nuisance.n} nuisances`}`);
+  const verb = (one: string, two: string): string => (haunt.miser.plural ? two : one);
+  if (move.huff) said.push(`${verb('huffs', 'huff')} ${huff}${(move.times ?? 1) > 1 ? ` × ${move.times}` : ''}`);
+  if (move.doubt) said.push(`${verb('gains', 'gain')} ${move.doubt} Doubt`);
+  if (move.freeze) said.push(`${verb('freezes', 'freeze')} over by ${move.freeze}`);
+  if (move.cross) said.push(`${verb('adds', 'add')} ${move.cross} to every huff after this`);
+  if (move.nuisance) said.push(`${verb('gives', 'give')} you ${move.nuisance.n === 1 ? 'a nuisance' : `${move.nuisance.n} nuisances`}`);
   return said.join(', ');
 }
 
