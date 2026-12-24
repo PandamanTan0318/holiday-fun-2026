@@ -419,12 +419,15 @@ header {
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {
+  body[data-stage='title'] #speech {
+    line-height: 1.12;
+  }
   body {
     font-size: 16px;
     line-height: 1.17;
   }
   #table-edge {
-    height: calc(130px + env(safe-area-inset-bottom));
+    height: calc(134px + env(safe-area-inset-bottom));
     gap: 0 12px;
     padding-top: 14px;
   }

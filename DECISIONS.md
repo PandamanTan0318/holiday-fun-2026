@@ -282,6 +282,11 @@
   done, and the tests use it to prove that every job can be done at every party at a person’s speed.
 - **Missing a second doesn’t stop the clock.** Midnight comes whether you’re ready or not, and the list of what went
   wrong is half the fun.
+- **They Grow Up So Fast never dies. It flies.** If nobody looks after a year, a fortnight of it goes missing, because that’s what years do.
+- **Nothing happens while you’re choosing or playing**, and it waits when the page is hidden or shut. A year takes about
+  eight minutes, and it should be your eight minutes.
+- **The sixteen kinds of year come from how it was treated, not from luck.** Bots in the tests bring up a year each way.
+- **The menus are on the paper, not on the little screen**, so they can be read, and the toy’s three buttons pick from them.
 - **The village’s words had to make the real choruses mean something.** The refrains came first, and the grammar (say it once for
   each, drag it out for big) is whatever makes them come out as sentences.
 - **Everything you say gets a true answer.** If no rule fits, they tell you what there is and how many, so being wrong still

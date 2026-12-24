@@ -4,7 +4,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinOmensNote, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, secondHandNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -376,6 +376,15 @@ describe('the Second Hand tag', () => {
   it.each(['', 'null', '[]', '{"best":[4]}'])('says nothing for %j', (value) => {
     expect(secondHandNote(saved('second-hand:clock', value))).toBeNull();
   });
+});
+
+describe('the They Grow Up So Fast note', () => {
+  const read = (value: unknown) => growUpSoFastNote(saved('grow-up-so-fast:shelf', JSON.stringify(value)));
+  it('counts the years', () => {
+    expect(read([{ year: 2027, ending: 'leap' }])).toBe('One year brought up');
+    expect(read([{ year: 2027, ending: 'leap' }, { year: 2028, ending: 'leap' }, { year: 2029, ending: 'flew' }])).toBe('3 years brought up, 2 of 16 kinds');
+  });
+  it.each([null, 7, {}, [], [{ year: 'x', ending: 'leap' }]])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
 
 describe('the Fa La La tag', () => {

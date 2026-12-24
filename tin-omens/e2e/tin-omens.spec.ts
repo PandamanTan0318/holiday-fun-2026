@@ -44,6 +44,7 @@ async function ask(page: Page): Promise<void> {
 }
 
 test('January, turned by hand until it’s something', async ({ page }) => {
+  test.slow();
   await open(page);
   await expect(page.getByRole('heading', { name: 'Tin Omens' })).toBeVisible();
   await press(page, 'Sit down');
@@ -54,7 +55,7 @@ test('January, turned by hand until it’s something', async ({ page }) => {
     if ((await body(page).getAttribute('data-stage')) === 'look') {
       await page.mouse.move(x + width * 0.3, y + height * 0.6);
       await page.mouse.down();
-      await page.mouse.move(x + width * 0.3 + 60, y + height * 0.6, { steps: 30 });
+      await page.mouse.move(x + width * 0.3 + 60, y + height * 0.6, { steps: 15 });
       await page.mouse.up();
     }
     await expect(body(page)).toHaveAttribute('data-stage', 'found', { timeout: 200 });

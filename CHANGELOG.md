@@ -11,6 +11,10 @@
   out by candlelight until its shadow is something. Every lump’s two things at once, one from the front and one from the
   side. Keep one for each month, hear what your grandmother makes of it, and read the year back in her almanac, where the
   months have things to say about each other. There are 24 omens to see, and one more horseshoe at the bottom of the box.
+- They Grow Up So Fast at `/grow-up-so-fast/`, the first of the New Year's fireworks: a virtual pet. The new year’s been
+  left on your doorstep, on a keyring. It’s a baby in January and an old man by December, and however you bring it up
+  is how the year goes for the whole town behind it. It eats news, leaves Mondays on the carpet, and gets a job in
+  August. Three games, a question every month, and sixteen kinds of year to have.
 - It’s Always Midnight Somewhere at `/midnight-somewhere/`: the first of the New Year’s pages. The New Year’s a baby, it has to
   be there in person at midnight, everywhere, and you’re the stork. Pick your way west through 26 hours of real midnights
   on a real globe, past storms and along warm winds. Loud parties cheer louder and upset the baby. There are presents to
