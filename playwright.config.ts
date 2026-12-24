@@ -20,6 +20,7 @@ const PAGES = [
   { page: 'shoebox-winter', testDir: 'shoebox-winter/e2e', path: '/shoebox-winter/' },
   { page: 'gingerbread-bakery', testDir: 'gingerbread-bakery/e2e', path: '/gingerbread-bakery/' },
   { page: 'seen-gerald', testDir: 'seen-gerald/e2e', path: '/seen-gerald/' },
+  { page: 'knot-before-christmas', testDir: 'knot-before-christmas/e2e', path: '/knot-before-christmas/' },
   { page: 'pursued-by-a-goose', testDir: 'pursued-by-a-goose/e2e', path: '/pursued-by-a-goose/' },
 ];
 

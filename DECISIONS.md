@@ -109,6 +109,11 @@
   poking people is half the fun.
 - **An evening is only its number.** The crowd follows from it, so only who has been
   found needs saving.
+- **Every knot in Knot Before Christmas is laid flat before it is tangled.** The
+  clips are scattered, wired without crossings and only then thrown into a ring,
+  so no box can be impossible, and the cat always has somewhere to bat a clip.
+- **A clip lying on a wire counts as tangled.** Otherwise wires could be hidden
+  along one another and pass for untangled.
 - **The plays at the shadow theatre wait for the puppeteer.** A line ends when what it
   asks for has happened on the stage, however long that takes and whatever else goes on
   meanwhile. Only the goose is impatient.

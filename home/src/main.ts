@@ -2,6 +2,7 @@ import { Fireside } from './fireside';
 import { GingerbreadBakery } from './gingerbread-bakery';
 import { Globe } from './globe';
 import { GrandHumbug } from './grand-humbug';
+import { KnotBeforeChristmas } from './knot-before-christmas';
 import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
 import { PursuedByAGoose } from './pursued-by-a-goose';
@@ -11,7 +12,7 @@ import { ShoeboxWinter } from './shoebox-winter';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { bulbs, firesideNote, grandHumbugNote, pandaNote, paperSnowNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { bulbs, firesideNote, grandHumbugNote, knotNote, strings, pandaNote, paperSnowNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -29,6 +30,7 @@ const room = new Room(find('#room'), find('#wall'), find('#lights'));
 const street = new Street();
 const fireside = new Fireside();
 const paperSnow = new PaperSnow();
+const knot = new KnotBeforeChristmas();
 const globes = [
   bring(find<HTMLAnchorElement>('#panda'), new Globe(find('#panda canvas'), new Mountain())),
   bring(find<HTMLAnchorElement>('#street'), new Globe(find('#street canvas'), street)),
@@ -40,6 +42,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#shoebox-winter'), new Globe(find('#shoebox-winter canvas'), new ShoeboxWinter())),
   bring(find<HTMLAnchorElement>('#gingerbread-bakery'), new Globe(find('#gingerbread-bakery canvas'), new GingerbreadBakery())),
   bring(find<HTMLAnchorElement>('#seen-gerald'), new Globe(find('#seen-gerald canvas'), new SeenGerald())),
+  bring(find<HTMLAnchorElement>('#knot-before-christmas'), new Globe(find('#knot-before-christmas canvas'), knot)),
   bring(find<HTMLAnchorElement>('#pursued-by-a-goose'), new Globe(find('#pursued-by-a-goose canvas'), new PursuedByAGoose())),
 ];
 
@@ -151,6 +154,8 @@ addEventListener('pageshow', () => {
   showNote('#stop-sending-birds .note', stopSendingBirdsNote(read));
   showNote('#shoebox-winter .note', shoeboxWinterNote(read));
   showNote('#seen-gerald .note', seenGeraldNote(read));
+  knot.hung = strings(read);
+  showNote('#knot-before-christmas .note', knotNote(read));
   showNote('#pursued-by-a-goose .note', pursuedByAGooseNote(read));
   paint();
 });

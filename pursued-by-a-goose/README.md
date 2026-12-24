@@ -8,7 +8,7 @@ a goose.
 ## Open it
 
 `npm start` serves it at <http://localhost:5173/pursued-by-a-goose/>, and it is the
-eleventh globe on the home page.
+twelfth globe on the home page.
 
 - **Drag** a puppet on from the bench, or **tap** it there and it walks on by itself.
 - **Tap** a puppet on the stage and it does its act. **Shake** it and it dances. **Let

@@ -5,7 +5,9 @@
 - Enter, Pursued by a Goose at `/pursued-by-a-goose/`: a shadow puppet theatre with
   14 jointed puppets, five very short plays in verse and an audience that reacts.
   What you do that is not in the script earns roses and gets into the review, and
-  every show can be watched back. Its globe is the eleventh on the home page.
+  every show can be watched back. Its globe is the twelfth on the home page.
+- Knot Before Christmas at `/knot-before-christmas/`: drag tangled fairy lights
+  until no wires cross, and light a house one string at a time.
 - Has Anybody Seen Gerald? at `/seen-gerald/`: a Christmas market with nearly 800
   people in it, eight of whom are lost. Find them from what was said at the
   booth, and then find Gerald, who runs. Four Sundays, each with a twist, and
