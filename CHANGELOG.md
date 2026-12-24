@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Ding Dong Merrily on High Score at `/merrily-on-high/`: a pinball table from Christmas 1962.
+  Gloria the bell has dropped her clapper, and it is the ball. Put right the seven floors of
+  her tower, spell DING and DONG for three balls at once, and sing a whole Gloria by hitting
+  things. The tower remembers how far you got. Its globe is the twentieth on the home page.
 - Upgrades across the finished pages. Nothing was taken away.
   - Gingerbread Bakery is a proper shop now: twelve days that bring new cutters, icings and
     toppings, customers to look at, a picture of each order that ticks off what is right,

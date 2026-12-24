@@ -193,3 +193,9 @@
   the last knock, which is also what "Try that wave again" does.
 - **A robot sets the numbers for the aunts too.** It has to hold every house with a mixture of
   things, and must not be able to hold the later ones with mince pies alone.
+- **A flipper aims by a rule, not by the blow.** Worked out properly, a millisecond's difference
+  could change a shot in Ding Dong Merrily on High Score by 20 degrees. Where the ball is along
+  the flipper decides where it goes, smoothly, and a near miss at one of the four ways in is
+  helped a little.
+- **The tower is kept between games.** Seven jobs in one game of pinball is a lot to ask, so
+  floors stay put right. The score starts again and the climb does not.

@@ -1,0 +1,587 @@
+@font-face {
+  font-family: Boogaloo;
+  src: url('./fonts/boogaloo-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Salsa;
+  src: url('./fonts/salsa-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  --ink: #35103f;
+  --pink: #ff8fb0;
+  --tangerine: #ff5426;
+  --lime: #d9ea3d;
+  --teal: #12a89d;
+  --gold: #ffc21a;
+  --white: #fffaf4;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  overflow: hidden;
+  color: var(--white);
+  font: 1.05rem/1.4 Salsa, 'Trebuchet MS', sans-serif;
+  background: #4a1a57 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%23612a70' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M45 20v50M20 45h50M28 28l34 34M62 28 28 62M135 115v40M115 135h40M121 121l28 28M149 121l-28 28'/%3E%3Cg fill='%23612a70' stroke='none'%3E%3Ccircle cx='45' cy='16' r='4'/%3E%3Ccircle cx='45' cy='74' r='4'/%3E%3Ccircle cx='16' cy='45' r='4'/%3E%3Ccircle cx='74' cy='45' r='4'/%3E%3Ccircle cx='135' cy='45' r='6'/%3E%3Ccircle cx='45' cy='135' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+header {
+  position: fixed;
+  z-index: 3;
+  top: max(0.6rem, env(safe-area-inset-top));
+  left: max(0.6rem, env(safe-area-inset-left));
+  display: flex;
+  gap: 0.4rem;
+}
+button,
+.key,
+input {
+  font: inherit;
+}
+.key {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.3rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.7rem;
+  color: var(--ink);
+  background: var(--white);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.key.wordy {
+  padding: 0 0.8rem;
+  text-decoration: none;
+}
+.key:hover {
+  background: var(--lime);
+}
+.key svg {
+  width: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+:focus-visible {
+  outline: 4px solid var(--lime);
+  outline-offset: 2px;
+}
+.go,
+.soft {
+  min-height: 3rem;
+  padding: 0.3rem 1.6rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.8rem;
+  color: var(--ink);
+  background: var(--gold);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.go {
+  font: 1.7rem/1 Boogaloo, sans-serif;
+  background: var(--lime);
+}
+.go:hover,
+.soft:hover {
+  background: var(--white);
+}
+
+main {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) min(56vw, 59dvh);
+  gap: clamp(0.5rem, 3vw, 3rem);
+  padding: 0 clamp(0.5rem, 4vw, 5rem);
+  justify-content: center;
+}
+#cabinet {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#table {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#glass {
+  align-self: center;
+  justify-self: end;
+  display: grid;
+  width: min(100%, 35rem, 82dvh);
+  max-height: calc(100% - 1rem);
+  border: 4px solid var(--ink);
+  border-radius: 1.2rem;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 0 0 9px var(--teal), 0 0 0 13px var(--ink);
+  overflow: hidden auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+}
+body[data-stage='play'],
+body[data-stage='play'] main,
+body[data-stage='play'] #glass {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#nudge svg {
+  display: none;
+}
+#picture {
+  grid-area: 1 / 1;
+  aspect-ratio: 560 / 520;
+  max-height: 60dvh;
+  min-width: 100%;
+  overflow: hidden;
+}
+#picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+h1 {
+  grid-area: 1 / 1;
+  align-self: start;
+  display: grid;
+  margin: 0.3em 0 0;
+  text-align: center;
+  font: clamp(2rem, min(5vw, 9dvh), 4.1rem) / 0.86 Boogaloo, sans-serif;
+  color: var(--white);
+  -webkit-text-stroke: 0.2em var(--ink);
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  outline: none;
+  pointer-events: none;
+}
+h1 span:nth-child(2) {
+  color: var(--lime);
+  font-size: 0.72em;
+}
+h1 span:nth-child(3) {
+  color: var(--gold);
+}
+#reels {
+  display: flex;
+  justify-content: center;
+  gap: 0.13em;
+  padding: 0.22em 0.4em;
+  font: clamp(1.9rem, min(3.6vw, 7dvh), 3.2rem) / 1 Boogaloo, sans-serif;
+  background: var(--ink);
+}
+.reel {
+  width: 0.86em;
+  height: 1.12em;
+  overflow: hidden;
+  border-radius: 0.1em;
+  text-align: center;
+  color: var(--ink);
+  background: linear-gradient(#c9bfd0, #fffaf4 30% 70%, #c9bfd0);
+}
+.reel i {
+  display: block;
+  font-style: normal;
+  line-height: 1.12em;
+  transition: transform 0.09s linear;
+}
+.reel.idle {
+  color: #b7a5bd;
+}
+#bulletin {
+  min-height: 5.6em;
+  padding: 0.6rem 1.2rem 0.8rem;
+}
+#bulletin b {
+  display: block;
+  font: 1.6rem/1.15 Boogaloo, sans-serif;
+  color: #c5300a;
+}
+#front {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem 1rem;
+  padding: 0.8rem 1.2rem 1rem;
+}
+#front p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+body:not([data-stage='play']) #bulletin,
+body[data-stage='play'] #front,
+body:not([data-stage='play']) #nudge,
+body[data-stage='title'] #reels {
+  display: none;
+}
+fieldset {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  float: left;
+  margin-right: 0.6rem;
+}
+fieldset label {
+  position: relative;
+}
+fieldset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+fieldset span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 3px solid var(--ink);
+  background: var(--white);
+}
+fieldset label:first-of-type span {
+  border-radius: 0.8rem 0 0 0.8rem;
+  border-right-width: 1.5px;
+}
+fieldset label:last-of-type span {
+  border-radius: 0 0.8rem 0.8rem 0;
+  border-left-width: 1.5px;
+}
+fieldset input:checked + span {
+  color: var(--white);
+  background: var(--ink);
+}
+fieldset input:focus-visible + span {
+  outline: 4px solid var(--teal);
+  outline-offset: 2px;
+}
+#glass :focus-visible,
+dialog :focus-visible {
+  outline-color: var(--teal);
+}
+#sign {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+#sign label {
+  flex: 1 1 11rem;
+}
+#sign input {
+  width: 5.2rem;
+  height: 3rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.6rem;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: #fff;
+  font: 1.6rem/1 Boogaloo, sans-serif;
+}
+#board {
+  flex: 1 0 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.6rem;
+  color: var(--gold);
+  background: #2c1204;
+}
+#board:empty {
+  display: none;
+}
+#board h2 {
+  margin: 0;
+  text-align: center;
+  font: 1.3rem/1.1 Boogaloo, sans-serif;
+}
+#board table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#board td {
+  padding: 0.05rem 0.2rem;
+}
+#board td:nth-child(2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#board td:nth-child(3) {
+  width: 4.6rem;
+  text-align: right;
+  opacity: 0.85;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+dialog {
+  width: min(38rem, calc(100vw - 1.2rem));
+  max-height: calc(100dvh - 1.2rem);
+  padding: 1.1rem 1.4rem 1.3rem;
+  border: 4px solid var(--ink);
+  border-radius: 1rem;
+  color: var(--ink);
+  background: var(--white);
+  overflow: auto;
+}
+dialog::backdrop {
+  background: rgb(53 16 63 / 72%);
+}
+dialog h2 {
+  margin: 0;
+  font: 2.1rem/1 Boogaloo, sans-serif;
+  color: #c5300a;
+}
+dialog ol {
+  margin: 0.6rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+dialog li + li {
+  margin-top: 0.45rem;
+}
+dialog p {
+  margin: 0.6rem 0;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0 0.4em;
+  border: 2px solid var(--ink);
+  border-radius: 0.35em;
+  text-align: center;
+  font: inherit;
+  background: var(--lime);
+}
+.touched {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .touched {
+    display: block;
+  }
+  .keyed {
+    display: none;
+  }
+}
+
+/* Low and wide: a phone on its side, or a short window. */
+@media (max-height: 560px) and (min-aspect-ratio: 1) {
+  main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, max(21rem, 59dvh));
+  }
+  #glass {
+    width: 100%;
+    max-width: 26rem;
+    max-height: calc(100% - 4.9rem);
+    align-self: end;
+    margin-bottom: 1rem;
+  }
+  #picture {
+    display: none;
+  }
+  h1 {
+    grid-area: auto;
+    display: block;
+    margin: 0.25em 0 0;
+    padding: 0 0.3em;
+    font-size: clamp(1.2rem, 3.1vw, 1.7rem);
+  }
+  h1 span:nth-child(2) {
+    font-size: 1em;
+  }
+  legend {
+    display: none;
+  }
+  #front p {
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+  body[data-stage='play'] h1 {
+    display: none;
+  }
+  #bulletin {
+    padding: 0.4rem 0.8rem 0.5rem;
+    font-size: clamp(0.9rem, 2vw, 1.05rem);
+    line-height: 1.25;
+  }
+  #front {
+    padding: 0.5rem 0.8rem 0.7rem;
+  }
+  #reels {
+    font-size: clamp(1.1rem, 3.4vw, 1.9rem);
+  }
+  #nudge span {
+    display: none;
+  }
+  #nudge svg {
+    display: block;
+  }
+  /* So that Play is in sight without scrolling. */
+  #story {
+    order: 1;
+  }
+  #board {
+    order: 2;
+    min-width: 0;
+    padding: 0.5rem;
+    font-size: clamp(0.66rem, 1.85vw, 1rem);
+  }
+  #board td:nth-child(3) {
+    width: auto;
+  }
+}
+
+/* Upright: the glass is a strip along the top in a game, and the whole page before one. */
+@media (max-aspect-ratio: 1) {
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+  body[data-stage='play'] header {
+    gap: 0.25rem;
+  }
+  body[data-stage='play'] #how {
+    font-size: 0;
+    padding: 0.3rem;
+  }
+  body[data-stage='play'] #how::before {
+    content: '?';
+    font: 1.7rem/1 Boogaloo, sans-serif;
+  }
+  #cabinet {
+    flex: 1;
+    order: 2;
+  }
+  #glass {
+    width: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body:not([data-stage='play']) #glass {
+    flex: 1 0 100%;
+    height: 100%;
+    align-content: start;
+    justify-content: center;
+  }
+  body:not([data-stage='play']) #cabinet {
+    display: none;
+  }
+  #picture {
+    max-height: 52dvh;
+  }
+  /* Room for a name to be signed, and Play again under it. */
+  body[data-stage='over'] #picture {
+    max-height: 34dvh;
+  }
+  h1 {
+    margin-top: 1.1em;
+    font-size: clamp(2rem, min(13vw, 8dvh), 5rem);
+  }
+  /* The picture is too low for both by then, and Gloria has feelings about the score. */
+  body[data-stage='over'] h1 {
+    opacity: 0;
+  }
+  #front {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  body[data-stage='play'] #glass {
+    padding-top: calc(max(0.6rem, env(safe-area-inset-top)) + 3.1rem);
+    background: var(--ink);
+    color: var(--white);
+    display: block;
+    overflow: hidden;
+  }
+  body[data-stage='play'] :is(#picture, h1) {
+    display: none;
+  }
+  body[data-stage='play'] #reels {
+    position: fixed;
+    z-index: 2;
+    top: max(0.6rem, env(safe-area-inset-top));
+    right: max(0.6rem, env(safe-area-inset-right));
+    height: 2.75rem;
+    align-items: center;
+    padding: 0;
+    font-size: min(2.1rem, calc((100vw - 12.6rem) / 8.1));
+    background: none;
+  }
+  body[data-stage='play'] .key {
+    min-width: 2.5rem;
+    padding: 0.2rem;
+  }
+  #nudge span {
+    display: none;
+  }
+  #nudge svg {
+    display: block;
+  }
+  .reel.idle:nth-child(-n + 2) {
+    display: none;
+  }
+  #bulletin {
+    min-height: 4.4em;
+    padding: 0.1rem 0.8rem 0.4rem;
+    line-height: 1.2;
+    font-size: 0.98rem;
+  }
+  #bulletin b {
+    display: inline;
+    font-size: 1.2rem;
+    color: var(--gold);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel i {
+    transition: none;
+  }
+}

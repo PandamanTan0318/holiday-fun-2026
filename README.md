@@ -1,10 +1,10 @@
 # Holiday fun
 
-Nineteen things to play with in the browser, and a home page to pick between them.
+Twenty things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: nineteen snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: twenty snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -24,6 +24,7 @@ Nineteen things to play with in the browser, and a home page to pick between the
 | More of Gravy Than of Grave, a card game about haunting misers | `/more-of-gravy/` | `more-of-gravy/` ([more](more-of-gravy/README.md)) |
 | The First No L, a picture book of puzzles about one letter | `/first-no-l/` | `first-no-l/` ([more](first-no-l/README.md)) |
 | The Aunts Go Marching, tower defence against being kissed | `/aunts-go-marching/` | `aunts-go-marching/` ([more](aunts-go-marching/README.md)) |
+| Ding Dong Merrily on High Score, a pinball table from 1962 | `/merrily-on-high/` | `merrily-on-high/` ([more](merrily-on-high/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
@@ -35,7 +36,8 @@ people you have found at the market,
 how many plays you have put on, your best round of golf, how many presents
 you have brought home, how many rooms you have tiptoed through, how many toys
 you have got working, how many misers you have thawed, how many words you have
-found with and without an L and how many houses you have held against the aunts.
+found with and without an L, how many houses you have held against the aunts and
+your best score at pinball.
 
 Can’t choose? **Pick one for me** opens a page you have not been to yet.
 

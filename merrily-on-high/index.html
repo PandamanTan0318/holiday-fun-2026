@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ding Dong Merrily on High Score</title>
+    <meta name="description" content="Gloria the bell has dropped her clapper. It’s round, it rolls, and it’s at the bottom of the tower. A pinball table from Christmas 1962." />
+    <meta name="theme-color" content="#35103f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23ff5426'/><circle cx='50' cy='82' r='9' fill='%23fffaf4'/><path d='M35 20q15-12 30 0 2 34 21 54H14q19-20 21-54z' fill='%23ffc21a' stroke='%2335103f' stroke-width='5'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="key wordy" id="how" type="button">How to play</button>
+      <button class="key wordy" id="nudge" type="button" aria-label="Nudge" title="Nudge">
+        <span>Nudge</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7v10h8V7zM5 8 2 12l3 4M19 8l3 4-3 4" /></svg>
+      </button>
+    </header>
+    <main>
+      <section id="glass">
+        <div id="picture"><canvas aria-hidden="true"></canvas></div>
+        <h1 tabindex="-1" aria-label="Ding Dong Merrily on High Score"><span>Ding Dong</span> <span>Merrily on</span> <span>High Score</span></h1>
+        <div id="reels" role="img" aria-label="Score 0"></div>
+        <div id="bulletin"><b id="heading"></b> <span id="line"></span></div>
+        <div id="front">
+          <p id="story"></p>
+          <form id="sign" hidden>
+            <label for="who">That’s one for the peal board. Your initials?</label>
+            <input id="who" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            <button class="soft" type="submit">Paint it on</button>
+          </form>
+          <fieldset>
+            <legend>Slope</legend>
+            <label><input type="radio" name="slope" value="proper" /> <span>Proper</span></label>
+            <label><input type="radio" name="slope" value="gentle" /> <span>Gentle</span></label>
+          </fieldset>
+          <button class="go" id="play" type="button">Play</button>
+          <div id="board"></div>
+        </div>
+        <noscript><p>This one needs JavaScript.</p></noscript>
+      </section>
+      <section id="cabinet" aria-label="The table"><canvas id="table" role="img" aria-label="A pinball table with a church tower on it"></canvas></section>
+    </main>
+    <p id="said" class="unseen" role="status"></p>
+    <dialog id="card" aria-labelledby="card-name">
+      <h2 id="card-name">How to play</h2>
+      <div class="ways">
+        <p class="keyed"><kbd>←</kbd> <kbd>→</kbd> work the flippers. Hold <kbd>Space</kbd> to pull the plunger and let go. <kbd>↑</kbd> gives the table a nudge, and too many tilt it. <kbd>P</kbd> stops for a mince pie.</p>
+        <p class="touched">Press the left or right half of the screen to work the flippers. When a ball’s waiting, hold anywhere to pull the plunger and let go. Nudge the table if you must, but not too often, or it tilts.</p>
+      </div>
+      <ol>
+        <li><b>Up the tower.</b> The stairs or the vestry door tell you what’s wrong on this floor. Follow the flashing arrows to put it right. Floors stay fixed from one game to the next.</li>
+        <li><b>DING and DONG.</b> Spell both for three balls at once, and then the stairs pay out.</li>
+        <li><b>HIGH.</b> Light all four letters to multiply the bonus. The flippers move them along.</li>
+        <li><b>The mouse and the cat</b> each throw one ball back, and spelling DING or DONG wakes them up again.</li>
+        <li><b>The belfry.</b> Everything you hit sings a note of the Gloria. Sing it all, then take the clapper up the stairs.</li>
+      </ol>
+      <div class="ways">
+        <button class="go" id="on" type="button">Carry on</button>
+        <button class="soft" id="stop" type="button" hidden>Give up this game</button>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
