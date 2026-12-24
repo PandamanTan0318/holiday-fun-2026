@@ -21,7 +21,8 @@ import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
-import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote } from './visits';
+import { WatchOut } from './watch-out';
+import { auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -62,6 +63,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#aunts-go-marching'), new Globe(find('#aunts-go-marching canvas'), new AuntsGoMarching())),
   bring(find<HTMLAnchorElement>('#merrily-on-high'), new Globe(find('#merrily-on-high canvas'), new MerrilyOnHigh())),
   bring(find<HTMLAnchorElement>('#do-you-hear'), new Globe(find('#do-you-hear canvas'), new DoYouHear())),
+  bring(find<HTMLAnchorElement>('#watch-out'), new Globe(find('#watch-out canvas'), new WatchOut())),
 ];
 
 // Written once in the page, on the plate. On phones the tag says it in a size that can be read.
@@ -245,6 +247,7 @@ addEventListener('pageshow', () => {
   showNote('#aunts-go-marching .note', auntsGoMarchingNote(read));
   showNote('#merrily-on-high .note', merrilyOnHighNote(read));
   showNote('#do-you-hear .note', doYouHearNote(read));
+  showNote('#watch-out .note', watchOutNote(read));
   paint();
 });
 new ResizeObserver(paint).observe(find('#room'));
