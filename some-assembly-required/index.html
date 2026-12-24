@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Some Assembly Required</title>
+    <meta name="description" content="Ten wind-up wooden toys are on order, and none of them works yet. Carve the cams inside until the robin pops, the baker turns and the goose gets away with it." />
+    <meta name="theme-color" content="#86b3ae" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2386b3ae'/><path fill='%23d9ab6c' stroke='%238a5a35' stroke-width='4' d='M50 8c18 0 20 18 32 26s6 40-10 48-40 10-50-6-10-30 0-42S34 8 50 8z'/><circle cx='50' cy='52' r='11' fill='%23c9402e'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-view="shelf">
+    <header>
+      <a class="key" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="key" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button id="leave" type="button" title="All the toys (Escape)" hidden>All the toys</button>
+    </header>
+
+    <main id="shelf">
+      <div id="title">
+        <h1 tabindex="-1">Some Assembly Required</h1>
+        <p>Ten wind-up toys on order, and none of them works. Carve the cams inside until they do.</p>
+        <button id="begin" type="button"></button>
+      </div>
+      <noscript><p>This one needs JavaScript.</p></noscript>
+    </main>
+
+    <main id="bench" hidden>
+      <section id="order" aria-labelledby="name">
+        <h2 id="name" tabindex="-1"></h2>
+        <p id="letter"></p>
+        <p id="from"></p>
+        <ul id="wishes"></ul>
+        <div id="choices" hidden></div>
+        <p id="status" role="status"></p>
+        <div class="row">
+          <button id="next" type="button" hidden></button>
+          <button id="clue" class="quiet" type="button">A clue</button>
+          <button id="keep" type="button" hidden>Keep it as mine</button>
+          <button id="copy" class="quiet" type="button" hidden>Copy a link to it</button>
+        </div>
+      </section>
+
+      <div id="toy">
+        <svg id="contraption" viewBox="0 6 680 634" role="group" aria-label="The toy"></svg>
+        <button id="run" type="button" aria-pressed="false">Let it run</button>
+      </div>
+
+      <section id="vice" aria-label="The cam in the vice">
+        <div id="wheels" role="group" aria-label="Which cam to carve"></div>
+        <div id="dial">
+          <svg viewBox="-160 -160 320 320" aria-hidden="true"></svg>
+          <div id="notches" role="group" aria-label="The rim, all the way round"></div>
+        </div>
+        <p id="how">Drag the rim in or out. Further out lifts higher.</p>
+        <div class="row">
+          <button id="undo" class="quiet" type="button">Undo</button>
+          <button id="blank" class="quiet" type="button">Plain again</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
