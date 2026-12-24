@@ -1,4 +1,4 @@
-import type { Effect } from './complaints';
+import type { Complaint, Effect } from './complaints';
 import { COMPLAINTS } from './complaints';
 import { CREW } from './crew';
 import { drawEnding, OUT, SETTLED } from './ending';
@@ -10,7 +10,7 @@ import { Scene } from './scene';
 import { Sounds } from './sound';
 import { read, SAVED_AS, SOUND_AS, write } from './store';
 import {
-  affordable, answer, away, blow, carrotWorth, costOf, finish, fresh, gain, gustLong, has, hire, known, learn, lessons, match,
+  affordable, answer, atGlass, away, blow, carrotWorth, costOf, finish, fresh, gain, gustLong, has, hire, known, learn, lessons, match,
   pairWait, pass, perSecond, plant, rateOf, spare, startOver, steady, tap, thaw, waiting, windy, type Winter,
 } from './winter';
 
@@ -54,6 +54,8 @@ let told = 0;
 /** This winter’s landmarks, for the robin. */
 let under = 0;
 
+/** Whether this is the window that was used last. Only that one saves by itself. */
+let lead = true;
 function save(): void {
   savedAt = Date.now();
   keep(SAVED_AS, write(winter, savedAt));
@@ -92,11 +94,12 @@ const sky = find<HTMLButtonElement>('#sky');
 const HOLD = { wait: 0.35, every: 0.17 };
 /** Everything holding the sky down, and when it next makes a flake. */
 let held: { by: number | string; x: number; y: number; next: number }[] = [];
-let lastTap = -1e9;
+/** When the sky was last pressed, and when a dialog last shut. */
+let pressed = -1e9;
+let shut = -1e9;
 
 function snowflake(x: number, y: number): void {
   const flakes = tap(winter);
-  lastTap = performance.now();
   scene.make(x, y, winter.taps, `+${rate(flakes)}`);
   sounds.tap();
   begin(true);
@@ -108,7 +111,8 @@ function begin(begun: boolean): void {
 }
 const somewhere = (): { x: number; y: number } => ({ x: sky.clientWidth * (0.25 + Math.random() * 0.5), y: Math.max(scene.cloud + 12, sky.clientHeight * 0.34) });
 sky.addEventListener('pointerdown', (event) => {
-  if (event.button !== 0) return;
+  pressed = performance.now();
+  if (event.button !== 0 || pressed - shut < 400) return;
   const box = sky.getBoundingClientRect();
   const at = { x: event.clientX - box.left, y: event.clientY - box.top };
   sky.setPointerCapture(event.pointerId);
@@ -125,11 +129,15 @@ sky.addEventListener('pointermove', (event) => {
 const letGo = (by: number | string): void => {
   held = held.filter((hold) => hold.by !== by);
 };
-for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) sky.addEventListener(kind, (event) => letGo(event.pointerId));
+for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) sky.addEventListener(kind, (event) => {
+  pressed = performance.now();
+  letGo(event.pointerId);
+});
 sky.addEventListener('contextmenu', (event) => event.preventDefault());
 sky.addEventListener('keydown', (event) => {
   if ((event.key !== ' ' && event.key !== 'Enter') || event.ctrlKey || event.altKey || event.metaKey) return;
   event.preventDefault();
+  pressed = performance.now();
   if (event.repeat || held.some(({ by }) => by === event.key)) return;
   const at = somewhere();
   snowflake(at.x, at.y);
@@ -140,13 +148,13 @@ sky.addEventListener('blur', () => (held = held.filter(({ by }) => typeof by ===
 addEventListener('blur', () => (held = []));
 // Screen readers click without pressing anything.
 sky.addEventListener('click', () => {
-  if (performance.now() - lastTap < 700) return;
+  if (performance.now() - Math.max(pressed, shut) < 400) return;
   const at = somewhere();
   snowflake(at.x, at.y);
 });
 // Nothing else on the page should happen again and again because a key is stuck down.
 addEventListener('keydown', (event) => {
-  if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLButtonElement) event.preventDefault();
+  if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLElement && event.target.closest('button, summary')) event.preventDefault();
 }, true);
 
 // ——— Tabs ———
@@ -295,13 +303,10 @@ function effectWords(effect: Effect): string {
   if ('pairs' in effect) return 'Matching snowflakes turn up half as often again';
   return `Helpers cost ${Math.round((1 - effect.cheap) * 100)}% less`;
 }
-let onDesk: string | null = null;
+let onDesk = '';
+let onFile = '';
 let answered: { who: string; reply: string } | null = null;
-function showLetters(): void {
-  const letter = waiting(winter)[0];
-  const state = `${letter?.id ?? ''}|${answered?.reply ?? ''}|${Object.keys(winter.answers).length}|${winter.highest}`;
-  if (state === onDesk) return;
-  onDesk = state;
+function showLetter(letter: Complaint | undefined): void {
   const place = find('#letter');
   place.replaceChildren();
   if (answered) {
@@ -331,12 +336,23 @@ function showLetters(): void {
     });
     place.append(sheet);
   } else if (!answered) place.append(make('p', 'empty', Object.keys(winter.answers).length ? 'Nobody’s complaining. Give it a minute.' : 'Nobody’s written in yet. They will.'));
+}
+function showLetters(): void {
+  const letter = waiting(winter)[0];
+  const state = `${letter?.id ?? ''}|${answered?.reply ?? ''}|${Object.keys(winter.answers).length}`;
+  if (state !== onDesk) {
+    onDesk = state;
+    showLetter(letter);
+  }
+  const papers = `${Object.keys(winter.answers).length}|${winter.highest}`;
+  if (papers === onFile) return;
+  onFile = papers;
   const filed = COMPLAINTS.filter(({ id }) => winter.answers[id] !== undefined).reverse();
   find('#filed').hidden = filed.length === 0;
   find('#filed ul').replaceChildren(...filed.map((one) => {
     const choice = one.answers[winter.answers[one.id]!];
     const item = make('li');
-    item.append(make('strong', '', one.who), ` “${one.text}” You: “${choice.say}.” ${choice.reply} (${effectWords(choice.effect)}.)`);
+    item.append(make('strong', '', one.who), ` “${one.text}” You: “${choice.say}${/[?!.]$/.test(choice.say) ? '' : '.'}” ${choice.reply} (${effectWords(choice.effect)}.)`);
     return item;
   }));
   find('#papers').hidden = winter.highest === 0;
@@ -406,22 +422,29 @@ find('#yes').addEventListener('click', () => {
   then?.();
 });
 find('#no').addEventListener('click', () => ask.close());
-ask.addEventListener('close', () => (agreed = null));
+ask.addEventListener('close', () => {
+  agreed = null;
+  shut = performance.now();
+});
 find('#thaw').addEventListener('click', () => {
   const more = gain(winter);
   if (more < 1) return sounds.miss();
   question(
     'Let it all melt?',
-    `You’ll get ${count(more)} ${more === 1 ? 'carrot' : 'carrots'}, and keep everybody’s letters. The snow goes, and so do your helpers and ${has(winter, 'notes') ? 'most of their tricks' : 'their tricks'}. It comes back much quicker every time.`,
+    `You’ll get at least ${count(more)} ${more === 1 ? 'carrot' : 'carrots'}, and keep everybody’s letters. The snow goes, and so do your helpers and ${has(winter, 'notes') ? 'most of their tricks' : 'their tricks'}. It comes back much quicker every time.`,
     'Bring on the spring', 'Not yet',
     () => {
+      // The snow didn’t wait for an answer.
+      if (atGlass(winter) && winter.ended === null) return theEnd();
+      const had = winter.carrots;
       if (!thaw(winter)) return;
+      const found = winter.carrots - had;
       sounds.thaw();
       under = 0;
       clearPairs();
       held = [];
       save();
-      print(`SPRING! ${count(more)} ${more === 1 ? 'carrot' : 'carrots'} found on village green. Winter number ${count(winter.number)} on its way`);
+      print(`SPRING! ${count(found)} ${found === 1 ? 'carrot' : 'carrots'} found on village green. Winter number ${count(winter.number)} on its way`);
       chirp('Well, that was nice. Shall we go again?', 7);
       show('carrots');
       tabOf('carrots').focus();
@@ -434,7 +457,7 @@ find('#reset').addEventListener('click', () => question(
     winter = startOver(winter);
     told = under = 0;
     answered = null;
-    onDesk = null;
+    onDesk = onFile = '';
     said.clear();
     clearPairs();
     pairIn = pairWait(winter, Math.random());
@@ -555,8 +578,8 @@ function theEnd(): void {
   paperLeft = bubbleLeft = 0;
   ending = calm.matches ? SETTLED : 0;
   find('#end-words').classList.toggle('in', calm.matches);
-  const taken = winter.ended!;
-  find('#sum').textContent = `It took you ${spell(taken)}, ${count(winter.number)} ${winter.number === 1 ? 'winter' : 'winters'} and ${count(winter.taps)} ${winter.taps === 1 ? 'snowflake' : 'snowflakes'} made by hand.${winter.best !== null && winter.best < taken - 30 ? ` Your quickest is ${spell(winter.best)}.` : ''}`;
+  const { time: taken, number, taps } = winter.ended!;
+  find('#sum').textContent = `It took you ${spell(taken)}, ${count(number)} ${number === 1 ? 'winter' : 'winters'} and ${count(taps)} ${taps === 1 ? 'snowflake' : 'snowflakes'} made by hand.${winter.best !== null && winter.best < taken - 30 ? ` Your quickest is ${spell(winter.best)}.` : ''}`;
   end.showModal();
   end.scrollTop = 0;
   if (calm.matches) find('#end-title').focus({ preventScroll: true });
@@ -586,6 +609,7 @@ function showEnd(seconds: number): void {
 find('#go-on').addEventListener('click', () => end.close());
 find('#again').addEventListener('click', theEnd);
 end.addEventListener('close', () => {
+  shut = performance.now();
   show(open);
   chirp('Same again next year?', 6);
 });
@@ -637,7 +661,8 @@ function top(): void {
 /** Says something about whatever has just gone under. */
 function tell(): void {
   const so = covered(winter.total);
-  if (so === LANDMARKS.length && winter.ended === null && Math.abs(shown - Math.log10(depthOf(winter.total))) < 0.1 && !ask.open) theEnd();
+  // Once there’s been time to read about it.
+  if (so === LANDMARKS.length && so === under && winter.ended === null && paper.hidden && Math.abs(shown - Math.log10(depthOf(winter.total))) < 0.1 && !ask.open) theEnd();
   if (so > under) {
     const landmark = LANDMARKS[so - 1]!;
     under = so;
@@ -662,10 +687,14 @@ let clock = 0;
 let slow = 0;
 let sinceSave = 0;
 let before = performance.now();
+let wall = Date.now();
 function frame(now: number): void {
   requestAnimationFrame(frame);
   const seconds = Math.min(0.25, Math.max(0, (now - before) / 1000));
   before = now;
+  const gap = (Date.now() - wall) / 1000;
+  wall = Date.now();
+  if (gap > 5 && !end.open) missed(gap);
   clock += seconds;
   if (end.open) return showEnd(seconds);
   pass(winter, seconds);
@@ -697,9 +726,14 @@ function frame(now: number): void {
   scene.draw({ depth: metres > 0 || shown > -3.9 ? 10 ** shown : 0, owned: winter.owned, falling: perSecond(winter), gust: winter.gust > 0, flurry: winter.flurry > 0, time: clock, still: calm.matches }, seconds);
   if (!bubble.hidden) {
     const { x, y, size } = scene.perch;
+    const over = y - size * (metres > 38_000 ? 1.6 : 1) - bubble.offsetHeight - 12;
+    // Beside the robin when there’s no room above, so as not to cover the count.
+    const beside = over < find('#purse').offsetHeight + 14;
+    bubble.classList.toggle('beside', beside);
+    bubble.style.maxWidth = beside ? `${Math.max(120, x - size * 0.6 - 16).toFixed(0)}px` : '';
     const wide = bubble.offsetWidth;
-    const left = Math.max(8, Math.min(sky.clientWidth - wide - 8, x - wide / 2));
-    bubble.style.transform = `translate(${left.toFixed(1)}px, ${Math.max(4, y - size * (metres > 38_000 ? 1.6 : 1) - bubble.offsetHeight - 12).toFixed(1)}px)`;
+    const left = beside ? x - size * 0.6 - wide - 8 : Math.min(sky.clientWidth - wide - 8, x - wide / 2);
+    bubble.style.transform = `translate(${Math.max(8, left).toFixed(1)}px, ${(beside ? Math.max(find('#purse').offsetHeight + 14, y - size) : over).toFixed(1)}px)`;
   }
   tell();
   if ((slow -= seconds) <= 0) {
@@ -710,7 +744,7 @@ function frame(now: number): void {
   }
   if ((sinceSave += seconds) > 10) {
     sinceSave = 0;
-    if (winter.total > 0) save();
+    if (winter.total > 0 && lead) save();
   }
 }
 
@@ -730,26 +764,47 @@ function welcome(first: boolean): void {
   if (saved && (first || saved.at > savedAt)) {
     winter = saved.winter;
     savedAt = saved.at;
-    onDesk = null;
+    onDesk = onFile = '';
     answered = null;
   }
+  if (saved) begin(winter.taps > 0 || winter.total > 0);
   told = winter.highest;
   under = covered(winter.total);
   if (winter.total <= 0) return;
-  const gone = savedAt ? (Date.now() - savedAt) / 1000 : 0;
-  const flakes = gone > 5 ? away(winter, gone) : 0;
-  if (flakes >= 1 && gone > 90) {
-    print(`SNOW HAD FALLEN, SNOW ON SNOW. ${count(flakes)} snowflakes while you were out`);
-    paperLeft = 8;
-  }
+  missed(savedAt ? (Date.now() - savedAt) / 1000 : 0);
   save();
 }
+/** What fell while nobody was looking. */
+function missed(gone: number): void {
+  const flakes = gone > 5 ? away(winter, gone) : 0;
+  if (flakes < 1 || gone < 90) return;
+  const so = covered(winter.total);
+  const deeper = so > told ? `. It’s over ${LANDMARKS[so - 1]!.name}` : '';
+  told = Math.max(told, so);
+  under = so;
+  print(`SNOW HAD FALLEN, SNOW ON SNOW. ${count(flakes)} snowflakes while you were out${deeper}`);
+  paperLeft = 8;
+}
+// Another window has been playing. This one follows along until it’s used again.
+addEventListener('storage', (event) => {
+  if (event.key !== SAVED_AS || end.open || ask.open) return;
+  const saved = read(event.newValue);
+  if (!saved) return;
+  lead = false;
+  winter = saved.winter;
+  savedAt = saved.at;
+  told = winter.highest;
+  under = covered(winter.total);
+  onDesk = onFile = '';
+  begin(winter.taps > 0 || winter.total > 0);
+});
+for (const kind of ['pointerdown', 'keydown'] as const) addEventListener(kind, () => (lead = true), true);
 let left = false;
 const leave = (): void => {
   if (left) return;
   left = true;
   held = [];
-  if (winter.total > 0) save();
+  if (winter.total > 0 && lead) save();
   sounds.rest();
 };
 const comeBack = (): void => {
@@ -757,6 +812,7 @@ const comeBack = (): void => {
   left = false;
   welcome(false);
   before = performance.now();
+  wall = Date.now();
   sounds.wake();
 };
 document.addEventListener('visibilitychange', () => (document.hidden ? leave() : comeBack()));

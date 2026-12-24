@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from '../../home/src/visits';
+import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, yonderPeasantNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -318,4 +318,15 @@ describe('the I Wished It Could Be Christmas Every Day tag', () => {
     expect(read({ count: 20, out: 14 })).toBe('Boxing Day, after 14 Christmases');
   });
   it.each([null, 7, {}, { count: 'x' }, { count: -1 }, { out: 3 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Snow on Snow on Snow tag', () => {
+  const read = (value: unknown) => snowOnSnowNote(saved('snow-on-snow:winter', JSON.stringify(value)));
+  it('says how deep it has been', () => {
+    expect(read({ total: 1, taps: 1 })).toBe('1 snowflake so far');
+    expect(read({ total: 1e9, highest: 12 })).toBe('Snowed over the church spire');
+    expect(read({ total: 5, number: 4, highest: 24 })).toBe('Snowed over the Moon');
+    expect(read({ total: 5, highest: 30, ended: { time: 3300, number: 5, taps: 9 } })).toBe('As deep as it goes, in 55 minutes');
+  });
+  it.each([null, 7, {}, { total: 'x' }, { at: 5 }, { total: -1 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

@@ -40,6 +40,9 @@ import { ENDINGS } from '../../stop-sending-birds/src/story';
 import { CARRIED_AS, readCarried } from '../../tinsel-line/src/store';
 import { SAVED_AS as SWING_AS, readBook as readSwing, swinging } from '../../herald-angels-swing/src/store';
 import { PROGRAMME } from '../../herald-angels-swing/src/programme';
+import { LANDMARKS } from '../../snow-on-snow/src/landmarks';
+import { count, spell } from '../../snow-on-snow/src/numbers';
+import { read as readWinter, SAVED_AS as WINTER_AS } from '../../snow-on-snow/src/store';
 import { NOTICED } from '../../every-day/src/day';
 import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every-day/src/store';
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
@@ -235,4 +238,13 @@ export function everyDayNote(read: Read): string | null {
   if (diary.count === 0) return null;
   const least = leastWrong(diary);
   return least === null || least === NOTICED.length ? `Christmas number ${diary.count}` : `${NOTICED.length - least} of ${NOTICED.length} put right in one day`;
+}
+
+export function snowOnSnowNote(read: Read): string | null {
+  const winter = readWinter(read(WINTER_AS))?.winter;
+  if (!winter) return null;
+  if (winter.best !== null) return `As deep as it goes, in ${spell(winter.best)}`;
+  const deepest = LANDMARKS[winter.highest - 1];
+  if (deepest) return `Snowed over ${deepest.name}`;
+  return winter.total >= 1 ? `${count(winter.total)} ${Math.floor(winter.total) === 1 ? 'snowflake' : 'snowflakes'} so far` : null;
 }

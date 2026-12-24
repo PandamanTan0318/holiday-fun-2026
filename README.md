@@ -1,10 +1,10 @@
 # Holiday fun
 
-Twenty-seven things to play with in the browser, and a home page to pick between them.
+Twenty-eight things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: twenty-seven snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: twenty-eight snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -32,6 +32,7 @@ Twenty-seven things to play with in the browser, and a home page to pick between
 | Yonder Peasant, Who Is He?, a text adventure from 1983 | `/yonder-peasant/` | `yonder-peasant/` ([more](yonder-peasant/README.md)) |
 | Hark! The Herald Angels Swing, a one-button rhythm game | `/herald-angels-swing/` | `herald-angels-swing/` ([more](herald-angels-swing/README.md)) |
 | I Wished It Could Be Christmas Every Day, the same Christmas until it goes right | `/every-day/` | `every-day/` ([more](every-day/README.md)) |
+| Snow on Snow on Snow, a counting game that starts with one snowflake | `/snow-on-snow/` | `snow-on-snow/` ([more](snow-on-snow/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
@@ -47,7 +48,8 @@ found with and without an L, how many houses you have held against the aunts,
 your best score at pinball, how many of a village you have got singing, how
 many driving lessons you have passed, how many flocks are in the fold, how
 many gentlemen are out of their vests, your best score as a page, how many
-carols you have got swinging and how much of one Christmas you have put right.
+carols you have got swinging, how much of one Christmas you have put right and
+how deep the snow has been.
 
 Can’t choose? **Pick one for me** opens a page you have not been to yet.
 

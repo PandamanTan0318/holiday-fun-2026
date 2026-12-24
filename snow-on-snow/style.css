@@ -65,15 +65,18 @@ h1 { font-size: clamp(28px, 5vw, 58px); }
 .odd:hover, .odd:focus-visible { background: var(--blue); outline-color: #fff; }
 .odd[aria-pressed='true'] { background: var(--red); box-shadow: 0 0 0 4px #fff; }
 
+#pairs { position: relative; z-index: 1; }
+#bubble.beside::after { display: none; }
+
 /* The desk */
 #desk { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--ice); padding-right: env(safe-area-inset-right); }
 #tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--ink); }
-#tabs button { position: relative; min-height: 50px; padding: 4px 2px; border: 0; background: none; color: #fff; font-size: clamp(14px, 1.25vw, 17px); }
+#tabs button { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; min-height: 52px; padding: 4px 2px; border: 0; background: none; color: #fff; font-size: clamp(14px, 1.25vw, 17px); }
 #tabs button:hover { background: var(--blue); }
 #tabs button[aria-selected='true'] { background: var(--ice); color: var(--ink); }
 #tabs button:focus-visible { outline-offset: -4px; outline-color: var(--gold); }
 #tabs button[aria-selected='true']:focus-visible { outline-color: var(--red); }
-#tabs b { position: absolute; top: 3px; right: 3px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--red); color: #fff; font: 500 13px/20px Rubik, sans-serif; }
+#tabs b { min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--red); color: #fff; font: 500 13px/17px Rubik, sans-serif; }
 [role='tabpanel'] { flex: 1; min-height: 0; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
 #amount { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
 #amount span { margin-right: 4px; }
@@ -154,7 +157,7 @@ dialog::backdrop { background: #0b1533b3; }
 }
 @media (max-height: 480px) {
   main { grid-template-columns: minmax(0, 1fr) minmax(290px, 42vw); }
-  #depth { width: min(230px, 60%); padding: 5px 10px 6px; font-size: 13px; }
+  #depth { width: min(230px, calc(100% - 134px)); padding: 5px 10px 6px; font-size: 13px; }
   #deep { font-size: 17px; }
   #bar { height: 5px; margin: 3px 0; }
   #gust { min-width: 78px; min-height: 44px; padding: 4px 10px; }

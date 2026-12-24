@@ -167,7 +167,8 @@ nav a {
 #itchy-gentlemen-name,
 #yonder-peasant-name,
 #herald-angels-swing-name,
-#every-day-name {
+#every-day-name,
+#snow-on-snow-name {
   font-size: calc(var(--globe) * 0.05);
   text-align: center;
   text-wrap: balance;
@@ -357,7 +358,8 @@ body:has(.entering) #flurry {
   #itchy-gentlemen-name,
   #yonder-peasant-name,
   #herald-angels-swing-name,
-  #every-day-name {
+  #every-day-name,
+  #snow-on-snow-name {
     font-size: calc(var(--globe) * 0.05);
   }
   #knot-before-christmas-name {

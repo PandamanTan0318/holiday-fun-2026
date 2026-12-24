@@ -167,7 +167,7 @@ describe('a whole game', () => {
     expect(idle).toBeLessThan(150);
     expect(winter.number).toBeGreaterThan(2);
     finish(winter);
-    expect(startOver(winter)).toEqual({ ...fresh(), best: winter.ended });
+    expect(startOver(winter)).toEqual({ ...fresh(), best: winter.ended!.time });
   }, 60_000);
 });
 

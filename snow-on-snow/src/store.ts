@@ -29,14 +29,17 @@ export function read(text: string | null): Saved | null {
   const total = number(saved.total, 1e60);
   const taps = whole(saved.taps, 1e12);
   const turn = whole(saved.number, 1e6, 1);
-  if (total <= 0 && taps <= 0 && turn === 1 && saved.best == null) return null;
+  // One that’s only just been started over is still worth having.
+  if (total <= 0 && taps <= 0 && typeof saved.at !== 'number') return null;
   const counts = Array.isArray(saved.owned) ? (saved.owned as unknown[]) : [];
   const given = typeof saved.answers === 'object' && saved.answers !== null ? (saved.answers as Record<string, unknown>) : {};
   const answers: Winter['answers'] = {};
   for (const { id } of COMPLAINTS) if (Object.hasOwn(given, id) && (given[id] === 0 || given[id] === 1)) answers[id] = given[id];
   const spent = (value: unknown) => (typeof value === 'number' && value > 0 ? number(value, 1e9) : null);
-  const ended = spent(saved.ended);
-  const best = spent(saved.best) ?? ended;
+  const finished = typeof saved.ended === 'object' && saved.ended !== null ? (saved.ended as Record<string, unknown>) : {};
+  const time = spent(finished.time);
+  const ended = time === null ? null : { time, number: whole(finished.number, 1e6, 1), taps: whole(finished.taps, 1e12) };
+  const best = spent(saved.best) ?? time;
   return {
     at: number(saved.at, 1e15),
     winter: {

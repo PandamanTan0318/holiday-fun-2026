@@ -252,3 +252,11 @@
   on another day. They can be wrong if you’ve changed something, as memories can.
 - **The photograph is the score.** It shows every mistake, so nothing has to be counted, and Mrs Pym is in the
   window of every one of them from the start. She isn’t mentioned until the rest is right.
+- **Snow on Snow on Snow has an end.** Counting games usually go on until you’re sick of them. This one takes about
+  an hour, a robot plays all of it in the tests to keep it that way, and then you find out where you are.
+- **Depth is a picture of the number, not a sum.** Every landmark goes under at a chosen total, and the depth is drawn
+  smoothly between them, so the pace of the view can be set without touching what anything costs.
+- **Everything is drawn at its real height.** The view only ever backs away, so whatever’s been buried is still down
+  there, getting smaller. The world is round, too, which is why it turns into a snowball.
+- **Holding the sky is as good as tapping it.** Nobody should need a sore finger.
+- **A carrot counts even after it’s spent.** So there’s never a reason not to spend one.

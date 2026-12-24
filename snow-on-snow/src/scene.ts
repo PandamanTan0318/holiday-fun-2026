@@ -95,6 +95,31 @@ export function surface(f: Frame, metres: number, x: number): number {
   return inside <= 0 ? top + r : top + r - Math.sqrt(inside);
 }
 
+/** 100 high, with its feet at 0. */
+function robinShape(pen: Pen, nod: number): void {
+  line(pen, INK, 4, -7, 0, -7, -18);
+  line(pen, INK, 4, 9, 0, 9, -18);
+  line(pen, INK, 4, -14, 0, -2, 0);
+  line(pen, INK, 4, 3, 0, 17, 0);
+  cut(pen, '#5d4a3c', 22, -34, 62, -58, 56, -40, 30, -20);
+  blob(pen, '#7c6350', 4, -44, 34, 31);
+  blob(pen, PALE, -4, -30, 23, 17);
+  blob(pen, '#7c6350', -8, -70 + nod, 24);
+  blob(pen, RED, -15, -55 + nod * 0.7, 21, 22);
+  blob(pen, '#5d4a3c', 18, -44, 17, 13, 0.5);
+  cut(pen, GOLD, -30, -76 + nod, -30, -66 + nod, -45, -70 + nod);
+  blob(pen, INK, -17, -76 + nod, 4.2);
+  blob(pen, PALE, -18.4, -77.4 + nod, 1.4);
+}
+/** A robin with nothing on, `size` high. */
+export function drawRobin(pen: Pen, x: number, y: number, size: number, nod: number): void {
+  pen.save();
+  pen.translate(x, y);
+  pen.scale(size / 100, size / 100);
+  robinShape(pen, nod);
+  pen.restore();
+}
+
 export class Scene {
   private readonly pen: Pen;
   private flakes: Falling[] = [];
@@ -290,23 +315,11 @@ export class Scene {
     const y = surface(f, depth, x) + 2 - lift;
     this.perch = { x, y, size };
     const u = size / 100;
+    const nod = still ? 0 : Math.max(0, Math.sin(time * 1.1) - 0.8) * 20;
     pen.save();
     pen.translate(x, y);
     pen.scale(u, u);
-    const nod = still ? 0 : Math.max(0, Math.sin(time * 1.1) - 0.8) * 20;
-    line(pen, INK, 4, -7, 0, -7, -18);
-    line(pen, INK, 4, 9, 0, 9, -18);
-    line(pen, INK, 4, -14, 0, -2, 0);
-    line(pen, INK, 4, 3, 0, 17, 0);
-    cut(pen, '#5d4a3c', 22, -34, 62, -58, 56, -40, 30, -20);
-    blob(pen, '#7c6350', 4, -44, 34, 31);
-    blob(pen, PALE, -4, -30, 23, 17);
-    blob(pen, '#7c6350', -8, -70 + nod, 24);
-    blob(pen, RED, -15, -55 + nod * 0.7, 21, 22);
-    blob(pen, '#5d4a3c', 18, -44, 17, 13, 0.5);
-    cut(pen, GOLD, -30, -76 + nod, -30, -66 + nod, -45, -70 + nod);
-    blob(pen, INK, -17, -76 + nod, 4.2);
-    blob(pen, PALE, -18.4, -77.4 + nod, 1.4);
+    robinShape(pen, nod);
     if (depth > 1000) {
       const flap = still ? 0 : Math.sin(time * 5) * 5;
       line(pen, '#2c5a86', 11, -26, -48 + nod, -2, -44, 14, -52);

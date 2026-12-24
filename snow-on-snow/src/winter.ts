@@ -29,8 +29,8 @@ export interface Winter {
   gust: number;
   /** Seconds left of what a matching pair set off. */
   flurry: number;
-  /** Seconds played when the glass was reached, once it has been. */
-  ended: number | null;
+  /** How it stood when the glass was first reached, once it has been. */
+  ended: { readonly time: number; readonly number: number; readonly taps: number } | null;
   /** The quickest it’s ever been done, in seconds. Kept when starting all over. */
   best: number | null;
   /** Whether the standing order is on. */
@@ -258,8 +258,8 @@ export const atGlass = (winter: Winter): boolean => covered(winter.total) === LA
 /** The glass has been reached and looked at. */
 export function finish(winter: Winter): void {
   if (winter.ended !== null) return;
-  winter.ended = Math.max(1, winter.time);
-  winter.best = Math.min(winter.best ?? Infinity, winter.ended);
+  winter.ended = { time: Math.max(1, winter.time), number: winter.number, taps: winter.taps };
+  winter.best = Math.min(winter.best ?? Infinity, winter.ended.time);
 }
 /** From the first flake again, with nothing but the record. */
 export const startOver = (winter: Winter): Winter => ({ ...fresh(), best: winter.best });

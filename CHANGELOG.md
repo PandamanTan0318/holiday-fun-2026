@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Snow on Snow on Snow at `/snow-on-snow/`: a counting game that gets out of hand. Little Shivering would like a
+  light dusting. Tap the sky for a snowflake, then hire scissors, pillows, grannies, penguins and worse. The view backs
+  away as it gets deeper, over the post box, the church and a good deal else. There are letters of complaint to
+  answer, gusts of wind, matching snowflakes to spot, a thaw that leaves carrots, and an end, about an hour up. Its
+  globe is the twenty-eighth on the home page.
 - I Wished It Could Be Christmas Every Day at `/every-day/`: a time loop in a doll’s house. It’s 1973,
   you’re nine, and it’s the same Christmas Day every day. Ten rooms, nine people who don’t know, a dog with
   his eye on the turkey, and a clock that only moves when you do. Every day ends with a photograph that
