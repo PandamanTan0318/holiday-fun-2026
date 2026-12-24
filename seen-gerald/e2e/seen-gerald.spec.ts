@@ -47,11 +47,14 @@ test('finds everyone, then Gerald, and opens the next evening', async ({ page })
   test.setTimeout(180_000);
   const market = new Market(eveningOf(1), 1);
   await expect(tickets(page)).toHaveCount(3);
-  for (const lost of market.evening.lost) {
-    const person = market.whereIs(lost.id)!;
-    await showAndTap(page, lost.name, person);
-    await expect(page.locator('#bubble')).toHaveText(lost.found);
-    expect((await saved(page)).nights[1]!.found).toContain(lost.id);
+  const { lost } = market.evening;
+  // Three can be found at once, and then the next three are asked after.
+  for (const batch of [lost.slice(0, 3), lost.slice(3, 6), lost.slice(6)]) {
+    for (const { id, name, found } of batch) {
+      await showAndTap(page, name, market.whereIs(id)!);
+      await expect(page.locator('#bubble')).toHaveText(found);
+      expect((await saved(page)).nights[1]!.found).toContain(id);
+    }
     await expect(page.locator('#wanted .found')).toHaveCount(0, { timeout: 8000 });
   }
   for (const den of market.dens) await showAndTap(page, 'Gerald', den);

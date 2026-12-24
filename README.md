@@ -66,7 +66,7 @@ speaker button to turn the sound off.
 | ------------------- | ----------------------------------------- |
 | `npm run dev`       | Dev server with live reload               |
 | `npm test`          | Run the tests once                        |
-| `npm run test:coverage` | Run the tests and check core's coverage |
+| `npm run test:coverage` | Run the game's tests and check core's coverage |
 | `npm run test:smoke` | Try every page of the built site in Chromium. Run `npm run build` first |
 | `npm run lint`      | Lint                                      |
 | `npm run typecheck` | Check types                               |

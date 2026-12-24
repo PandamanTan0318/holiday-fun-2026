@@ -190,7 +190,11 @@ test('the keyboard keeps its place, and a held key does one thing', async ({ pag
   await expect(inWindow(page)).toHaveCount(0);
   await button(page, 'Fold it back up').press('Enter');
   await expect(button(page, 'Unfold it')).toBeFocused();
-  await page.keyboard.press('Enter');
+  // It does not unfold until it has finished folding up.
+  await expect(async () => {
+    await page.keyboard.press('Enter');
+    await expect(page.locator('body')).toHaveAttribute('data-mode', 'open', { timeout: 100 });
+  }).toPass();
   await page.keyboard.press('Enter');
   await expect(button(page, 'Done')).toBeFocused();
   await page.keyboard.press('Enter');
