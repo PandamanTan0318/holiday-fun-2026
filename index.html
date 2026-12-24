@@ -17,6 +17,7 @@
         <h1>Holiday fun</h1>
         <p>Pick a snow globe to step inside. Give it a shake first, if you like.</p>
         <button id="surprise" type="button">Pick one for me</button>
+        <a id="outside" href="#new-year">And a happy New Year ↓</a>
       </header>
       <nav aria-label="Snow globes">
         <a id="panda" href="./panda/" draggable="false" aria-labelledby="panda-name" aria-describedby="panda-about">
@@ -321,6 +322,15 @@
         </a>
       </nav>
     </main>
+    <!-- New Year's pages, one firework each. The whole sky stays hidden while there are none. -->
+    <section id="new-year" aria-labelledby="new-year-name" tabindex="-1">
+      <canvas aria-hidden="true"></canvas>
+      <canvas aria-hidden="true"></canvas>
+      <h2 id="new-year-name">And a happy New Year</h2>
+      <p>Outside, a week later. Pick a firework to see what it’s about.</p>
+      <ul>
+      </ul>
+    </section>
     <div id="flurry" aria-hidden="true"></div>
     <script type="module" src="./home/src/main.ts"></script>
   </body>
