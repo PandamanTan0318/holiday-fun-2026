@@ -325,18 +325,27 @@ test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'Knot Before Christmas' })).toBeVisible();
 });
 
-test('shows every globe, moving', async ({ page }) => {
-  const globes = ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas', '#elephant-in-the-room canvas', '#not-even-a-mouse canvas', '#some-assembly-required canvas', '#more-of-gravy canvas', '#first-no-l canvas', '#aunts-go-marching canvas', '#merrily-on-high canvas', '#do-you-hear canvas', '#watch-out canvas', '#socks-by-night canvas', '#itchy-gentlemen canvas', '#yonder-peasant canvas', '#herald-angels-swing canvas', '#every-day canvas', '#snow-on-snow canvas', '#wreck-the-halls canvas', '#lords-a-leaping canvas', '#lost-in-translation canvas', '#in-a-mangle canvas', '#three-ships canvas', '#city-council canvas', '#mid-printer canvas', '#mince-field canvas', '#holly-v-ivy canvas', '#we-three-kings canvas', '#going-gold canvas', '#driving-home canvas', '#fishful canvas', '#until-we-get-some canvas'];
-  // Each one takes a moment to draw and copy, so the more there are the longer this needs.
-  test.setTimeout(10_000 + globes.length * 2_000);
-  for (const globe of globes) {
-    await page.locator(globe).scrollIntoViewIfNeeded();
-    const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
-    const before = await picture();
-    // Compared here, not by the matcher, which would print both images on failure.
-    await expect.poll(async () => (await picture()) !== before).toBe(true);
-  }
-});
+// A quarter of them at a time, since all of them take longer than one test’s allowed. New globes are found by themselves.
+for (const quarter of [0, 1, 2, 3]) {
+  test(`shows every globe, moving (${quarter + 1} of 4)`, async ({ page }) => {
+    const globes = await page.locator('.globe canvas').all();
+    expect(globes.length).toBeGreaterThan(38);
+    for (const globe of globes.filter((_, i) => i % 4 === quarter)) {
+      await globe.scrollIntoViewIfNeeded();
+      // Watched from inside the page, where looking twice is quick.
+      const moved = await globe.evaluate(async (canvas) => {
+        const picture = (): string => (canvas as HTMLCanvasElement).toDataURL();
+        const before = picture();
+        for (const end = performance.now() + 5000; performance.now() < end; ) {
+          await new Promise((next) => setTimeout(next, 60));
+          if (picture() !== before) return '';
+        }
+        return `${canvas.closest('a')?.id} is still`;
+      });
+      expect(moved).toBe('');
+    }
+  });
+}
 
 test('dragging a globe shakes it without opening it', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'Playwright cannot drag by touch');
