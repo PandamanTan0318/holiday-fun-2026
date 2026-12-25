@@ -1,6 +1,6 @@
 # Holiday fun
 
-Thirty-seven things to play with in the browser, and a home page to pick between them.
+Forty things to play with in the browser, and a home page to pick between them.
 Thirty-four things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
@@ -44,6 +44,8 @@ Thirty-four things to play with in the browser, and a home page to pick between 
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 | The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |
+| Stand Well Back, fireworks to pack and a midnight show to put on | `/stand-well-back/` | `stand-well-back/` ([more](stand-well-back/README.md)) |
+| Best Foot Forward, first-footing up an icy street on very long legs | `/best-foot-forward/` | `best-foot-forward/` ([more](best-foot-forward/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Best Foot Forward</title>
+    <meta name="description" content="Be the first foot over nine doorsteps on New Year’s morning, one very long leg at a time." />
+    <meta name="theme-color" content="#1b2c4b" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232c4767'/><path d='M22 14h26v38l30 10c12 4 12 14 11 20H22z' fill='%23121929'/><path d='M20 82h70v7H20z' fill='%23c8402f'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <canvas id="view" tabindex="0" role="application" aria-label="Haver Brae" aria-describedby="keys"></canvas>
+    <p id="keys" class="unseen">Hold the right arrow to swing your back foot forwards, with the up arrow to lift it higher. Let go to put it down.</p>
+
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg></button>
+      <button class="knob" id="doors" type="button" aria-label="All the doors" title="All the doors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V4h12v16M4 20h16M14.5 12v1" /></svg></button>
+      <p id="bells"><span id="bells-left"></span></p>
+    </header>
+    <p id="says" aria-live="polite"></p>
+
+    <main>
+      <section id="title" class="card">
+        <h1>Best Foot Forward</h1>
+        <p id="pitch">It’s lucky if the first foot over the doorstep in the New Year belongs to a tall, dark stranger with a lump of coal. You’re tall. You’re dark. You’re mostly leg.</p>
+        <div class="deeds">
+          <button class="big" id="go" type="button"></button>
+          <button class="plain" id="long" type="button">The long way home</button>
+        </div>
+        <ol id="houses"></ol>
+      </section>
+
+      <section id="end" class="card" hidden>
+        <h2 id="who" tabindex="-1"></h2>
+        <p id="hello"></p>
+        <p id="fortune"></p>
+        <ul id="marks"></ul>
+        <p id="bye"></p>
+        <div class="deeds">
+          <button class="big" id="on" type="button"></button>
+          <button class="plain" id="again" type="button">Walk it again</button>
+          <button class="plain" id="list" type="button">All the doors</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

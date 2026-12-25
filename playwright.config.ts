@@ -50,6 +50,8 @@ const PAGES = [
   { page: 'tin-omens', testDir: 'tin-omens/e2e', path: '/tin-omens/' },
   { page: 'midnight-somewhere', testDir: 'midnight-somewhere/e2e', path: '/midnight-somewhere/' },
   { page: 'ministry-of-resolutions', testDir: 'ministry-of-resolutions/e2e', path: '/ministry-of-resolutions/' },
+  { page: 'stand-well-back', testDir: 'stand-well-back/e2e', path: '/stand-well-back/' },
+  { page: 'best-foot-forward', testDir: 'best-foot-forward/e2e', path: '/best-foot-forward/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */
