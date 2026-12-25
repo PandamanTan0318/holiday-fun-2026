@@ -1,5 +1,5 @@
 import { kitFrom, crackerCosts, GRADES, NEW, nextOrder, OPEN_ORDERS, TOOLS, weigh, type Levels, type Order, type Tool } from '../../coal-outside/src/shop';
-import { lay, Pit, place, SHAFT, TREE, WIDE, type News, type Way } from '../../coal-outside/src/pit';
+import { lay, Pit, place, TREE, WIDE, type Way } from '../../coal-outside/src/pit';
 import { COAL, COINS, CRACKER, DEEP, FIND, GAS, OPEN, PUDDING, STONE, STRATA, TOPS, WASSAIL } from '../../coal-outside/src/strata';
 
 export interface Trip {
@@ -91,7 +91,6 @@ export function digFor(seed: number, most = 120): Career {
     const bottom = next && next.hard <= pit.kit.drill * nerve ? TOPS[pit.deepest + 1]! : next ? TOPS[stop + 1]! - 1 : DEEP;
     let clock = 0;
     let stuck = 0;
-    let said: News[] = [];
     while (!pit.over && clock < 240) {
       const margin = pit.home + 4;
       if (pit.tea <= margin || (pit.load >= pit.kit.sack && pit.finds.size === 0)) break;
@@ -106,8 +105,7 @@ export function digFor(seed: number, most = 120): Career {
       } else if (way) stuck = 0;
       pit.advance(1 / 30, way);
       clock += 1 / 30;
-      said = pit.heard();
-      for (const news of said) {
+      for (const news of pit.heard()) {
         if (news.is === 'find') finds.push(news.id);
         if (news.is === 'ouch') hurts[news.by] = (hurts[news.by] ?? 0) + 1;
         if (news.is === 'tree') reachedTree = true;
@@ -133,8 +131,6 @@ export function digFor(seed: number, most = 120): Career {
       money -= crackerCosts(pit.deepest);
       crackers += 1;
     }
-    if (process.env.DIG) console.log(trips.length, trips.at(-1), JSON.stringify(levels), money);
   }
   return { trips, finds, reachedTree, seconds, hurts };
 }
-export { SHAFT, TOPS };

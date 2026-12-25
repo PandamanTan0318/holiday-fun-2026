@@ -98,6 +98,8 @@ export const FINDS: readonly Find[] = [
   { id: 'present', in: 9, name: 'The first present', label: 'A lump of coal. It was cold out, and coal’s warm.',
     art: [['i', 'M4 18h40v28H4z'], ['r', 'M7 21h34v22H7z'], ['y', 'M21 21h6v22h-6z'], ['i', 'M11 16l6-11 10-3 10 7 1 9z'], ['p', 'M18 8l7-2-3 5-6 3zM30 8l3 3-1 4-5-2z']] },
 ];
+/** How it looks before anybody’s opened it. */
+export const WRAPPED: Find['art'] = [['i', 'M4 18h40v28H4zM24 19C10 20 5 14 9 9s13 1 15 10c2-9 11-15 15-10s-1 11-15 10z'], ['r', 'M7 21h34v22H7z'], ['y', 'M21 21h6v22h-6zM22 16c-6 1-10-2-9-4s6-1 9 4zM26 16c6 1 10-2 9-4s-6-1-9 4z']];
 /** Not buried: it’s under the tree. */
 export const LAST = 'present';
 export const findCalled = (id: string): Find => FINDS.find((find) => find.id === id)!;

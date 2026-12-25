@@ -11,7 +11,7 @@
   </head>
   <body data-stage="title">
     <main>
-      <canvas id="pit" role="img" tabindex="0" aria-label="The pit" aria-describedby="keys"></canvas>
+      <canvas id="pit" role="application" tabindex="0" aria-label="The pit" aria-describedby="keys"></canvas>
 
       <header>
         <a class="knob" href="../" aria-label="Back to the home page" title="Home">
@@ -21,7 +21,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
         </button>
         <div id="gauges">
-          <div class="gauge" id="tea"><b>Tea</b><span class="bar"><i id="tea-left"></i><em id="tea-home"></em></span></div>
+          <div class="gauge" id="tea" role="meter" aria-label="Tea" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><b>Tea</b><span class="bar"><i id="tea-left"></i><em id="tea-home"></em></span></div>
           <div class="gauge" id="load"><b>Sack</b><span id="load-says"></span></div>
           <div class="gauge" id="pies" role="img"></div>
         </div>

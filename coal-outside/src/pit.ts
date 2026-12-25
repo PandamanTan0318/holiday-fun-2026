@@ -24,6 +24,8 @@ export interface Ground {
   /** Which find is where, by its place in `pieces`. */
   readonly finds: ReadonlyMap<number, string>;
   readonly boars: readonly { readonly x: number; readonly y: number }[];
+  /** The ways in to the villas. */
+  readonly doors: readonly number[];
 }
 export const place = (x: number, y: number): number => y * WIDE + x;
 
@@ -40,6 +42,7 @@ function tip(seed: number): Ground {
   const pieces: Piece[] = new Array<Piece>(DEEP * WIDE).fill(EARTH);
   const finds = new Map<number, string>();
   const boars: { x: number; y: number }[] = [];
+  const doors: number[] = [];
   const at = (x: number, y: number): Piece => pieces[place(x, y)]!;
   const put = (x: number, y: number, piece: Piece): void => {
     pieces[place(x, y)] = piece;
@@ -70,6 +73,7 @@ function tip(seed: number): Ground {
         const [wide, high] = [6, 4];
         const door = 1 + upTo(wide - 2);
         const under = roll() < 0.5;
+        doors.push(place(left + door, top + down + (under ? high - 1 : 0)));
         for (let x = 0; x < wide; x += 1) {
           for (let y = 0; y < high; y += 1) {
             const wall = x === 0 || y === 0 || x === wide - 1 || y === high - 1;
@@ -113,6 +117,9 @@ function tip(seed: number): Ground {
       finds.set(place(best.x, best.y), find.id);
       spots.push(best);
     }
+    // Nothing gets in the way of a door, on either side.
+    const clear = doors.flatMap((spot) => [spot, spot - WIDE, spot + WIDE]).filter((spot) => pieces[spot] === EARTH);
+    for (const spot of clear) pieces[spot] = COAL;
     scatter(COAL, mix.coal ?? 0, 5);
     scatter(STONE, mix.stone ?? 0, 3);
     scatter(ICE, mix.ice ?? 0, 7);
@@ -122,6 +129,7 @@ function tip(seed: number): Ground {
     scatter(LIGHTS, mix.lights ?? 0, 1);
     scatter(WASSAIL, mix.wassail ?? 0, 1);
     scatter(COINS, mix.coins ?? 0, 2);
+    for (const spot of clear) pieces[spot] = EARTH;
   });
   // Nothing’s walled in by loose stone, and nothing starts off falling.
   for (const spot of finds.keys()) {
@@ -130,7 +138,7 @@ function tip(seed: number): Ground {
     for (const next of [spot - 1, spot + 1, spot - WIDE, spot + WIDE]) if (pieces[next] === STONE && next >= WIDE && next < (DEEP - 2) * WIDE) pieces[next] = EARTH;
   }
   for (let spot = WIDE; spot < pieces.length - WIDE; spot += 1) if (pieces[spot] === PUDDING && pieces[spot + WIDE] === OPEN) pieces[spot] = EARTH;
-  return { pieces, finds, boars };
+  return { pieces, finds, boars, doors };
 }
 
 /** Whether every place that matters can be dug to without a cracker. */
@@ -142,7 +150,7 @@ export function reachable(ground: Ground): boolean {
       if (next >= WIDE && next < ground.pieces.length && ground.pieces[next] !== STONE) seen.add(next);
     }
   }
-  return [...ground.finds.keys(), place(TREE.x, TREE.y)].every((spot) => seen.has(spot));
+  return [...ground.finds.keys(), ...ground.doors, place(TREE.x, TREE.y)].every((spot) => seen.has(spot));
 }
 
 /** What she’s got with her. All of it can be made better at the top. */
@@ -182,8 +190,9 @@ export interface Fuse {
 }
 
 export type News =
-  | { readonly is: 'dug'; readonly x: number; readonly y: number; readonly piece: Piece; readonly coal: number }
+  | { readonly is: 'dug'; readonly x: number; readonly y: number; readonly piece: Piece }
   | { readonly is: 'full' | 'thud' | 'step' | 'smell' | 'hot' | 'coins' | 'lights' | 'stop' | 'out' | 'tired' | 'up' | 'tree'; readonly x: number; readonly y: number }
+  | { readonly is: 'coal'; readonly kind: number; readonly x: number; readonly y: number }
   | { readonly is: 'find'; readonly id: string; readonly x: number; readonly y: number }
   | { readonly is: 'fizz' | 'bang' | 'wobble' | 'land' | 'puff' | 'charge' | 'crack'; readonly x: number; readonly y: number }
   | { readonly is: 'ouch'; readonly by: 'pudding' | 'gas' | 'cracker' | 'boar'; readonly x: number; readonly y: number }
@@ -280,7 +289,9 @@ export class Pit {
     this.crackers = crackers;
     this.safe = 0.6;
     this.over = null;
-    this.falling = this.falling.filter(({ x, y }) => x !== this.x || Math.abs(y - this.y) > 2);
+    // Nothing’s left hanging over the cage.
+    for (const { x, y, wait } of this.falling) if (x === SHAFT && wait > 0) this.pieces[place(x, y)] = OPEN;
+    this.falling = this.falling.filter(({ x }) => x !== SHAFT);
     this.puffs = [];
     this.fuses = [];
     this.warden = null;
@@ -400,10 +411,12 @@ export class Pit {
     const piece = this.at(x, y);
     const coal = STRATA[stratumAt(y)]!.coal;
     this.open(x, y);
-    this.tell({ is: 'dug', x, y, piece, coal });
+    this.tell({ is: 'dug', x, y, piece });
     if (piece === COAL) {
-      if (this.load < this.kit.sack) this.sack[coal]! += 1;
-      else this.tell({ is: 'full', x, y });
+      if (this.load < this.kit.sack) {
+        this.sack[coal]! += 1;
+        this.tell({ is: 'coal', kind: coal, x, y });
+      } else this.tell({ is: 'full', x, y });
     } else if (piece === COINS) {
       this.coins += Math.round(4 * STRATA[stratumAt(y)]!.hard ** 1.6);
       this.tell({ is: 'coins', x, y });
@@ -464,7 +477,7 @@ export class Pit {
     }
   }
   private look(): void {
-    this.show(this.x, this.y, this.reach);
+    this.show(this.x, this.y, this.reach + 0.75);
   }
   /** Dilys can smell sprouts two pieces off. */
   private sniff(): void {

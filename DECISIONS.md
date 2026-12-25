@@ -325,3 +325,12 @@
 - **Tickets ask for what shows, not for a set of folds.** Any way of getting there counts. Every “can be done in” was
   searched for, and the tests check that nothing shorter works for all but the longest.
 - **The mangle plays one line of the carol for each ticket**, at whatever speed you turn it. You only hear it all at the end.
+
+## Baby, It’s Coal Outside
+
+- **The bell always brings her up, from anywhere.** Walking back is the dull half of a digging game. What’s left is the good half:
+  how long to stay down with the tea going.
+- **What’s found is always kept**, even when the coal isn’t. Losing a joke you’ve read once isn’t a penalty, it’s a chore.
+- **Nothing’s locked.** A teaspoon gets through 300-million-year-old rock, very slowly, so there’s no way to be stuck without money.
+- **A pit that can’t be finished is never dealt.** Each one’s flooded from the shaft, and laid again if anything’s cut off.
+- **The dark is uncut lino.** The lamp’s what does the carving, so the light, the fog of war and the style are one thing.

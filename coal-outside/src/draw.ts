@@ -1,4 +1,4 @@
-import { FINDS, INKS } from './finds';
+import { INKS, WRAPPED } from './finds';
 import { BLOCK, blob, boar, cracker, cut, firstTree, gouge, gwen, hollow, INK, mix, PAPER, pudding, shape, star, warden, type Pen } from './lino';
 import { Pit, place, SHAFT, TREE, WIDE } from './pit';
 import { DEEP, OPEN, STRATA, stratumAt, TOPS, type Piece } from './strata';
@@ -198,7 +198,7 @@ export class Printer {
       if (!ended && pit) {
         this.pen.translate(8, -28);
         this.pen.scale(0.62, 0.62);
-        for (const [ink, path] of FINDS.at(-1)!.art) {
+        for (const [ink, path] of WRAPPED) {
           this.pen.fillStyle = INKS[ink];
           this.pen.fill(new Path2D(path));
         }
@@ -274,7 +274,7 @@ export class Printer {
         shape(shade, points);
       }
     };
-    if (scene.down) light(pit.spot.x, pit.spot.y, pit.reach + 0.65, 26);
+    if (scene.down) light(pit.spot.x, pit.spot.y, pit.reach + 0.5, 26);
     if (scene.riding) light(SHAFT, scene.cage, 2.4, 26);
     for (const { x, y, left: burning } of scene.booms) if (burning > 0) light(x, y, 4, 18);
     if (scene.camera.y > DEEP - 24) light(TREE.x, TREE.y - 2.6, 4.6, 34);
@@ -379,7 +379,7 @@ export class Printer {
       pen.font = `400 ${size * 0.19}px 'Holtwood One SC', Georgia, serif`;
       pen.textAlign = 'center';
       const wide = Math.max(size * 0.8, pen.measureText(text).width + size * 0.24);
-      const [x, top] = [(SHAFT + 0.5) * size, (y - 0.72) * size];
+      const [x, top] = [(SHAFT + (s === 0 ? 1.75 : 0.5)) * size, (y - (s === 0 ? 0.95 : 0.72)) * size];
       pen.fillStyle = INK;
       pen.fillRect(x - wide / 2 - 2, top - 2, wide + 4, size * 0.36 + 4);
       pen.fillStyle = PAPER;
@@ -393,6 +393,10 @@ export class Printer {
     const { pen, size } = this;
     const { time, heap, still } = scene;
     const x0 = -left;
+    pen.save();
+    pen.beginPath();
+    pen.rect(x0, -14 * size, this.wide, 15 * size);
+    pen.clip();
     const [skyTop, floor] = [-14 * size, 0.55 * size];
     pen.fillStyle = INKS.r;
     pen.fillRect(x0, skyTop, this.wide, floor - skyTop + size);
@@ -450,6 +454,7 @@ export class Printer {
       const y = (((i * 0.377 + fall * 0.1) % 1) * 11 - 11) * size + floor;
       blob(pen, x0 + (x % this.wide), y, 1.5 + (i % 3));
     }
+    pen.restore();
   }
   private fir(x: number, y: number, high: number, time: number): void {
     const { pen, size } = this;
@@ -457,7 +462,7 @@ export class Printer {
     pen.fillRect(x - size * 0.08, y - size * 0.3, size * 0.16, size * 0.3);
     for (let i = 0; i < 4; i += 1) {
       const [wide, up] = [(0.62 - i * 0.13) * high * size, y - (0.18 + i * 0.4 * (high / 1.9)) * size];
-      pen.fillStyle = INK;
+      pen.fillStyle = '#1d4a35';
       shape(pen, [x - wide, up, x + wide, up, x, up - high * 0.36 * size]);
       pen.fillStyle = PAPER;
       gouge(pen, x - wide * 0.8, up - 2, x + wide * 0.2, up - high * 0.07 * size, size * 0.03);
@@ -521,7 +526,7 @@ export class Printer {
     shape(pen, [x - size * 0.3, floor - high, x + size * 0.5, floor - high - size * 0.95, x + size * 3.5, floor - high - size * 0.95, x + size * 4.3, floor - high]);
     pen.fillStyle = PAPER;
     shape(pen, [x - size * 0.3, floor - high, x + size * 0.45, floor - high - size * 1.03, x + size * 3.55, floor - high - size * 1.03, x + size * 4.3, floor - high, x + size * 3.4, floor - high - size * 0.78, x + size * 0.6, floor - high - size * 0.78]);
-    for (let row = 0; row < 5; row += 1) for (let i = 0; i < 6; i += 1) gouge(pen, x + (i * 0.68 + (row % 2) * 0.34 + 0.05) * size, floor - (0.15 + row * 0.34) * size, x + (i * 0.68 + (row % 2) * 0.34 + 0.5) * size, floor - (0.15 + row * 0.34) * size, size * 0.018);
+    for (let row = 0; row < 5; row += 1) for (let i = 0; i < (row % 2 ? 5 : 6); i += 1) gouge(pen, x + (i * 0.68 + (row % 2) * 0.34 + 0.05) * size, floor - (0.15 + row * 0.34) * size, x + (i * 0.68 + (row % 2) * 0.34 + 0.5) * size, floor - (0.15 + row * 0.34) * size, size * 0.018);
     pen.fillStyle = INKS.y;
     pen.fillRect(x + size * 0.5, floor - size * 1.25, size * 0.7, size * 0.7);
     pen.fillRect(x + size * 2.8, floor - size * 1.25, size * 0.7, size * 0.7);

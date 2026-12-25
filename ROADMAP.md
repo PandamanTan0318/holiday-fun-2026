@@ -88,6 +88,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Fa La La Lost in Translation**, a language to work out (`lost-in-translation/`).
 - [x] **The Second Hand**, ten quick jobs before midnight (`second-hand/`).
 - [x] **Tin Omens**, tin to turn until its shadow is something (`tin-omens/`).
+- [x] **Baby, It’s Coal Outside**, a digging game (`coal-outside/`).
 - [x] **Away in a Mangle**, folding puzzles in a laundry (`in-a-mangle/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 

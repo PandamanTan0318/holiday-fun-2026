@@ -15,7 +15,8 @@ button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-colo
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 :is(#top, dialog) :focus-visible { outline-color: var(--red); }
 :is(h2, p, canvas):focus { outline: none; }
-canvas:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+/* The whole screen’s the pit, and she’s in the middle of it. A frame round that says nothing. */
+canvas:focus-visible { outline: none; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 main { position: relative; height: 100dvh; overflow: hidden; }
@@ -75,7 +76,7 @@ h1 span:nth-child(2) { color: var(--yellow); }
 #top { position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 44vw); display: flex; flex-direction: column; border-left: 5px solid var(--ink); background: var(--paper); }
 #top .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px 20px; }
 #top h2 { font-size: 25px; }
-#top h3 { margin: 20px 0 6px; font-size: 18px; color: var(--red); }
+#top h3 { margin: 20px 0 6px; font-size: 18px; color: var(--deep); }
 #money { margin-top: 3px; font-weight: 700; font-size: 19px; }
 #pugh { margin-top: 12px; padding: 9px 13px; background: var(--ink); color: var(--paper); }
 #report:not(:empty) { margin-top: 12px; }
@@ -112,8 +113,10 @@ dialog h2 { font-size: 28px; padding-right: 48px; }
 #cases b { line-height: 1.15; }
 #cases p { font-size: 16px; }
 #tree { width: min(520px, calc(100vw - 20px)); text-align: center; text-wrap: balance; background: var(--ink); color: var(--paper); border-color: var(--yellow); }
-#tree p { margin: 14px 0 20px; font-size: 21px; }
-#tree-art svg { width: 130px; }
+#tree p { margin: 10px 0 16px; font-size: 21px; }
+#tree { margin-bottom: max(14px, env(safe-area-inset-bottom)); }
+#tree::backdrop { background: rgb(23 22 26 / 0.3); }
+#tree-art svg { width: 104px; padding: 16px; border-radius: 50%; background: var(--paper); overflow: visible; }
 #new { width: min(460px, calc(100vw - 20px)); }
 #new p { margin: 10px 0 18px; }
 
@@ -125,7 +128,20 @@ dialog h2 { font-size: 28px; padding-right: 48px; }
   #tea b, #load b { display: none; }
   #pies svg { width: 18px; height: 18px; }
   #pies { gap: 1px; padding: 0 5px; }
+  #tools { gap: 9px; padding-inline: 10px; }
+  #tools .big { font-size: 15px; padding-inline: 12px; white-space: nowrap; }
 }
+@media (max-width: 370px) {
+  header { gap: 4px; padding-inline: 6px; }
+  .knob { border-width: 2px; }
+  #gauges { gap: 4px; }
+  .gauge { border-width: 2px; padding: 0 4px; font-size: 14px; }
+  .bar { width: 44px; }
+  #pies { padding: 0 2px; }
+  #pies svg { width: 14px; }
+  #tools .big { font-size: 13px; padding-inline: 9px; }
+}
+@media (min-width: 1000px) { h1 { font-size: min(5.6vw, 92px); } }
 @media (max-height: 460px) {
   #top { top: 0; left: auto; width: min(460px, 62vw); border-top: 0; border-left: 5px solid var(--ink); }
   #going { padding-block: 8px; grid-template-columns: auto minmax(0, 1fr) auto; }

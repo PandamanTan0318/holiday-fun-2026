@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Baby, It’s Coal Outside at `/coal-outside/`: a digging game. The naughty list’s three times as long this year, and somebody’s
+  got to fetch the coal. Dig down through the 1990s, the 1970s, the blackout and the Pudding Seam, and get back up before the
+  tea runs out. There are ten Christmases, each older than the last, with 36 things for the museum, boars, sprout gas and a
+  Puritan who fines you, and a different pit every time. It’s all printed like a linocut.
 - Away in a Mangle at `/in-a-mangle/`: folding puzzles. It’s Christmas Eve at the laundry, and everybody’s particular. Drag a
   cloth to fold it until it shows what’s wanted and nothing that isn’t: three ships, no gravy, PEACE ON EARTH down to PEA ON
   EAR. Then turn the handle, and the mangle squeaks a line of a carol. There are twenty tickets, notes from the lady upstairs,

@@ -26,7 +26,7 @@ export const GRUMBLES: readonly string[] = [
   'We did get a complaint about the noise. It was from 1843.',
   'Get yourself a better drill if it’s slow going. A teaspoon’s only a teaspoon.',
 ];
-export const SLEPT = 'You nodded off in the cage. Half of it rolled out on the way up. I heard it go.';
+export const SLEPT = 'You nodded off. Half of it rolled out on the way up. I heard it go.';
 export const KNOCKED = 'They had to fetch you up in the bucket. You dropped half of it. Have a sit down.';
 export const AFTER: readonly string[] = [
   'I’ve been round with the first lot. There was a man crying on his doorstep. Good crying.',

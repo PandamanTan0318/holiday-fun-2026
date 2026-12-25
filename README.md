@@ -41,6 +41,7 @@ Forty-one things to play with in the browser, and a home page to pick between th
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
+| Baby, It’s Coal Outside, a digging game through older and older Christmases | `/coal-outside/` | `coal-outside/` ([more](coal-outside/README.md)) |
 | Away in a Mangle, folding puzzles in a laundry | `/in-a-mangle/` | `in-a-mangle/` ([more](in-a-mangle/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 | The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |

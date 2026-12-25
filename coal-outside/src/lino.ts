@@ -171,13 +171,7 @@ export function pudding(pen: Pen, x = 24, y = 24, r = 20): void {
   pen.restore();
 }
 
-export function drawFind(pen: Pen, find: Find): void {
-  for (const [ink, path] of find.art) {
-    pen.fillStyle = INKS[ink];
-    pen.fill(new Path2D(path));
-  }
-}
-export const findSvg = (find: Find): string => `<svg viewBox="-2 -2 52 52" aria-hidden="true">${find.art.map(([ink, path]) => `<path d="${path}" fill="${INKS[ink]}"/>`).join('')}</svg>`;
+export const findSvg = (find: Pick<Find, 'art'>): string => `<svg viewBox="-2 -2 52 52" aria-hidden="true">${find.art.map(([ink, path]) => `<path d="${path}" fill="${INKS[ink]}"/>`).join('')}</svg>`;
 
 /** Cuts one piece of ground. `which` picks between versions of it, so they don’t all match. */
 export function cut(pen: Pen, piece: Piece, stratum: number, which: number): void {
@@ -268,7 +262,7 @@ export function cut(pen: Pen, piece: Piece, stratum: number, which: number): voi
     }
   } else if (piece === FIND) {
     pen.fillStyle = PAPER;
-    star(pen, 24, 24, 27, 12, 0.72);
+    star(pen, 24, 24, 23.5, 12, 0.78);
     pen.fillStyle = INK;
     pen.fillRect(9, 15, 30, 25);
     pen.fillStyle = INKS.r;
@@ -327,7 +321,8 @@ export function gwen(pen: Pen, facing: { x: number; y: number }, swing: number, 
   const step = Math.sin(stride * Math.PI * 2) * 5;
   // Printed on paper first, so she stands out of anything.
   pen.fillStyle = PAPER;
-  blob(pen, 0, 2, 17, 22);
+  blob(pen, 1, -11, 11.5);
+  shape(pen, [-11, -6, 11, -6, 15, 17, 14, 27, -13, 27, -15, 17]);
   pen.fillStyle = INK;
   gouge(pen, -4, 9, -5 + step, 24, 4.5);
   gouge(pen, 4, 9, 5 - step, 24, 4.5);
@@ -432,11 +427,11 @@ export function warden(pen: Pen, time: number): void {
 /** The tree that’s been there all along, around the foot of its trunk. */
 export function firstTree(pen: Pen, time: number): void {
   pen.fillStyle = PAPER;
-  shape(pen, [-20, 2, -10, -160, 10, -160, 20, 2]);
+  shape(pen, [-20, 2, -5, -216, 5, -216, 20, 2]);
   pen.fillStyle = '#17332a';
-  shape(pen, [-16, 0, -7, -165, 7, -165, 16, 0]);
+  shape(pen, [-16, 0, -2.5, -220, 2.5, -220, 16, 0]);
   pen.fillStyle = mix('#24573d', PAPER, 0.45);
-  for (let y = 0; y < 14; y += 1) for (const x of [-1, 0, 1]) if (Math.abs(x) * 5 < 13 - y * 0.5) star(pen, x * 7 + (y % 2 ? 3 : 0), -8 - y * 10, 3.2, 4, 0.55);
+  for (let y = 0; y < 12; y += 1) for (const x of [-1, 0, 1]) if (Math.abs(x) * 7 < 10 - y * 0.6) star(pen, x * 7 + (y % 2 ? 3 : 0), -8 - y * 10, 3.2, 4, 0.55);
   const bulbs: [number, number][] = [];
   for (let layer = 0; layer < 6; layer += 1) {
     const y = -70 - layer * 27;
@@ -463,8 +458,8 @@ export function firstTree(pen: Pen, time: number): void {
     blob(pen, x, y, 4.4);
   });
   pen.fillStyle = PAPER;
-  star(pen, 0, -248, 25, 5, 0.45);
+  star(pen, 0, -226, 25, 5, 0.45);
   pen.fillStyle = INKS.y;
-  star(pen, 0, -248, 19, 5, 0.45);
+  star(pen, 0, -226, 19, 5, 0.45);
 }
 

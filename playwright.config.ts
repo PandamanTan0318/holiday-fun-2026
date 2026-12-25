@@ -49,6 +49,7 @@ const PAGES = [
   { page: 'second-hand', testDir: 'second-hand/e2e', path: '/second-hand/' },
   { page: 'tin-omens', testDir: 'tin-omens/e2e', path: '/tin-omens/' },
   { page: 'in-a-mangle', testDir: 'in-a-mangle/e2e', path: '/in-a-mangle/' },
+  { page: 'coal-outside', testDir: 'coal-outside/e2e', path: '/coal-outside/' },
   { page: 'midnight-somewhere', testDir: 'midnight-somewhere/e2e', path: '/midnight-somewhere/' },
   { page: 'ministry-of-resolutions', testDir: 'ministry-of-resolutions/e2e', path: '/ministry-of-resolutions/' },
   { page: 'stand-well-back', testDir: 'stand-well-back/e2e', path: '/stand-well-back/' },
