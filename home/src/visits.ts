@@ -1,5 +1,7 @@
 import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
 import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
+import { NIGHTS as CARD_NIGHTS } from '../../we-three-kings/src/nights';
+import { doneSoFar as nightsDone, matchesIn, readTin, SAVED_AS as TIN_AS } from '../../we-three-kings/src/store';
 import { doneSoFar, readLog, SAVED_AS as HARBOUR_AS } from '../../three-ships/src/store';
 import { WATCHES as HOURS } from '../../three-ships/src/watches';
 import { PICTURES } from '../../everybody-in/src/family';
@@ -348,6 +350,14 @@ export function threeShipsNote(read: Read): string | null {
   if (log.best) return `${log.best} ships in one morning`;
   if (done === HOURS.length) return 'Everybody in, in the morning';
   return done ? `On watch at ${HOURS[done]!.hour.toLowerCase()}` : null;
+}
+
+/** How many of the twelve nights, then how many matches. */
+export function weThreeKingsNote(read: Read): string | null {
+  const tin = readTin(read(TIN_AS));
+  const done = nightsDone(tin);
+  if (!done) return null;
+  return done === CARD_NIGHTS.length ? `All twelve nights, and ${matchesIn(tin)} matches` : `${done} ${done === 1 ? 'night' : 'nights'} of cards with Gran`;
 }
 
 /** `You’re up to 1976`, then how many came out well. */

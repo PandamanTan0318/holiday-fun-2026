@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- We Three Kings (The Fourth’s a Beermat) at `/we-three-kings/`: twelve nights of cards with Gran. Clear the table by going one
+  up or one down, and the longer the run, the more matches it’s worth. Only the pack’s older than you are and it keeps losing
+  bits, so there’s a beermat for the king of hearts, then a raffle ticket, then a photo of Auntie Jean, and you have to
+  remember what’s what. The dog lies on some. Some have got jam on. Gran will point if you ask her, and hasn’t seen you take
+  one back.
 - I Saw Three Ships and a Near Miss at `/three-ships/`: Bethlehem’s in the hills, and it’s woken up with a sea. You’re the
   harbourmaster. Draw every ship a line to the jetty with its colours on, and keep them off each other. The sea comes up
   every hour, from four until eleven, and brings express skiffs, barges of figgy pudding, tugs with Yule logs, ferries that
