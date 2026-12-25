@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>O Come, All Ye Fishful</title>
+    <meta name="description" content="The church is at the bottom of the lake, and so is the choir. Hum down a hole in the ice, and see who hums back." />
+    <meta name="theme-color" content="#101638" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23235f9e'/><g stroke='%230d1017' stroke-width='6' stroke-linejoin='round'><path d='M30 50 8 28v44z' fill='%23ef8a24'/><path d='M28 50Q58 14 92 50H28z' fill='%23d3322f'/><path d='M28 50Q58 86 92 50H28z' fill='%23ffc83d'/></g><circle cx='74' cy='43' r='6' fill='%230d1017'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <canvas id="view" aria-hidden="true"></canvas>
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg></button>
+      <button class="knob" id="choir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5Q8 4 3 5v14q5-1 9 1.5 4-2.5 9-1.5V5q-5-1-9 1.5zM12 6.5v14" /></svg><span id="count"></span></button>
+      <p id="depth"></p>
+    </header>
+
+    <div id="desk">
+      <div id="words"><p id="tune"></p><p id="says" aria-live="polite"></p></div>
+      <p id="hummed" aria-hidden="true"></p>
+      <div id="pad">
+        <div id="notes" role="group" aria-label="Hum"></div>
+        <div id="line">
+          <button id="up" type="button" aria-label="Wind the line up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-8 7 8" /></svg></button>
+          <button id="down" type="button" aria-label="Let the line down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 8 7-8" /></svg></button>
+        </div>
+        <button id="reel" type="button" hidden><span id="strain"></span><b id="pull"></b><small>Hold to reel. If the line goes red, it breaks.</small></button>
+      </div>
+    </div>
+
+    <main>
+      <section id="title">
+        <h1>O Come, All Ye <em>Fishful</em></h1>
+        <p id="pitch">They flooded the valley in 1934, church and all. Tonight the vicar would like the carol sung down there again, properly, in four parts. Nobody in the village can hold their breath that long.</p>
+        <p>You’ve got a fishing rod.</p>
+        <button class="big" id="go" type="button"></button>
+      </section>
+      <section id="service" hidden>
+        <h2 id="occasion" class="unseen" tabindex="-1"></h2>
+        <p id="lyric"></p>
+        <div class="deeds">
+          <button class="big" id="encore" type="button" hidden>Sing it again</button>
+          <button class="plain" id="leave" type="button">Back to the ice</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="card" aria-labelledby="who">
+      <canvas id="portrait" aria-hidden="true"></canvas>
+      <h2 id="who" tabindex="-1"></h2>
+      <p id="kind"></p>
+      <p id="hello"></p>
+      <p id="news"></p>
+      <button class="big" id="done" type="button"></button>
+    </dialog>
+    <dialog id="book" aria-labelledby="booked">
+      <h2 id="booked" tabindex="-1">The choir</h2>
+      <div id="seats"></div>
+      <div id="found"></div>
+      <div class="deeds">
+        <button class="big" id="hear" type="button"></button>
+        <button class="plain" id="shut" type="button">Back to the ice</button>
+        <button class="plain" id="release" type="button" hidden></button>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
