@@ -13,6 +13,7 @@ import { KnotBeforeChristmas } from './knot-before-christmas';
 import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
 import { LordsALeaping } from './lords-a-leaping';
+import { CityCouncil } from './city-council';
 import { HollyVIvy } from './holly-v-ivy';
 import { LostInTranslation } from './lost-in-translation';
 import { MerrilyOnHigh } from './merrily-on-high';
@@ -33,7 +34,7 @@ import { TinselLine } from './tinsel-line';
 import { WatchOut } from './watch-out';
 import { WreckTheHalls } from './wreck-the-halls';
 import { YonderPeasant } from './yonder-peasant';
-import { hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, secondHandNote } from './visits';
+import { cityCouncilNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, secondHandNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -85,6 +86,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#lords-a-leaping'), new Globe(find('#lords-a-leaping canvas'), new LordsALeaping())),
   bring(find<HTMLAnchorElement>('#lost-in-translation'), new Globe(find('#lost-in-translation canvas'), new LostInTranslation())),
   bring(find<HTMLAnchorElement>('#holly-v-ivy'), new Globe(find('#holly-v-ivy canvas'), new HollyVIvy())),
+  bring(find<HTMLAnchorElement>('#city-council'), new Globe(find('#city-council canvas'), new CityCouncil())),
 ];
 
 const [night, sparks] = document.querySelectorAll<HTMLCanvasElement>('#new-year > canvas');
@@ -294,6 +296,7 @@ addEventListener('pageshow', () => {
   showNote('#grow-up-so-fast .note', growUpSoFastNote(read));
   showNote('#lost-in-translation .note', lostInTranslationNote(read));
   showNote('#holly-v-ivy .note', hollyVIvyNote(read));
+  showNote('#city-council .note', cityCouncilNote(read));
   showNote('#auld-acquaintance .note', auldAcquaintanceNote(read));
   showNote('#new-years-resolution .note', newYearsResolutionNote(read));
   showNote('#midnight-somewhere .note', midnightSomewhereNote(read));

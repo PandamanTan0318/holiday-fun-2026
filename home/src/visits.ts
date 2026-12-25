@@ -1,3 +1,4 @@
+import { DRAWER_AS, readDrawer } from '../../city-council/src/store';
 import { readRecord as readCase, RECORD_AS as CASE_AS } from '../../holly-v-ivy/src/store';
 import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
 import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
@@ -330,6 +331,12 @@ export function hollyVIvyNote(read: Read): string | null {
   const { won, verdict } = readCase(read(CASE_AS));
   if (verdict) return 'The ivy’s in the carol';
   return won ? `${won} of 6 hearings won` : null;
+}
+
+export function cityCouncilNote(read: Read): string | null {
+  const { built, best, moves } = readDrawer(read(DRAWER_AS));
+  if (built) return `${built === 1 ? 'One city' : `${built} cities`} built, with ${best} approval${built === 1 ? '' : ' at best'}`;
+  return moves.length ? 'A town on the drawing board' : null;
 }
 
 export function tinOmensNote(read: Read): string | null {

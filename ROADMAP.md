@@ -87,6 +87,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Should Auld Acquaintance Be Forgot**, a party of names to remember (`auld-acquaintance/`).
 - [x] **Fa La La Lost in Translation**, a language to work out (`lost-in-translation/`).
 - [x] **The Holly v. The Ivy**, a board game against the holly (`holly-v-ivy/`).
+- [x] **Once in Royal David’s City Council**, a town to plan (`city-council/`).
 - [x] **The Second Hand**, ten quick jobs before midnight (`second-hand/`).
 - [x] **Tin Omens**, tin to turn until its shadow is something (`tin-omens/`).
 - [x] **Upgrades across the finished pages.** See the changelog.

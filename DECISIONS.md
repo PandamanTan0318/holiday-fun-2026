@@ -317,3 +317,9 @@
   taking a leaf back works.
 - **The ivy isn’t a tree.** The carol’s last line is about trees, so winning the case can’t win the crown, and the ending asks
   what to do about it.
+- **The shed’s worth knocking down.** It offers more approval after every plan, and spoils the plots round it if it’s kept, so
+  keeping it costs something. Nothing says that it matters.
+- **Every ending at the City Council is a good one.** If the shed’s gone, it happens wherever people liked least, and somebody
+  there makes room.
+- **A plan that falls short is only that plan again.** The earlier ones stay approved, and the last building can be taken back.
+- **What a building’s worth is shown before it’s built.** On a touch screen the first tap shows it and the second one builds.

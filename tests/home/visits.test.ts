@@ -4,7 +4,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
+import { cityCouncilNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -426,4 +426,14 @@ describe('the Holly v. Ivy tag', () => {
     expect(read({ won: 6, verdict: 'share' })).toBe('The ivy’s in the carol');
   });
   it.each([null, 7, {}, { won: 0 }, { verdict: 'take' }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the City Council tag', () => {
+  const read = (value: unknown) => cityCouncilNote(saved('city-council:drawer', JSON.stringify(value)));
+  it('says there’s one started, and then how they’ve gone', () => {
+    expect(read({ seed: 3, moves: [{ do: 'refuse', card: 0 }] })).toBe('A town on the drawing board');
+    expect(read({ built: 1, best: 212 })).toBe('One city built, with 212 approval');
+    expect(read({ built: 3, best: 240 })).toBe('3 cities built, with 240 approval at best');
+  });
+  it.each([null, 7, {}, { best: 200 }, { moves: 'shed' }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

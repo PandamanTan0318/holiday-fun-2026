@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Once in Royal David’s City Council at `/city-council/`: town planning. Everybody’s coming to Bethlehem to be counted and
+  there’s nowhere to put them. Nineteen kinds of building that all care who they’re next to, five plans to get approved, letters
+  from the neighbours, and a cattle shed in the middle that hasn’t got permission. Every city after the first is a new one.
 - The Holly v. The Ivy at `/holly-v-ivy/`: a board game for one or two. The ivy’s hardly mentioned in its own carol, so it’s
   taking the holly to court, and they settle it by growing over buildings. Six walls with something different about each one,
   a holly that thinks ahead and apologises, and a new verse for the ivy to write after each win, which it can then use.
