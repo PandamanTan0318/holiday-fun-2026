@@ -1,3 +1,7 @@
+import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
+import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
+import { PARTIES as NEW_YEARS } from '../../second-hand/src/parties';
+import { letIn, readBook as readClock, SAVED_AS as CLOCK_AS } from '../../second-hand/src/store';
 import { lessonsPassed, licensed, readRecord, SAVED_AS as LESSONS_AS } from '../../watch-out/src/store';
 import { COURSE } from '../../watch-out/src/syllabus';
 import { VILLAGE } from '../../do-you-hear/src/people';
@@ -277,6 +281,14 @@ export function lordsALeapingNote(read: Read): string | null {
   return sum === COURSES.length * LORDS ? `All ${sum} conclusions, none of them sound` : `${sum} ${sum === 1 ? 'conclusion' : 'conclusions'} reached`;
 }
 
+export function secondHandNote(read: Read): string | null {
+  const clock = readClock(read(CLOCK_AS));
+  const years = letIn(clock);
+  if (clock.late) return `${clock.late} ${clock.late === 1 ? 'second' : 'seconds'} after hours`;
+  if (years === NEW_YEARS.length) return 'Every new year let in';
+  return years ? `${years} of ${NEW_YEARS.length} new years let in` : null;
+}
+
 export function growUpSoFastNote(read: Read): string | null {
   const years = readYears(read(YEARS_AS));
   if (!years.length) return null;
@@ -311,4 +323,12 @@ export function lostInTranslationNote(read: Read): string | null {
   if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
   if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
   return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
+}
+
+export function tinOmensNote(read: Read): string | null {
+  const { kept, last, found, years } = readAlmanac(read(ALMANAC_AS));
+  const all = Object.keys(OMENS).length;
+  if (found.length === all) return `All ${all} omens seen`;
+  if (last || years) return `A year told, and ${found.length} of ${all} omens seen`;
+  return kept.length ? `Told as far as ${TIN_MONTHS[kept.length - 1]!.name}` : null;
 }

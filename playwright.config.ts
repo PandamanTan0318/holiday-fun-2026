@@ -46,6 +46,8 @@ const PAGES = [
   { page: 'auld-acquaintance', testDir: 'auld-acquaintance/e2e', path: '/auld-acquaintance/' },
   { page: 'new-years-resolution', testDir: 'new-years-resolution/e2e', path: '/new-years-resolution/' },
   { page: 'lost-in-translation', testDir: 'lost-in-translation/e2e', path: '/lost-in-translation/' },
+  { page: 'second-hand', testDir: 'second-hand/e2e', path: '/second-hand/' },
+  { page: 'tin-omens', testDir: 'tin-omens/e2e', path: '/tin-omens/' },
   { page: 'midnight-somewhere', testDir: 'midnight-somewhere/e2e', path: '/midnight-somewhere/' },
   { page: 'ministry-of-resolutions', testDir: 'ministry-of-resolutions/e2e', path: '/ministry-of-resolutions/' },
 ];
