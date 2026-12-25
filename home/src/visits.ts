@@ -49,6 +49,8 @@ import { count, spell } from '../../snow-on-snow/src/numbers';
 import { COURSES } from '../../lords-a-leaping/src/dishes';
 import { invited } from '../../auld-acquaintance/src/guests';
 import { BOOK_AS as ADDRESSES_AS, readBook as readAddresses } from '../../auld-acquaintance/src/store';
+import { PICTURES as RESOLUTIONS } from '../../new-years-resolution/src/pictures';
+import { DIARY_AS as RESOLVED_AS, known as madeOut, readDiary as readResolved } from '../../new-years-resolution/src/store';
 import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
 import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
@@ -301,6 +303,12 @@ export function auldAcquaintanceNote(read: Read): string | null {
   // What happens after the last party is a surprise.
   if (ended && streak) return `${streak} ${streak === 1 ? 'name' : 'names'} in all`;
   return `You can name ${known.length} of ${invited(been - 1).length + (ended ? 1 : 0)}`;
+}
+
+export function newYearsResolutionNote(read: Read): string | null {
+  const many = madeOut(readResolved(read(RESOLVED_AS)));
+  if (!many) return null;
+  return many === RESOLUTIONS.length ? `All ${many} made out` : `${many} of ${RESOLUTIONS.length} made out`;
 }
 
 export function midnightSomewhereNote(read: Read): string | null {

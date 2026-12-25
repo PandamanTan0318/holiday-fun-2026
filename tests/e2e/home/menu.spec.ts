@@ -229,7 +229,8 @@ test('opens The Second Hand from the New Year\u2019s sky', async ({ page, hasTou
 test('opens Tin Omens from the New Year\u2019s sky', async ({ page, hasTouch }) => {
   const tin = page.getByRole('link', { name: 'Tin Omens' });
   await (hasTouch ? tin.tap() : tin.click());
-  await expect(page).toHaveURL(/\/tin-omens\/$/);
+  // It builds its tin before it shows anything, which takes a while on a machine with no graphics card.
+  await expect(page).toHaveURL(/\/tin-omens\/$/, { timeout: 20_000 });
   await expect(page.getByRole('heading', { name: 'Tin Omens' })).toBeVisible();
 });
 

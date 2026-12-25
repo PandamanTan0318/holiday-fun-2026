@@ -10,6 +10,9 @@
   of fireworks. Light them in time to the tune and they’re kept, so a show gets built up one go at a time. Pack your own, star
   by star, and wherever a star goes in the shell is where it goes in the sky. Eight people in town have asked for something, the
   paper reviews the evening, and a show can be sent to somebody as a link.
+- New Year’s Resolution at `/new-years-resolution/`, a New Year's firework: picture guessing. Everybody’s resolution is four big
+  squares, and any square splits into four smaller ones. The sooner you know what it is, the higher the year’s own resolution,
+  and the street behind it goes from 16 × 9 to 3840 × 2160. Thirty-six pictures, and three more made out of all of them.
 - The Second Hand at `/second-hand/`: the first of the New Year’s pages. It’s ten seconds to midnight and nothing’s
   ready, and you’re the hand on the town clock that goes round fastest. Every second is a quick little job: shake the
   champagne, wake Grandad, zip up Aunt Beryl, let in the tall dark stranger, don’t press the button. There are
