@@ -15,6 +15,10 @@ import { KnotBeforeChristmas } from './knot-before-christmas';
 import { Mountain } from './mountain';
 import { PaperSnow } from './paper-snow';
 import { LordsALeaping } from './lords-a-leaping';
+import { CityCouncil } from './city-council';
+import { MidPrinter } from './mid-printer';
+import { MinceField } from './mince-field';
+import { HollyVIvy } from './holly-v-ivy';
 import { LostInTranslation } from './lost-in-translation';
 import { MerrilyOnHigh } from './merrily-on-high';
 import { MoreOfGravy } from './more-of-gravy';
@@ -36,7 +40,7 @@ import { WatchOut } from './watch-out';
 import { WeThreeKings } from './we-three-kings';
 import { WreckTheHalls } from './wreck-the-halls';
 import { YonderPeasant } from './yonder-peasant';
-import { auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, everybodyInNote, secondHandNote, threeShipsNote, weThreeKingsNote, goingGoldNote, newYearsResolutionNote, inAMangleNote, standWellBackNote, bestFootForwardNote } from './visits';
+import { auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, everybodyInNote, secondHandNote, threeShipsNote, weThreeKingsNote, goingGoldNote, newYearsResolutionNote, inAMangleNote, standWellBackNote, bestFootForwardNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -90,6 +94,10 @@ const globes = [
   bring(find<HTMLAnchorElement>('#going-gold'), new Globe(find('#going-gold canvas'), new GoingGold())),
   bring(find<HTMLAnchorElement>('#lords-a-leaping'), new Globe(find('#lords-a-leaping canvas'), new LordsALeaping())),
   bring(find<HTMLAnchorElement>('#lost-in-translation'), new Globe(find('#lost-in-translation canvas'), new LostInTranslation())),
+  bring(find<HTMLAnchorElement>('#holly-v-ivy'), new Globe(find('#holly-v-ivy canvas'), new HollyVIvy())),
+  bring(find<HTMLAnchorElement>('#city-council'), new Globe(find('#city-council canvas'), new CityCouncil())),
+  bring(find<HTMLAnchorElement>('#mid-printer'), new Globe(find('#mid-printer canvas'), new MidPrinter())),
+  bring(find<HTMLAnchorElement>('#mince-field'), new Globe(find('#mince-field canvas'), new MinceField())),
   bring(find<HTMLAnchorElement>('#in-a-mangle'), new Globe(find('#in-a-mangle canvas'), new InAMangle())),
 ];
 
@@ -303,6 +311,10 @@ addEventListener('pageshow', () => {
   showNote('#second-hand .note', secondHandNote(read));
   showNote('#grow-up-so-fast .note', growUpSoFastNote(read));
   showNote('#lost-in-translation .note', lostInTranslationNote(read));
+  showNote('#holly-v-ivy .note', hollyVIvyNote(read));
+  showNote('#city-council .note', cityCouncilNote(read));
+  showNote('#mid-printer .note', midPrinterNote(read));
+  showNote('#mince-field .note', minceFieldNote(read));
   showNote('#auld-acquaintance .note', auldAcquaintanceNote(read));
   showNote('#new-years-resolution .note', newYearsResolutionNote(read));
   showNote('#in-a-mangle .note', inAMangleNote(read));

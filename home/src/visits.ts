@@ -1,3 +1,9 @@
+import { KEPT_AS as MINCE_AS, readKept as readMince } from '../../mince-field/src/store';
+import { STOPS as MINCE_FIELDS } from '../../mince-field/src/words';
+import { KEPT_AS as PRINTER_AS, readKept as readPrinter } from '../../mid-printer/src/store';
+import { JOBS as SHEETS } from '../../mid-printer/src/words';
+import { DRAWER_AS, readDrawer } from '../../city-council/src/store';
+import { readRecord as readCase, RECORD_AS as CASE_AS } from '../../holly-v-ivy/src/store';
 import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
 import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
 import { SALES } from '../../going-gold/src/lots';
@@ -343,6 +349,32 @@ export function lostInTranslationNote(read: Read): string | null {
   if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
   if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
   return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
+}
+
+export function hollyVIvyNote(read: Read): string | null {
+  const { won, verdict } = readCase(read(CASE_AS));
+  if (verdict) return 'The ivy’s in the carol';
+  return won ? `${won} of 6 hearings won` : null;
+}
+
+export function cityCouncilNote(read: Read): string | null {
+  const { built, best, moves } = readDrawer(read(DRAWER_AS));
+  if (built) return `${built === 1 ? 'One city' : `${built} cities`} built, with ${best} approval${built === 1 ? '' : ' at best'}`;
+  return moves.length ? 'A town on the drawing board' : null;
+}
+
+export function midPrinterNote(read: Read): string | null {
+  const { job, done, fixed } = readPrinter(read(PRINTER_AS));
+  if (fixed) return `${fixed} ${fixed === 1 ? 'printer' : 'printers'} mended for other people`;
+  if (done) return 'Every sheet printed';
+  return job ? `${job} of ${SHEETS.length} sheets printed` : null;
+}
+
+export function minceFieldNote(read: Read): string | null {
+  const { stop, here, done, crossed } = readMince(read(MINCE_AS));
+  if (crossed) return `${crossed} other ${crossed === 1 ? 'field' : 'fields'} crossed`;
+  if (done) return 'All the way up to Mrs Pargeter’s';
+  return stop || here ? `${stop} of ${MINCE_FIELDS.length} fields crossed` : null;
 }
 
 /** `On watch at six o’clock`, then the best morning after that. */

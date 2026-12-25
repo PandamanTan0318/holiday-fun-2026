@@ -269,6 +269,34 @@ test('opens Fa La La Lost in Translation', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'Fa La La Lost in Translation' })).toBeVisible();
 });
 
+test('opens The Holly v. The Ivy', async ({ page, hasTouch }) => {
+  const ivy = page.getByRole('link', { name: 'The Holly v. The Ivy' });
+  await (hasTouch ? ivy.tap() : ivy.click());
+  await expect(page).toHaveURL(/\/holly-v-ivy\/$/);
+  await expect(page.getByRole('heading', { name: 'The Holly v. The Ivy' })).toBeVisible();
+});
+
+test('opens the City Council', async ({ page, hasTouch }) => {
+  const council = page.getByRole('link', { name: 'City Council' });
+  await (hasTouch ? council.tap() : council.click());
+  await expect(page).toHaveURL(/\/city-council\/$/);
+  await expect(page.getByRole('heading', { name: 'Once in Royal David’s City Council' })).toBeVisible();
+});
+
+test('opens the Bleak Mid-Printer', async ({ page, hasTouch }) => {
+  const printer = page.getByRole('link', { name: 'Bleak Mid-Printer' });
+  await (hasTouch ? printer.tap() : printer.click());
+  await expect(page).toHaveURL(/\/mid-printer\/$/);
+  await expect(page.getByRole('heading', { name: 'In the Bleak Mid-Printer' })).toBeVisible();
+});
+
+test('opens The Mince Field', async ({ page, hasTouch }) => {
+  const field = page.getByRole('link', { name: 'The Mince Field' });
+  await (hasTouch ? field.tap() : field.click());
+  await expect(page).toHaveURL(/\/mince-field\/$/);
+  await expect(page.getByRole('heading', { name: 'The Mince Field' })).toBeVisible();
+});
+
 test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
   const knot = page.getByRole('link', { name: 'Knot Before Christmas' });
   await (hasTouch ? knot.tap() : knot.click());
@@ -277,7 +305,7 @@ test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
 });
 
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#we-three-kings canvas', '#going-gold canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas', '#elephant-in-the-room canvas', '#not-even-a-mouse canvas', '#some-assembly-required canvas', '#more-of-gravy canvas', '#first-no-l canvas', '#aunts-go-marching canvas', '#merrily-on-high canvas', '#do-you-hear canvas', '#watch-out canvas', '#socks-by-night canvas', '#itchy-gentlemen canvas', '#yonder-peasant canvas', '#herald-angels-swing canvas', '#every-day canvas', '#snow-on-snow canvas', '#wreck-the-halls canvas', '#lords-a-leaping canvas', '#lost-in-translation canvas', '#in-a-mangle canvas', '#three-ships canvas']) {
+  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas', '#elephant-in-the-room canvas', '#not-even-a-mouse canvas', '#some-assembly-required canvas', '#more-of-gravy canvas', '#first-no-l canvas', '#aunts-go-marching canvas', '#merrily-on-high canvas', '#do-you-hear canvas', '#watch-out canvas', '#socks-by-night canvas', '#itchy-gentlemen canvas', '#yonder-peasant canvas', '#herald-angels-swing canvas', '#every-day canvas', '#snow-on-snow canvas', '#wreck-the-halls canvas', '#lords-a-leaping canvas', '#lost-in-translation canvas', '#in-a-mangle canvas', '#three-ships canvas', '#city-council canvas', '#mid-printer canvas', '#mince-field canvas', '#holly-v-ivy canvas', '#we-three-kings canvas', '#going-gold canvas']) {
     await page.locator(globe).scrollIntoViewIfNeeded();
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();
