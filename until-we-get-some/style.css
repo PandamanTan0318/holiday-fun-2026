@@ -368,12 +368,22 @@ h2 {
   }
   #nights button {
     min-height: 54px;
-    font-size: 12px;
+    font-size: 10.5px;
   }
   .big,
   .plain {
     min-height: 44px;
     padding: 4px 18px;
+  }
+  #card {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  #marks {
+    gap: 1px;
   }
   #says {
     height: 3.75em;

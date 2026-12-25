@@ -34,6 +34,8 @@ export interface Lump {
   readonly made: boolean;
   /** How hard it's just been hit, which is how squashed it looks. */
   squash: number;
+  /** Whether it's come down on anything yet. */
+  landed: boolean;
 }
 export type Said =
   | { readonly kind: 'merge'; readonly made: number; readonly x: number; readonly y: number }
@@ -74,22 +76,30 @@ export class Bowl {
     this.add(kind, Math.max(-reach, Math.min(reach, x)) + (this.random() - 0.5) * 0.02, HAND, false);
   }
   add(kind: number, x: number, y: number, made: boolean): Lump {
-    const lump: Lump = { key: this.keys++, kind, x, y, vx: 0, vy: 0, angle: made ? 0 : (this.random() - 0.5) * 0.5, age: 0, made, squash: 0 };
+    const lump: Lump = { key: this.keys++, kind, x, y, vx: 0, vy: 0, angle: made ? 0 : (this.random() - 0.5) * 0.5, age: 0, made, squash: 0, landed: made };
     this.lumps.push(lump);
     return lump;
   }
+  /** Whether it's in the bowl, or on top of what is. */
+  private static inside({ x, y }: Lump): boolean {
+    const wall = HALF.findIndex(([, down]) => down <= y);
+    if (wall <= 0) return y <= 0 ? Math.abs(x) < RIM : Math.abs(x) < 1;
+    const [[ax, ay], [bx, by]] = [HALF[wall - 1]!, HALF[wall]!];
+    return Math.abs(x) < ax + ((bx - ax) * (ay - y)) / (ay - by);
+  }
   /** The highest one of these, if there's one in the bowl that's landed. */
   top(kind: number): Lump | undefined {
-    return this.lumps.filter((each) => each.kind === kind && each.y > -FOODS[kind]!.size && Math.abs(each.x) < RIM && each.age > 0.25).sort((a, b) => a.y - b.y)[0];
+    return this.lumps.filter((each) => each.kind === kind && each.landed && Bowl.inside(each)).sort((a, b) => a.y - b.y)[0];
   }
   take(kind: number): Lump | undefined {
     const lump = this.top(kind);
     if (lump) this.lumps.splice(this.lumps.indexOf(lump), 1);
     return lump;
   }
-  /** A jolt from underneath. Small things go further. */
+  /** A jolt from underneath. Small things go further, and what's still in the air doesn't feel it. */
   shake(much: number, lean = 0): void {
     for (const each of this.lumps) {
+      if (!each.landed) continue;
       const light = 1.25 - FOODS[each.kind]!.size * 0.28;
       each.vy -= much * light * (0.75 + this.random() * 0.5);
       each.vx += (lean + (this.random() - 0.5) * 0.7) * much * light;
@@ -167,6 +177,7 @@ export class Bowl {
       const [x, y] = from[i]!;
       const [vx, vy] = [(each.x - x) / dt, (each.y - y) / dt];
       if (touched.has(each)) {
+        each.landed = true;
         const hit = Math.hypot(vx - each.vx, vy - each.vy);
         if (hit > 5) {
           if (each.squash < 0.1) this.said.push({ kind: 'land', what: each.kind, hard: Math.min(1, hit / 18) });
@@ -174,7 +185,10 @@ export class Bowl {
         }
         // It's sticky stuff.
         [each.vx, each.vy] = [vx * 0.992, vy * 0.992];
-        if (Math.hypot(each.vx, each.vy) < 0.09) each.vx = each.vy = 0;
+        const over = Math.abs(each.x) - RIM;
+        // Nothing gets to sit on the rim. It's in or it's out.
+        if (each.y < 0.3 && Math.abs(over) < 0.5) each.vx += Math.sign(each.x) * (over < 0 ? -4 : 4) * dt;
+        else if (Math.hypot(each.vx, each.vy) < 0.09) each.vx = each.vy = 0;
       } else [each.vx, each.vy] = [vx * 0.9995, vy];
       // Easing things apart mustn't fire anything out of the top.
       const speed = Math.hypot(each.vx, each.vy);

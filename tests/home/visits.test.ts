@@ -4,7 +4,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, drivingHomeNote, fishfulNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
+import { newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, drivingHomeNote, fishfulNote, doorstepTag, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -416,6 +416,12 @@ describe('the Fishful tag', () => {
   const read = (value: unknown) => fishfulNote(saved('fishful:choir', JSON.stringify(value)));
   it('counts the choir', () => expect(read({ choir: ['minnie', 'iris', 'nobody'] })).toBe('2 of 16 in the choir'));
   it('says nothing before the first', () => expect(read({ choir: [], heard: ['minnie'] })).toBeNull());
+});
+
+describe('the We Won’t Go tag', () => {
+  const read = (value: unknown) => doorstepTag(saved('until-we-get-some:nights', JSON.stringify(value)));
+  it('counts the nights', () => expect(read({ nights: [7, 1, 0] })).toBe('2 of 6 nights seen off'));
+  it('says nothing before the first', () => expect(read({ nights: [0] })).toBeNull());
 });
 
 describe('the Fa La La tag', () => {

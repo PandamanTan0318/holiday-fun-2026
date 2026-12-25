@@ -28,10 +28,13 @@ export function tonight({ nights }: Diary): number {
   const next = nights.findIndex((marks) => !marks);
   return next < 0 ? EVERY : next;
 }
+/** The nights after Christmas Eve are for anybody who's got through it. */
+export const goesOn = (diary: Diary): boolean => !!diary.nights[EVERY - 1];
 /** For the home page. */
 export function doorstepNote(text: string | null): string | null {
   const { nights, most } = readDiary(text);
   const done = nights.filter(Boolean).length;
-  if (done === EVERY) return most ? `${most} singers fed in one night` : `${nights.reduce((sum, marks) => sum + starsIn(marks), 0)} of ${EVERY * 3} stars`;
+  if (most > 0) return `${most} ${most === 1 ? 'singer' : 'singers'} fed in one night`;
+  if (done === EVERY) return `${nights.reduce((sum, marks) => sum + starsIn(marks), 0)} of ${EVERY * 3} stars`;
   return done ? `${done} of ${EVERY} nights seen off` : null;
 }

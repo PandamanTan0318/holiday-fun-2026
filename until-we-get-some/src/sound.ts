@@ -11,6 +11,8 @@ export class Sound {
   private out!: GainNode;
   private hiss!: AudioBuffer;
   private step: GainNode | null = null;
+  /** What everything in the kitchen goes through. */
+  private kitchen: GainNode | null = null;
   /** When they'll have finished the bar they're on. */
   private busy = 0;
 
@@ -41,10 +43,11 @@ export class Sound {
     if (hidden) void this.context?.suspend();
     else if (this.on) void this.context?.resume();
   }
-  /** Cuts the singers off, wherever they'd got to. */
+  /** Cuts everything off, wherever it had got to. */
   stop(): void {
     this.step?.disconnect();
-    this.step = null;
+    this.kitchen?.disconnect();
+    this.step = this.kitchen = null;
     this.busy = 0;
   }
   private get now(): number | null {
@@ -56,6 +59,14 @@ export class Sound {
       this.step.connect(this.out);
     }
     return this.step;
+  }
+
+  private table(): GainNode {
+    if (!this.kitchen) {
+      this.kitchen = this.context!.createGain();
+      this.kitchen.connect(this.out);
+    }
+    return this.kitchen;
   }
 
   /** A bar of it, from everyone who's there. */
@@ -127,7 +138,7 @@ export class Sound {
     const gain = this.context!.createGain();
     gain.gain.setValueAtTime(loud, at);
     gain.gain.exponentialRampToValueAtTime(0.001, at + long);
-    wave.connect(gain).connect(this.out);
+    wave.connect(gain).connect(this.table());
     wave.start(at);
     wave.stop(at + long);
   }
@@ -164,7 +175,7 @@ export class Sound {
     const gain = this.context!.createGain();
     gain.gain.setValueAtTime(loud, this.now);
     gain.gain.exponentialRampToValueAtTime(0.001, this.now + long);
-    source.connect(filter).connect(gain).connect(this.out);
+    source.connect(filter).connect(gain).connect(this.table());
     source.start(this.now, Math.random() * 0.5, long);
   }
   land(what: number, hard: number): void {

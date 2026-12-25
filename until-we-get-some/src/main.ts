@@ -3,7 +3,7 @@ import { drawBowl, drawDog, drawFood, drawGlove, drawSinger, plank, type Pen } f
 import { EVERY, GONE, marksFor, Night, QUICK, SPILLS, starsIn, STEP, TIDY, type Guest, type Happened } from './night';
 import { NIGHTS, VERSES, type Singer } from './singers';
 import { Sound } from './sound';
-import { NIGHTS_AS, readDiary, SOUND_AS, tonight, wrote } from './store';
+import { goesOn, NIGHTS_AS, readDiary, SOUND_AS, tonight, wrote } from './store';
 
 const find = <T extends Element>(selector: string): T => document.querySelector<T>(selector)!;
 const button = (id: string): HTMLButtonElement => find<HTMLButtonElement>(`#${id}`);
@@ -138,6 +138,8 @@ function begin(which: number): void {
   night = new Night(which);
   [stage, aim, sung, jolt, eating, curtain] = ['play', 0, 9, 0, 0, 0];
   body.dataset.stage = stage;
+  box('play').inert = false;
+  missing = null;
   [going, puffs] = [[], []];
   held.clear();
   came.clear();
@@ -155,7 +157,10 @@ function heed(): void {
 }
 /** How long somebody's words are left up before anybody else gets a go. */
 let hold = 0;
+/** Who's just been told there isn't any. */
+let missing: Guest | null = null;
 function speak(singer: Singer, words: string): void {
+  missing = null;
   setText(box('says'), `${singer.name}: “${words}”`);
   hold = 2.2;
 }
@@ -171,6 +176,7 @@ function happen(each: Happened): void {
     case 'changed':
       relabel(each.guest);
       paintWants();
+      if (!hold) speak(each.guest.singer, `No, ${FOODS[each.guest.want]!.a}.`);
       break;
     case 'served': {
       const { singer, spot, want, key } = each.guest;
@@ -239,7 +245,17 @@ function counts(): void {
   setText(button('stir'), stirs ? `Stir: ${stirs}` : 'No stirs');
   [...box('bars').children].forEach((each, i) => each.classList.toggle('sung', i < (night.bar || (sung < 0.9 && night.verses ? 8 : 0))));
   button('stir').disabled = !stirs || !!night.over;
-  for (const guest of night.guests) box('step').querySelector(`[data-key="${guest.key}"]`)?.classList.toggle('has', night.canServe(guest));
+  for (const guest of night.guests) {
+    const each = box('step').querySelector(`[data-key="${guest.key}"]`);
+    const has = night.canServe(guest);
+    if (!each || each.classList.contains('has') === has) continue;
+    each.classList.toggle('has', has);
+    relabel(guest);
+  }
+  if (missing && night.canServe(missing)) {
+    missing = null;
+    setText(box('says'), '');
+  }
 }
 function putAt(each: HTMLElement): void {
   const { x, y, cell, row } = spotAt(Number(each.dataset.spot));
@@ -256,7 +272,10 @@ function welcome(guest: Guest): void {
   number.textContent = String(guest.spot + 1);
   number.setAttribute('aria-hidden', 'true');
   each.append(picture, number);
-  each.addEventListener('click', () => serve(guest));
+  each.addEventListener('click', (event) => {
+    // A second tap that was meant for whoever was here before.
+    if (!event.detail || (came.get(guest.key) ?? 9) > 0.35) serve(guest);
+  });
   putAt(each);
   // In the order they're standing, for anybody going through them with a keyboard.
   const after = [...box('step').children].find((other) => Number((other as HTMLElement).dataset.spot) > guest.spot);
@@ -264,8 +283,10 @@ function welcome(guest: Guest): void {
   relabel(guest);
   paintWants();
 }
-function relabel({ key, singer, want }: Guest): void {
-  box('step').querySelector(`[data-key="${key}"]`)?.setAttribute('aria-label', `Give ${singer.name} ${FOODS[want]!.a}`);
+function relabel(guest: Guest): void {
+  const { key, singer, want } = guest;
+  const has = night.canServe(guest);
+  box('step').querySelector(`[data-key="${key}"]`)?.setAttribute('aria-label', `Give ${singer.name} ${FOODS[want]!.a}${has ? '' : ', once there is one'}`);
 }
 function paintWants(): void {
   for (const guest of night.guests) {
@@ -283,6 +304,7 @@ function serve(guest: Guest): void {
   if (stage !== 'play' || night.over) return;
   if (!night.serve(guest)) {
     setText(box('says'), `There isn’t ${FOODS[guest.want]!.a} in the bowl yet.${guest.want ? ` Two ${plural(guest.want - 1)} would do it.` : ''}`);
+    missing = guest;
     hold = 2.2;
     return;
   }
@@ -294,8 +316,8 @@ function stir(): void {
   if (stage !== 'play' || !night.stir()) return;
   jolt = 0.7;
   sound.shake(5);
+  if (!night.stirs && document.activeElement === button('stir')) box('bowl').focus({ preventScroll: true });
   counts();
-  if (document.activeElement === document.body) box('bowl').focus({ preventScroll: true });
 }
 function drop(): void {
   if (stage !== 'play' || performance.now() - shownAt < 300) return;
@@ -333,8 +355,8 @@ function openTitle(): void {
       return item;
     }),
   );
-  setText(button('every'), next < EVERY ? 'And every night after, once Christmas Eve’s done' : diary.most ? `Every night after: ${diary.most} fed` : 'And every night after');
-  button('every').disabled = next < EVERY;
+  setText(button('every'), !goesOn(diary) ? 'And every night after, once Christmas Eve’s done' : diary.most ? `Every night after: ${diary.most} fed` : 'And every night after');
+  button('every').disabled = !goesOn(diary);
 }
 function start(which: number): void {
   sound.wake();
@@ -351,6 +373,7 @@ const WON = [
 ];
 function openCard(): void {
   stage = 'card';
+  box('play').inert = true;
   shownAt = performance.now();
   held.clear();
   const { over, which, served, verses, spilled } = night;
@@ -376,7 +399,10 @@ button('next').addEventListener('click', () => !tooSoon() && start(night.over ==
 button('again').addEventListener('click', () => {
   if (tooSoon()) return;
   if (night.over === 'won') start(night.which);
-  else openTitle();
+  else {
+    openTitle();
+    button('go').focus({ preventScroll: true });
+  }
 });
 button('go').addEventListener('click', () => !tooSoon() && start(tonight(diary)));
 button('every').addEventListener('click', () => !tooSoon() && start(EVERY));
@@ -384,7 +410,11 @@ button('calendar').addEventListener('click', () => {
   openTitle();
   button('go').focus({ preventScroll: true });
 });
-button('stir').addEventListener('click', stir);
+button('stir').addEventListener('click', (event) => {
+  stir();
+  // Whoever's got a mouse in one hand may well have the other on the space bar.
+  if (event.detail) box('bowl').focus({ preventScroll: true });
+});
 button('sound').addEventListener('click', () => {
   sound.set(!sound.on);
   save(SOUND_AS, sound.on ? 'on' : 'off');
@@ -615,7 +645,10 @@ function frame(now: number): void {
     eating = Math.max(0, eating - seconds);
     hold = Math.max(0, hold - seconds);
     for (const each of [...going, ...puffs]) each.age += seconds;
-    going = going.filter(({ age }) => age < 1.7);
+    const gone = going.filter(({ age }) => age >= (calm.matches ? 0.75 : 1.7));
+    going = going.filter((each) => !gone.includes(each));
+    // They're big pictures, and they may not be back.
+    for (const { singer } of gone) if (!night.guests.some((each) => each.singer === singer)) for (const key of [...sprites.keys()]) if (key.startsWith(`${singer.id} `)) sprites.delete(key);
     puffs = puffs.filter(({ age }) => age < 0.5);
     for (const [key, age] of came) came.set(key, age + seconds);
     const reach = Bowl.reach(night.next);
@@ -642,6 +675,8 @@ sound.on = load(SOUND_AS) !== 'off';
 button('sound').setAttribute('aria-pressed', String(sound.on));
 night.said = [];
 openTitle();
+// Nobody's tapped anything yet for this to be the second of.
+shownAt = -1e4;
 measure();
 addEventListener('resize', measure);
 document.addEventListener('visibilitychange', () => sound.hush(document.hidden));

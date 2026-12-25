@@ -326,3 +326,7 @@
   a good ear or a good memory, so it can be played with the sound off.
 - **The fish’s harmony isn’t written down.** Each part takes the nearest note of the chord under the one above it, so there’s one
   tune and a list of chords to get right instead of four parts.
+- **Time in We Won’t Go Until We Get Some goes by drops, not seconds.** A bar’s sung for each one, so nobody’s rushed, and the
+  end of a verse can be seen coming.
+- **Two alike in the bowl lean towards each other.** Real physics leaves two cheeses an inch apart for the rest of the evening,
+  and a robot playing Christmas Eve lost nearly every time until they did.

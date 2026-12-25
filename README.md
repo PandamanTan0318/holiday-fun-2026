@@ -1,10 +1,10 @@
 # Holiday fun
 
-Forty-two things to play with in the browser, and a home page to pick between them.
+Forty-three things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-three snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: thirty-four snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -42,6 +42,7 @@ Forty-two things to play with in the browser, and a home page to pick between th
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
 | Driving Home with Christmas, awkward things to fit in nine car boots | `/driving-home/` | `driving-home/` ([more](driving-home/README.md)) |
 | O Come, All Ye Fishful, sixteen fish to sing to and sign up for a choir | `/fishful/` | `fishful/` ([more](fishful/README.md)) |
+| We Won’t Go Until We Get Some, carol singers to feed out of a mixing bowl | `/until-we-get-some/` | `until-we-get-some/` ([more](until-we-get-some/README.md)) |
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 | The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |

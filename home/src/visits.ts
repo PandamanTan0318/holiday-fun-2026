@@ -57,6 +57,7 @@ import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
 import { DONE_AS as BOOTS_AS, packingNote } from '../../driving-home/src/store';
 import { CHOIR_AS, choirNote } from '../../fishful/src/store';
+import { doorstepNote, NIGHTS_AS as DOORSTEP_AS } from '../../until-we-get-some/src/store';
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
 import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
@@ -335,6 +336,10 @@ export function drivingHomeNote(read: Read): string | null {
 
 export function fishfulNote(read: Read): string | null {
   return choirNote(read(CHOIR_AS));
+}
+
+export function doorstepTag(read: Read): string | null {
+  return doorstepNote(read(DOORSTEP_AS));
 }
 
 export function lostInTranslationNote(read: Read): string | null {
