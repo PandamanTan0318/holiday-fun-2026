@@ -83,7 +83,10 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Wreck the Halls**, a demolition game (`wreck-the-halls/`).
 - [x] **Ten Lords A-Leaping to Conclusions**, herding lords by honouring them (`lords-a-leaping/`).
 - [x] **They Grow Up So Fast**, the first New Year’s page: a year to bring up (`grow-up-so-fast/`).
+- [x] **Should Auld Acquaintance Be Forgot**, a party of names to remember (`auld-acquaintance/`).
 - [x] **Fa La La Lost in Translation**, a language to work out (`lost-in-translation/`).
+- [x] **The Second Hand**, ten quick jobs before midnight (`second-hand/`).
+- [x] **Tin Omens**, tin to turn until its shadow is something (`tin-omens/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)

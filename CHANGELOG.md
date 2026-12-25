@@ -10,6 +10,18 @@
   of fireworks. Light them in time to the tune and they’re kept, so a show gets built up one go at a time. Pack your own, star
   by star, and wherever a star goes in the shell is where it goes in the sky. Eight people in town have asked for something, the
   paper reviews the evening, and a show can be sent to somebody as a link.
+- The Second Hand at `/second-hand/`: the first of the New Year’s pages. It’s ten seconds to midnight and nothing’s
+  ready, and you’re the hand on the town clock that goes round fastest. Every second is a quick little job: shake the
+  champagne, wake Grandad, zip up Aunt Beryl, let in the tall dark stranger, don’t press the button. There are
+  twenty-four of them, six New Year’s Eves from 1926 to 2027, a list afterwards of what went wrong, practice with
+  somebody to show you how, longer seconds for anybody who’d like them, and after hours that go on until you slip.
+- Tin Omens at `/tin-omens/`: a Finnish New Year’s Eve. Melt a tin horseshoe, tip it into cold water, and turn what comes
+  out by candlelight until its shadow is something. Every lump’s two things at once, one from the front and one from the
+  side. Keep one for each month, hear what your grandmother makes of it, and read the year back in her almanac, where the
+  months have things to say about each other. There are 24 omens to see, and one more horseshoe at the bottom of the box.
+- Should Auld Acquaintance Be Forgot at `/auld-acquaintance/`, a New Year's firework: a party where everybody knows you, and
+  you can’t remember anybody. Eighteen guests over six New Year’s Eves, who change their hair, wear masks and lose the lights.
+  Three ways out of not knowing, room for three names on your hand, and at midnight whoever you can name sings.
 - The Ministry of Resolutions at `/ministry-of-resolutions/`: a New Year’s page. Nobody may improve themselves without a stamp,
   and you’re the clerk at Window 4. Check each resolution against the regulations, look up at whoever’s asking, and stamp it
   granted or refused before your tea goes cold. There are five days, 40 forms, nine regulations and a dog. At the end you do your

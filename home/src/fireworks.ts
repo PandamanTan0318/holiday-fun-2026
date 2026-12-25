@@ -51,6 +51,21 @@ export function fill(corners: readonly (readonly [number, number])[], gap: numbe
 
 /** By the `id` of the link in index.html. A link with none gets a plain round one. */
 export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
+  // A clock, with the second hand ten seconds short.
+  'second-hand': [
+    ...ring(48, 0.97, '#ffc93c'),
+    ...ring(12, 0.79, '#fff6e3', 1.35),
+    ...path([[0, 0], [0, -0.4]], 7, '#ff6b5e', 1.1),
+    ...path([[0, 0], [-0.06, -0.6]], 10, '#8fb8ff', 1.1),
+    ...path([[0.13, 0.08], [-0.53, -0.31]], 14, '#ffffff', 0.9),
+    ...ring(7, 0.09, '#ffc93c', 0.9),
+  ],
+  // A tin horseshoe, with a flame in it.
+  'tin-omens': [
+    ...path([[-0.42, 0.86], [-0.72, 0.42], [-0.8, -0.1], [-0.6, -0.6], [-0.22, -0.88], [0.22, -0.88], [0.6, -0.6], [0.8, -0.1], [0.72, 0.42], [0.42, 0.86]], 40, '#d5e2f2'),
+    ...path([[-0.24, 0.72], [-0.49, 0.34], [-0.55, -0.08], [-0.42, -0.42], [-0.15, -0.62], [0.15, -0.62], [0.42, -0.42], [0.55, -0.08], [0.49, 0.34], [0.24, 0.72]], 28, '#9fb4d6', 0.9),
+    ...fill([[0, -0.38], [0.14, -0.1], [0.2, 0.12], [0.13, 0.32], [0, 0.38], [-0.13, 0.32], [-0.2, 0.12], [-0.12, -0.06]], 0.085, '#ffb347', 1.1),
+  ],
   // A toy on a keyring, with a small face on its screen.
   'grow-up-so-fast': [
     ...ring(40, 1, '#ff6f96').map((star) => ({ ...star, y: star.y * 0.86 + 0.1 })),
@@ -63,6 +78,13 @@ export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
     { x: 0, y: 0.66, colour: '#ffd23f', size: 2 },
     { x: 0.32, y: 0.58, colour: '#8fe57f', size: 2 },
   ],
+  // Somebody in a paper hat. It’ll come to you.
+  'auld-acquaintance': [
+    ...ring(38, 0.72, '#ffc79a').filter((star) => star.y > -0.42).map((star) => ({ ...star, y: star.y + 0.3 })),
+    ...path([[-0.62, -0.18], [-0.7, -0.78], [-0.34, -0.44], [0, -0.96], [0.34, -0.44], [0.7, -0.78], [0.62, -0.18], [-0.62, -0.18]], 48, '#c58bff'),
+    ...path([[-0.24, 0.12], [-0.17, -0.02], [0, -0.06], [0.18, 0], [0.25, 0.14], [0.17, 0.3], [0.02, 0.4], [0, 0.56]], 17, '#ffcf5e', 1.2),
+    { x: 0, y: 0.76, colour: '#ffcf5e', size: 2.2 },
+  ].map((star) => ({ ...star, x: star.x * 0.86, y: star.y * 0.86 - 0.14 })),
   // A stork with a bundle, over the edge of the world.
   'midnight-somewhere': [
     ...fill([[-0.45, -0.06], [-0.62, -0.5], [-0.46, -0.92], [-0.16, -0.62], [0.02, -0.12], [0.16, 0], [0.02, 0.14], [-0.3, 0.16], [-0.5, 0.08]], 0.098, '#ffffff'),
