@@ -39,6 +39,8 @@ let chosen: ThingId | null = null;
 let helped = false;
 let stage: 'title' | 'packing' | 'leaving' | 'letter' = 'title';
 let timer = 0;
+/** What the chosen thing was last heard to be upset about. */
+let told = '';
 /** Whether anything's gone in yet. */
 let begun = false;
 /** When this boot was opened. */
@@ -65,10 +67,32 @@ const others = (): Packed[] => packed.filter(({ id }) => id !== held?.id);
 /** What they asked for. Where there's no room for that and the signs' words, it's the words once there's something to choose. */
 function bubble(): void {
   const ask = find<HTMLElement>('#ask');
+  ask.style.height = '';
+  if (short.matches && !begun) {
+    // As tall as what they asked for, whichever's in it, so that nothing moves between one tap and the next.
+    ask.textContent = `“${job.ask}”`;
+    ask.style.height = `${ask.offsetHeight}px`;
+  }
   const rules = short.matches && chosen ? advice(chosen).map(({ words }) => words).join('. ') : '';
   ask.textContent = rules || `“${job.ask}”`;
   ask.classList.toggle('blank', short.matches && begun && !rules);
   board.classList.toggle('begun', begun);
+}
+/** Leaves as much room under the board as the most particular thing needs, so that choosing it doesn't move anything. */
+function reserve(): void {
+  const all = find<HTMLElement>('#chosen');
+  all.style.minHeight = '0';
+  const most = Math.max(...job.things.map((id) => {
+    label(id);
+    return all.offsetHeight;
+  }));
+  all.style.minHeight = `${most}px`;
+  label(chosen);
+}
+function label(id: ThingId | null): void {
+  find('#name').textContent = id ? THINGS[id].name : '';
+  find('#is').textContent = (id && about(id)) || '';
+  find('#advice').innerHTML = id ? advice(id).map(({ sign, words }) => `<li>${sign}${words}</li>`).join('') : '';
 }
 /** Finds room for the car, and for everything that isn't in it. */
 function measure(): void {
@@ -156,11 +180,12 @@ function show(): void {
   tell(cross);
 }
 function tell(cross: ReadonlyMap<ThingId, Grumble>): void {
-  find('#name').textContent = chosen ? THINGS[chosen].name : '';
-  find('#is').textContent = (chosen && about(chosen)) || '';
-  find('#advice').innerHTML = chosen ? advice(chosen).map(({ sign, words }) => `<li>${sign}${words}</li>`).join('') : '';
+  label(chosen);
   const own = chosen && cross.get(chosen);
-  if (own && !held) say(moan(own));
+  // Once is enough, however often it's drawn.
+  const now = own && !held ? moan(own) : '';
+  if (now && now !== told) say(now);
+  told = now;
 }
 
 /** The nearest place to where it's held that it would go, if there is one. */
@@ -203,34 +228,42 @@ function letGo(over: boolean): void {
   const { id, turn, from } = held;
   const spot = over ? nearest() : null;
   const before = packed;
-  const minded = new Set(upset().map((each) => each.id));
+  const minded = minding();
   if (spot) {
     held = null;
     packed = settle(job.boot, [...before, spot]);
     sound.thump(squares(id, 0).length);
+    begun = true;
+    show();
     report(id, minded);
   } else if (over) {
-    say(`There’s no room for ${sentence(id)} there.`);
     sound.no();
-    if (held.keyed) return shake(id);
+    const full = `There’s no room for ${sentence(id)} there.`;
+    if (held.keyed) {
+      say(full);
+      return shake(id);
+    }
     held = null;
     // Back where it came from, as long as it came from there.
     if (from) packed = [...before, from];
     else turnedTo.set(id, turn);
+    show();
+    say(full);
     shake(id);
   } else {
     held = null;
     turnedTo.set(id, turn);
     packed = settle(job.boot, before);
+    show();
+    report(null, minded);
   }
-  show();
 }
+const minding = (): Set<string> => new Set(upset().map(moan));
 /** What to say once something's in: who's just been upset by it, or that it's time to go. */
-function report(id: ThingId, minded: ReadonlySet<ThingId>): void {
-  begun = true;
+function report(id: ThingId | null, minded: ReadonlySet<string>): void {
   const all = upset();
   const last = packed.length === job.things.length;
-  const news = all.find((each) => each.id === id) ?? all.find((each) => !minded.has(each.id)) ?? (last ? all[0] : undefined);
+  const news = all.find((each) => each.id === id) ?? all.find((each) => !minded.has(moan(each))) ?? (last ? all[0] : undefined);
   say(news ? moan(news) : last ? 'That’s everything. Shut the boot.' : '');
 }
 function shake(id: ThingId): void {
@@ -241,6 +274,7 @@ function shake(id: ThingId): void {
 }
 function turnIt(id: ThingId): void {
   const next = (turnOf(id) + 1) % 4;
+  const minded = minding();
   if (held?.id === id) {
     const [w, h] = size(id, held.turn);
     // Round the middle for the keys, or round where it's held.
@@ -266,15 +300,20 @@ function turnIt(id: ThingId): void {
       packed = settle(job.boot, [...rest, spot]);
     } else turnedTo.set(id, next);
   }
-  if (!held) say('');
   sound.turn();
   show();
+  if (held?.keyed) whereabouts();
+  else if (!held) report(isIn(id) ? id : null, minded);
+}
+/** Says where the keys have got something to. */
+function whereabouts(): void {
+  if (held) say(`${held.x + 1} across, ${held.y < 0 ? 'above the boot' : `${held.y + 1} down`}. ${nearest() ? 'It fits.' : 'It doesn’t fit.'}`);
 }
 /** Hands can't take something further than the edge of the car. */
 function keepNear(): void {
   if (!held) return;
   const [w, h] = size(held.id, held.turn);
-  held.x = Math.max(-1, Math.min(job.boot[0]!.length - w + 1, held.x));
+  held.x = Math.max(0, Math.min(job.boot[0]!.length - w, held.x));
   held.y = Math.max(-1, Math.min(job.boot.length - h, held.y));
 }
 
@@ -310,14 +349,20 @@ function begin(at: number | null, on = today()): void {
   find('#whose').textContent = `${job.door}: ${job.who}`;
   find('#ask').textContent = `“${job.ask}”`;
   say(at === 0 && done.jobs[0] === null ? 'Drag things into the boot. Tap one to choose it, and again to turn it.' : '');
-  if (left && left.door === door && left.day === day) {
+  if (left && left.door === door && (door !== null || left.day === day)) {
     ({ packed, turnedTo, helped } = left);
     begun = packed.length > 0;
   }
   left = null;
+  told = '';
+  sound.park();
   look();
+  reserve();
   show();
-  find<HTMLElement>('#ask').focus();
+  const ask = find<HTMLElement>('#ask');
+  ask.focus();
+  // There's no room for it on small screens once something's packed.
+  if (document.activeElement !== ask) find<HTMLElement>('#whose').focus();
 }
 /** Shows the right screen. */
 function look(): void {
@@ -339,6 +384,7 @@ function openTitle(): void {
     left = { door, day, packed, turnedTo, helped };
   }
   const first = body.dataset.stage === 'title';
+  sound.park();
   held = press = null;
   stage = 'title';
   board.classList.remove('shut', 'away');
@@ -416,6 +462,7 @@ function lendAHand(): void {
   sound.thump(squares(right.id, 0).length);
   begun = true;
   show();
+  told = '';
   if (packed.length === job.things.length) report(right.id, new Set());
   else say(`${THINGS[right.id].name.replace(/ \(.*/, '')}: that goes there.`);
 }
@@ -502,7 +549,9 @@ things.addEventListener('click', (event) => {
   show();
 });
 things.addEventListener('focusout', () => {
-  if (held?.keyed && stage === 'packing') putBack();
+  if (!held?.keyed || stage !== 'packing') return;
+  putBack();
+  say('Back where it was.');
 });
 things.addEventListener('focusin', (event) => {
   const id = (event.target as HTMLElement).dataset.thing as ThingId;
@@ -511,10 +560,10 @@ things.addEventListener('focusin', (event) => {
   show();
 });
 addEventListener('keydown', (event) => {
+  // Holding Enter down shouldn't pick something up and put it down, or press whatever's come up next, for as long as it's held.
+  if (event.repeat && event.key === 'Enter') event.preventDefault();
   if (stage !== 'packing' || event.ctrlKey || event.metaKey || event.altKey) return;
   const way = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, Square | undefined>)[event.key];
-  // Holding Enter down shouldn't pick it up and put it down for as long as it's held.
-  if (event.repeat && event.key === 'Enter') event.preventDefault();
   if (event.key.toLowerCase() === 'r') {
     if (chosen && !event.repeat) turnIt(chosen);
   } else if (event.key === 'Escape' && held) {
@@ -530,7 +579,7 @@ addEventListener('keydown', (event) => {
     held.y += way[1];
     keepNear();
     show();
-    say(`${held.x + 1} across, ${held.y < 0 ? 'above the boot' : `${held.y + 1} down`}. ${nearest() ? 'It fits.' : 'It doesn’t fit.'}`);
+    whereabouts();
   }
 });
 things.addEventListener(
@@ -589,7 +638,11 @@ document.addEventListener('visibilitychange', () => sound.hush(document.hidden))
 new ResizeObserver(() => {
   if (stage === 'packing' || stage === 'leaving') show();
 }).observe(board);
-void document.fonts.ready.then(() => {
-  if (stage === 'packing') show();
-});
+const again = () => {
+  if (stage !== 'packing' && stage !== 'leaving') return;
+  reserve();
+  show();
+};
+addEventListener('resize', again);
+void document.fonts.ready.then(again);
 openTitle();

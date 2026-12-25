@@ -9,6 +9,8 @@ export class Sound {
   private context: AudioContext | null = null;
   private out!: GainNode;
   private hiss!: AudioBuffer;
+  /** What the engine and the radio go through, so that both can be cut off. */
+  private road: GainNode | null = null;
 
   /** Browsers only let sound start from a press. */
   wake(): void {
@@ -28,7 +30,10 @@ export class Sound {
   set(on: boolean): void {
     this.on = on;
     if (on) this.wake();
-    else void this.context?.suspend();
+    else {
+      this.park();
+      void this.context?.suspend();
+    }
   }
   hush(hidden: boolean): void {
     if (hidden) void this.context?.suspend();
@@ -42,7 +47,7 @@ export class Sound {
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(loud, at + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0008, at + long);
-    gain.connect(this.out);
+    gain.connect(this.road ?? this.out);
     return gain;
   }
   private tone(wait: number, from: number, to: number, long: number, loud: number, type: OscillatorType = 'sine'): void {
@@ -93,6 +98,10 @@ export class Sound {
   }
   /** The engine, and the radio. It's flat when somebody's upset. */
   drive(happy: boolean): void {
+    this.park();
+    if (!this.live) return;
+    const road = (this.road = this.context!.createGain());
+    road.connect(this.out);
     this.rush(0.7, 3.4, 320, 0.4);
     this.tone(0.7, 55, 150, 1.1, 0.24, 'sawtooth');
     this.tone(1.7, 90, 170, 2.2, 0.16, 'sawtooth');
@@ -104,7 +113,13 @@ export class Sound {
       beat += long * 0.26;
     }
   }
+  /** Stops the car, wherever it's got to. */
+  park(): void {
+    this.road?.disconnect();
+    this.road = null;
+  }
   post(): void {
+    this.park();
     this.rush(0, 0.1, 1800, 0.35);
     this.tone(0.1, 1250, 1240, 0.35, 0.1);
   }

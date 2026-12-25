@@ -159,3 +159,20 @@ test('everything’s on the screen, however small it is', async ({ page }) => {
     }
   }
 });
+
+test('nothing moves between choosing something and turning it', async ({ page }) => {
+  await visit(page, [3, 3, 3, 3, 3, 3, 3, 3, null]);
+  for (const [width, height] of [[390, 780], [568, 320], [768, 1024], [1000, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const [door, id] of [[7, 'baby'], [1, 'trifle'], [3, 'dog']] as const) {
+      await page.goto('./');
+      await page.locator(`[data-door="${door}"]`).click();
+      await page.waitForTimeout(300);
+      const where = () => page.locator('.thing').evaluateAll((all) => all.map((each) => (each as HTMLElement).style.transform).join());
+      const before = await where();
+      await thing(page, id).locator('.plate rect').first().click();
+      await expect(thing(page, id)).toHaveClass(/chosen/);
+      expect(await where(), `${id}, ${width}x${height}`).toBe(before);
+    }
+  }
+});

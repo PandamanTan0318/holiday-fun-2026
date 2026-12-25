@@ -53,7 +53,7 @@ const ALL = make({
   cake: { name: 'Fruit cake', shape: ['##'], kinds: ['food'], floor: true, sorry: 'The fruit cake went through everything beneath it. It’s undamaged.' },
   weights: { name: 'Dumbbell', shape: ['###'], floor: true, sorry: 'The dumbbell travelled further than we did.' },
   telly: { name: 'The big telly', shape: ['###', '###'], floor: true, up: true, sorry: 'The big telly’s now a wide telly.' },
-  dog: { name: 'Sausage dog', shape: ['#...', '####'], kinds: ['dog'], up: true, window: 'at', apart: ['food'], sorry: 'The dog howled as far as Leicester. We joined in from there.' },
+  dog: { name: 'Sausage dog', shape: ['#...', '####'], kinds: ['dog'], up: true, window: 'at', apart: ['food'], sorry: 'The dog howled as far as Luton. We joined in from there.' },
   plant: { name: 'Granny’s fern', shape: ['###', '.#.'], up: true, window: 'at', sorry: 'The fern had no light, and has let itself go.' },
   penguin: { name: 'Penguin costume', shape: ['#', '#', '#'], up: true, window: 'at', sorry: 'Kevin was in the penguin costume. He’d have liked to see out.' },
   cat: { name: 'Cat', shape: ['##', '##'], kinds: ['cat'], up: true, apart: ['dog'], sorry: 'The cat’s fine. Nothing else is.' },
