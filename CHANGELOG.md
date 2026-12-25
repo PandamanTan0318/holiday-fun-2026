@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New Year’s Resolution at `/new-years-resolution/`, a New Year's firework: picture guessing. Everybody’s resolution is four big
+  squares, and any square splits into four smaller ones. The sooner you know what it is, the higher the year’s own resolution,
+  and the street behind it goes from 16 × 9 to 3840 × 2160. Thirty-six pictures, and three more made out of all of them.
 - The Second Hand at `/second-hand/`: the first of the New Year’s pages. It’s ten seconds to midnight and nothing’s
   ready, and you’re the hand on the town clock that goes round fastest. Every second is a quick little job: shake the
   champagne, wake Grandad, zip up Aunt Beryl, let in the tall dark stranger, don’t press the button. There are
