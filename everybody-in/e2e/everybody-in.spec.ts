@@ -155,6 +155,32 @@ test('2026: they’ve left a gap', async ({ page }) => {
   await expect(album).toContainText('You, 12.');
 });
 
+test('2026, carrying everybody, and then tapping the gap', async ({ page, hasTouch }) => {
+  test.skip(hasTouch, 'Mouse');
+  await open(page, 7);
+  await press(page, 'Carry on in 2026');
+  for (const [i, who] of WAYS[7]!.entries()) if (who) {
+    const [from, over] = [(await token(page, who).boundingBox())!, (await spot(page, i).boundingBox())!];
+    await page.mouse.move(from.x + 20, from.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(over.x + over.width / 2, over.y + over.height / 2, { steps: 4 });
+    await page.mouse.up();
+  }
+  await press(page, 'Start the timer');
+  const gap = spot(page, WAYS[7]!.indexOf(null));
+  await gap.click();
+  await expect(gap).toHaveAccessibleName(/You/);
+});
+
+test('somebody small at the back can still be picked up', async ({ page }) => {
+  await open(page, 1);
+  await press(page, 'Carry on in 1966');
+  await token(page, 'gary').click();
+  await spot(page, 1).click();
+  await spot(page, 1).click();
+  await expect(spot(page, 1)).toHaveClass(/chosen/);
+});
+
 test('fits every screen, however much they want', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'Sizes are set here');
   await open(page, 3);

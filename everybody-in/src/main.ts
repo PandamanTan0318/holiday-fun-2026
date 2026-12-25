@@ -192,7 +192,9 @@ function refresh(): void {
         shown = chosen;
         refresh();
         // With the keyboard, the next thing to do is pick somewhere.
-        if (event.detail === 0 && chosen) (spots.querySelector<HTMLButtonElement>('.empty') ?? spots.querySelector('button'))?.focus({ preventScroll: true });
+        if (event.detail > 0) return;
+        if (!chosen) queue.querySelectorAll('button')[waiting.indexOf(who)]?.focus({ preventScroll: true });
+        else (spots.querySelector<HTMLButtonElement>('.empty') ?? spots.querySelector('button'))?.focus({ preventScroll: true });
       });
       grabbable(button, () => who);
       return button;
@@ -274,9 +276,10 @@ let grip: { readonly id: number; readonly x: number; readonly y: number; readonl
 
 function grabbable(button: HTMLElement, whose: () => Who | null): void {
   button.addEventListener('pointerdown', (event) => {
-    const who = whose();
-    if (event.button !== 0 || !who || grip) return;
+    if (event.button !== 0 || grip) return;
     dragged = false;
+    const who = whose();
+    if (!who) return;
     grip = { id: event.pointerId, x: event.clientX, y: event.clientY, who };
     button.setPointerCapture(event.pointerId);
   });
@@ -291,9 +294,20 @@ function letGo(): void {
   for (const spot of spots.children) spot.classList.remove('target');
 }
 
+function drop(): void {
+  const had = carried;
+  letGo();
+  if (had) refresh();
+}
+
 // On the window, because the button somebody was picked up by may have gone.
 addEventListener('pointermove', (event) => {
   if (!grip || event.pointerId !== grip.id) return;
+  if (!event.buttons) {
+    // Let go of somewhere we couldn’t see it.
+    drop();
+    return;
+  }
   if (!carried) {
     if (Math.hypot(event.clientX - grip.x, event.clientY - grip.y) < 8) return;
     dragged = true;
@@ -319,10 +333,7 @@ addEventListener('pointerup', (event) => {
   else refresh();
 });
 addEventListener('pointercancel', (event) => {
-  if (event.pointerId !== grip?.id) return;
-  const had = carried;
-  letGo();
-  if (had) refresh();
+  if (event.pointerId === grip?.id) drop();
 });
 
 function lift(who: Who): void {
@@ -406,6 +417,8 @@ function callYou(): void {
   say('“Where are you going?”', '“There’s a gap. What did you think the gap was for?”', '“Get in!”');
   chosen = 'jean';
   queue.querySelector('button')?.classList.add('chosen');
+  // Pressed from the keyboard, so the gap’s next.
+  if (queue.contains(document.activeElement)) spots.querySelector<HTMLButtonElement>('.empty')?.focus({ preventScroll: true });
   sounds.settle(200, 1);
 }
 
@@ -521,6 +534,7 @@ function fillAlbum(): void {
 }
 
 function openAlbum(): void {
+  drop();
   if (stage === 'ready' || stage === 'timer') arrange();
   dialog.classList.remove('closer');
   fillAlbum();

@@ -106,7 +106,7 @@ export const PICTURES: readonly Picture[] = [
       { who: 'ron', wants: [want({ awayFrom: 'vic' }, 'Whichever row Vic isn’t in.')] },
       { who: 'vic', wants: [want({ awayFrom: 'ron' }, 'Whichever row Ron isn’t in.'), want({ beside: 'len' }, 'I’ll go with Len. Len’s got a motorbike.')] },
       { who: 'doreen', wants: [want({ beside: 'ron' }, 'I’d better stay with Ron.'), want({ end: true }, 'And on an end. My hair’s wide this year.')] },
-      { who: 'gary', wants: [want({ notIn: 2 }, 'I’m ten. The floor’s for babies.'), want({ notBeside: 'doreen' }, 'And not by Mum. She licks a hanky.')] },
+      { who: 'gary', wants: [want({ notIn: 2 }, 'I’m ten. The floor’s for babies.'), want({ notBeside: 'doreen' }, 'And not by my mum. She licks a hanky.')] },
       { who: 'len', wants: [want({ behind: 'mum' }, 'Put me behind your mum. I’ll do the rabbit ears.')] },
       { who: 'susan', wants: [want({ beside: 'dog' }, 'I’m with the dog.')] },
       { who: 'dog', wants: [want({ in: 2 }, 'Rug.')] },
@@ -193,7 +193,7 @@ export const PICTURES: readonly Picture[] = [
     camera: 'Your phone again. Maya’s stood it on some books, and there’s a timer.',
     story: 'It’s the first without Ron. Vic’s wearing his cap. They keep asking you to leave a gap.',
     people: [
-      { who: 'vic', wants: [want({ in: 1 }, 'I’m eighty-five. Settee.'), want({ end: true }, 'On the end. That’s where he put me.')] },
+      { who: 'vic', wants: [want({ in: 1 }, 'I’m eighty-five. Settee.'), want({ end: true }, 'On the end. That’s where I sat with him.')] },
       { who: 'doreen', wants: [want({ beside: 'vic' }, 'I’ll go by Vic. Ron would’ve.')] },
       { who: 'len', wants: [want({ in: 1 }, 'I’ll sit, for once.'), want({ beside: 'jean' }, 'And leave a gap next to me.')] },
       { who: 'susan', wants: [want({ behind: 'jean' }, 'I’m behind the gap.')] },

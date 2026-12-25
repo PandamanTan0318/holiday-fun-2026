@@ -17,9 +17,12 @@ export function spotAt(picture: Picture, i: number): { readonly x: number; reado
   const spot = spotsOf(picture)[i]!;
   return { x: WIDE / 2 + across(picture, spot) * 100, y: LINE[spot.row], head: LINE[spot.row] - HEAD[spot.row], row: spot.row };
 }
+const tall = (picture: Picture, row: Row, who: Who): number => (who === 'dog' ? 68 : HEAD[row] * sizeAt(picture.year - FAMILY[who].born));
+/** Whoever’s too small to see over the settee gets a box to stand on. */
+const box = (picture: Picture, row: Row, who: Who): number => (row ? 0 : Math.max(0, HEAD[0] - (who === 'dog' ? 36 : 18) - tall(picture, row, who)));
 export const headOf = (picture: Picture, i: number, who: Who): number => {
   const { y, row } = spotAt(picture, i);
-  return y - (who === 'dog' ? 68 : HEAD[row] * sizeAt(picture.year - FAMILY[who].born));
+  return y - tall(picture, row, who) - box(picture, row, who);
 };
 
 interface Decor {
@@ -335,7 +338,7 @@ export function drawShot(pen: Pen, { picture, places, face, seconds, flash = 0, 
       const spot = spotAt(picture, i);
       if (!who || who === carried || spot.row !== row) return;
       pen.save();
-      pen.translate(spot.x, spot.y);
+      pen.translate(spot.x, spot.y - box(picture, row, who));
       figure(pen, picture.year, who, row, face(who), seconds);
       pen.restore();
     });
