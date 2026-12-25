@@ -322,3 +322,7 @@
   trifle is half the fun, and nobody gets stuck. Doing it properly is for the stars.
 - **Things in the boot fall straight down and never tip over.** Balancing would be more like life, and would turn a puzzle you
   can think about into one you have to try.
+- **Every tune in O Come, All Ye Fishful is shown as well as sung.** The puzzle is what each fish wants done with it, not having
+  a good ear or a good memory, so it can be played with the sound off.
+- **The fish’s harmony isn’t written down.** Each part takes the nearest note of the chord under the one above it, so there’s one
+  tune and a list of chords to get right instead of four parts.

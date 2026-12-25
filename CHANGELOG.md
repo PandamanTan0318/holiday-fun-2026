@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- O Come, All Ye Fishful at `/fishful/`: a fishing game in stained glass. The church has been at the bottom of the lake since
+  1934, and the vicar wants the carol sung there tonight. Let a line down through the ice, listen for somebody singing, and
+  sing it back the way they like it. Sixteen fish in four parts, from a minnow to a sturgeon who remembers the place dry, and
+  whoever you’ve found so far will sing for you whenever you ask.
 - Driving Home with Christmas at `/driving-home/`: a packing puzzle. Every street has one person who’s good at packing a car,
   and on Larch Close it’s you. Things fall until they land, and they’ve got opinions: nothing on the trifle, the dog at the
   window, the snowman nowhere near the pudding. Nine boots from a Mini to a sleigh, a letter afterwards about how it all
