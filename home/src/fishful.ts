@@ -8,7 +8,7 @@ const ICE = 168;
 const SHOAL = [
   { fish: fishOf('iris'), deep: 1.75, off: 0, way: 1 },
   { fish: fishOf('fairground'), deep: 3.15, off: 5, way: -1 },
-  { fish: fishOf('carp'), deep: 4.75, off: 9, way: 1 },
+  { fish: fishOf('carp'), deep: 4.75, off: 4, way: 1 },
 ] as const;
 
 /** A hole in the ice, and three of the choir. */

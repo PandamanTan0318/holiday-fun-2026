@@ -45,6 +45,8 @@ let time = 0;
 let floats: { note: Note | null; x: number; y: number; age: number }[] = [];
 /** Seconds the words at the bottom are to be left alone for. */
 let hold = 0;
+/** Who's being quoted down there, if they weren't happy with something. */
+let cross = '';
 
 const setText = (element: Element, words: string): void => {
   // Only when it's different, or it'd be read out again.
@@ -64,6 +66,7 @@ const aloud = find<HTMLElement>('#aloud');
 let tuneIs = '';
 /** Whose tune it is, and how it goes. */
 function showTune(fish: Fish | null): void {
+  if (!fish) setText(aloud, '');
   const next = fish ? fish.id : '';
   if (fish) setText(aloud, `Somebody’s singing ${fish.call.map((note) => note + 1).join(', ')}.`);
   if (next === tuneIs) return;
@@ -72,6 +75,7 @@ function showTune(fish: Fish | null): void {
 }
 function say(words: string, seconds = 0): void {
   if (hold > 0 && !seconds) return;
+  cross = '';
   setText(says, words);
   hold = seconds;
 }
@@ -135,7 +139,8 @@ function heard(event: Event): void {
       }
       break;
     case 'call':
-      showTune(fishOf(event.from));
+      // A complaint stays with the tune that it's about.
+      if (!cross || cross === event.from) showTune(fishOf(event.from));
       if (!book.heard.includes(event.from)) keep({ heard: withOne(book.heard, event.from) });
       say(book.choir.length || book.fussed.length ? '' : 'Sing it back, with the numbers.');
       break;
@@ -144,6 +149,7 @@ function heard(event: Event): void {
       floats.push({ note: null, x: who.x, y: who.y - who.fish.look.tall * 0.7, age: 0 });
       showTune(who.fish);
       say(`“${who.fish.huff ?? ''}”`, 6);
+      cross = event.from;
       if (!book.fussed.includes(event.from)) keep({ fussed: withOne(book.fussed, event.from) });
       break;
     case 'coming':
@@ -163,6 +169,7 @@ function heard(event: Event): void {
     case 'snap':
       sound.snap();
       fighting(false);
+      down.focus({ preventScroll: true });
       say('The line’s gone, and so has the fish. It’ll be back once it’s stopped sulking.', 5);
       break;
     case 'landed':
@@ -184,6 +191,7 @@ function heard(event: Event): void {
 }
 function fighting(on: boolean): void {
   letGo();
+  setText(aloud, '');
   body.classList.toggle('fight', on);
   // Anything that's still being pressed was pressed for something else.
   reel.hidden = !on;
@@ -609,7 +617,13 @@ let ended = '';
 function dashboard(seconds: number): void {
   // Nothing's left up once it's no longer true.
   const singer = tuneIs ? lake.swimmers.find(({ fish }) => fish.id === tuneIs) : undefined;
-  if (tuneIs && (!singer || !lake.hears(singer))) showTune(null);
+  if (tuneIs && (!singer || !lake.hears(singer))) {
+    showTune(null);
+    if (cross) {
+      hold = 0;
+      say('');
+    }
+  }
   if (ended && lake.hook < lake.line - 1) {
     if (says.textContent === ended) {
       hold = 0;
@@ -654,7 +668,10 @@ function frame(now: number): void {
     drawInside(pen, width, height, service.offsetHeight, { choir: book.choir, relics: book.relics, time: calm.matches ? 0 : time, beat: calm.matches ? 0 : Math.max(0, beat), mouths });
   } else {
     if (playing()) {
-      hold = Math.max(0, hold - seconds);
+      if (hold > 0 && (hold -= seconds) <= 0) {
+        hold = 0;
+        say('');
+      }
       // In steps short enough that nothing's swum past.
       for (let left = seconds; left > 0 && playing(); left -= 1 / 30) {
         lake.tick(Math.min(left, 1 / 30));

@@ -88,6 +88,25 @@ describe('fishing', () => {
       expect(said, id).toContainEqual({ kind: 'huff', from: id });
     }
   });
+  it('takes a tune after a pause for a new one, unless it’s all slow', () => {
+    const lake = new Lake(4, ['minnie', 'prickett', 'fairground', 'iris'], RELICS.map(({ id }) => id));
+    lake.hook = 17.5;
+    const said: Event[] = [];
+    const sing = (notes: readonly number[], gap: number) => {
+      for (const note of notes) {
+        lake.hum(note as 0);
+        said.push(...wait(lake, gap));
+      }
+    };
+    // Doreen’s, the wrong way round for her, and then Miss Pugh’s, which begins with what Doreen would like.
+    sing([2, 1, 0], 0.3);
+    wait(lake, 3);
+    sing([1, 2], 0.3);
+    expect(kinds(said)).not.toContain('coming');
+    wait(lake, 6);
+    sing([1, 2, 1], 2);
+    expect(said).toContainEqual({ kind: 'coming', from: 'perch' });
+  });
   it('breaks if it’s wound in regardless, and they come round after a sulk', () => {
     const lake = above('pike');
     for (const note of answerTo(fishOf('pike'))) lake.hum(note);

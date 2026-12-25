@@ -5,6 +5,8 @@ export const EARSHOT = 4.6;
 const LOWER = 7.5;
 /** How long a tune's remembered for. */
 const MEMORY = 5;
+/** A gap this long and it's a new tune, or somebody who hums slowly. */
+const BREATH = 1.1;
 
 export interface Swimmer {
   readonly fish: Fish;
@@ -54,7 +56,7 @@ export class Lake {
   readonly swimmers: Swimmer[];
   readonly relics: { readonly id: string; readonly depth: number }[];
   said: Event[] = [];
-  private heard: { note: Note; at: number }[] = [];
+  private heard: { note: Note; at: number; fresh: boolean }[] = [];
   private time = 0;
   private atEnd = false;
   /** Whether they've made up their minds about what you've sung so far. */
@@ -95,15 +97,21 @@ export class Lake {
     this.said.push({ kind: 'note', from: null, note });
     this.judged = false;
     if (this.fight || this.coming) return;
-    this.heard = [...this.heard.filter(({ at }) => this.time - at < MEMORY), { note, at: this.time }].map((each) => ({ ...each, at: this.time })).slice(-8);
-    const sung = this.heard.map((each) => each.note);
-    const ends = (want: readonly Note[]) => sung.length >= want.length && want.every((each, i) => each === sung[sung.length - want.length + i]);
+    const last = this.heard.at(-1);
+    const fresh = !last || this.time - last.at > BREATH;
+    this.heard = [...this.heard.filter(({ at }) => this.time - at < MEMORY), { note, at: this.time, fresh }].map((each) => ({ ...each, at: this.time })).slice(-8);
     const near = this.swimmers.filter((each) => each.mood === 'about' && this.hears(each)).sort((a, b) => Math.abs(a.y - this.hook) - Math.abs(b.y - this.hook));
     // Whoever likes the end left off waits to see whether you do. See `left`.
-    const keen = near.find(({ fish }) => fish.fuss !== 'unfinished' && ends(answerTo(fish)));
+    const keen = near.find(({ fish }) => fish.fuss !== 'unfinished' && this.ends(answerTo(fish)));
     if (keen) return this.call(keen);
-    const cross = near.find(({ fish }) => fish.fuss !== 'same' && fish.fuss !== 'twice' && ends(fish.call));
+    const cross = near.find(({ fish }) => fish.fuss !== 'same' && fish.fuss !== 'twice' && this.ends(fish.call));
     if (cross) this.said.push({ kind: 'huff', from: cross.fish.id });
+  }
+  /** Whether that's what you've just sung. The end of one tune and the start of the next don't count as one. */
+  private ends(want: readonly Note[]): boolean {
+    const sung = this.heard.slice(-want.length);
+    if (sung.length < want.length || !want.every((note, i) => note === sung[i]!.note)) return false;
+    return sung[0]!.fresh || !sung.some(({ fresh }) => fresh);
   }
   private call(keen: Swimmer): void {
     keen.mood = 'coming';
@@ -115,14 +123,13 @@ export class Lake {
   /** You've stopped. That's what some of them were waiting for, and others weren't expecting it. */
   private left(): void {
     const last = this.heard.at(-1);
-    if (!last || this.judged || this.time - last.at < 1.1) return;
+    if (!last || this.judged || this.time - last.at < BREATH) return;
     // It isn't forgotten yet, so there's time to go on: some people hum slowly, and some fish want it twice.
     this.judged = true;
-    const sung = this.humming.join('');
     const near = this.swimmers.filter((each) => each.mood === 'about' && this.hears(each));
-    const pleased = near.find(({ fish }) => fish.fuss === 'unfinished' && sung.endsWith(answerTo(fish).join('')));
+    const pleased = near.find(({ fish }) => fish.fuss === 'unfinished' && this.ends(answerTo(fish)));
     if (pleased) return this.call(pleased);
-    const half = near.find(({ fish }) => fish.fuss === 'twice' && sung.endsWith(fish.call.join('')));
+    const half = near.find(({ fish }) => fish.fuss === 'twice' && this.ends(fish.call));
     if (half) this.said.push({ kind: 'huff', from: half.fish.id });
   }
 

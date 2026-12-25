@@ -1,7 +1,6 @@
 # Holiday fun
 
 Forty-two things to play with in the browser, and a home page to pick between them.
-Thirty-four things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
