@@ -11,7 +11,7 @@ import { Screen } from './screen';
 import { RUBBER, Sheet } from './sheet';
 import { Sounds } from './sound';
 import { CONFESSION, CUTAWAYS, ENOUGH, FLIGHT, ITS_HIM, LAST_QUESTION, LET_GO, MORNING, NOT_HIM, PARADE, QUESTIONS, remark, statement, type Kind, type Suspect } from './statements';
-import { close, newCase, next, readFiles, SAVED_AS, writeFiles, type Case, type Files } from './store';
+import { close, drawn, newCase, next, readFiles, SAVED_AS, writeFiles, type Case, type Files } from './store';
 import { CRAYONS, WIDTH_NAMES } from './strokes';
 
 const SOUND_AS = 'let-us-draw-him:sound';
@@ -30,10 +30,14 @@ function load(key: string): string | null {
     return null;
   }
 }
+/** Nothing’s been kept since, so what’s been kept is out of date. */
+let unkept = false;
 function save(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
+    unkept = false;
   } catch {
+    unkept = true;
     // Nowhere to keep it. It’s still here until the page is closed.
   }
 }
@@ -165,13 +169,18 @@ function roll(name: SceneName, again = true): void {
 
 /** There may be another tab with cases of its own. */
 function reread(): void {
+  if (unkept) return;
   const saved = load(SAVED_AS);
   if (saved !== null) files = readFiles(saved);
 }
-function keep(open: Case): void {
+function keep(open: Case): Case {
   reread();
+  const theirs = files.open;
+  // The same case, in two tabs. Neither loses anything.
+  if (theirs?.number === open.number) open = { ...open, drawings: { ...theirs.drawings, ...open.drawings }, free: theirs.free || open.free };
   files = { ...files, open };
   save(SAVED_AS, writeFiles(files));
+  return open;
 }
 const MAN = ['face', 'hand', 'coat', 'boot'] as const;
 const men = new Map<number, Cast>();
@@ -240,11 +249,18 @@ const [note, done, more, undo, redo, clear, nibs] = ['#note', '#done', '#more', 
 let current: Case | null = null;
 let noted = 0;
 let drafted = 0;
+/** Something’s been drawn, or undone, since it was last kept. */
+let touched = false;
 /** What’s on the desk is kept as well, for anybody who’s called away. */
 function draft(): void {
   clearTimeout(drafted);
   drafted = 0;
-  if (!current) return;
+  if (!current || !touched) return;
+  reread();
+  const theirs = files.open;
+  // Another tab’s got further than this one, or finished.
+  if (files.closed.some(({ number }) => number === current!.number) || (theirs && (theirs.number !== current.number || drawn(theirs) > drawn(current)))) return;
+  touched = false;
   current = { ...current, draft: sheet.drawing };
   keep(current);
 }
@@ -286,10 +302,11 @@ function desk(open: Case, wanted: Kind): void {
   note.textContent = '';
   tellMore(open);
   sheet.size();
+  sheet.leave();
   sheet.lay(open.draft);
   choose(kind === 'wish' ? 5 : 0, 1);
   face();
-  current = open;
+  [current, touched] = [open, false];
   find<HTMLElement>('#name').focus({ preventScroll: true });
 }
 function offDesk(): void {
@@ -307,6 +324,7 @@ sheet.changed = () => {
   allow(redo, sheet.canRedo);
   allow(clear, sheet.drawing.length > 0);
   allow(done, sheet.drawing.length > 0 && !sheet.helping);
+  touched = true;
   if (current && !drafted) drafted = window.setTimeout(draft, 700);
 };
 sheet.rubbing = (speed) => sounds.scratch(speed);
@@ -337,8 +355,7 @@ pressed(done, () => {
     save(SAVED_AS, writeFiles(files));
     morning(closed);
   } else {
-    keep(open);
-    cutaway(open, kind);
+    cutaway(keep(open), kind);
   }
 });
 addEventListener('keydown', (event) => {
@@ -379,11 +396,11 @@ function radios(id: string, names: readonly string[], fill: (button: HTMLButtonE
 }
 let [wax, held] = [0, 1];
 function choose(colour: number, width: number): void {
-  if (colour !== RUBBER) [wax, held] = [colour, width];
-  sheet.swap(() => {
+  if (!sheet.swap(() => {
     sheet.colour = colour;
     sheet.width = width;
-  });
+  })) return;
+  if (colour !== RUBBER) [wax, held] = [colour, width];
   showWax(colour === RUBBER ? -1 : colour);
   showWidth(colour === RUBBER ? 3 : width);
 }
@@ -577,7 +594,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && current) draft();
 });
 addEventListener('storage', ({ key }) => {
-  if ((key === SAVED_AS || key === null) && document.body.dataset.stage === 'title') title();
+  if ((key === SAVED_AS || key === null) && document.body.dataset.stage === 'title') {
+    const focused = find('#start').contains(document.activeElement);
+    title();
+    if (focused) find<HTMLElement>('#start button').focus({ preventScroll: true });
+  }
 });
 
 /** DRAW HIM, by hand. */

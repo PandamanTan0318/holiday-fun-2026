@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cutout, look, SQUARES } from '../../let-us-draw-him/src/look';
 import { NIBS, OLD_ONE } from '../../let-us-draw-him/src/nibs';
-import { decode, encode, MOST_POINTS, pointsIn, RUBBER, simplify, type Drawing, type Stroke } from '../../let-us-draw-him/src/strokes';
+import { decode, encode, LONGEST, MOST_POINTS, pointsIn, RUBBER, simplify, type Drawing, type Stroke } from '../../let-us-draw-him/src/strokes';
 
 const line = (colour: number, width: number, ...points: number[]): Stroke => ({ colour, width, points });
 const ring = (gap = 0): Drawing => [line(0, 0, ...Array.from({ length: 41 }, (_, i) => {
@@ -20,7 +20,7 @@ describe('a drawing', () => {
   it('keeps what it can', () => {
     expect(decode(`junk.${encode([line(2, 0, 5, 6)])}`)).toEqual([line(2, 0, 5, 6)]);
     const long = line(1, 1, ...Array.from({ length: 3000 }, (_, i) => i % 1000));
-    expect(pointsIn(decode(encode(Array.from({ length: 9 }, () => long))))).toBeLessThanOrEqual(MOST_POINTS);
+    expect(pointsIn(decode(encode(Array.from({ length: 9 }, () => long))))).toBeLessThanOrEqual(MOST_POINTS + LONGEST * 2);
   });
   it('needs fewer points for a straight line, and none less for a corner', () => {
     expect(simplify([0, 0, 100, 1, 200, 0, 300, 1, 400, 0])).toEqual([0, 0, 400, 0]);

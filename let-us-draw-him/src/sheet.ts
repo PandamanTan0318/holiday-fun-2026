@@ -1,5 +1,5 @@
 import { canvas, drawAll, drawStroke, type Pen } from './crayon';
-import { MOST_POINTS, pointsIn, RUBBER, SHEET, simplify, WIDTHS, type Drawing, type Stroke } from './strokes';
+import { LONGEST, MOST_POINTS, pointsIn, RUBBER, SHEET, simplify, WIDTHS, type Drawing, type Stroke } from './strokes';
 
 /** How far an arrow key takes the crayon. */
 const STEP = 20;
@@ -207,7 +207,7 @@ export class Sheet {
     this.rubbing(far / 30);
     this.dirty = true;
     // A very long scribble’s put away in pieces, so it never gets slow.
-    if (points.length > 900) {
+    if (points.length > LONGEST * 2) {
       const [x, y] = points.slice(-2) as [number, number];
       const { pointer } = this.live;
       this.finish();
@@ -238,12 +238,13 @@ export class Sheet {
     this.mark.classList.remove('down');
     if (this.live?.pointer === -1) this.finish();
   }
-  /** Picking up a different crayon ends the line. */
-  swap(change: () => void): void {
+  /** Picking up a different crayon ends the line. False if there’s a hand in the way. */
+  swap(change: () => void): boolean {
     this.penUp();
-    if (this.live) return;
+    if (this.live) return false;
     change();
     if (!this.mark.hidden) this.showCursor(true);
+    return true;
   }
   private key(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -255,6 +256,7 @@ export class Sheet {
       const by = event.shiftKey ? STEP * 3 : STEP;
       this.cursor.x = Math.max(0, Math.min(SHEET, this.cursor.x + way[0] * by));
       this.cursor.y = Math.max(0, Math.min(SHEET, this.cursor.y + way[1] * by));
+      if (this.live && this.live.points.length > LONGEST * 2) this.penUp();
       if (this.live) {
         this.live.points.push(this.cursor.x, this.cursor.y);
         this.rubbing(0.8);

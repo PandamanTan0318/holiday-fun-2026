@@ -383,6 +383,7 @@ export function tinOmensNote(read: Read): string | null {
 export function drawHimNote(read: Read): string | null {
   const files = readCases(read(CASES_AS));
   const seen = files.open ? drawn(files.open) : 0;
+  if (files.open?.free) return 'He’s away, and there’s one page left';
   if (seen === EVIDENCE.length) return 'He’s at the station. Somebody has to pick him out';
   if (seen) return `${seen} of ${EVIDENCE.length} witnesses seen, and he’s still out there`;
   const closed = casesSoFar(files);

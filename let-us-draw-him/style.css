@@ -508,7 +508,7 @@ header {
 }
 #numbers {
   position: relative;
-  width: 100%;
+  width: 100vw;
   height: 48px;
 }
 #numbers button {
@@ -563,6 +563,11 @@ header {
   }
 }
 
+@media (max-width: 1000px) {
+  #page {
+    padding-top: 66px;
+  }
+}
 /* Held upright: the statement on top, then the sheet, then the crayons. */
 @media (max-aspect-ratio: 1 / 1) {
   #title {
@@ -786,6 +791,13 @@ header {
   #station {
     margin-left: 0;
   }
+  header {
+    gap: 3px;
+  }
+  .knob {
+    width: 41px;
+    height: 41px;
+  }
   #caption {
     gap: 6px;
     padding-top: 40px;
@@ -803,7 +815,7 @@ header {
     grid-template-columns: auto auto;
     justify-content: center;
     align-items: center;
-    padding: 8px 60px;
+    padding: 8px 16px 8px 164px;
   }
   #gazette {
     height: calc(var(--tall) - 16px);
@@ -818,5 +830,21 @@ header {
   }
   #told {
     grid-template-columns: 1fr;
+  }
+  #title {
+    padding-top: 48px;
+  }
+  #scrawl {
+    width: 92px;
+    margin: 0;
+  }
+  #title h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+  }
+  #title p {
+    font-size: 13px;
   }
 }

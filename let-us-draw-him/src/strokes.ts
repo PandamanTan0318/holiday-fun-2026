@@ -2,6 +2,8 @@
 export const SHEET = 1000;
 /** Past this a drawing won’t take any more. It’s a lot. */
 export const MOST_POINTS = 4000;
+/** A stroke that’s got this long is put away, and the next begins where it stopped. */
+export const LONGEST = 450;
 
 export const CRAYONS = [
   { name: 'Black', hex: '#2b2624' },
@@ -72,7 +74,8 @@ export function encode(drawing: Drawing): string {
 export function decode(text: unknown): Drawing {
   if (typeof text !== 'string' || !text) return [];
   const strokes: Stroke[] = [];
-  let room = MOST_POINTS * 2;
+  // The last stroke can go over.
+  let room = (MOST_POINTS + LONGEST * 2) * 2;
   for (const part of text.split('.')) {
     if (!/^[x0-9][0-2]([\w-]{4})+$/.test(part)) continue;
     const points: number[] = [];

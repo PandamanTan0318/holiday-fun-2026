@@ -469,6 +469,7 @@ describe('the Let Us Draw Him tag', () => {
     expect(read({ open: made(1, 0), closed: [] })).toBeNull();
     expect(read({ open: made(1, 2), closed: [] })).toBe('2 of 6 witnesses seen, and he’s still out there');
     expect(read({ open: made(1, 6), closed: [] })).toContain('at the station');
+    expect(read({ open: { ...made(1, 6), free: true }, closed: [] })).toBe('He’s away, and there’s one page left');
     expect(read({ open: null, closed: [made(1, 7)] })).toBe('1 case closed. He looked exactly like that');
     expect(read({ open: null, closed: [made(8, 7)] })).toBe('8 cases closed. He looked exactly like that');
   });

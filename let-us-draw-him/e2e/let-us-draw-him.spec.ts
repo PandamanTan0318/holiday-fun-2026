@@ -151,3 +151,15 @@ test('fits every screen', async ({ page, hasTouch }) => {
     expect((await page.locator('#paper').boundingBox())!.width, `the sheet at ${width}`).toBeGreaterThan(200);
   }
 });
+
+test('a tab that’s been forgotten doesn’t undo one that hasn’t', async ({ page, context }) => {
+  await open(page);
+  await go(page, 'Take the case');
+  const other = await context.newPage();
+  await other.goto('./');
+  await other.evaluate(([key, value]) => localStorage.setItem(key!, value!), [SAVED_AS, writeFiles({ open: { number: 1, telling: 0, drawings: { face: NIBS.face, hand: NIBS.hand }, free: false }, closed: [] })]);
+  await scribble(page);
+  await go(page, 'Back to the station door');
+  expect(Object.keys((await files(page)).open!.drawings)).toEqual(['face', 'hand']);
+  await expect(page.getByRole('button', { name: 'Carry on with case 1' })).toBeVisible();
+});
