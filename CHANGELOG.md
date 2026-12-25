@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Going, Going, Gold at `/going-gold/`: three wise men have left the shopping until the night before, and it’s all at auction.
+  Buy a harp for less than it’s worth, let somebody else overpay for a goose, and have enough left for the last lot, which is
+  what you came for. Everybody in the room gives themselves away just before they stop, and there’s a notebook for that. The
+  whole thing’s a gold mosaic, put in a tile at a time, and the auctioneer’s left his wings on.
 - We Three Kings (The Fourth’s a Beermat) at `/we-three-kings/`: twelve nights of cards with Gran. Clear the table by going one
   up or one down, and the longer the run, the more matches it’s worth. Only the pack’s older than you are and it keeps losing
   bits, so there’s a beermat for the king of hearts, then a raffle ticket, then a photo of Auntie Jean, and you have to

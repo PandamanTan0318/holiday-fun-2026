@@ -1,10 +1,10 @@
 # Holiday fun
 
-Forty-four things to play with in the browser, and a home page to pick between them.
+Forty-five things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-four snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: thirty-five snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -40,6 +40,7 @@ Forty-four things to play with in the browser, and a home page to pick between t
 | New Year’s Resolution, blurry pictures to clear up a square at a time | `/new-years-resolution/` | `new-years-resolution/` ([more](new-years-resolution/README.md)) |
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| Going, Going, Gold, an auction for three wise men who’ve left the shopping late | `/going-gold/` | `going-gold/` ([more](going-gold/README.md)) |
 | We Three Kings (The Fourth’s a Beermat), twelve nights of cards with Gran and a pack that’s got bits missing | `/we-three-kings/` | `we-three-kings/` ([more](we-three-kings/README.md)) |
 | I Saw Three Ships and a Near Miss, a harbour to bring everybody into with a pencil | `/three-ships/` | `three-ships/` ([more](three-ships/README.md)) |
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
