@@ -21,7 +21,7 @@ export const HOUSES: readonly House[] = [
   {
     who: 'Mrs Imrie, number 1',
     tip: 'Press anywhere and drag. That’s your back foot. Put it in front of the other one.',
-    street: () => new Paving().snow(520).step(12, 260).door(20),
+    street: () => new Paving().snow(520).step(12, 260).door(15),
     bells: 18,
     steps: 10,
     hello: 'Oh, he’s tall! Alec, come and see how tall he is. Mind the lamp.',

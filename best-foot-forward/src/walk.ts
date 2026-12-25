@@ -5,6 +5,8 @@
 import { heightAt, stretchAt, under, type Street, type Thing } from './street';
 
 export const TICK = 1 / 120;
+/** As far apart as feet can go and still be stood on. */
+const SPLITS = 184;
 /** Hip to ankle, with the knee straight. */
 export const LEG = 152;
 const REACH = LEG * 0.985;
@@ -31,7 +33,7 @@ export interface Carried {
   on: boolean;
 }
 export type Happening =
-  | { readonly kind: 'down'; readonly foot: 0 | 1; readonly moved: number; readonly hard: number; readonly on: 'snow' | 'ice' | 'stone' | 'wood' | 'water' }
+  | { readonly kind: 'down'; readonly foot: 0 | 1; readonly moved: number; readonly stubbed: boolean; readonly hard: number; readonly on: 'snow' | 'ice' | 'stone' | 'wood' | 'water' }
   | { readonly kind: 'dropped'; readonly gift: Gift; readonly x: number; readonly y: number; readonly way: number }
   | { readonly kind: 'fell' | 'arrived' | 'lamp' }
   | { readonly kind: 'cat' | 'sheep' | 'splash'; readonly x: number };
@@ -44,6 +46,8 @@ export interface Walker {
   held: 0 | 1 | null;
   /** Where it was lifted from. */
   from: number;
+  /** Whether it's come up against something. */
+  stubbed: boolean;
   /** How fast it's being dragged along the ground, if it is. */
   scrape: number;
   /** Where the foot's been asked to go. */
@@ -74,6 +78,7 @@ export function begin(street: Street, at = 0, gifts: readonly Gift[] = GIFTS, fu
     feet,
     held: null,
     from: 0,
+    stubbed: false,
     scrape: 0,
     want: { x: 0, y: 0 },
     hip: { x: at, y: Math.min(feet[0].y, feet[1].y) + 142, vx: 0, vy: 0 },
@@ -101,7 +106,8 @@ export function lift(walker: Walker, which: 0 | 1 = behind(walker)): void {
   const foot = walker.feet[which];
   walker.held = which;
   foot.slip = 0;
-  walker.from = foot.x;
+  if (foot.down) walker.from = foot.x;
+  walker.stubbed = false;
   // Clear of the ground, or it would only scrape along it.
   walker.want = { x: foot.x, y: foot.y + 9 };
 }
@@ -126,7 +132,8 @@ function jolt(walker: Walker, by: number): void {
 function carry(walker: Walker, foot: Foot, dt: number): void {
   const { hip, want, street } = walker;
   // There's nothing further back than the bottom of the hill.
-  let [x, y] = [Math.max(want.x, -190), want.y];
+  const stand = walker.feet[1 - walker.held!]!.x;
+  let [x, y] = [Math.max(-190, stand - SPLITS, Math.min(stand + SPLITS, want.x)), want.y];
   // Only as far as there's leg. A leg that's stretched right out comes up at the end, which helps with kerbs.
   const far = Math.hypot(x - hip.x, y - hip.y);
   if (far > REACH) [x, y] = [hip.x + ((x - hip.x) * REACH) / far, hip.y + ((y - hip.y) * REACH) / far];
@@ -143,8 +150,10 @@ function carry(walker: Walker, foot: Foot, dt: number): void {
   // Up a kerb without being asked, but not up a wall.
   if (ground <= foot.y + 7) {
     foot.x = across;
+    // Going uphill isn't the same as being pushed into the ground.
+    if (ground > foot.y && !scraping) want.y += ground - foot.y;
     foot.y = Math.max(foot.y, ground);
-  }
+  } else walker.stubbed = true;
   walker.scrape = scraping ? Math.max(Math.abs(foot.x - was) / dt, walker.scrape * (1 - 5 * dt)) : 100;
 }
 
@@ -183,7 +192,7 @@ export function tick(walker: Walker): void {
       foot.down = true;
       foot.slip = 0;
       const hard = Math.min(1, fall / 600);
-      walker.said.push({ kind: 'down', foot: i as 0 | 1, moved: Math.abs(foot.x - walker.from), hard, on: ground.kind });
+      walker.said.push({ kind: 'down', foot: i as 0 | 1, moved: Math.abs(foot.x - walker.from), stubbed: walker.stubbed, hard, on: ground.kind });
       jolt(walker, hard * 0.22 * Math.sign(foot.x - hip.x));
       if (ground.kind === 'water') {
         walker.said.push({ kind: 'splash', x: foot.x });

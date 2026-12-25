@@ -42,6 +42,8 @@ let walker: Walker = begin(HOUSES[0]!.street());
 /** What was on the tray at the last lamp. */
 let atLamp: Gift[] = [...GIFTS];
 let steps = 0;
+/** Times running that something's been in the way. */
+let stubs = 0;
 /** Whether this is the furthest along the long way they've been. */
 let best = false;
 let falls = 0;
@@ -61,7 +63,7 @@ function set(which: number | null): void {
   walker = begin(which === null ? longWay(today()) : HOUSES[which]!.street(), 0, GIFTS, full(which));
   atLamp = [...GIFTS];
   [steps, rung, open, since] = [0, 0, 0, 0];
-  best = false;
+  [best, stubs] = [false, 0];
   loose = [];
   puffs = [];
   cats.clear();
@@ -186,6 +188,8 @@ function happenings(): void {
       if (each.on === 'water') continue;
       sound.tread(each.on, each.hard);
       if (each.moved > 8) steps++;
+      stubs = each.stubbed ? stubs + 1 : 0;
+      if (stubs === 2) say('It’s in the way. Lift your foot higher, and then over.');
       if (each.on === 'snow' && !calm.matches) for (let i = 0; i < 5; i++) puff(walker.feet[each.foot].x + 6, walker.feet[each.foot].y + 2, '#fffaf0', 60, 2.4);
     } else if (each.kind === 'dropped') {
       const { x, y } = Picture.tray(walker, each.x);

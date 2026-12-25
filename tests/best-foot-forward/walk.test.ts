@@ -129,6 +129,47 @@ describe('walking', () => {
     expect(walker.state).toBe('fallen');
     expect(walker.said.map(({ kind }) => kind)).toContain('splash');
   });
+  it('lands properly, however long the foot’s been pushed forwards', () => {
+    for (let held = 0.3; held < 4; held += 0.1) {
+      const walker = begin(flat());
+      lift(walker);
+      for (let i = 0; i < held / TICK; i++) {
+        walker.want.x = Math.min(walker.feet[0].x + 70, walker.want.x + 250 * TICK);
+        tick(walker);
+      }
+      letGo(walker);
+      wait(walker, 0.5);
+      expect(walker.state, `${held.toFixed(1)} s`).toBe('walking');
+      expect(walker.feet.every(({ down }) => down)).toBe(true);
+    }
+  });
+  it('gets over the first doorstep without being told to lift', () => {
+    const walker = begin(HOUSES[0]!.street());
+    for (let n = 0; n < 30 && walker.state === 'walking'; n++) {
+      lift(walker);
+      for (let i = 0; i < 0.35 / TICK; i++) {
+        walker.want.x += (130 * TICK) / 0.35;
+        tick(walker);
+      }
+      letGo(walker);
+      wait(walker, 0.3);
+    }
+    expect(walker.state).toBe('home');
+  });
+  it('counts a step from where the foot was, even if it’s caught on the way down', () => {
+    const walker = begin(flat());
+    lift(walker);
+    walker.want.x += 90;
+    walker.want.y += 30;
+    wait(walker, 0.3);
+    letGo(walker);
+    tick(walker);
+    lift(walker, 0);
+    letGo(walker);
+    wait(walker, 0.4);
+    expect(walker.said.find(({ kind }) => kind === 'down')).toMatchObject({ foot: 0, stubbed: false });
+    expect(walker.said.flatMap((each) => (each.kind === 'down' ? [each.moved] : []))[0]).toBeGreaterThan(60);
+  });
   it('only wakes a cat once', () => {
     const walker = begin(new Paving().snow(100).cat(60).snow(400).door(), 50);
     for (let i = 0; i < 2; i++) {
