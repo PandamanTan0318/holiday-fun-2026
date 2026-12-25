@@ -25,8 +25,8 @@ export const VERSE = [
 export const REFRAIN = [
   line('O come, let us adore him,', '67/1/G 67/1/G 66/1/D 67/1/G 69/1/D 67/2/G 62/1/G'),
   line('O come, let us adore him,', '71/1/G 71/1/G 69/1/D 71/1/G 72/1/C 71/2/G 69/1/D'),
-  line('O come, let us adore him,', '71/1/G 72/1/Am 71/1/G 69/1/D 67/1/Em 66/2/D 67/1/G 72/1/C'),
-  line('Christ the Lord.', '71/2/G 69/1.5/D 67/.5/G 67/4/G'),
+  line('O come, let us adore him,', '71/1/G 72/1/Am 71/1/G 69/1/D 67/1/Em 66/2/D 67/1/G'),
+  line('Christ the Lord.', '72/1/C 71/2/G 69/1.5/D 67/.5/G 67/4/G'),
 ] as const;
 
 const CHORDS: Readonly<Record<string, readonly number[]>> = { G: [7, 11, 2], D: [2, 6, 9], A: [9, 1, 4], C: [0, 4, 7], Em: [4, 7, 11], Am: [9, 0, 4] };

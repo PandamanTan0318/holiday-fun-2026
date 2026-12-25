@@ -113,7 +113,7 @@ export class Sound {
     this.tone(pitch(HOME.you + STEPS[note]!), 0.34, 0.24, 'triangle');
     this.tone(pitch(HOME.you + 12 + STEPS[note]!), 0.3, 0.06);
   }
-  private tone(from: number, long: number, loud: number, type: OscillatorType = 'sine', to = from, wait = 0): void {
+  private tone(from: number, long: number, loud: number, type: OscillatorType = 'sine', to = from, wait = 0, inside = false): void {
     if (this.now === null) return;
     const context = this.context!;
     const at = this.now + wait;
@@ -125,8 +125,12 @@ export class Sound {
     gain.gain.setValueAtTime(0, at);
     gain.gain.linearRampToValueAtTime(loud, at + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0008, at + long);
-    wave.connect(gain).connect(this.out);
-    gain.connect(this.wet);
+    wave.connect(gain);
+    if (inside) gain.connect(this.church());
+    else {
+      gain.connect(this.out);
+      gain.connect(this.wet);
+    }
     wave.start(at);
     wave.stop(at + long + 0.02);
   }
@@ -169,17 +173,19 @@ export class Sound {
   }
   /** Has the choir sing something `wait` seconds from now. */
   choir(part: Part, note: number, wait: number, long: number, many: number): void {
-    if (this.now === null) return;
+    if (this.now !== null) this.voice(part, note, this.now + Math.max(0, wait), long, 0.13 + many * 0.05, this.church());
+  }
+  private church(): GainNode {
     if (!this.stalls) {
       this.stalls = this.context!.createGain();
       this.stalls.gain.value = 0.55;
       this.stalls.connect(this.out);
       this.stalls.connect(this.wet);
     }
-    this.voice(part, note, this.now + Math.max(0, wait), long, 0.13 + many * 0.05, this.stalls);
+    return this.stalls;
   }
   toll(): void {
-    for (const [ratio, loud] of [[1, 0.3], [2, 0.16], [2.4, 0.13], [3, 0.08], [4.5, 0.04]] as const) this.tone(98 * ratio, 4.5 / Math.sqrt(ratio), loud);
+    for (const [ratio, loud] of [[1, 0.3], [2, 0.16], [2.4, 0.13], [3, 0.08], [4.5, 0.04]] as const) this.tone(98 * ratio, 4.5 / Math.sqrt(ratio), loud * 1.8, 'sine', undefined, 0, true);
   }
   stop(): void {
     this.stalls?.disconnect();

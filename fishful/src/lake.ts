@@ -4,7 +4,7 @@ import { answerTo, FISH, lineFor, RELICS, type Fish, type FishId, type Note } fr
 export const EARSHOT = 4.6;
 const LOWER = 7.5;
 /** How long a tune's remembered for. */
-const MEMORY = 3.2;
+const MEMORY = 5;
 
 export interface Swimmer {
   readonly fish: Fish;
@@ -57,6 +57,8 @@ export class Lake {
   private heard: { note: Note; at: number }[] = [];
   private time = 0;
   private atEnd = false;
+  /** Whether they've made up their minds about what you've sung so far. */
+  private judged = false;
 
   constructor(
     private found: number,
@@ -91,6 +93,7 @@ export class Lake {
   }
   hum(note: Note): void {
     this.said.push({ kind: 'note', from: null, note });
+    this.judged = false;
     if (this.fight || this.coming) return;
     this.heard = [...this.heard.filter(({ at }) => this.time - at < MEMORY), { note, at: this.time }].map((each) => ({ ...each, at: this.time })).slice(-8);
     const sung = this.heard.map((each) => each.note);
@@ -112,9 +115,10 @@ export class Lake {
   /** You've stopped. That's what some of them were waiting for, and others weren't expecting it. */
   private left(): void {
     const last = this.heard.at(-1);
-    if (!last || this.time - last.at < 1.1) return;
-    const sung = this.heard.map((each) => each.note).join('');
-    this.heard = [];
+    if (!last || this.judged || this.time - last.at < 1.1) return;
+    // It isn't forgotten yet, so there's time to go on: some people hum slowly, and some fish want it twice.
+    this.judged = true;
+    const sung = this.humming.join('');
     const near = this.swimmers.filter((each) => each.mood === 'about' && this.hears(each));
     const pleased = near.find(({ fish }) => fish.fuss === 'unfinished' && sung.endsWith(answerTo(fish).join('')));
     if (pleased) return this.call(pleased);
@@ -182,7 +186,7 @@ export class Lake {
     if (each.singing < 0) {
       // One at a time, and only when there's somebody to hear it. They wait for you to finish, too.
       const last = this.heard.at(-1);
-      if (talking || this.fight || !this.hears(each) || (last && this.time - last.at < 1.4)) {
+      if (talking || this.fight || this.coming || !this.hears(each) || (last && this.time - last.at < 1.4)) {
         each.wait = 0.3 + this.random() * 0.8;
         return;
       }

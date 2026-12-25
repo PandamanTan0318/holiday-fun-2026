@@ -91,7 +91,7 @@ export const RELICS: readonly Relic[] = [
   { id: 'board', name: 'The hymn board', depth: 11, says: 'It says 47, 212 and 9. Somebody’s been getting those ready for ninety years.' },
   { id: 'plate', name: 'The collection plate', depth: 23.8, says: 'There’s fourpence in it, and a button. The button’s from the vicar.' },
   { id: 'candles', name: 'The altar candles', depth: 31.2, says: 'A bit damp.' },
-  { id: 'cock', name: 'The weathercock', depth: 42.3, says: 'It’s pointing at “wet”.' },
+  { id: 'cock', name: 'The weathercock', depth: 43.4, says: 'It’s pointing at “wet”.' },
   { id: 'pipe', name: 'An organ pipe', depth: 51.3, says: 'You blow it. Something at the bottom of the lake blows back.' },
   { id: 'bell', name: 'The bell', depth: 59.7, says: 'They say you can hear it on a still night. You could until now, anyway. It was the only one.' },
 ];

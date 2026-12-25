@@ -19,7 +19,8 @@
     </header>
 
     <div id="desk">
-      <div id="words"><p id="tune"></p><p id="says" aria-live="polite"></p></div>
+      <div id="words"><p id="tune" aria-hidden="true"></p><p id="says" aria-live="polite"></p></div>
+      <p id="aloud" class="unseen" aria-live="polite"></p>
       <p id="hummed" aria-hidden="true"></p>
       <div id="pad">
         <div id="notes" role="group" aria-label="Hum"></div>
@@ -40,7 +41,7 @@
       </section>
       <section id="service" hidden>
         <h2 id="occasion" class="unseen" tabindex="-1"></h2>
-        <p id="lyric"></p>
+        <p id="lyric" aria-live="polite"></p>
         <div class="deeds">
           <button class="big" id="encore" type="button" hidden>Sing it again</button>
           <button class="plain" id="leave" type="button">Back to the ice</button>

@@ -11,7 +11,7 @@ const button = (id: string): HTMLButtonElement => find<HTMLButtonElement>(`#${id
 const body = document.body;
 const view = find<HTMLCanvasElement>('#view');
 const pen = view.getContext('2d')!;
-const [says, tune, hummed, depth, desk] = [find<HTMLElement>('#says'), find<HTMLElement>('#tune'), find<HTMLElement>('#hummed'), find<HTMLElement>('#depth'), find<HTMLElement>('#desk')];
+const [says, tune, hummed, depth] = [find<HTMLElement>('#says'), find<HTMLElement>('#tune'), find<HTMLElement>('#hummed'), find<HTMLElement>('#depth')];
 const [card, bookBox] = [find<HTMLDialogElement>('#card'), find<HTMLDialogElement>('#book')];
 const [reel, up, down] = [button('reel'), button('up'), button('down')];
 const service = find<HTMLElement>('#service');
@@ -59,10 +59,13 @@ function chips(notes: readonly Note[]): HTMLElement[] {
     return chip;
   });
 }
+/** For anybody who's listening to the page instead of looking at it. */
+const aloud = find<HTMLElement>('#aloud');
 let tuneIs = '';
 /** Whose tune it is, and how it goes. */
 function showTune(fish: Fish | null): void {
   const next = fish ? fish.id : '';
+  if (fish) setText(aloud, `Somebody’s singing ${fish.call.map((note) => note + 1).join(', ')}.`);
   if (next === tuneIs) return;
   tuneIs = next;
   tune.replaceChildren(...(fish ? ['Somebody’s singing', ...chips(fish.call)] : []));
@@ -82,7 +85,23 @@ function count(): void {
 const partIs: Readonly<Record<Part, string>> = { soprano: 'sopranos', alto: 'altos', tenor: 'tenors', bass: 'basses' };
 const NEXT = 'Let the line down, and listen.';
 
+/** Everything that's being held down: which way the line's going, or `reel`, for each of them. */
+const holding = new Map<string, -1 | 1 | 'reel'>();
+function press(by: string, what: -1 | 1 | 'reel'): void {
+  holding.delete(by);
+  holding.set(by, what);
+  heed();
+}
+function release(by: string): void {
+  if (holding.delete(by)) heed();
+}
+/** The last thing pressed wins, for as long as it's held. */
+function heed(): void {
+  lake.reeling = !!lake.fight && [...holding.values()].includes('reel');
+  lake.going = lake.fight || lake.coming ? 0 : ([...holding.values()].filter((each) => each !== 'reel').at(-1) ?? 0);
+}
 function letGo(): void {
+  holding.clear();
   lake.going = 0;
   lake.reeling = false;
   for (const each of [up, down, reel]) each.classList.remove('lit');
@@ -97,7 +116,7 @@ function toLake(): void {
   letGo();
   hold = 0;
   showTune(null);
-  say(book.choir.length === FISH.length ? 'It’s very quiet down there. They’re all in the choir.' : NEXT);
+  say(book.choir.length < FISH.length ? NEXT : book.sung ? 'It’s very quiet down there. They’re all in the choir.' : 'They’re all in the choir, and waiting. The way to the church is in the book, up there.');
   measure();
   down.focus({ preventScroll: true });
 }
@@ -111,7 +130,8 @@ function heard(event: Event): void {
         sound.hum(event.note);
       } else if (who) {
         floats.push({ note: event.note, x: who.x + who.way * who.fish.look.long * 0.5, y: who.y - who.fish.look.tall * 0.3, age: 0 });
-        sound.sing(who.fish.part, event.note, 0.5, 1 - Math.abs(who.y - lake.hook) / 5);
+        const near = 1 - Math.abs(who.y - lake.hook) / 6;
+        if (near > 0) sound.sing(who.fish.part, event.note, 0.5, near);
       }
       break;
     case 'call':
@@ -138,6 +158,7 @@ function heard(event: Event): void {
       break;
     case 'tug':
       sound.tug();
+      setText(aloud, 'Let go!');
       break;
     case 'snap':
       sound.snap();
@@ -155,19 +176,21 @@ function heard(event: Event): void {
       break;
     case 'end':
       say(book.choir.length < 12 ? `That’s all the line there is. There’ll be more once the ${partIs[PARTS[Math.floor(book.choir.length / 4)]!]} are full.` : 'That’s the bottom.', 4);
+      ended = says.textContent;
       break;
     case 'ease':
+      setText(aloud, 'Reel it in.');
   }
 }
 function fighting(on: boolean): void {
   letGo();
   body.classList.toggle('fight', on);
   // Anything that's still being pressed was pressed for something else.
-  const had = desk.contains(document.activeElement);
   reel.hidden = !on;
   find<HTMLElement>('#notes').inert = on;
   find<HTMLElement>('#line').inert = on;
-  if (had) (on ? reel : down).focus({ preventScroll: true });
+  // Wherever they were, so that the space bar's for reeling.
+  if (on) reel.focus({ preventScroll: true });
 }
 
 function show(box: HTMLDialogElement, heading: string): void {
@@ -194,7 +217,7 @@ function welcome(fish: Fish): void {
   setText(find('#hello'), `“${fish.hello}”`);
   const all = choir.length === FISH.length;
   const full = choir.length % 4 === 0 && !all;
-  const more = Math.round(lineFor(choir.length) - lineFor(choir.length - 1));
+  const more = Math.round(lineFor(choir.length)) - Math.round(lineFor(choir.length - 1));
   setText(find('#news'), all ? 'That’s everybody. It’s ten to midnight, and the vicar’s got her helmet on.' : full ? `That’s the ${partIs[PARTS[choir.length / 4 - 1]!]} full. The vicar ties on another ${more} metres of line.` : '');
   setText(button('done'), all ? 'Down to the church' : 'Into the choir, and back in the water');
   afterCard = () => {
@@ -285,6 +308,9 @@ function seat(fish: Fish, reach: boolean): HTMLLIElement {
 }
 button('choir').addEventListener('click', openBook);
 button('shut').addEventListener('click', () => bookBox.close());
+bookBox.addEventListener('close', () => {
+  if (stage === 'lake') down.focus({ preventScroll: true });
+});
 button('hear').addEventListener('click', () => {
   if (tooSoon()) return;
   bookBox.close();
@@ -325,6 +351,7 @@ function sing(whole: boolean): void {
   letGo();
   service.hidden = false;
   button('encore').hidden = true;
+  shownAt = performance.now();
   singing = { ...arrange(whole ? [...VERSE, ...REFRAIN] : REFRAIN), whole, beat: -3, next: 0, over: false };
   setText(find('#occasion'), whole ? 'Inside the church at the bottom of the lake' : 'A rehearsal, inside the church at the bottom of the lake');
   setText(find('#lyric'), whole ? 'Christmas Eve, St Swithin’s' : 'With the ones you’ve got');
@@ -355,7 +382,9 @@ function perform(each: Service, seconds: number): void {
   button('encore').hidden = false;
 }
 button('encore').addEventListener('click', () => sing(singing?.whole ?? false));
-button('leave').addEventListener('click', toLake);
+button('leave').addEventListener('click', () => {
+  if (!tooSoon()) toLake();
+});
 
 // ---- Pressing things
 
@@ -401,21 +430,9 @@ function holdable(each: HTMLButtonElement, start: () => void, stop: () => void):
   });
   each.addEventListener('contextmenu', (event) => event.preventDefault());
 }
-const move = (way: -1 | 1) => () => {
-  if (!lake.fight && !lake.coming) lake.going = way;
-};
-const halt = (way: -1 | 1) => () => {
-  if (lake.going === way) lake.going = 0;
-};
-holdable(up, move(-1), halt(-1));
-holdable(down, move(1), halt(1));
-const pullIn = () => {
-  if (lake.fight) lake.reeling = true;
-};
-const giveLine = () => {
-  lake.reeling = false;
-};
-holdable(reel, pullIn, giveLine);
+holdable(up, () => press('up', -1), () => release('up'));
+holdable(down, () => press('down', 1), () => release('down'));
+holdable(reel, () => press('reel', 'reel'), () => release('reel'));
 
 const playing = (): boolean => stage === 'lake' && !card.open && !bookBox.open;
 function hum(note: Note): void {
@@ -432,21 +449,21 @@ find('#notes').append(
     each.textContent = String(note + 1);
     each.style.setProperty('--glass', colour);
     // On the way down, so that it's in time, and a click for everything without a pointer.
-    let at = -1e4;
+    let pressed = false;
     each.addEventListener('pointerdown', (event) => {
       if (event.button) return;
-      at = performance.now();
+      pressed = true;
       sound.wake();
       hum(note as Note);
     });
     each.addEventListener('click', (event) => {
-      if (!event.detail || performance.now() - at > 1500) hum(note as Note);
+      if (!event.detail || !pressed) hum(note as Note);
+      pressed = false;
     });
     return each;
   }),
 );
 addEventListener('pointerdown', () => sound.wake(), true);
-let arrow = '';
 addEventListener('keydown', (event) => {
   sound.wake();
   if (!playing() || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -455,19 +472,14 @@ addEventListener('keydown', (event) => {
     if (!event.repeat) hum(note as Note);
   } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault();
-    if (event.repeat) return;
-    arrow = event.key;
-    move(arrow === 'ArrowDown' ? 1 : -1)();
+    if (!event.repeat) press(event.key, event.key === 'ArrowDown' ? 1 : -1);
   } else if (event.key === ' ' && !(event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement)) {
     event.preventDefault();
-    if (!event.repeat) pullIn();
+    if (!event.repeat && lake.fight) press('space', 'reel');
   }
 });
 addEventListener('keyup', (event) => {
-  if (event.key === arrow) {
-    arrow = '';
-    lake.going = 0;
-  } else if (event.key === ' ') giveLine();
+  release(event.key === ' ' ? 'space' : event.key);
 });
 addEventListener('blur', letGo);
 let drag: { pointer: number; y: number } | null = null;
@@ -475,7 +487,7 @@ view.addEventListener('pointerdown', (event) => {
   if (!playing() || event.button || drag) return;
   drag = { pointer: event.pointerId, y: event.clientY };
   view.setPointerCapture(event.pointerId);
-  pullIn();
+  if (lake.fight) press('water', 'reel');
 });
 view.addEventListener('pointermove', (event) => {
   if (event.pointerId !== drag?.pointer) return;
@@ -487,7 +499,7 @@ for (const kind of ['pointerup', 'pointercancel'] as const)
   view.addEventListener(kind, (event) => {
     if (event.pointerId !== drag?.pointer) return;
     drag = null;
-    giveLine();
+    release('water');
   });
 view.addEventListener('wheel', (event) => {
   event.preventDefault();
@@ -592,7 +604,19 @@ function drawTheLake(seconds: number): void {
 
 let clicks = 0;
 let hummedIs = '';
+/** What was said at the end of the line. */
+let ended = '';
 function dashboard(seconds: number): void {
+  // Nothing's left up once it's no longer true.
+  const singer = tuneIs ? lake.swimmers.find(({ fish }) => fish.id === tuneIs) : undefined;
+  if (tuneIs && (!singer || !lake.hears(singer))) showTune(null);
+  if (ended && lake.hook < lake.line - 1) {
+    if (says.textContent === ended) {
+      hold = 0;
+      say('');
+    }
+    ended = '';
+  }
   setText(depth, `${Math.round(lake.hook)} m`);
   const now = lake.humming.join('');
   if (now !== hummedIs) {
