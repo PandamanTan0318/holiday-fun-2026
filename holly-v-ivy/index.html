@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Holly v. The Ivy</title>
+    <meta name="description" content="The holly gets four verses. The ivy gets the first line, and is never mentioned again. Grow over six buildings and settle it in court." />
+    <meta name="theme-color" content="#1b2a3d" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-32 -32 64 64'><circle r='32' fill='%231b2a3d'/><path fill='%23a9c063' transform='translate(0 22) scale(42)' d='M0 0C-.1 -.06 -.26 -.02 -.4 .06C-.42 -.08 -.52 -.2 -.62 -.28C-.48 -.32 -.38 -.38 -.32 -.48C-.36 -.6 -.4 -.66 -.44 -.76C-.28 -.74 -.2 -.76 -.14 -.82C-.1 -.94 -.06 -1.04 0 -1.14C.06 -1.04 .1 -.94 .14 -.82C.2 -.76 .28 -.74 .44 -.76C.4 -.66 .36 -.6 .32 -.48C.38 -.38 .48 -.32 .62 -.28C.52 -.2 .42 -.08 .4 .06C.26 -.02 .1 -.06 0 0z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="seal" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 11.5l1.4 1.5L5 12v8.500h5.500V15h3v5.500H19V12l1.100 1 1.400-1.500z" /></svg></a>
+      <button class="seal" id="sound" type="button" aria-label="Sound" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.500v-15L7 9z" /><path class="on" d="M15 8.500q3 3.500 0 7M18 5.500q5.500 6.500 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path class="off" d="M15 9.500l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>
+      <p id="where"></p>
+      <button class="ribbon" id="open-carol" type="button">The carol</button>
+    </header>
+
+    <main>
+      <article id="paper" tabindex="-1"></article>
+
+      <section id="court" aria-labelledby="wall-name" hidden>
+        <div class="side" id="ivy-side">
+          <h2><canvas class="face" data-side="ivy" width="160" height="160" aria-hidden="true"></canvas><span id="ivy-name"></span></h2>
+          <ul class="gifts" id="ivy-gifts"></ul>
+        </div>
+        <div id="middle">
+          <h1 id="wall-name" tabindex="-1"></h1>
+          <p id="score" class="plate"><span class="ivy"><b id="ivy-score"></b> Ivy</span><span id="rule"></span><span class="holly">Holly <b id="holly-score"></b></span></p>
+          <div id="wall"><canvas id="picture" aria-hidden="true"></canvas><div id="stones" role="group" aria-label="The wall" aria-describedby="keys"></div></div>
+          <p id="keys" class="unseen">Arrow keys go from stone to stone. Enter or Space grows a leaf.</p>
+          <p id="status"></p>
+          <p id="heard" class="unseen" role="status"></p>
+          <div id="doings">
+            <button class="ribbon" id="rest" type="button" hidden>Leave it there</button>
+            <button class="ribbon" id="back" type="button">Take it back</button>
+            <button class="ribbon" id="stop" type="button">Leave the wall</button>
+            <button class="big" id="onward" type="button" hidden></button>
+          </div>
+        </div>
+        <div class="side" id="holly-side">
+          <h2><canvas class="face" data-side="holly" width="160" height="160" aria-hidden="true"></canvas><span id="holly-name"></span></h2>
+          <p id="says"></p>
+          <ul class="gifts" id="holly-gifts"></ul>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
