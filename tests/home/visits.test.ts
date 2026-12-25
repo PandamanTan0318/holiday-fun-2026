@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, weThreeKingsNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote } from '../../home/src/visits';
+import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, weThreeKingsNote, goingGoldNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -350,6 +350,13 @@ describe('the Ten Lords A-Leaping tag', () => {
     expect(read({ dishes: { partridge: { in: 1023, best: 10, fewest: 1 }, doves: { in: 6, best: 2, fewest: 0 } } })).toBe('12 conclusions reached');
   });
   it.each([null, 7, {}, { dishes: 'x' }, { dishes: { partridge: { in: -3 } } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Going, Going, Gold tag', () => {
+  const ids = ['camel', 'star', 'gold', 'incense', 'myrrh', 'stable'];
+  const read = (many: number, best = 0) => goingGoldNote(saved('going-gold:book', JSON.stringify({ sales: Object.fromEntries(ids.slice(0, many).map((id) => [id, 3])), notes: [], best })));
+  it('says what you got last, then the most you kept', () => expect([read(0), read(1), read(4), read(6), read(6, 31)]).toEqual([null, 'Got: a camel', 'Got: frankincense', 'You got everything you came for', '31 left in the purse, at best']));
+  it.each(['', 'null', '7', '{"sales":{"star":4}}'])('says nothing for %j', (value) => expect(goingGoldNote(saved('going-gold:book', value))).toBeNull());
 });
 
 describe('the We Three Kings tag', () => {
