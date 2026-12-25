@@ -2,7 +2,7 @@ import { diagram, picture, stage } from './art';
 import { act, callOut, DOORS, FINE, INKS, type Act, type Ink, type Machine, type Paper, type Print } from './machine';
 import { Noise } from './sound';
 import { KEPT_AS, LONGEST, readKept, SOUND_AS, type Kept } from './store';
-import { CLIENTS, ENDING, helpline, HOLDS, JOBS, LAST, LETTERS, MANUAL, NEST, REPLY, ROBIN, screen } from './words';
+import { CLIENTS, ENDING, helpline, HOLDS, JOBS, LAST, LETTERS, MANUAL, NEST, noteB, noteC, REPLY, ROBIN, screen } from './words';
 
 const $ = <T extends Element = HTMLElement>(id: string): T => document.getElementById(id) as unknown as T;
 const read = (key: string): string | null => {
@@ -35,6 +35,9 @@ let it: Machine = FINE;
 let on: { readonly job: number } | { readonly client: string; readonly since: number } | null = null;
 let nest: 'bare' | 'made' | null = null;
 let rung = 0;
+/** It’s asked for a letter, and it won’t have forgotten. */
+let asked = false;
+let draft = '';
 const save = (some: Partial<Kept>): void => {
   // Another tab might have been mending things too.
   const text = read(KEPT_AS);
@@ -44,27 +47,32 @@ const save = (some: Partial<Kept>): void => {
 const last = (): boolean => !!on && 'job' in on && on.job === LAST;
 
 /* ---- The office ---- */
+let turned = -Infinity;
+let clicked = -Infinity;
 let showing = '';
 function refresh(): void {
   const active = document.activeElement;
   const from = active && printer.contains(active) ? active.getAttribute('data-do') : null;
   printer.innerHTML = stage(it, { lonely: it.lonely && it.tried, letter: last() && !!kept.letter, ...(nest ? { nest } : {}) });
   const view = it.open ?? 'front';
+  const left = showing;
   if (view !== showing) {
     showing = view;
+    turned = performance.now();
     printer.classList.remove('close', 'back');
     void printer.getBoundingClientRect();
     printer.classList.add(view === 'front' ? 'back' : 'close');
   }
   if (from) {
-    const [same, nearby] = [part(from), part(it.open ? `door:${it.open}` : 'door:a')];
+    const [same, nearby] = [part(from), part(`door:${it.open ?? left}`) ?? part('door:a')];
     (same ?? nearby)?.focus({ preventScroll: true });
   }
   const words = nest ? 'SHH' : screen(it);
   $('lcd').textContent = words;
   $('lcd').classList.toggle('off', !it.on);
   $('lcd').classList.toggle('worry', it.on && it.tried && !it.menu);
-  $('note').hidden = !!it.open;
+  $('note').classList.toggle('away', !!it.open);
+  if (it.lonely && it.tried) asked = true;
 }
 const part = (act_: string): SVGGElement | null => printer.querySelector<SVGGElement>(`[data-do="${act_}"]`);
 function say(words: string): void {
@@ -84,8 +92,9 @@ function understand(words: string): Act | null {
 }
 function press(words: string): void {
   if (nest) {
+    if (words === 'door:c' && nest === 'made') return tuck();
     if (words === 'robin') noise.chirp();
-    if (words === 'door:c' && nest === 'made') tuck();
+    say(words === 'robin' ? 'It opens one eye, and shuts it again.' : 'Not now. You’ll wake it.');
     return;
   }
   if (words === 'pen') return pen();
@@ -96,11 +105,13 @@ function press(words: string): void {
   noise.play(did.noise);
   refresh();
   if (did.print) return out(did.print);
-  say(did.said ?? '');
+  const note = it.code && what.do === 'door' && (it.open === 'b' ? noteB(it) : it.open === 'c' ? noteC(it) : '');
+  say(did.said ?? (note ? `There’s a note stuck inside: “${note}”` : ''));
 }
 let waiting: ReturnType<typeof setTimeout> | undefined;
 function out(print: Print): void {
   say('');
+  $('heard').textContent = 'Printing.';
   $('lcd').textContent = it.loud ? 'PRINTING!!' : 'PRINTING';
   $('lcd').classList.add('busy');
   $('office').inert = true;
@@ -116,8 +127,6 @@ function out(print: Print): void {
 }
 
 /* ---- Paper ---- */
-let turned = -Infinity;
-let clicked = -Infinity;
 // The second half of a double click belongs to whatever was there for the first.
 addEventListener('click', (event) => {
   const now = performance.now();
@@ -126,6 +135,10 @@ addEventListener('click', (event) => {
     event.stopPropagation();
   }
   clicked = now;
+}, true);
+// Nor should a key that’s being held down carry on into whatever comes next.
+addEventListener('keydown', (event) => {
+  if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLButtonElement) event.preventDefault();
 }, true);
 const button = (words: string, onclick: () => void, className = 'big'): HTMLButtonElement => make('button', { type: 'button', className, onclick }, words);
 const row = (...inside: readonly HTMLElement[]): HTMLElement => make('div', { className: 'row' }, ...inside);
@@ -136,15 +149,15 @@ function put(name: string, kind: string, words: readonly HTMLElement[], ...butto
   $('sheet').replaceChildren(make(kind === 'cover' ? 'h1' : 'h2', { id: 'sheet-name' }, name), make('div', { id: 'sheet-words' }, ...words), row(...buttons));
   $('sheet').setAttribute('aria-describedby', 'sheet-words');
   $('over').hidden = false;
-  $('office').inert = true;
   manual(false);
+  $('office').inert = $('manual').inert = true;
   turned = performance.now();
   scrollTo(0, 0);
   $('sheet').focus({ preventScroll: true });
 }
 function lift(): void {
   $('over').hidden = true;
-  $('office').inert = false;
+  $('office').inert = $('manual').inert = false;
   turned = performance.now();
   refresh();
   $('go').focus({ preventScroll: true });
@@ -174,6 +187,8 @@ function begin(job: number): void {
   on = { job };
   it = machine;
   nest = null;
+  asked = false;
+  draft = '';
   rung = 0;
   if (kept.job !== job) save({ job, ...(job === 0 ? { letter: '' } : {}) });
   $('job').hidden = false;
@@ -183,7 +198,7 @@ function begin(job: number): void {
   $('tuck').hidden = true;
   $('help').hidden = false;
   lift();
-  say('');
+  $('said').textContent = '';
   $('heard').textContent = `${time}. ${name}. A note on the front says: ${note}`;
 }
 function printed(job: number): void {
@@ -202,24 +217,33 @@ function spoilt(print: Print): void {
 }
 
 /* ---- A letter ---- */
+const HELLO = 'Dear Printer, ';
 function pen(): void {
-  if (!last() || !it.tried) {
+  if (!last() || !asked) {
     noise.play('no');
     return say(last() ? 'You could write to somebody, but you’ve got the last verse to print first.' : 'There’s nobody you need to write to at the moment.');
   }
-  const words = make('textarea', { value: kept.letter || 'Dear Printer, ', maxLength: LONGEST, rows: 6, id: 'words' });
+  const words = make('textarea', { value: draft || kept.letter || HELLO, maxLength: LONGEST, rows: 6, id: 'words' });
   words.setAttribute('aria-label', 'Your letter');
   const post = button('Fold it up', () => {
-    if (!words.value.trim()) return words.focus();
-    save({ letter: words.value.trim() });
+    const all = words.value.trim();
+    if (!all || all === HELLO.trim()) return words.focus();
+    draft = '';
+    save({ letter: all });
     noise.play('paper');
     lift();
     say('It’s by the paper tray. You haven’t put a stamp on it, but it isn’t going far.');
   });
   put('A letter', 'letter', [words, para('Or, if you’re stuck:', 'small'), make('div', { className: 'starts' }, ...LETTERS.map((each, i) => button(['Say thank you', 'Ask how it is', 'Say sorry'][i]!, () => {
-    words.value = each;
+    // It mustn’t rub out anything that somebody’s thought of for themselves.
+    const theirs = words.value.trim();
+    const fresh = !theirs || theirs === HELLO.trim() || LETTERS.some((other) => other === theirs);
+    words.value = fresh ? each : `${theirs} ${each.slice(HELLO.length).replace(/^./, (letter) => letter.toUpperCase())}`.slice(0, LONGEST);
     words.focus();
-  }, 'plain')))], post, button('Not now', lift, 'plain'));
+  }, 'plain')))], post, button('Not now', () => {
+    draft = words.value;
+    lift();
+  }, 'plain'));
   words.focus({ preventScroll: true });
   words.setSelectionRange(words.value.length, words.value.length);
 }
@@ -240,6 +264,7 @@ function reply(): void {
 function tuck(): void {
   if (nest === 'bare') {
     nest = 'made';
+    turned = performance.now();
     noise.play('paper');
     refresh();
     $('tuck').textContent = 'Shut the door, quietly';
@@ -306,11 +331,13 @@ function leaf(to: number): void {
   if (was === 'Next page') (on_.disabled ? back : on_).focus({ preventScroll: true });
 }
 const beside = matchMedia('(min-width: 1080px)');
+beside.addEventListener('change', () => manual(false));
 function manual(open: boolean): void {
   const was = $('manual').classList.contains('open');
   $('manual').classList.toggle('open', open);
+  $('office').inert = open || !$('over').hidden;
   if (open) $('leaf').querySelector('h2')!.focus({ preventScroll: true });
-  else if (was && !beside.matches) $('read').focus({ preventScroll: true });
+  else if (was && !beside.matches && $('over').hidden) $('read').focus({ preventScroll: true });
 }
 
 /* ---- Hands ---- */
@@ -351,8 +378,9 @@ addEventListener('keydown', (event) => {
 document.addEventListener('visibilitychange', () => noise.wait(document.hidden));
 addEventListener('storage', (event) => {
   if (event.key !== KEPT_AS) return;
+  const was = JSON.stringify(kept);
   kept = readKept(event.newValue);
-  if (!on) title();
+  if (!on && JSON.stringify(kept) !== was) title();
 });
 leaf(0);
 title();

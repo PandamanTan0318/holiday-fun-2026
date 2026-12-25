@@ -323,3 +323,8 @@
   there makes room.
 - **A plan that falls short is only that plan again.** The earlier ones stay approved, and the last building can be taken back.
 - **What a building’s worth is shown before it’s built.** On a touch screen the first tap shows it and the second one builds.
+- **The helpline always knows what to do next.** The puzzle’s in the manual and the machine, and nobody should be stuck on
+  Christmas Eve. After a call-out it’s mentioned that you rang, and that’s all it costs.
+- **The printer only ever complains about one thing at a time**, and not until somebody presses Go. A blank sheet isn’t an error
+  as far as it’s concerned.
+- **Nothing breaks.** Every part can be pushed, pulled and put back wrong, and it’ll all still come right.

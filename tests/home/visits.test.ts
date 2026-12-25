@@ -4,7 +4,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { cityCouncilNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
+import { cityCouncilNote, midPrinterNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -436,4 +436,15 @@ describe('the City Council tag', () => {
     expect(read({ built: 3, best: 240 })).toBe('3 cities built, with 240 approval at best');
   });
   it.each([null, 7, {}, { best: 200 }, { moves: 'shed' }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Mid-Printer tag', () => {
+  const read = (value: unknown) => midPrinterNote(saved('mid-printer:kept', JSON.stringify(value)));
+  it('counts sheets, and then other people’s printers', () => {
+    expect(read({ job: 3 })).toBe('3 of 8 sheets printed');
+    expect(read({ job: 8, done: true })).toBe('Every sheet printed');
+    expect(read({ job: 8, done: true, fixed: 1 })).toBe('1 printer mended for other people');
+    expect(read({ job: 2, done: true, fixed: 12 })).toBe('12 printers mended for other people');
+  });
+  it.each([null, 7, {}, { job: 0 }, { job: 'three' }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

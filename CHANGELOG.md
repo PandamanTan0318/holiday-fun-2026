@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- In the Bleak Mid-Printer at `/mid-printer/`: fixing a machine. The carol sheets have to be done by six and the printer’s got
+  other ideas. Four doors to look behind, a manual that nearly helps, a helpline that’s recorded, and error messages that were
+  written by a choirmaster. After that, other people’s printers, for as long as you like.
 - Once in Royal David’s City Council at `/city-council/`: town planning. Everybody’s coming to Bethlehem to be counted and
   there’s nowhere to put them. Nineteen kinds of building that all care who they’re next to, five plans to get approved, letters
   from the neighbours, and a cattle shed in the middle that hasn’t got permission. Every city after the first is a new one.

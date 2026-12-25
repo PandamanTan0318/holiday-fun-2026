@@ -1,4 +1,4 @@
-import { FULL, INKS, latched, locked, type Door, type Ink, type Machine } from './machine';
+import { FULL, INKS, latched, locked, trouble, type Door, type Ink, type Machine } from './machine';
 import { NAMES, noteB, noteC } from './words';
 
 /** The whole picture’s this big, whichever part of it you’re looking at. */
@@ -27,10 +27,9 @@ const lines = (x: number, y: number, words: string, wide: number, size: number, 
   }
   return rows.map((row, i) => text(x, y + i * size * 1.2, row, size, more)).join('');
 };
-const note = (x: number, y: number, words: string, turn: number, colour = '#fbe36a', wide = 19): string => {
+const note = (x: number, y: number, words: string, turn: number, colour = '#fbe36a', wide = 25): string => {
   const rows = Math.ceil(words.length / (wide - 4));
-  const h = 24 + rows * 17;
-  return `<g transform="translate(${x} ${y}) rotate(${turn})">${box(0, 0, 150, h, colour, 1, { 'stroke-width': 1.5 })}${lines(75, 24, words, wide, 14.5, { class: 'hand' })}</g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${turn})">${box(0, 0, 268, 22 + rows * 27, colour, 1, { 'stroke-width': 1.5 })}${lines(134, 31, words, wide, 22, { class: 'hand' })}</g>`;
 };
 const tinsel = (from: readonly [number, number], to: readonly [number, number], sag: number, many: number): string => {
   let all = '';
@@ -66,11 +65,11 @@ function front(it: Machine, { lonely, home }: Look): string {
     ${path('M136 146h360q12 0 14 14v20H124v-20q0-14 12-14z', LIGHT)}
     ${box(124, 176, 390, 372, BEIGE, 8)}
     ${box(140, 188, 358, 46, '#4a4d63', 6)}${box(150, 196, 140, 30, it.on ? '#a9c97a' : '#5d6a55', 3)}
-    ${it.on ? text(220, 218, lonely ? 'LOAD LETTER' : it.tried ? '! ! !' : 'HELLO', 22, { class: 'lcd', fill: '#24331a' }) : ''}
+    ${it.on ? text(220, 218, it.tried && trouble(it) === 'letter' ? 'LOAD LETTER' : it.tried && trouble(it) ? '! ! !' : 'HELLO', 22, { class: 'lcd', fill: '#24331a' }) : ''}
     ${[312, 336, 360].map((x) => box(x, 203, 17, 16, BEIGE, 3, { 'stroke-width': 1.5 })).join('')}${dot(404, 211, 11, '#4fa463')}${text(456, 216, 'midwinter', 13, { fill: '#fff', 'font-weight': 700 })}
     ${door('a', 'Door A, the drum and the inks', 140, 244, 222, 176, badge(164, 268, 'A'), box(232, 392, 60, 12, SHADE, 6), text(258, 340, 'Midwinter', 27, { 'font-weight': 800, 'letter-spacing': -1 }), text(258, 362, '4000', 20, { fill: '#2a7f86', 'font-weight': 700 }))}
     ${door('b', 'Door B, where the paper goes past', 372, 244, 126, 176, badge(396, 268, 'B'), box(384, 318, 11, 50, SHADE, 5), path('M424 322h48l-10-10m10 10-10 10', 'none', { stroke: DARK, 'stroke-width': 4 }))}
-    ${door('tray', `The paper tray: ${it.paper ? 'paper in it' : 'empty'}`, 140, 432, 358, 104, box(262, 474, 114, 20, SHADE, 10), text(319, 518, it.paper ? 'PAPER' : 'NO PAPER', 13, { 'letter-spacing': 3, 'font-weight': 700, fill: it.paper ? DARK : '#b2302f' }))}
+    ${door('tray', `The paper tray: ${it.paper ? 'paper in it' : 'empty'}`, 140, 432, 358, 104, box(262, 474, 114, 20, SHADE, 10), text(319, 518, it.paper ? 'PAPER' : 'NO PAPER', 13, { 'letter-spacing': 3, 'font-weight': 700, fill: it.paper ? '#5f5644' : '#a12a2a' }))}
     ${button('door:c', 'Door C, the fan', box(520, 212, 36, 146, LIGHT, 6), badge(538, 234, 'C'), [262, 276, 290, 304, 318, 332].map((y) => path(`M527 ${y}h22`, 'none', { stroke: DARK, 'stroke-width': 4 })).join(''), it.tinsel ? tinsel([538, 300], [560, 352], 10, 6) : '')}
     ${button('power', `Power switch, ${it.on ? 'on' : 'off'}`, box(520, 392, 36, 60, LINE, 6), box(526, it.on ? 398 : 420, 24, 26, it.on ? '#4fa463' : '#a13a3a', 4), text(538, it.on ? 443 : 414, it.on ? 'ON' : 'OFF', 12, { fill: '#fff', 'font-weight': 700 }))}
     ${tinsel([126, 172], [512, 172], 26, 30)}
@@ -88,15 +87,16 @@ function doorA(it: Machine): string {
   const stuck = locked(it);
   const latches = it.latches.map((up, i) => {
     const x = 214 + i * 106;
-    return button(`latch:${i}`, `Latch ${i + 1}, ${up ? 'up' : 'down'}`, box(x - 24, 48, 48, 78, '#4b5370', 8), box(x - 8, 56, 16, 62, LINE, 8), box(x - 21, up ? 54 : 92, 42, 28, up ? '#e4692b' : '#e8dcc0', 7), text(x, up ? 74 : 112, up ? 'UP' : 'DOWN', up ? 15 : 12, { 'font-weight': 800, fill: up ? '#fff' : LINE }));
+    return button(`latch:${i}`, `Latch ${i + 1}, ${up ? 'up' : 'down'}`, box(x - 24, 48, 48, 78, '#4b5370', 8), box(x - 8, 56, 16, 62, LINE, 8), box(x - 21, up ? 54 : 92, 42, 28, up ? '#f08a4b' : '#e8dcc0', 7), text(x, up ? 74 : 112, up ? 'UP' : 'DOWN', up ? 15 : 12, { 'font-weight': 800, fill: LINE }));
   });
   const slots = it.slots.map((ink, i) => {
     const x = 78 + i * 124;
     return button(`slot:${i}`, ink ? `Slot ${i + 1}: ${NAMES[ink]}${it.lumps[ink] ? ', gone hard' : ''}. Take it out` : `Slot ${i + 1}, empty`, box(x - 8, 224, 108, 166, '#1f2438', 8), ink ? group(x, 232, cartridge(ink, it.lumps[ink])) : text(x + 46, 316, '?', 44, { fill: '#6a7396', 'font-weight': 800 }));
   });
-  const shelf = it.out.map((ink, i) => {
-    const held = i === it.out.length - 1;
-    return button(`ink:${ink}`, `${NAMES[ink]}, on the shelf. ${it.lumps[ink] ? 'Shake it' : held ? 'Next to go in' : 'Pick it up'}`, `<g transform="translate(${54 + i * 104} ${held ? 416 : 428}) scale(${held ? 0.95 : 0.8})" class="${it.lumps[ink] ? 'lumpy' : ''}">${cartridge(ink, it.lumps[ink])}</g>`);
+  // Everything’s got its own place on the shelf, so that it doesn’t move about while it’s being shaken.
+  const shelf = INKS.filter((ink) => it.out.includes(ink)).map((ink) => {
+    const held = ink === it.out.at(-1);
+    return button(`ink:${ink}`, `${NAMES[ink]}, on the shelf. ${it.lumps[ink] ? 'Shake it' : held ? 'Next to go in' : 'Pick it up'}`, `<g transform="translate(${54 + INKS.indexOf(ink) * 104} ${held ? 416 : 428}) scale(${held ? 0.95 : 0.8})" class="${it.lumps[ink] ? 'lumpy' : ''}">${cartridge(ink, it.lumps[ink])}</g>`);
   });
   return inside('a', 'door A', '#2a7f86',
     `<g class="${stuck || !it.on ? '' : 'drum'}">${box(60, 136, 520, 70, stuck ? '#7d94a8' : '#3b9aa3', 35)}${box(74, 146, 492, 12, '#ffffff44', 6, { stroke: 'none' })}${stuck ? path('M100 206l8 26 8-26M190 206l6 18 7-18M330 206l8 28 8-28M470 206l6 20 7-20M540 206l6 14 7-14', '#cfe4f2', { 'stroke-width': 1.5 }) : ''}</g>`,
@@ -108,7 +108,7 @@ function doorA(it: Machine): string {
 }
 function doorB(it: Machine): string {
   const [top] = it.jam;
-  const reach = top ? (top.way === 'left' ? -1 : 1) * (150 - top.turns * 34) : 0;
+  const reach = top ? (top.way === 'left' ? -1 : 1) * (168 - top.turns * 25) : 0;
   const roller = (y: number): string => box(90, y, 460, 30, '#9aa3bd', 15) + [150, 260, 370, 480].map((x) => box(x - 22, y - 4, 44, 38, LINE, 8)).join('');
   const sheet = top
     ? button('sheet', top.turns ? `A corner of paper, sticking out on the ${top.way}` : 'A sheet of paper, ready to come out', `<g transform="translate(${320 + reach} 0)">${it.jam.length > 1 ? paper(-88, 218, 176, 74, '#e6dfcb') : ''}${path('M-96 206l20-6 16 8 22-10 24 9 26-8 22 8 24-7 28 8v76l-24 6-20-8-22 8-26-7-22 8-26-8-20 6-22-7z', '#fffdf4')}
@@ -121,7 +121,7 @@ function doorB(it: Machine): string {
     dot(320, 430, 56, '#2f7a55'), dot(320, 430, 40, '#4fa463'), `<g transform="rotate(${it.jam.reduce((sum, each) => sum + each.turns, 0) * 40} 320 430)">${box(312, 384, 16, 56, '#e9f6df', 8)}</g>`,
     knob('left', 204, 'M220 430h-32l14-14m-14 14 14 14'), knob('right', 436, 'M420 430h32l-14-14m14 14-14 14'),
     group(58, 514, box(0, 0, 220, 38, '#d8dce4', 3), text(110, 26, `SERIAL 4000-${it.serial}`, 20, { 'font-weight': 700 })),
-    note(54, 48, noteB(it), -3, '#fbe36a', 20),
+    note(54, 48, noteB(it), -2),
   );
 }
 function doorC(it: Machine, { nest }: Look): string {
@@ -132,7 +132,7 @@ function doorC(it: Machine, { nest }: Look): string {
     [100, 130].map((r) => dot(320, 270, r, 'none', { stroke: '#5a6388', 'stroke-width': 3 })).join(''),
     it.tinsel ? button('tinsel', 'Tinsel, wound round the fan', tinsel([230, 330], [410, 220], 0, 14), tinsel([240, 210], [400, 340], 20, 14), ...Array.from({ length: Math.min(3, it.tinsel - 1) }, (_, i) => tinsel([220 + i * 40, 250 + i * 20], [420 - i * 30, 290 - i * 30], 40, 12)), tinsel([360, 330], [452, 496], 26, 16)) : '',
     nest ? `${path('M196 428q124 80 248 0l-18 62q-106 46-212 0z', '#8a6a4b')}${nest === 'made' ? tinsel([200, 432], [440, 432], 56, 24) + tinsel([214, 462], [426, 462], 44, 20) : path('M214 446l210 16M222 470l196-22M240 482l160-4', 'none', { stroke: '#5f4630', 'stroke-width': 4 })}${button('robin', 'A robin, asleep', dot(320, 404, 60, 'transparent', { stroke: 'none' }), robin(318, 414, 2.6, true))}` : '',
-    note(54, 48, noteC(it), 2, '#fbe36a', 20),
+    note(54, 48, noteC(it), 2),
   );
 }
 function tray(it: Machine, { letter }: Look): string {
@@ -140,8 +140,8 @@ function tray(it: Machine, { letter }: Look): string {
   const what = it.paper === 'letter' ? [236, 218] : [214, 244];
   return inside('tray', 'the tray', '#2a7f86',
     path('M86 74h468l22 270H64z', '#4b5370'), path('M104 88h432l18 240H86z', '#262c44'),
-    it.paper ? `${[10, 5, 0].map((down) => paper(320 - what[0]! / 2, 84 + down, what[0]!, what[1]! - 10)).join('')}${it.paper === 'mine' ? `${lines(320, 124, 'Dear Printer,', 24, 22, { class: 'hand' })}${path('M236 160h168M236 184h160M236 208h172M236 232h120', 'none', { stroke: '#7d86ad', 'stroke-width': 2.5 })}` : text(320, 210, it.paper === 'a4' ? 'A4' : 'Letter', 34, { fill: '#c9c0a8', 'font-weight': 800 })}` : text(320, 214, 'Nothing', 26, { fill: '#6a7396', 'font-weight': 700 }),
-    button('guide', `The slider, set to ${it.guide === 'a4' ? 'A4' : 'Letter'}`, box(226, 342, 188, 42, LINE, 21), box(it.guide === 'a4' ? 230 : 322, 346, 88, 34, '#e4692b', 17), text(274, 369, 'A4', 17, { fill: '#fff', 'font-weight': 700 }), text(366, 369, 'Letter', 17, { fill: '#fff', 'font-weight': 700 })),
+    it.paper ? `${[10, 5, 0].map((down) => paper(320 - what[0]! / 2, 84 + down, what[0]!, what[1]! - 10)).join('')}${it.paper === 'mine' ? `${lines(320, 124, 'Dear Printer,', 24, 22, { class: 'hand' })}${path('M236 160h168M236 184h160M236 208h172M236 232h120', 'none', { stroke: '#7d86ad', 'stroke-width': 2.5 })}` : text(320, 210, it.paper === 'a4' ? 'A4' : 'Letter', 34, { fill: '#c9c0a8', 'font-weight': 800 })}` : text(320, 214, 'Nothing', 26, { fill: '#aab3d6', 'font-weight': 700 }),
+    button('guide', `The slider, set to ${it.guide === 'a4' ? 'A4' : 'Letter'}`, box(226, 342, 188, 42, LINE, 21), box(it.guide === 'a4' ? 230 : 322, 346, 88, 34, '#f08a4b', 17), text(274, 369, 'A4', 17, { fill: it.guide === 'a4' ? LINE : '#fff', 'font-weight': 700 }), text(366, 369, 'Letter', 17, { fill: it.guide === 'letter' ? LINE : '#fff', 'font-weight': 700 })),
     pack('a4', 'A4', 58, '#2a7f86', '500 SHEETS'), pack('letter', 'Letter', 198, '#a4476a', '500, AMERICAN'), letter ? pack('mine', 'Your letter', 338, '#c23b3f', 'ONE SHEET') : '',
   );
 }

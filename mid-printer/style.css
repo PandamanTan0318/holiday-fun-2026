@@ -31,7 +31,7 @@ header { display: flex; gap: 8px; align-items: center; padding: max(10px, env(sa
 
 main { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); gap: 20px; padding: 0 var(--edge) 22px; }
 #office { grid-area: 1 / 1; display: grid; gap: 10px; justify-items: center; align-content: start; grid-template-columns: minmax(0, 1fr); }
-#room { position: relative; width: min(100%, calc((100svh - 330px) * 1.0667)); min-width: min(100%, 340px); }
+#room { position: relative; width: min(100%, calc((100svh - 380px) * 1.0667)); min-width: min(100%, 340px); }
 #printer { display: block; width: 100%; aspect-ratio: 640 / 600; font-family: Franklin, sans-serif; user-select: none; }
 #printer.close { animation: close 0.22s ease-out; }
 #printer.back { animation: back 0.22s ease-out; }
@@ -48,7 +48,8 @@ main { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); g
 .fan { animation: spin 0.5s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .robin { transform-box: fill-box; }
-#note { position: absolute; left: 0; bottom: 3%; width: 29%; min-width: 128px; padding: 12px 11px 14px; background: #fbe36a; color: var(--ink); font: 16px/1.2 Hand, cursive; rotate: -2deg; box-shadow: 0 4px 9px #0005; pointer-events: none; }
+#note { width: fit-content; max-width: 100%; margin: 4px auto 0; padding: 8px 16px 10px; background: #fbe36a; color: var(--ink); font: 17px/1.2 Hand, cursive; text-wrap: balance; rotate: -1deg; box-shadow: 0 4px 9px #0005; pointer-events: none; }
+#note.away { visibility: hidden; }
 #note:empty { display: none; }
 #panel { width: min(100%, 640px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px; background: #ddd1b7; border: 2.500px solid var(--ink); border-radius: 12px; color: var(--ink); }
 #lcd { min-height: 62px; padding: 6px 12px; display: flex; align-items: center; background: #a9c97a; color: #1e2c14; border: 2.500px solid var(--ink); border-radius: 6px; font: 25px/1 Screen, monospace; letter-spacing: 0.02em; box-shadow: inset 0 3px 0 #0002; overflow-wrap: anywhere; }
@@ -97,7 +98,7 @@ main { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); g
 #leaf .diagram svg { width: 100%; font-family: Franklin, sans-serif; }
 #leaf dl { border-top: 2px solid var(--ink); }
 #leaf dl div { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; border-bottom: 1px solid #c9c2ae; }
-#leaf dt { font-weight: 700; }
+#leaf dt { font-weight: 700; white-space: nowrap; }
 #leaf dd { text-align: right; margin: 0; }
 #leaf .row { margin-top: auto; padding-top: 8px; }
 @media (min-width: 1080px) {
@@ -110,6 +111,13 @@ main { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); g
   #keys { grid-template-columns: repeat(3, 44px) 62px; gap: 5px; }
   #panel { gap: 7px; padding: 8px; }
   #lcd { padding: 6px 9px; font-size: 22px; }
-  #note { font-size: 15px; padding: 8px 8px 10px; }
+}
+@media (max-width: 370px) {
+  #panel { grid-template-columns: minmax(0, 1fr); }
+  #keys { grid-template-columns: repeat(3, 1fr) 80px; }
+}
+@media (min-width: 701px) and (min-height: 800px) {
+  #room { width: min(100%, calc((100svh - 330px) * 1.0667)); }
+  #note { position: absolute; left: -6%; top: 35%; width: 27%; padding: 11px 10px 13px; font-size: 16px; rotate: -2deg; }
 }
 @media (prefers-reduced-motion: reduce) { *, .fan, .shiver { animation: none !important; } }

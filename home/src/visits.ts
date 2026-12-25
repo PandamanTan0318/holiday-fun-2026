@@ -1,3 +1,5 @@
+import { KEPT_AS as PRINTER_AS, readKept as readPrinter } from '../../mid-printer/src/store';
+import { JOBS as SHEETS } from '../../mid-printer/src/words';
 import { DRAWER_AS, readDrawer } from '../../city-council/src/store';
 import { readRecord as readCase, RECORD_AS as CASE_AS } from '../../holly-v-ivy/src/store';
 import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
@@ -337,6 +339,13 @@ export function cityCouncilNote(read: Read): string | null {
   const { built, best, moves } = readDrawer(read(DRAWER_AS));
   if (built) return `${built === 1 ? 'One city' : `${built} cities`} built, with ${best} approval${built === 1 ? '' : ' at best'}`;
   return moves.length ? 'A town on the drawing board' : null;
+}
+
+export function midPrinterNote(read: Read): string | null {
+  const { job, done, fixed } = readPrinter(read(PRINTER_AS));
+  if (fixed) return `${fixed} ${fixed === 1 ? 'printer' : 'printers'} mended for other people`;
+  if (done) return 'Every sheet printed';
+  return job ? `${job} of ${SHEETS.length} sheets printed` : null;
 }
 
 export function tinOmensNote(read: Read): string | null {
