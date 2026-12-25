@@ -274,23 +274,50 @@
 - **Everything waits while your finger is on the dish.** Ten lords on a phone are too small and too quick otherwise.
 - **An honour that would be wasted is refused**, or kept, like Black Rod’s rod, for something it can do.
 - **Every dish can be cleared with all ten.** The orders are in the tests, which play them.
+- **The New Year’s pages are outside, under the house.** They’re a week later, so they get a sky of their own, and it
+  can’t be mistaken for another shelf. The top of the page has a way straight there, because the shelves are long.
+- **You’re a hand, so every job is done with one.** One pointer that moves and presses does for all of them, and the
+  arrow keys and Space move the same hand, so each job is written once.
+- **Every job has a guide**, a line that says what somebody good at it would do next. Practice uses it to show how it’s
+  done, and the tests use it to prove that every job can be done at every party at a person’s speed.
+- **Missing a second doesn’t stop the clock.** Midnight comes whether you’re ready or not, and the list of what went
+  wrong is half the fun.
 - **They Grow Up So Fast never dies. It flies.** If nobody looks after a year, a fortnight of it goes missing, because that’s what years do.
 - **Nothing happens while you’re choosing or playing**, and it waits when the page is hidden or shut. A year takes about
   eight minutes, and it should be your eight minutes.
 - **The sixteen kinds of year come from how it was treated, not from luck.** Bots in the tests bring up a year each way.
 - **The menus are on the paper, not on the little screen**, so they can be read, and the toy’s three buttons pick from them.
+- **In New Year’s Resolution you choose which square to clear up.** A picture that sharpens by itself is only waiting.
+- **The wrong answers are the right colours.** Each picture has three made up to match it from a distance.
+- **Reloading gets you nothing.** The squares you’ve split and what you’ve said are kept, and the answers are the same each time.
+- **Not knowing somebody’s name is never the end of the party.** They tell you again, a bit hurt, and they hum instead of singing.
+- **Everybody can be told apart by their description alone**, so the faces work for somebody who can’t see them. A test checks it, and
+  the twins and the sisters are never shown from the one side that hides what’s different.
+- **The song is sung by whoever you could name**, so the score is something you hear.
 - **The village’s words had to make the real choruses mean something.** The refrains came first, and the grammar (say it once for
   each, drag it out for big) is whatever makes them come out as sentences.
 - **Everything you say gets a true answer.** If no rule fits, they tell you what there is and how many, so being wrong still
   teaches you a word.
 - **The notebook only goes in ink a page at a time**, but it does say how many are right. Guessing works, slowly.
 - **The people are cut from coloured paper as SVG**, and the same pieces draw on a canvas for the globe.
+- **A lump of tin is made from its two shadows**, not modelled. It starts as every cube that both shadows allow, and
+  loses whatever neither would miss. So any two shapes can share a lump, and the tests can prove that the shadows are right.
+- **A shadow back to front counts, and one leaning a little counts.** Whoever’s turning it can see that it’s a duck.
+- **Mummo turns it for you if you ask.** Everybody should be able to read their whole year, so the hints never run out.
 - **Refusing a resolution means saying why.** Granted or refused would be a coin toss. Picking the regulation it breaks makes
   every form something to work out, and the pink slip always says what the answer was.
 - **A wrong stamp never ends the day at the Ministry.** What everybody does with it a year later depends on what was stamped,
   and some of the mistakes turn out better than the right answers.
 - **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
 - **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.
+- **A firework at Stand Well Back bursts on the half beat after you press, not when you press.** Nobody has to be good at
+  rhythm for the show to sound as if they were.
+- **Somebody else’s show can be watched and lit over, but nothing’s kept until you ask to keep it.** Tapping along is what
+  anybody would do with it, and that mustn’t cost them their own.
+- **A foot in Best Foot Forward goes where it’s dragged, and it’s the other leg that’s hard work.** Walking games that give you
+  a key for every joint are funny once. This way the first step works, and the trouble comes from being in a hurry.
+- **Every street in Best Foot Forward is walked by a robot in the tests.** Somebody has to have got to the door with
+  everything on the tray before anybody else is asked to.
 - **Folding is worked out in whole numbers.** Every square’s cut into four quarters, and a fold is a mirror along the squares or
   across their corners, so a cloth can’t drift and the rules can say exactly what shows.
 - **You pick up every layer, or just the flap.** A flap brings whatever’s joined to it or lying on it, so cloth never tears or

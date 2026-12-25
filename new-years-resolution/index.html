@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>New Year’s Resolution</title>
+    <meta name="description" content="Everybody’s made a resolution, and nobody’s being very clear about it. Clear up a square at a time, and guess what they mean." />
+    <meta name="theme-color" content="#2447d8" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%232447d8' d='M0 0h8v8H0z'/><path fill='%23ffd23e' d='M0 0h4v4H0z'/><path fill='%23ff5a4f' d='M4 4h2v2H4zM6 6h2v2H6z'/><path fill='%23fdf8ec' d='M6 4h2v2H6zM4 0h2v2H4z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-scene="title">
+    <canvas id="street" aria-hidden="true"></canvas>
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h1v1h1v1h1v1h1v1h-1v5H7V8H5v3H2V6H1V5h1V4h1V3h1V2h1z" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z" /><path class="on" d="M7 4h1v4H7zM9 2h1v8H9z" /><path class="off" d="M7 4h1v1h1v1h1V5h1V4h1v1h-1v1h-1v1h1v1H9V7H8v1H7V7h1V6H7z" /></svg></button>
+      <p id="clarity"></p>
+      <button class="tab" id="open-book" type="button">Who’s who</button>
+    </header>
+
+    <main>
+      <section id="title" class="card">
+        <h1>New Year’s Resolution</h1>
+        <p id="blurb"></p>
+        <button class="big" id="begin" type="button"></button>
+      </section>
+
+      <section id="game" aria-label="A resolution" hidden>
+        <div id="frame">
+          <canvas id="picture" width="640" height="640" tabindex="0" role="application" aria-roledescription="blurry picture" aria-label="The picture" aria-describedby="keys"></canvas>
+          <div id="clear" aria-hidden="true"></div>
+        </div>
+        <p id="keys" class="unseen">Arrow keys move from square to square. Enter or Space splits one into four.</p>
+        <p id="where" class="unseen" role="status"></p>
+        <div id="panel" class="card">
+          <p id="month"></p>
+          <h2 id="whose" tabindex="-1"></h2>
+          <p id="says" role="status"></p>
+          <p id="worth"><span id="blocks" aria-hidden="true"></span><span id="worth-text"></span></p>
+          <div id="choices"></div>
+          <button class="big" id="next" type="button" hidden></button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="book" aria-labelledby="book-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="book-name" tabindex="-1">Who’s who</h2>
+      <p id="book-sum"></p>
+      <ul id="wholes"></ul>
+      <ul id="people"></ul>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

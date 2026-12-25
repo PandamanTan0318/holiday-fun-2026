@@ -1,3 +1,7 @@
+import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
+import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
+import { PARTIES as NEW_YEARS } from '../../second-hand/src/parties';
+import { letIn, readBook as readClock, SAVED_AS as CLOCK_AS } from '../../second-hand/src/store';
 import { lessonsPassed, licensed, readRecord, SAVED_AS as LESSONS_AS } from '../../watch-out/src/store';
 import { COURSE } from '../../watch-out/src/syllabus';
 import { VILLAGE } from '../../do-you-hear/src/people';
@@ -43,6 +47,10 @@ import { PROGRAMME } from '../../herald-angels-swing/src/programme';
 import { LANDMARKS } from '../../snow-on-snow/src/landmarks';
 import { count, spell } from '../../snow-on-snow/src/numbers';
 import { COURSES } from '../../lords-a-leaping/src/dishes';
+import { invited } from '../../auld-acquaintance/src/guests';
+import { BOOK_AS as ADDRESSES_AS, readBook as readAddresses } from '../../auld-acquaintance/src/store';
+import { PICTURES as RESOLUTIONS } from '../../new-years-resolution/src/pictures';
+import { DIARY_AS as RESOLVED_AS, known as madeOut, readDiary as readResolved } from '../../new-years-resolution/src/store';
 import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
 import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
@@ -59,7 +67,9 @@ import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
 import { PASSPORT_AS, passportNote } from '../../midnight-somewhere/src/store';
+import { doorsNote, WALKED_AS as DOORS_AS } from '../../best-foot-forward/src/store';
 import { deskNote, FILE_AS as DESK_AS } from '../../ministry-of-resolutions/src/store';
+import { BEST_AS as OOHS_AS, quayNote, SHOW_AS as QUAY_AS } from '../../stand-well-back/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -275,14 +285,44 @@ export function lordsALeapingNote(read: Read): string | null {
   return sum === COURSES.length * LORDS ? `All ${sum} conclusions, none of them sound` : `${sum} ${sum === 1 ? 'conclusion' : 'conclusions'} reached`;
 }
 
+export function secondHandNote(read: Read): string | null {
+  const clock = readClock(read(CLOCK_AS));
+  const years = letIn(clock);
+  if (clock.late) return `${clock.late} ${clock.late === 1 ? 'second' : 'seconds'} after hours`;
+  if (years === NEW_YEARS.length) return 'Every new year let in';
+  return years ? `${years} of ${NEW_YEARS.length} new years let in` : null;
+}
+
 export function growUpSoFastNote(read: Read): string | null {
   const years = readYears(read(YEARS_AS));
   if (!years.length) return null;
   return years.length === 1 ? 'One year brought up' : `${years.length} years brought up, ${kinds(years)} of ${YEARS.length} kinds`;
 }
 
+export function auldAcquaintanceNote(read: Read): string | null {
+  const { been, known, ended, streak } = readAddresses(read(ADDRESSES_AS));
+  if (!been) return null;
+  // What happens after the last party is a surprise.
+  if (ended && streak) return `${streak} ${streak === 1 ? 'name' : 'names'} in all`;
+  return `You can name ${known.length} of ${invited(been - 1).length + (ended ? 1 : 0)}`;
+}
+
+export function newYearsResolutionNote(read: Read): string | null {
+  const many = madeOut(readResolved(read(RESOLVED_AS)));
+  if (!many) return null;
+  return many === RESOLUTIONS.length ? `All ${many} made out` : `${many} of ${RESOLUTIONS.length} made out`;
+}
+
 export function midnightSomewhereNote(read: Read): string | null {
   return passportNote(read(PASSPORT_AS));
+}
+
+export function standWellBackNote(read: Read): string | null {
+  return quayNote(read(QUAY_AS), read(OOHS_AS));
+}
+
+export function bestFootForwardNote(read: Read): string | null {
+  return doorsNote(read(DOORS_AS));
 }
 
 export function ministryNote(read: Read): string | null {
@@ -304,4 +344,12 @@ export function inAMangleNote(read: Read): string | null {
   if (done < JOBS.length) return `${done} of ${JOBS.length} folded`;
   const neat = neatCount(tickets);
   return neat === JOBS.length ? `All ${done} folded, and not a crease wasted` : `All ${done} folded, ${neat} as neatly as can be`;
+}
+
+export function tinOmensNote(read: Read): string | null {
+  const { kept, last, found, years } = readAlmanac(read(ALMANAC_AS));
+  const all = Object.keys(OMENS).length;
+  if (found.length === all) return `All ${all} omens seen`;
+  if (last || years) return `A year told, and ${found.length} of ${all} omens seen`;
+  return kept.length ? `Told as far as ${TIN_MONTHS[kept.length - 1]!.name}` : null;
 }
