@@ -213,3 +213,26 @@ describe('the diary', () => {
     expect(doorstepNote('{"nights":[7,1,1,1,1,3],"most":14}')).toBe('14 singers fed in one night');
   });
 });
+
+describe('coming and going', () => {
+  it('doesn’t stand anybody new on top of whoever’s just been fed', () => {
+    const night = new Night(EVERY, () => 0.4);
+    while (night.guests.length > 1) night.guests.pop();
+    const [last] = night.guests;
+    night.bowl.add(last!.want, 0, 5, false);
+    for (let i = 0; i < 180; i++) night.tick(1 / 60);
+    expect(night.serve(last!)).toBe(true);
+    expect(night.guests).toHaveLength(1);
+    expect(night.guests[0]!.spot).not.toBe(last!.spot);
+  });
+  it('lets whoever’s new say hello before anybody changes their mind', () => {
+    const night = new Night(2);
+    night.guests.splice(0, night.guests.length, { key: 99, spot: 0, singer: SINGERS.find(({ does }) => does === 'fickle')!, want: 2 });
+    night.said = [];
+    for (let i = 0; i < 8; i++) {
+      night.drop(0);
+      for (let t = 0; t < 60; t++) night.tick(1 / 60);
+    }
+    expect(night.said.filter(({ kind }) => kind === 'arrive' || kind === 'changed').map(({ kind }) => kind)).toEqual(['arrive', 'changed']);
+  });
+});

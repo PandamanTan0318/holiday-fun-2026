@@ -82,11 +82,12 @@ export class Night {
     let left = this.random() * cupboard.reduce((a, b) => a + b);
     return Math.max(0, cupboard.findIndex((much) => (left -= much) < 0));
   }
-  private arrive(): void {
+  /** Somebody new, though not on top of whoever's just leaving. */
+  private arrive(leaving?: number): void {
     if (this.guests.length >= STEP) return;
     const who = this.endless ? this.stranger() : this.coming.shift();
     if (!who) return;
-    const spot = SPOTS.find((each) => !this.guests.some((guest) => guest.spot === each))!;
+    const spot = SPOTS.find((each) => each !== leaving && !this.guests.some((guest) => guest.spot === each))!;
     const guest: Guest = { key: this.keys++, spot, ...who };
     this.guests.push(guest);
     this.said.push({ kind: 'arrive', guest });
@@ -130,13 +131,15 @@ export class Night {
     const hard = Math.min(SHAKE.most, SHAKE.least + this.loud * SHAKE.each);
     this.bowl.shake(hard);
     this.said.push({ kind: 'shake', hard });
-    for (const guest of this.guests) {
+    // First, so that they get to say hello before anybody who was already here changes their mind.
+    const here = [...this.guests];
+    this.arrive();
+    for (const guest of here) {
       if (guest.singer.does !== 'fickle') continue;
       const others = [2, 3, 4].filter((want) => want !== guest.want);
       guest.want = others[Math.floor(this.random() * others.length)]!;
       this.said.push({ kind: 'changed', guest });
     }
-    this.arrive();
   }
   canServe(guest: Guest): boolean {
     return !this.over && !!this.bowl.top(guest.want);
@@ -149,7 +152,7 @@ export class Night {
     this.served++;
     if (guest.singer.does === 'stir') this.stirs++;
     this.said.push({ kind: 'served', guest, x: lump.x, y: lump.y });
-    if (!this.guests.length) this.arrive();
+    if (!this.guests.length) this.arrive(guest.spot);
     if (!this.guests.length) this.end('won');
     return true;
   }

@@ -102,7 +102,8 @@ function measure(): void {
   place(box('bowl'), kitchen.x, kitchen.y, kitchen.wide, kitchen.high);
   box('step').style.setProperty('--want', `${Math.round(Math.min(58, spotAt(0).cell * 0.42, spotAt(0).row * 0.52))}px`);
   const side = kitchen.x + 8;
-  place(box('floor'), side, height - 26, Math.max(84, bowlAt.x - (RIM - 0.6) * scale - side));
+  // Room for two lines, as most screens need them.
+  place(box('floor'), side, height - 44, Math.max(84, bowlAt.x - (RIM - 0.6) * scale - side), 38);
   place(button('stir'), short ? 4 : kitchen.x + kitchen.wide - 92, height - (short ? 54 : 62), 84);
   sprites = new Map();
   room = null;
@@ -159,10 +160,13 @@ function heed(): void {
 let hold = 0;
 /** Who's just been told there isn't any. */
 let missing: Guest | null = null;
-function speak(singer: Singer, words: string): void {
+function say(words: string, seconds: number): void {
   missing = null;
-  setText(box('says'), `${singer.name}: “${words}”`);
-  hold = 2.2;
+  setText(box('says'), words);
+  hold = seconds;
+}
+function speak(singer: Singer, words: string): void {
+  say(`${singer.name}: “${words}”`, 2.2);
 }
 function happen(each: Happened): void {
   switch (each.kind) {
@@ -212,16 +216,14 @@ function happen(each: Happened): void {
     case 'merge':
       if (each.made === FOODS.length - 1) {
         sound.pudding();
-        setText(box('says'), 'It’s a figgy pudding!');
-        hold = 3;
+        say('It’s a figgy pudding!', 3);
       } else sound.merge(each.made);
       puffs.push({ x: each.x, y: each.y, size: FOODS[each.made]!.size, age: 0, loud: each.made > 5 });
       break;
     case 'both':
       sound.pudding();
       puffs.push({ x: each.x, y: each.y, size: 4, age: 0, loud: true });
-      setText(box('says'), 'Two figgy puddings! There’s nothing bigger, so they’ve gone off with a bang.');
-      hold = 3;
+      say('Two figgy puddings! There’s nothing bigger, so they’ve gone off with a bang.', 3);
       break;
     case 'spill':
       sound.spill();
@@ -275,6 +277,8 @@ function welcome(guest: Guest): void {
   each.addEventListener('click', (event) => {
     // A second tap that was meant for whoever was here before.
     if (!event.detail || (came.get(guest.key) ?? 9) > 0.35) serve(guest);
+    // So the space bar goes on dropping things for anybody using it with a mouse.
+    if (event.detail) box('bowl').focus({ preventScroll: true });
   });
   putAt(each);
   // In the order they're standing, for anybody going through them with a keyboard.
@@ -380,7 +384,7 @@ function openCard(): void {
   const won = over === 'won';
   const marks = marksFor(night);
   setText(box('how'), won ? 'They’ve gone!' : night.endless ? `You fed ${served}` : 'The dog’s full');
-  setText(box('words'), won ? WON[which]! : night.endless ? (served >= diary.most && served ? 'That’s the most you’ve ever done. There are still some out there, and they’re still singing.' : `The most you’ve done is ${diary.most}. They’re still out there.`) : 'That’s three things on the floor, and he’s had the lot. The singers say they don’t mind waiting while you start again.');
+  setText(box('words'), won ? WON[which]! : night.endless ? (!served ? 'Nobody got any. They’re still out there, and they’re still hopeful.' : served >= diary.most ? 'That’s the most you’ve ever done. There are still some out there, and they’re still singing.' : `The most you’ve done is ${diary.most}. They’re still out there.`) : 'That’s three things on the floor, and he’s had the lot. The singers say they don’t mind waiting while you start again.');
   const quick = NIGHTS[which]?.verses ?? 0;
   const line = (mark: number, words: string) => {
     const item = document.createElement('li');

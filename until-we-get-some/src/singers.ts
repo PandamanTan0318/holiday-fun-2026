@@ -54,7 +54,7 @@ export const NIGHTS: readonly Night[] = [
   night('19 December', 2, 2, 'joan:2 clive:3 nan:3 ottoline:2', 'Two alike make the next thing up. When what somebody wants is in the bowl, tap them to hand it over.'),
   night('20 December', 4, 2, 'joan:3 pip:2 clive:4 nan:3 ottoline:4', 'Pip changes his mind at the end of every verse.'),
   night('21 December', 6, 2, 'gareth:3 clive:4 vicar:4 twins:3 ottoline:5 nan:4', 'Gareth’s trombone shoves everything over to one side.'),
-  night('22 December', 8, 3, 'big-ron:4 joan:3 dog-man:6 pip:3 vicar:4 gareth:5 clive:4', 'Big Ron’s twice as loud as anybody. You might want to feed him first.'),
+  night('22 December', 8, 3, 'big-ron:4 joan:3 dog-man:6 pip:3 vicar:4 gareth:5 clive:4', 'Big Ron’s louder than anybody. You might want to feed him first.'),
   night('23 December', 15, 3, 'drummer:5 nan:3 ottoline:5 twins:4 big-ron:6 joan:4 vicar:5 dog-man:7', 'They’ve brought a drum.'),
   { ...night('Christmas Eve', 8, 3, 'major:8 nan:3 clive:3 pip:3 vicar:3 gareth:4', 'The Major won’t go until he gets some figgy pudding. You’ve been at it since lunchtime, so you’re halfway there.'), start: [7] },
 ];

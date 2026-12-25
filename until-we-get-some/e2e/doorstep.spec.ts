@@ -89,11 +89,18 @@ test('it all fits, whatever it’s on', async ({ page }) => {
   for (const [width, height] of [[320, 568], [568, 320], [390, 844], [1024, 768], [1600, 900]] as const) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('#step button')).toHaveCount(3);
-    const outside = () => page.locator('#song, #stir, #step button, header a, header button').evaluateAll((all) => (all as Element[]).map((each) => {
+    const outside = () => page.locator('#song, #stir, #floor, #step button, header a, header button').evaluateAll((all) => (all as Element[]).map((each) => {
       const { left, top, right, bottom } = each.getBoundingClientRect();
       return left >= 0 && top >= 0 && right <= innerWidth + 0.5 && bottom <= innerHeight + 0.5 ? '' : each.id || each.className || each.tagName;
     }).filter(Boolean));
     await expect.poll(outside, `${width}x${height}`).toEqual([]);
+    const words = await page.locator('#floor').evaluate((floor) => {
+      floor.textContent = 'The dog’s had 2 of 3';
+      const all = document.createRange();
+      all.selectNodeContents(floor);
+      return innerHeight - all.getBoundingClientRect().bottom;
+    });
+    expect(words, `what the dog’s had, on ${width}x${height}`).toBeGreaterThanOrEqual(0);
   }
 });
 

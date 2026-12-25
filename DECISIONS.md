@@ -329,4 +329,4 @@
 - **Time in We Won’t Go Until We Get Some goes by drops, not seconds.** A bar’s sung for each one, so nobody’s rushed, and the
   end of a verse can be seen coming.
 - **Two alike in the bowl lean towards each other.** Real physics leaves two cheeses an inch apart for the rest of the evening,
-  and a robot playing Christmas Eve lost nearly every time until they did.
+  and a robot playing Christmas Eve lost more often than not until they did.
