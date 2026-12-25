@@ -195,9 +195,12 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
   if (outgrown) sky?.fit();
   outgrown = false;
-  const seconds = Math.max(0, Math.min(0.1, (now - previous) / 1000));
+  const since = (now - previous) / 1000;
+  const seconds = Math.max(0, Math.min(0.1, since));
   previous = now;
   if (document.hidden) return;
+  // Arriving and coming back to the page don't count.
+  if (since < 3 && now > 1500) sky?.keepUp(since);
   if (clock !== null) {
     clock += seconds;
     sound.play(clock);

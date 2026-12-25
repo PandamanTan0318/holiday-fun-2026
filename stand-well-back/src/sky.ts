@@ -111,6 +111,7 @@ const hex = (colour: string): [number, number, number] => [1, 3, 5].map((at) => 
 export const TINTS = POTS.map(({ colour }) => hex(colour));
 export const RISE = 0.85;
 export const LASTS = 4.6;
+const DULLEST = 0.25;
 
 interface Packed {
   readonly array: WebGLVertexArrayObject;
@@ -146,6 +147,9 @@ export class Sky {
   private fire: [number, number] = [1, 1];
   private time = 0;
   private readonly trail: number;
+  /** How sharply it's drawn, from 1 down. Slower machines get fewer dots, and keep up with the band. */
+  private sharp = 1;
+  private slow: number[] = [];
   /** Nothing moves: pictures come and go. */
   still = false;
 
@@ -208,7 +212,7 @@ export class Sky {
   /** Paints the town again, to fit. */
   fit(): void {
     const { gl, canvas } = this;
-    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const ratio = Math.min(devicePixelRatio || 1, 2) * this.sharp;
     const [width, height] = [Math.max(1, Math.round(canvas.clientWidth * ratio)), Math.max(1, Math.round(canvas.clientHeight * ratio))];
     if (width === this.width && height === this.height) return;
     [this.width, this.height] = [canvas.width, canvas.height] = [width, height];
@@ -226,6 +230,18 @@ export class Sky {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.textures.fire, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  /** Told how long each frame took, and draws fewer dots once a few running have been too long. */
+  keepUp(seconds: number): void {
+    if (seconds < 0.045) this.slow = [];
+    else this.slow.push(seconds);
+    if (this.slow.length < 4 || this.sharp <= DULLEST) return;
+    // A single hiccup among them shouldn't count for much.
+    const usual = this.slow.sort((a, b) => a - b)[1]!;
+    this.slow = [];
+    this.sharp = Math.max(DULLEST, this.sharp * Math.min(0.8, Math.sqrt(0.025 / usual)));
+    this.fit();
   }
 
   /** The height that 0 and 1 in a show stand for, as parts of the canvas from the top. */
