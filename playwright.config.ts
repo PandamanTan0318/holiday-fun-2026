@@ -42,8 +42,11 @@ const PAGES = [
   { page: 'snow-on-snow', testDir: 'snow-on-snow/e2e', path: '/snow-on-snow/' },
   { page: 'wreck-the-halls', testDir: 'wreck-the-halls/e2e', path: '/wreck-the-halls/' },
   { page: 'lords-a-leaping', testDir: 'lords-a-leaping/e2e', path: '/lords-a-leaping/' },
+  { page: 'grow-up-so-fast', testDir: 'grow-up-so-fast/e2e', path: '/grow-up-so-fast/' },
   { page: 'lost-in-translation', testDir: 'lost-in-translation/e2e', path: '/lost-in-translation/' },
   { page: 'in-a-mangle', testDir: 'in-a-mangle/e2e', path: '/in-a-mangle/' },
+  { page: 'midnight-somewhere', testDir: 'midnight-somewhere/e2e', path: '/midnight-somewhere/' },
+  { page: 'ministry-of-resolutions', testDir: 'ministry-of-resolutions/e2e', path: '/ministry-of-resolutions/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */

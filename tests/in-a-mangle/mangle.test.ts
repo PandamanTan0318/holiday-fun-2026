@@ -56,7 +56,10 @@ describe('what shows', () => {
     expect(reading(look(lay(5, 3)), ear)).toBe('PEACEONEARTH');
     const tucked = play(ear, [{ kind: 'fold', crease: { slant: '|', at: 3, side: 1 } }])!;
     expect(reading(look(tucked), ear)).toBe('PE');
-    expect(reading(look(play(ear, [{ kind: 'fold', crease: { slant: '/', at: 1, side: -1 } }])!), ear)).toBeNull();
+    const two = { front: ['AB'] };
+    const bits = folds(lay(2, 1)).flatMap(({ pile }) => folds(pile)).map(({ pile }) => look(pile)).filter((view) => wholes(view).peeking.some(({ front }) => front));
+    expect(bits.length).toBeGreaterThan(0);
+    for (const view of bits) expect(reading(view, two)).toBeNull();
   });
   const cot = (moves: Move[], wide = 3, tall = 4): boolean => met({ outline: 'cot', says: '' }, moves.reduce((pile, move) => act(pile, move)!, lay(wide, tall)), { front: Array.from({ length: tall }, () => '.'.repeat(wide)) });
   it('takes a cot that lies slantwise, and not a rectangle', () => {

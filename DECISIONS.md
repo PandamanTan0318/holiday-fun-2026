@@ -274,12 +274,23 @@
 - **Everything waits while your finger is on the dish.** Ten lords on a phone are too small and too quick otherwise.
 - **An honour that would be wasted is refused**, or kept, like Black Rod’s rod, for something it can do.
 - **Every dish can be cleared with all ten.** The orders are in the tests, which play them.
+- **They Grow Up So Fast never dies. It flies.** If nobody looks after a year, a fortnight of it goes missing, because that’s what years do.
+- **Nothing happens while you’re choosing or playing**, and it waits when the page is hidden or shut. A year takes about
+  eight minutes, and it should be your eight minutes.
+- **The sixteen kinds of year come from how it was treated, not from luck.** Bots in the tests bring up a year each way.
+- **The menus are on the paper, not on the little screen**, so they can be read, and the toy’s three buttons pick from them.
 - **The village’s words had to make the real choruses mean something.** The refrains came first, and the grammar (say it once for
   each, drag it out for big) is whatever makes them come out as sentences.
 - **Everything you say gets a true answer.** If no rule fits, they tell you what there is and how many, so being wrong still
   teaches you a word.
 - **The notebook only goes in ink a page at a time**, but it does say how many are right. Guessing works, slowly.
 - **The people are cut from coloured paper as SVG**, and the same pieces draw on a canvas for the globe.
+- **Refusing a resolution means saying why.** Granted or refused would be a coin toss. Picking the regulation it breaks makes
+  every form something to work out, and the pink slip always says what the answer was.
+- **A wrong stamp never ends the day at the Ministry.** What everybody does with it a year later depends on what was stamped,
+  and some of the mistakes turn out better than the right answers.
+- **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
+- **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.
 - **Folding is worked out in whole numbers.** Every square’s cut into four quarters, and a fold is a mirror along the squares or
   across their corners, so a cloth can’t drift and the rules can say exactly what shows.
 - **You pick up every layer, or just the flap.** A flap brings whatever’s joined to it or lying on it, so cloth never tears or

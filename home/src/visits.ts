@@ -43,6 +43,8 @@ import { PROGRAMME } from '../../herald-angels-swing/src/programme';
 import { LANDMARKS } from '../../snow-on-snow/src/landmarks';
 import { count, spell } from '../../snow-on-snow/src/numbers';
 import { COURSES } from '../../lords-a-leaping/src/dishes';
+import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
+import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
@@ -56,6 +58,8 @@ import { NOTICED } from '../../every-day/src/day';
 import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every-day/src/store';
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
+import { PASSPORT_AS, passportNote } from '../../midnight-somewhere/src/store';
+import { deskNote, FILE_AS as DESK_AS } from '../../ministry-of-resolutions/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -269,6 +273,20 @@ export function lordsALeapingNote(read: Read): string | null {
   const sum = reached(readMinutes(read(MINUTES_AS)));
   if (sum === 0) return null;
   return sum === COURSES.length * LORDS ? `All ${sum} conclusions, none of them sound` : `${sum} ${sum === 1 ? 'conclusion' : 'conclusions'} reached`;
+}
+
+export function growUpSoFastNote(read: Read): string | null {
+  const years = readYears(read(YEARS_AS));
+  if (!years.length) return null;
+  return years.length === 1 ? 'One year brought up' : `${years.length} years brought up, ${kinds(years)} of ${YEARS.length} kinds`;
+}
+
+export function midnightSomewhereNote(read: Read): string | null {
+  return passportNote(read(PASSPORT_AS));
+}
+
+export function ministryNote(read: Read): string | null {
+  return deskNote(read(DESK_AS));
 }
 
 export function lostInTranslationNote(read: Read): string | null {

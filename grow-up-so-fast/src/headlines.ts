@@ -1,0 +1,27 @@
+/** What happens in the world, because of what happens to a small plastic toy. */
+export const HEADLINES = {
+  good: ['Nobody loses an umbrella all day', 'Wasps apologise', 'Queue moves', 'Town finds its other sock', 'Train arrives. People clap', 'Man opens crisps the right way up', 'Every shoe in the sale fits somebody', 'Swan lets couple past', 'Toast lands butter side up in nine counties'],
+  sugar: ['Too much good news. Nation needs a lie-down', 'Everybody cheerful at once, windows rattle'],
+  proper: ['Graph goes up', 'Graph comes down again', 'Committee needs a bigger table', 'Report published. It’s heavy', 'Experts agree, then have lunch', 'Interest rates still quite interesting', 'Minister explains for four hours', 'Treaty signed. Nice pen', 'Bridge opened. Other bridge closed'],
+  gossip: ['Two pigeons seen leaving same statue', 'Vicar’s hair: the truth', '“Just good friends,” says cheese about onion', 'Who’s been at the trifle? Names inside', 'Weather girl and weather “not speaking”', 'Moon looks tired, says sun', 'Baroness was a dog all along', 'Someone in Hull knows what you did'],
+  skip: ['Everybody has a spring in their step. Floors complain', 'Kangaroos “not the only ones”', 'Hopscotch now a way of getting to work', 'Lifts empty as nation takes stairs, twice'],
+  rates: ['Rates rise, fall and do a little twirl', 'Bank of England guesses right', 'Economy “just needed a game”', 'Pound feels better, has some soup'],
+  pans: ['Marching band formed. Nobody can stop it', 'Saucepans sell out', 'Drum solo enters second week', 'Thunder says it’s “flattered”'],
+  flop: ['Nation trips over kerb', 'National team loses to other team’s coach. The bus', 'Oh well, says everybody', 'Referee asked to lie down'],
+  asleep: ['Quiet night. Owls run things', 'Everybody in bed by nine', 'Shh, says library, and it works', 'Nothing happened, beautifully'],
+  awake: ['Lights go out in middle of sentence', 'Power cut. Nation discovers other nation in living room'],
+  monday: ['Another Monday', 'It’s Monday', 'Monday found behind sofa', 'Monday, somehow', 'Tuesday cancelled, Monday stepping in', 'Weekend “was never real”'],
+  mondays: ['Third Monday this week. Bosses “delighted”', 'So many Mondays, people running out of ties'],
+  swept: ['Mondays cleared from the high street', 'It’s Friday! Checks made, it really is', 'Bank holiday found down the back of August', 'Long weekend stretches itself, purrs'],
+  ill: ['Whole country has a bit of a cough', 'Snow. In the wrong month', 'Everybody comes down with something beige', 'Trees come out in spots'],
+  dosed: ['Nation takes medicine, pulls face', 'Feeling better, thank you, says everybody', 'Doctor prescribes going outside'],
+  cry: ['Rain. All of it', 'Rain expected, then rain, then rain', 'Ducks put out', 'Wettest day since the last one'],
+  naughty: ['Statues found in each other’s hats', 'Traffic lights all go purple', 'Every doorbell in town rung. Nobody there', 'Custard found in tuba'],
+  told: ['Everybody sits up straight', 'Teenagers say thank you. Police baffled', 'Queue forms by itself', 'Pigeons walk on the left'],
+  unfair: ['Innocent man told to sit down', 'Parking ticket given to tree', 'Whole nation feels guilty, can’t think why'],
+  there: ['Strangers wave at bus. Bus waves back', 'Nation has a hug, isn’t sure where to put its arms', 'Soup left on every doorstep', 'Somebody let everybody out at the junction'],
+  story: ['Library books returned, with cake', 'Man finishes long novel, starts it again', 'Professor finds bit of the Moon we’d missed', 'Children ask why. Answered'],
+  flew: ['Where did the time go?', 'Two weeks missing. Public asked to check pockets', 'It was only just the start of the month, says everyone', 'Calendar loses pages in high wind'],
+  ordinary: ['Man mows lawn', 'Bus on time, within reason', 'Kettle boils', 'Somebody’s dog seen, said hello to', 'Biscuit falls in tea. Rest of tea carries on', 'Local shop has it, but not in blue'],
+} as const;
+export type Cause = keyof typeof HEADLINES;
