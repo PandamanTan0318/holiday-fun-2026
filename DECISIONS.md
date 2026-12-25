@@ -385,3 +385,6 @@
 - **Nothing’s locked in the pit.** A teaspoon gets through 300-million-year-old rock, very slowly, so there’s no way to be stuck without money.
 - **A pit that can’t be finished is never dealt.** Each one’s flooded from the shaft, and laid again if anything’s cut off.
 - **The dark is uncut lino.** The lamp’s what does the carving, so the light, the fog of war and the style are one thing.
+- **Nobody marks the drawings in O Come, Let Us Draw Him.** A page that judged them would put off exactly the people it’s for.
+  The witnesses go by colour, shape and how much crayon there is, and whatever they say, they’re pleased.
+- **Its film is black and white, and only the drawings are in colour.** Anything anybody draws then looks like the star of it.

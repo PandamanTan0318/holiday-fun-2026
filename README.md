@@ -1,10 +1,10 @@
 # Holiday fun
 
-Fifty-three things to play with in the browser, and a home page to pick between them.
+Fifty-four things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: forty-three snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: forty-four snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -54,6 +54,7 @@ Fifty-three things to play with in the browser, and a home page to pick between 
 | Everybody In, a family photograph every ten years, with nobody blinking | `/everybody-in/` | `everybody-in/` ([more](everybody-in/README.md)) |
 | Baby, It’s Coal Outside, a digging game through older and older Christmases | `/coal-outside/` | `coal-outside/` ([more](coal-outside/README.md)) |
 | Away in a Mangle, folding puzzles in a laundry | `/in-a-mangle/` | `in-a-mangle/` ([more](in-a-mangle/README.md)) |
+| O Come, Let Us Draw Him, a police sketch artist’s crayons and a very odd suspect | `/let-us-draw-him/` | `let-us-draw-him/` ([more](let-us-draw-him/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 | The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |
 | Stand Well Back, fireworks to pack and a midnight show to put on | `/stand-well-back/` | `stand-well-back/` ([more](stand-well-back/README.md)) |

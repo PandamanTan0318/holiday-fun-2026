@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { coalOutsideNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, weThreeKingsNote, goingGoldNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, drivingHomeNote, fishfulNote, doorstepTag } from '../../home/src/visits';
+import { coalOutsideNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, weThreeKingsNote, goingGoldNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, drivingHomeNote, fishfulNote, doorstepTag, drawHimNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -546,4 +546,19 @@ describe('the coal pit tag', () => {
     expect(read({ seed: 1, trips: 3, heap: 9, found: ['tape', 'pie', 'pie', 'nothing'] })).toBe('2 of 36 things in the museum');
   });
   it.each([null, 7, {}, { seed: 'x' }, { seed: 1, trips: 0 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Let Us Draw Him tag', () => {
+  const read = (value: unknown) => drawHimNote(saved('let-us-draw-him:files', JSON.stringify(value)));
+  const kinds = ['face', 'hand', 'coat', 'boot', 'beast', 'ride', 'wish'];
+  const made = (number: number, many: number) => ({ number, telling: 0, free: false, drawings: Object.fromEntries(kinds.slice(0, many).map((kind) => [kind, '00AAAA'])) });
+  it('says how many witnesses there have been, then how many cases', () => {
+    expect(read(null)).toBeNull();
+    expect(read({ open: made(1, 0), closed: [] })).toBeNull();
+    expect(read({ open: made(1, 2), closed: [] })).toBe('2 of 6 witnesses seen, and he’s still out there');
+    expect(read({ open: made(1, 6), closed: [] })).toContain('at the station');
+    expect(read({ open: { ...made(1, 6), free: true }, closed: [] })).toBe('He’s away, and there’s one page left');
+    expect(read({ open: null, closed: [made(1, 7)] })).toBe('1 case closed. He looked exactly like that');
+    expect(read({ open: null, closed: [made(8, 7)] })).toBe('8 cases closed. He looked exactly like that');
+  });
 });

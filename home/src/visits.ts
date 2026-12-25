@@ -1,3 +1,5 @@
+import { casesSoFar, drawn, readFiles as readCases, SAVED_AS as CASES_AS } from '../../let-us-draw-him/src/store';
+import { EVIDENCE } from '../../let-us-draw-him/src/statements';
 import { KEPT_AS as MINCE_AS, readKept as readMince } from '../../mince-field/src/store';
 import { STOPS as MINCE_FIELDS } from '../../mince-field/src/words';
 import { KEPT_AS as PRINTER_AS, readKept as readPrinter } from '../../mid-printer/src/store';
@@ -446,4 +448,15 @@ export function tinOmensNote(read: Read): string | null {
   if (found.length === all) return `All ${all} omens seen`;
   if (last || years) return `A year told, and ${found.length} of ${all} omens seen`;
   return kept.length ? `Told as far as ${TIN_MONTHS[kept.length - 1]!.name}` : null;
+}
+
+/** `3 of 6 witnesses seen`, then how many cases have been closed. */
+export function drawHimNote(read: Read): string | null {
+  const files = readCases(read(CASES_AS));
+  const seen = files.open ? drawn(files.open) : 0;
+  if (files.open?.free) return 'He’s away, and there’s one page left';
+  if (seen === EVIDENCE.length) return 'He’s at the station. Somebody has to pick him out';
+  if (seen) return `${seen} of ${EVIDENCE.length} witnesses seen, and he’s still out there`;
+  const closed = casesSoFar(files);
+  return closed ? `${closed} ${closed === 1 ? 'case' : 'cases'} closed. He looked exactly like that` : null;
 }

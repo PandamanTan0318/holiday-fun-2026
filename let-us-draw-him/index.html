@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>O Come, Let Us Draw Him</title>
+    <meta name="description" content="Christmas Eve. Somebody’s been in every house in Little Dithering, and you’re the only one at the station who can draw. Take the statements, get out the crayons, and find him." />
+    <meta name="theme-color" content="#0c0c0f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23121216'/><rect x='20' y='12' width='60' height='76' fill='%23ece6d6'/><path d='M34 42q2-22 18-24 14 4 16 25' fill='none' stroke='%23d9352b' stroke-width='9' stroke-linecap='round'/><path d='M34 48q-4 28 17 30 19-2 16-30' fill='none' stroke='%232b2624' stroke-width='5' stroke-linecap='round'/><circle cx='43' cy='52' r='3'/><circle cx='58' cy='52' r='3'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <canvas id="film" role="img" aria-label=""></canvas>
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" /><path class="on" d="M15 9q2 3 0 6M17.800 6.500q4 5.500 0 11" /><path class="off" d="m15.500 9.500 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="knob" id="station" type="button" aria-label="Back to the station door" title="Leave it for now" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </header>
+    <p id="aloud" aria-live="polite"></p>
+    <main>
+      <section id="title">
+        <h1 aria-label="O Come, Let Us Draw Him"><span aria-hidden="true">O Come, Let Us</span><canvas id="scrawl" aria-hidden="true"></canvas></h1>
+        <p>It’s Christmas Eve, and somebody’s been in every house in Little Dithering. Everybody’s seen him. Nobody agrees. You’re the only one at the station who can draw.</p>
+        <div class="acts" id="start"></div>
+        <div id="old" hidden>
+          <h2>Closed cases</h2>
+          <ul id="cases"></ul>
+        </div>
+      </section>
+      <section id="desk" hidden aria-label="Your desk">
+        <div id="told">
+          <canvas id="who" width="300" height="300" aria-hidden="true"></canvas>
+          <div>
+            <h2 id="name" tabindex="-1"></h2>
+            <p id="where"></p>
+          </div>
+          <div id="lines"></div>
+          <button id="more" type="button">Go on</button>
+        </div>
+        <div id="paper">
+          <p id="form"><b></b><span></span></p>
+          <p id="arrow" hidden>This way <svg viewBox="0 0 60 20" aria-hidden="true"><path d="M2 10h52M44 2l11 8-11 8" /></svg></p>
+          <canvas id="sheet" tabindex="0" role="application" aria-label="The sheet. Draw on it, or use the arrow keys to move the crayon and Space to put it down and pick it up."></canvas>
+          <i id="mark" hidden></i>
+          <p id="note"></p>
+        </div>
+        <div id="tray">
+          <div id="crayons" role="radiogroup" aria-label="Crayon"></div>
+          <div id="widths" role="radiogroup" aria-label="How to hold it"></div>
+          <div id="tools">
+            <button id="undo" type="button" aria-label="Undo" title="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4.500 10H14a5 5 0 0 1 0 10h-3" /></svg></button>
+            <button id="redo" type="button" aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5M19.500 10H10a5 5 0 0 0 0 10h3" /></svg></button>
+            <button id="clear" type="button">Start again</button>
+            <button id="nibs" type="button">Let Constable Nibs do it</button>
+          </div>
+          <button id="done" class="big" type="button"></button>
+        </div>
+      </section>
+      <section id="caption" hidden>
+        <div id="numbers" hidden role="group" aria-label="The identity parade"></div>
+        <p id="said"></p>
+        <div class="acts" id="next"></div>
+      </section>
+      <section id="page" hidden>
+        <img id="gazette" alt="" />
+        <div class="acts" id="after"></div>
+      </section>
+    </main>
+    <noscript><p>The station needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

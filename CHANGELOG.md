@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- O Come, Let Us Draw Him at `/let-us-draw-him/`: a drawing game. Somebody’s been in every house in Little Dithering, and
+  you’re the police sketch artist. Six witnesses, one of them a dog and one a snowman, say what they saw, and you draw it in
+  crayon. Then it’s cut out and put in an old black and white film: your face on the posters, your hand down the chimney, your
+  whole wobbly man along the rooftops. There’s an identity parade, an interview, a last page and a front page to save. If
+  you’d rather not draw, Constable Nibs will.
 - Baby, It’s Coal Outside at `/coal-outside/`: a digging game. The naughty list’s three times as long this year, and somebody’s
   got to fetch the coal. Dig down through the 1990s, the 1970s, the blackout and the Pudding Seam, and get back up before the
   tea runs out. There are ten Christmases, each older than the last, with 36 things for the museum, boars, sprout gas and a

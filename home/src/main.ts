@@ -39,12 +39,13 @@ import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
+import { latestMan, LetUsDrawHim } from './let-us-draw-him';
 import { ThreeShips } from './three-ships';
 import { WatchOut } from './watch-out';
 import { WeThreeKings } from './we-three-kings';
 import { WreckTheHalls } from './wreck-the-halls';
 import { YonderPeasant } from './yonder-peasant';
-import { coalOutsideNote, auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, everybodyInNote, secondHandNote, threeShipsNote, weThreeKingsNote, goingGoldNote, newYearsResolutionNote, inAMangleNote, standWellBackNote, bestFootForwardNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, drivingHomeNote, fishfulNote, doorstepTag } from './visits';
+import { coalOutsideNote, auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, everybodyInNote, secondHandNote, threeShipsNote, weThreeKingsNote, goingGoldNote, newYearsResolutionNote, inAMangleNote, standWellBackNote, bestFootForwardNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, drivingHomeNote, fishfulNote, doorstepTag, drawHimNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -63,6 +64,7 @@ const street = new Street();
 const fireside = new Fireside();
 const paperSnow = new PaperSnow();
 const knot = new KnotBeforeChristmas();
+const letUsDrawHim = new LetUsDrawHim();
 const globes = [
   bring(find<HTMLAnchorElement>('#panda'), new Globe(find('#panda canvas'), new Mountain())),
   bring(find<HTMLAnchorElement>('#street'), new Globe(find('#street canvas'), street)),
@@ -107,6 +109,7 @@ const globes = [
   bring(find<HTMLAnchorElement>('#fishful'), new Globe(find('#fishful canvas'), new Fishful())),
   bring(find<HTMLAnchorElement>('#until-we-get-some'), new Globe(find('#until-we-get-some canvas'), new UntilWeGetSome())),
   bring(find<HTMLAnchorElement>('#coal-outside'), new Globe(find('#coal-outside canvas'), new CoalOutside())),
+  bring(find<HTMLAnchorElement>('#let-us-draw-him'), new Globe(find('#let-us-draw-him canvas'), letUsDrawHim)),
 ];
 
 const [night, sparks] = document.querySelectorAll<HTMLCanvasElement>('#new-year > canvas');
@@ -311,6 +314,8 @@ addEventListener('pageshow', () => {
   showNote('#snow-on-snow .note', snowOnSnowNote(read));
   showNote('#wreck-the-halls .note', wreckTheHallsNote(read));
   showNote('#three-ships .note', threeShipsNote(read));
+  showNote('#let-us-draw-him .note', drawHimNote(read));
+  letUsDrawHim.drawings = latestMan(read);
   showNote('#we-three-kings .note', weThreeKingsNote(read));
   showNote('#going-gold .note', goingGoldNote(read));
   showNote('#lords-a-leaping .note', lordsALeapingNote(read));
