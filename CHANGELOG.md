@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Away in a Mangle at `/in-a-mangle/`: folding puzzles. It’s Christmas Eve at the laundry, and everybody’s particular. Drag a
+  cloth to fold it until it shows what’s wanted and nothing that isn’t: three ships, no gravy, PEACE ON EARTH down to PEA ON
+  EAR. Then turn the handle, and the mangle squeaks a line of a carol. There are twenty tickets, notes from the lady upstairs,
+  and a lost property basket that never runs out. Its globe is the thirty-second on the home page.
 - Best Foot Forward at `/best-foot-forward/`: a New Year’s page. It’s lucky if the first foot over the doorstep belongs to a tall,
   dark stranger with a lump of coal, so you’re walking one up Haver Brae, one very long leg at a time. There’s ice, sleeping
   cats, sheep, a burn and a gale, and four things on a tray that would all rather be on the ground. Nine doors, and a long way

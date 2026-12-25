@@ -1,11 +1,10 @@
 # Holiday fun
 
-Forty things to play with in the browser, and a home page to pick between them.
-Thirty-four things to play with in the browser, and a home page to pick between them.
+Forty-one things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-one snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: thirty-two snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -42,6 +41,7 @@ Thirty-four things to play with in the browser, and a home page to pick between 
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
+| Away in a Mangle, folding puzzles in a laundry | `/in-a-mangle/` | `in-a-mangle/` ([more](in-a-mangle/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 | The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |
 | Stand Well Back, fireworks to pack and a midnight show to put on | `/stand-well-back/` | `stand-well-back/` ([more](stand-well-back/README.md)) |
@@ -63,7 +63,8 @@ many driving lessons you have passed, how many flocks are in the fold, how
 many gentlemen are out of their vests, your best score as a page, how many
 carols you have got swinging, how much of one Christmas you have put right,
 how deep the snow has been, what the cat has cost, how many conclusions
-the lords have reached and how many words of the village’s language you know.
+the lords have reached, how many words of the village’s language you know and
+how much of the laundry’s folded.
 
 Can’t choose? **Pick one for me** opens a page you have not been to yet.
 
