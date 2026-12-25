@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Best Foot Forward at `/best-foot-forward/`: a New Year’s page. It’s lucky if the first foot over the doorstep belongs to a tall,
+  dark stranger with a lump of coal, so you’re walking one up Haver Brae, one very long leg at a time. There’s ice, sleeping
+  cats, sheep, a burn and a gale, and four things on a tray that would all rather be on the ground. Nine doors, and a long way
+  home that’s different every day.
 - Stand Well Back at `/stand-well-back/`: a New Year’s page. You’ve got a harbour, a brass band, six hundred people and a box
   of fireworks. Light them in time to the tune and they’re kept, so a show gets built up one go at a time. Pack your own, star
   by star, and wherever a star goes in the shell is where it goes in the sky. Eight people in town have asked for something, the

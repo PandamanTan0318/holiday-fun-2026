@@ -295,3 +295,7 @@
   rhythm for the show to sound as if they were.
 - **Somebody else’s show can be watched and lit over, but nothing’s kept until you ask to keep it.** Tapping along is what
   anybody would do with it, and that mustn’t cost them their own.
+- **A foot in Best Foot Forward goes where it’s dragged, and it’s the other leg that’s hard work.** Walking games that give you
+  a key for every joint are funny once. This way the first step works, and the trouble comes from being in a hurry.
+- **Every street in Best Foot Forward is walked by a robot in the tests.** Somebody has to have got to the door with
+  everything on the tray before anybody else is asked to.
