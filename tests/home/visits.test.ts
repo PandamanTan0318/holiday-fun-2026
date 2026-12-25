@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
+import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -428,6 +428,12 @@ describe('the Should Auld Acquaintance note', () => {
   it.each([null, 7, {}, { known: ['moira'] }, { been: 'x' }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
 
+describe('the New Year’s Resolution note', () => {
+  const read = (value: unknown) => newYearsResolutionNote(saved('new-years-resolution:diary', JSON.stringify(value)));
+  it('counts the ones that were made out', () => expect(read({ best: { cat: 3, dog: 1, tv: 0 } })).toBe('2 of 36 made out'));
+  it.each([null, 7, {}, { best: { cat: 0 } }, { best: { nobody: 3 } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
 describe('the Fa La La tag', () => {
   const read = (value: unknown) => lostInTranslationNote(saved('lost-in-translation:notebook', JSON.stringify(value)));
   const heard = ['hey', 'nonny', 'fa', 'nowell'];
@@ -441,4 +447,15 @@ describe('the Fa La La tag', () => {
     expect(read({ heard: all, under, dined: true })).toBe('Fluent, and stayed for dinner');
   });
   it.each([null, 7, {}, { heard: 'hey' }, { heard: ['english'] }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Away in a Mangle tag', () => {
+  const read = (value: unknown) => inAMangleNote(saved('in-a-mangle:tickets', JSON.stringify(value)));
+  it('counts what’s folded, and how neatly', () => {
+    expect(read({ folds: { pym: 1 } })).toBe('1 of 20 folded');
+    const best = { pym: 1, ships: 1, ear: 1, sky: 1, reunion: 2, ant: 2, house: 2, deer: 2, pudding: 2, mouse: 2, scarf: 2, shed: 2, quarrel: 3, geese: 3, hush: 2, mother: 3, soot: 3, kittens: 3, rudolph: 4, cot: 3 };
+    expect(read({ folds: best })).toBe('All 20 folded, and not a crease wasted');
+    expect(read({ folds: { ...best, ant: 5 } })).toBe('All 20 folded, 19 as neatly as can be');
+  });
+  it.each([null, 7, {}, { folds: 'x' }, { folds: { pym: -1 } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

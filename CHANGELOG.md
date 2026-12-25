@@ -12,6 +12,21 @@
   Everybody has an opinion about where they’ll go and who they won’t go next to. Find a way to fit them all in, by tapping
   or carrying them, and press when nobody’s blinking. The cameras, the wallpaper and the hair change every time, and so
   does who’s speaking to whom. They all go in an album, with captions, and it’s worth a closer look when it’s full.
+- Away in a Mangle at `/in-a-mangle/`: folding puzzles. It’s Christmas Eve at the laundry, and everybody’s particular. Drag a
+  cloth to fold it until it shows what’s wanted and nothing that isn’t: three ships, no gravy, PEACE ON EARTH down to PEA ON
+  EAR. Then turn the handle, and the mangle squeaks a line of a carol. There are twenty tickets, notes from the lady upstairs,
+  and a lost property basket that never runs out. Its globe is the thirty-second on the home page.
+- Best Foot Forward at `/best-foot-forward/`: a New Year’s page. It’s lucky if the first foot over the doorstep belongs to a tall,
+  dark stranger with a lump of coal, so you’re walking one up Haver Brae, one very long leg at a time. There’s ice, sleeping
+  cats, sheep, a burn and a gale, and four things on a tray that would all rather be on the ground. Nine doors, and a long way
+  home that’s different every day.
+- Stand Well Back at `/stand-well-back/`: a New Year’s page. You’ve got a harbour, a brass band, six hundred people and a box
+  of fireworks. Light them in time to the tune and they’re kept, so a show gets built up one go at a time. Pack your own, star
+  by star, and wherever a star goes in the shell is where it goes in the sky. Eight people in town have asked for something, the
+  paper reviews the evening, and a show can be sent to somebody as a link.
+- New Year’s Resolution at `/new-years-resolution/`, a New Year's firework: picture guessing. Everybody’s resolution is four big
+  squares, and any square splits into four smaller ones. The sooner you know what it is, the higher the year’s own resolution,
+  and the street behind it goes from 16 × 9 to 3840 × 2160. Thirty-six pictures, and three more made out of all of them.
 - The Second Hand at `/second-hand/`: the first of the New Year’s pages. It’s ten seconds to midnight and nothing’s
   ready, and you’re the hand on the town clock that goes round fastest. Every second is a quick little job: shake the
   champagne, wake Grandad, zip up Aunt Beryl, let in the tall dark stranger, don’t press the button. There are

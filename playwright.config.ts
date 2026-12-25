@@ -44,13 +44,17 @@ const PAGES = [
   { page: 'lords-a-leaping', testDir: 'lords-a-leaping/e2e', path: '/lords-a-leaping/' },
   { page: 'grow-up-so-fast', testDir: 'grow-up-so-fast/e2e', path: '/grow-up-so-fast/' },
   { page: 'auld-acquaintance', testDir: 'auld-acquaintance/e2e', path: '/auld-acquaintance/' },
+  { page: 'new-years-resolution', testDir: 'new-years-resolution/e2e', path: '/new-years-resolution/' },
   { page: 'lost-in-translation', testDir: 'lost-in-translation/e2e', path: '/lost-in-translation/' },
   { page: 'second-hand', testDir: 'second-hand/e2e', path: '/second-hand/' },
   { page: 'tin-omens', testDir: 'tin-omens/e2e', path: '/tin-omens/' },
   { page: 'three-ships', testDir: 'three-ships/e2e', path: '/three-ships/' },
   { page: 'everybody-in', testDir: 'everybody-in/e2e', path: '/everybody-in/' },
+  { page: 'in-a-mangle', testDir: 'in-a-mangle/e2e', path: '/in-a-mangle/' },
   { page: 'midnight-somewhere', testDir: 'midnight-somewhere/e2e', path: '/midnight-somewhere/' },
   { page: 'ministry-of-resolutions', testDir: 'ministry-of-resolutions/e2e', path: '/ministry-of-resolutions/' },
+  { page: 'stand-well-back', testDir: 'stand-well-back/e2e', path: '/stand-well-back/' },
+  { page: 'best-foot-forward', testDir: 'best-foot-forward/e2e', path: '/best-foot-forward/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */

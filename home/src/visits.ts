@@ -53,11 +53,15 @@ import { count, spell } from '../../snow-on-snow/src/numbers';
 import { COURSES } from '../../lords-a-leaping/src/dishes';
 import { invited } from '../../auld-acquaintance/src/guests';
 import { BOOK_AS as ADDRESSES_AS, readBook as readAddresses } from '../../auld-acquaintance/src/store';
+import { PICTURES as RESOLUTIONS } from '../../new-years-resolution/src/pictures';
+import { DIARY_AS as RESOLVED_AS, known as madeOut, readDiary as readResolved } from '../../new-years-resolution/src/store';
 import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
 import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
+import { doneCount, neatCount, readTickets, SAVED_AS as TICKETS_AS } from '../../in-a-mangle/src/store';
+import { JOBS } from '../../in-a-mangle/src/jobs';
 import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
 import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
@@ -67,7 +71,9 @@ import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
 import { PASSPORT_AS, passportNote } from '../../midnight-somewhere/src/store';
+import { doorsNote, WALKED_AS as DOORS_AS } from '../../best-foot-forward/src/store';
 import { deskNote, FILE_AS as DESK_AS } from '../../ministry-of-resolutions/src/store';
+import { BEST_AS as OOHS_AS, quayNote, SHOW_AS as QUAY_AS } from '../../stand-well-back/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -305,8 +311,22 @@ export function auldAcquaintanceNote(read: Read): string | null {
   return `You can name ${known.length} of ${invited(been - 1).length + (ended ? 1 : 0)}`;
 }
 
+export function newYearsResolutionNote(read: Read): string | null {
+  const many = madeOut(readResolved(read(RESOLVED_AS)));
+  if (!many) return null;
+  return many === RESOLUTIONS.length ? `All ${many} made out` : `${many} of ${RESOLUTIONS.length} made out`;
+}
+
 export function midnightSomewhereNote(read: Read): string | null {
   return passportNote(read(PASSPORT_AS));
+}
+
+export function standWellBackNote(read: Read): string | null {
+  return quayNote(read(QUAY_AS), read(OOHS_AS));
+}
+
+export function bestFootForwardNote(read: Read): string | null {
+  return doorsNote(read(DOORS_AS));
 }
 
 export function ministryNote(read: Read): string | null {
@@ -338,6 +358,15 @@ export function everybodyInNote(read: Read): string | null {
   if (taken < PICTURES.length) return `You’re up to ${PICTURES.find(({ year }) => !album[year])!.year}`;
   const good = goodSoFar(album);
   return good === taken ? 'Everybody in, in all eight' : `The album’s full, and ${good} of ${taken} came out well`;
+}
+
+export function inAMangleNote(read: Read): string | null {
+  const tickets = readTickets(read(TICKETS_AS));
+  const done = doneCount(tickets);
+  if (done === 0) return null;
+  if (done < JOBS.length) return `${done} of ${JOBS.length} folded`;
+  const neat = neatCount(tickets);
+  return neat === JOBS.length ? `All ${done} folded, and not a crease wasted` : `All ${done} folded, ${neat} as neatly as can be`;
 }
 
 export function tinOmensNote(read: Read): string | null {

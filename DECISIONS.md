@@ -287,6 +287,9 @@
   eight minutes, and it should be your eight minutes.
 - **The sixteen kinds of year come from how it was treated, not from luck.** Bots in the tests bring up a year each way.
 - **The menus are on the paper, not on the little screen**, so they can be read, and the toy’s three buttons pick from them.
+- **In New Year’s Resolution you choose which square to clear up.** A picture that sharpens by itself is only waiting.
+- **The wrong answers are the right colours.** Each picture has three made up to match it from a distance.
+- **Reloading gets you nothing.** The squares you’ve split and what you’ve said are kept, and the answers are the same each time.
 - **Not knowing somebody’s name is never the end of the party.** They tell you again, a bit hurt, and they hum instead of singing.
 - **Everybody can be told apart by their description alone**, so the faces work for somebody who can’t see them. A test checks it, and
   the twins and the sisters are never shown from the one side that hides what’s different.
@@ -317,3 +320,18 @@
 - **You can stop the tide and draw while it’s stopped.** It’s a game about seeing what’s about to happen, not about quick hands.
 - **Ships with nothing to follow keep themselves off the rocks.** Only each other is your problem.
 - **A test pilot brings in every hour**, so each one can be done, and a careless one that ignores the others can’t do the late ones.
+- **A firework at Stand Well Back bursts on the half beat after you press, not when you press.** Nobody has to be good at
+  rhythm for the show to sound as if they were.
+- **Somebody else’s show can be watched and lit over, but nothing’s kept until you ask to keep it.** Tapping along is what
+  anybody would do with it, and that mustn’t cost them their own.
+- **A foot in Best Foot Forward goes where it’s dragged, and it’s the other leg that’s hard work.** Walking games that give you
+  a key for every joint are funny once. This way the first step works, and the trouble comes from being in a hurry.
+- **Every street in Best Foot Forward is walked by a robot in the tests.** Somebody has to have got to the door with
+  everything on the tray before anybody else is asked to.
+- **Folding is worked out in whole numbers.** Every square’s cut into four quarters, and a fold is a mirror along the squares or
+  across their corners, so a cloth can’t drift and the rules can say exactly what shows.
+- **You pick up every layer, or just the flap.** A flap brings whatever’s joined to it or lying on it, so cloth never tears or
+  passes through itself.
+- **Tickets ask for what shows, not for a set of folds.** Any way of getting there counts. Every “can be done in” was
+  searched for, and the tests check that nothing shorter works for all but the longest.
+- **The mangle plays one line of the carol for each ticket**, at whatever speed you turn it. You only hear it all at the end.
