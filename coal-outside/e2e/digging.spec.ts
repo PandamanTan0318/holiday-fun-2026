@@ -40,9 +40,8 @@ test('digs some coal, comes up, and is paid for it', async ({ page }) => {
   await expect(page.locator('#load-says')).toHaveText('3 of 12', { timeout: 15_000 });
   await page.keyboard.up('ArrowLeft');
   await comeUp(page);
-  await expect(page.locator('#report')).toContainText('2 lumps put towards the list.');
-  await expect(page.locator('#report')).toContainText('Derek: all there. £8.');
-  await expect(page.locator('#report')).toContainText('1 lump sold for £2.');
+  await expect(page.locator('#report')).toContainText('Derek: all there. £4 extra.');
+  await expect(page.locator('#report')).toContainText('3 lumps of coal, £6. 2 went to the list.');
   await expect(page.locator('#money')).toHaveText('£10 in the tin. 5 trips down');
 });
 
@@ -89,7 +88,7 @@ test('keeps what’s found, and a trip that was cut short', async ({ page }) => 
 
 test('gets to the bottom, and can start another', async ({ page }) => {
   const hall = Array.from({ length: 17 }, (_, i) => [SHAFT, DEEP - 19 + i, ' '] as const);
-  await start(page, { deepest: 9, stop: 9, levels: { drill: 5, flask: 5, sack: 5, lamp: 3 }, found: ['tape'] }, hall);
+  await start(page, { deepest: 9, stop: 9, levels: { drill: 5, flask: 5, sack: 5, lamp: 3 }, found: ['tape', 'present'] }, hall);
   await goDown(page);
   await page.keyboard.down('ArrowDown');
   const tree = page.locator('#tree');

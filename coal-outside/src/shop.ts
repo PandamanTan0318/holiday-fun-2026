@@ -89,8 +89,10 @@ export interface Order {
   readonly got: number;
 }
 export const OPEN_ORDERS = 3;
-/** What an order pays, once it’s all there. */
-export const pays = ({ kind, wants }: Pick<Order, 'kind' | 'wants'>): number => Math.round(wants * COALS[kind]!.worth * 1.9);
+/** What an order pays on top of the coal’s own price, once it’s all there. */
+export const pays = ({ kind, wants }: Pick<Order, 'kind' | 'wants'>): number => Math.round(wants * COALS[kind]!.worth * 1.1);
+/** Whether this drill’s going to struggle there. */
+export const hardGoing = (levels: Levels, stratum: number): boolean => STRATA[stratum]!.hard > kitFrom(levels).drill * 1.7;
 
 /** The next name on the list. */
 export function nextOrder(seed: number, count: number, deepest: number, about: readonly Order[]): Order {
@@ -106,11 +108,11 @@ export function nextOrder(seed: number, count: number, deepest: number, about: r
 export interface Weighed {
   readonly orders: readonly Order[];
   readonly done: readonly Order[];
-  /** Money for what was left over, and for orders finished. */
+  /** Money for every lump, and the extra for orders finished. */
   readonly sold: number;
   readonly paid: number;
 }
-/** Fills the list first, and sells what’s left. */
+/** Every lump’s paid for. The list has first pick. */
 export function weigh(sack: readonly number[], orders: readonly Order[]): Weighed {
   const left = [...sack];
   const after = orders.map((order) => {
@@ -122,7 +124,7 @@ export function weigh(sack: readonly number[], orders: readonly Order[]): Weighe
   return {
     orders: after.filter(({ got, wants }) => got < wants),
     done,
-    sold: left.reduce((sum, lumps, kind) => sum + lumps * COALS[kind]!.worth, 0),
+    sold: sack.reduce((sum, lumps, kind) => sum + lumps * COALS[kind]!.worth, 0),
     paid: done.reduce((sum, order) => sum + pays(order), 0),
   };
 }

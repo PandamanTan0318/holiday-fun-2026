@@ -118,7 +118,7 @@ export class Printer {
     pen.translate(left, top);
     const from = Math.floor(-top / size);
     const to = Math.min(DEEP - 1, Math.ceil((this.high - top) / size));
-    if (from <= 1) this.surface(scene, left);
+    if (from <= 1) this.surface(scene, left, top);
     for (let y = Math.max(1, from); y <= to; y += 1) {
       const stratum = stratumAt(y);
       for (let x = 0; x < WIDE; x += 1) {
@@ -389,15 +389,16 @@ export class Printer {
     }
   }
   /** The top of the pit, on Christmas Eve. */
-  private surface(scene: Scene, left: number): void {
+  private surface(scene: Scene, left: number, top: number): void {
     const { pen, size } = this;
     const { time, heap, still } = scene;
     const x0 = -left;
     pen.save();
     pen.beginPath();
-    pen.rect(x0, -14 * size, this.wide, 15 * size);
+    const skyTop = Math.min(-14 * size, -top - size);
+    pen.rect(x0, skyTop, this.wide, size - skyTop);
     pen.clip();
-    const [skyTop, floor] = [-14 * size, 0.55 * size];
+    const floor = 0.55 * size;
     pen.fillStyle = INKS.r;
     pen.fillRect(x0, skyTop, this.wide, floor - skyTop + size);
     const middle = (SHAFT + 0.5) * size;

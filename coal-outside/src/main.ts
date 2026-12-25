@@ -1,7 +1,7 @@
 import { Printer, type Boom, type Chip, type Says } from './draw';
 import { findCalled, FINDS, LAST, WRAPPED } from './finds';
 import { findSvg, INK, mix, PAPER } from './lino';
-import { kitFrom, crackerCosts, GRADES, mapCosts, MOST_CRACKERS, NAUGHTY, nextOrder, OPEN_ORDERS, pays, TOOLS, weigh, type Tool } from './shop';
+import { kitFrom, crackerCosts, GRADES, hardGoing, mapCosts, MOST_CRACKERS, NAUGHTY, nextOrder, OPEN_ORDERS, pays, TOOLS, weigh, type Tool } from './shop';
 import { lay, PIES, Pit, SHAFT, type News, type Way } from './pit';
 import { Colliery } from './sound';
 import { fresh, readBook, SAVED_AS, SOUND_AS, wanted, writeBook, type Book } from './store';
@@ -180,8 +180,8 @@ function fillOrders(): void {
 }
 let pressed = { id: '', at: 0 };
 /** Buttons are swapped for the next thing once they’re pressed, so a double click would take both. */
-function twice(id: string): boolean {
-  const again = pressed.id === id && performance.now() - pressed.at < 400;
+function twice(id: string, event: MouseEvent): boolean {
+  const again = event.detail > 1 && pressed.id === id && performance.now() - pressed.at < 400;
   if (!again) pressed = { id, at: performance.now() };
   return again;
 }
@@ -237,13 +237,13 @@ function drawTop(): void {
   book.orders.forEach((order, i) => {
     const [who, did] = NAUGHTY[order.who]!;
     const row = make('li');
-    row.append(make('b', who), make('p', book.ended ? 'It’s cold out.' : `${did[0]!.toUpperCase()}${did.slice(1)}.`), make('p', `${order.got ? `${order.got} of ` : ''}${lumpsOf(order.wants, order.kind)}, for ${pounds(pays(order))}`, 'wants'));
+    row.append(make('b', who), make('p', book.ended ? 'It’s cold out.' : `${did[0]!.toUpperCase()}${did.slice(1)}.`), make('p', `${order.got ? `${order.got} of ` : ''}${lumpsOf(order.wants, order.kind)}, and ${pounds(pays(order))} extra for the lot`, 'wants'));
     const off = make('button', book.ended ? 'Later' : 'Let off', 'plain') as HTMLButtonElement;
     off.type = 'button';
     off.dataset.id = `order${i}`;
     off.setAttribute('aria-label', book.ended ? `Leave ${who} until later` : `Let ${who} off`);
-    off.addEventListener('click', () => {
-      if (twice(`order${i}`)) return;
+    off.addEventListener('click', (event) => {
+      if (twice(`order${i}`, event)) return;
       const rest = book.orders.filter((other) => other !== order);
       const next = nextOrder(book.seed, book.named + 1, book.deepest, book.orders);
       book = { ...book, named: book.named + 1, orders: [...rest.slice(0, i), next, ...rest.slice(i)] };
@@ -256,10 +256,10 @@ function drawTop(): void {
   });
   const stop = find<HTMLSelectElement>('#stop');
   const chosen = Math.min(book.stop, book.deepest);
-  stop.replaceChildren(...STRATA.slice(0, book.deepest + 1).map(({ name, when, hard }, s) => {
+  stop.replaceChildren(...STRATA.slice(0, book.deepest + 1).map(({ name, when }, s) => {
     const option = document.createElement('option');
     option.value = `${s}`;
-    option.textContent = `${s ? when : 'The top'}: ${name}${hard > kitFrom(book.levels).drill * 1.7 ? ' (hard going)' : ''}`;
+    option.textContent = `${s ? when : 'The top'}: ${name}${hardGoing(book.levels, s) ? ' (hard going)' : ''}`;
     option.selected = s === chosen;
     return option;
   }));
@@ -276,8 +276,8 @@ function drawTop(): void {
       button.setAttribute('aria-label', `Buy ${name}, ${pounds(costs)}`);
       const dear = costs > book.money;
       button.setAttribute('aria-disabled', `${dear}`);
-      button.addEventListener('click', () => {
-        if (twice(id)) return;
+      button.addEventListener('click', (event) => {
+        if (id !== 'cracker' && twice(id, event)) return;
         if (book.money < costs) aloud(`That’s ${pounds(costs - book.money)} more than there is in the tin.`);
         else buy();
       });
@@ -299,10 +299,14 @@ function settle(how: Ended, sack: readonly number[], coins: number, deeper: bool
   const trips = book.trips + 1;
   book = { ...book, orders, money: book.money + sold + paid + coins, done: book.done + done.length, trips, heap: book.heap + lumps, sack: null, coins: 0 };
   if (how === 'end') book = { ...book, ended: true, best: book.best ? Math.min(book.best, trips) : trips };
-  if (deeper) book = { ...book, stop: book.deepest };
+  if (deeper) {
+    let stop = book.deepest;
+    while (stop > 0 && hardGoing(book.levels, stop)) stop -= 1;
+    book = { ...book, stop };
+  }
   fillOrders();
   const words = book.ended ? AFTER : GRUMBLES;
-  find('#pugh').textContent = how === 'asleep' ? SLEPT : how === 'hurt' ? KNOCKED : deeper ? PUGH[book.deepest]! : words[(trips + book.done) % words.length]!;
+  find('#pugh').textContent = how === 'asleep' ? SLEPT : how === 'hurt' ? KNOCKED : deeper && how !== 'end' ? PUGH[book.deepest]! : words[(trips + book.done) % words.length]!;
   const report = find('#report');
   report.replaceChildren();
   for (const id of foundNow) {
@@ -314,11 +318,11 @@ function settle(how: Ended, sack: readonly number[], coins: number, deeper: bool
     row.append(text);
     report.append(row);
   }
-  for (const order of done) report.append(make('li', `${NAUGHTY[order.who]![0]}: all there. ${pounds(pays(order))}.`, 'best'));
+  for (const order of done) report.append(make('li', `${NAUGHTY[order.who]![0]}: all there. ${pounds(pays(order))} extra.`, 'best'));
   const given = lumps - sack.reduce((sum, count, kind) => sum + Math.max(0, count - (sent(kind, orders, done) - before(kind))), 0);
-  if (given > 0) report.append(make('li', `${given} ${given === 1 ? 'lump' : 'lumps'} put towards the list.`));
-  if (sold > 0) report.append(make('li', `${lumps - given} ${lumps - given === 1 ? 'lump' : 'lumps'} sold for ${pounds(sold)}.`));
+  if (lumps > 0) report.append(make('li', `${lumps} ${lumps === 1 ? 'lump' : 'lumps'} of coal, ${pounds(sold)}.${given ? ` ${given === lumps ? 'All' : given} went to the list.` : ''}`));
   if (coins > 0) report.append(make('li', `${pounds(coins)} in ${spares ? 'chocolate coins, and things the museum’s already got' : 'chocolate coins'}.`));
+  if (!report.children.length && how !== 'end') report.append(make('li', 'Nothing in the sack this time.'));
   if (how === 'end') report.append(make('li', `Bottom of the pit in ${trips} trips.${book.best < trips ? ` The best is ${book.best}.` : ''}`, 'best'));
   foundNow = [];
 }
@@ -525,6 +529,7 @@ let beat = 0;
 let gazing = 0;
 function openTree(): void {
   beat = 0;
+  turned = performance.now();
   letGo();
   clearNotices();
   drawBeat();
@@ -554,13 +559,13 @@ find('#tree-next').addEventListener('click', () => {
     book = { ...book, found: [...book.found, LAST] };
     foundNow.push(LAST);
   }
-  tree.close();
   goUp('end');
+  tree.close();
 });
 // A browser will shut it anyway if Escape’s pressed enough.
 tree.addEventListener('cancel', (event) => event.preventDefault());
 tree.addEventListener('close', () => {
-  if (stage === 'down' && !book.found.includes(LAST)) tree.showModal();
+  if (stage === 'down') tree.showModal();
 });
 
 // ---- The museum ----
@@ -631,9 +636,9 @@ find('#begin').addEventListener('click', () => {
   if (sack) {
     // The page was shut with her still down there. Mr Pugh’s had her brought up.
     gotBefore = COALS.map((_, kind) => sent(kind, book.orders, []));
-    settle('left', sack, coins, book.deepest > book.stop);
+    settle('left', sack, coins, false);
     find('#pugh').textContent = 'There you are. We hauled you up while you were out. You’ve still got your sack.';
-  } else find('#pugh').textContent = book.trips === 0 ? PUGH[0]! : 'Back again? It’s all as you left it.';
+  } else find('#pugh').textContent = book.trips === 0 && book.found.length === 0 ? PUGH[0]! : 'Back again? It’s all as you left it.';
   arriveAtTop();
 });
 find('#down').addEventListener('click', goDown);
@@ -681,9 +686,10 @@ addEventListener('keydown', (event) => {
   const way = KEYS[event.code];
   if (way) {
     event.preventDefault();
-    if (event.repeat) return;
+    // One that was already down before the cage left still counts.
+    if (event.repeat && keys.includes(event.code)) return;
     keys = [...keys.filter((key) => key !== event.code), event.code];
-    if (stage === 'down') tapped = way;
+    if (stage === 'down' && !event.repeat) tapped = way;
   } else if (!event.repeat && event.code === 'KeyB') ring();
   else if (!event.repeat && event.code === 'KeyC') light();
 });
@@ -818,7 +824,7 @@ document.addEventListener('visibilitychange', () => {
   letGo();
   if (document.hidden) leave();
 });
-if (book.trips > 0 || book.sack) find('#begin').textContent = 'Keep digging';
+if (book.trips > 0 || book.sack || book.found.length > 0) find('#begin').textContent = 'Keep digging';
 show('title');
 requestAnimationFrame((now) => {
   last = now;

@@ -392,7 +392,8 @@ export class Pit {
     } else {
       // Something’s fallen into the way.
       if (this.at(x, y) !== OPEN) return;
-      this.tea -= 0.12;
+      // A bit more than the cage wants, so climbing home’s never the cheap way.
+      this.tea -= way.y < 0 ? 0.25 : 0.12;
       this.tell({ is: 'step', x, y });
     }
     this.x = x;
@@ -414,6 +415,11 @@ export class Pit {
     this.tell({ is: 'dug', x, y, piece });
     if (piece === COAL) {
       if (this.load < this.kit.sack) {
+        this.sack[coal]! += 1;
+        this.tell({ is: 'coal', kind: coal, x, y });
+      } else if (this.sack.findIndex((lumps) => lumps > 0) < coal) {
+        // Out with the cheapest, in with this.
+        this.sack[this.sack.findIndex((lumps) => lumps > 0)]! -= 1;
         this.sack[coal]! += 1;
         this.tell({ is: 'coal', kind: coal, x, y });
       } else this.tell({ is: 'full', x, y });

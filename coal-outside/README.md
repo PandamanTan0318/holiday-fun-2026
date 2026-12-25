@@ -10,7 +10,7 @@ better to dig with, and go deeper. The deeper it is, the older the Christmas.
 - **Tea** runs down as she digs. The red line’s what the ride up takes. **Ring for the cage** (B) from anywhere. Without enough
   tea she nods off, and loses half the sack. The same goes for running out of mince pies, which are what gets knocked off you.
 - **A cracker** (C) clears stone, puddings, gas and ice around it, and leaves anything worth having.
-- At the top, coal goes towards the list first and the rest is sold. Anybody on the list can be let off. Nobody checks.
+- At the top, all the coal’s paid for. The list has first pick, and pays extra once somebody’s got their lot. Anybody on the list can be let off. Nobody checks.
 - The cage stops at every Christmas that’s been reached.
 - Things found go to the museum, and are never lost.
 

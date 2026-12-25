@@ -94,7 +94,7 @@ export function wanted(book: Pick<Book, 'seed' | 'pieces' | 'found' | 'marks'>, 
 /** For the home page. */
 export function pitNote(text: string | null): string | null {
   const book = readBook(text);
-  if (!book || book.trips === 0) return null;
+  if (!book || (book.trips === 0 && book.found.length === 0)) return null;
   if (book.found.length === FINDS.length) return 'Every Christmas in the museum';
   if (book.found.length > 0) return `${book.found.length} of ${FINDS.length} things in the museum`;
   return `${book.heap} ${book.heap === 1 ? 'lump' : 'lumps'} of coal up`;

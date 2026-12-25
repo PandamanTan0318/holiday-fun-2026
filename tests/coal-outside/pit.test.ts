@@ -78,6 +78,21 @@ describe('digging', () => {
     expect(pit.at(8, 2)).toBe('c');
     expect(pit.pies).toBe(PIES);
   });
+  it('swaps the cheapest lump for a better one when it’s full', () => {
+    const pit = new Pit(plain([[8, TOPS[2]!, EARTH], [7, TOPS[2]!, 'c']]), { ...kit, sack: 2 }, { pieces: plain([[7, TOPS[2]!, 'c']]).pieces, seen: new Uint8Array(DEEP * WIDE), deepest: 2 });
+    pit.lower(2, 0);
+    pit.sack = [2, 0, 0, 0, 0];
+    run(pit, LEFT, 1.2);
+    expect(pit.sack).toEqual([1, 1, 0, 0, 0]);
+  });
+  it('is never cheaper to climb home than to ring', () => {
+    const pit = new Pit(plain(), { ...kit, flask: 500 }, { pieces: plain().pieces, seen: new Uint8Array(DEEP * WIDE), deepest: 9 });
+    pit.lower(9, 0);
+    const wanted = pit.home;
+    run(pit, { x: 0, y: -1 }, 30);
+    expect(pit.over).toBe('climbed');
+    expect(500 - pit.tea).toBeGreaterThan(wanted);
+  });
   it('costs tea, and runs out of it', () => {
     const pit = new Pit(plain(), kit);
     expect(pit.tea).toBe(kit.flask);
@@ -180,7 +195,7 @@ describe('the top', () => {
     const { orders, done, sold, paid } = weigh([7, 2, 0, 0, 0], [order(0, 4), order(1, 3), order(0, 1)]);
     expect(done).toHaveLength(2);
     expect(orders).toEqual([order(1, 3, 2)]);
-    expect(sold).toBe(2 * 2);
+    expect(sold).toBe(7 * 2 + 2 * 5);
     expect(paid).toBe(pays(order(0, 4)) + pays(order(0, 1)));
   });
   it('never names the same person twice at once, or asks for what can’t be got yet', () => {
