@@ -307,3 +307,8 @@
   and some of the mistakes turn out better than the right answers.
 - **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
 - **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.
+- **Everybody In never says no.** You can press with somebody unhappy or blinking, and the album says so underneath. Bad
+  family photographs are the good ones, and any picture can be taken again.
+- **What people want is one plain rule each, said the way they’d say it.** The tests solve every picture, so there’s always a
+  way to please everybody, and never so many that it happens by accident.
+- **Eyes are shut on a timetable with gaps in it**, so there’s always a moment to press, and it gets longer after two misses.

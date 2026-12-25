@@ -1,5 +1,7 @@
 import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
 import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
+import { PICTURES } from '../../everybody-in/src/family';
+import { goodSoFar, readAlbum, SAVED_AS as ALBUM_AS, takenSoFar } from '../../everybody-in/src/store';
 import { PARTIES as NEW_YEARS } from '../../second-hand/src/parties';
 import { letIn, readBook as readClock, SAVED_AS as CLOCK_AS } from '../../second-hand/src/store';
 import { lessonsPassed, licensed, readRecord, SAVED_AS as LESSONS_AS } from '../../watch-out/src/store';
@@ -315,6 +317,16 @@ export function lostInTranslationNote(read: Read): string | null {
   if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
   if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
   return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
+}
+
+/** `You’re up to 1976`, then how many came out well. */
+export function everybodyInNote(read: Read): string | null {
+  const album = readAlbum(read(ALBUM_AS));
+  const taken = takenSoFar(album);
+  if (!taken) return null;
+  if (taken < PICTURES.length) return `You’re up to ${PICTURES.find(({ year }) => !album[year])!.year}`;
+  const good = goodSoFar(album);
+  return good === taken ? 'Everybody in, in all eight' : `The album’s full, and ${good} of ${taken} came out well`;
 }
 
 export function tinOmensNote(read: Read): string | null {

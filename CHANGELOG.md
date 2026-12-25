@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Everybody In at `/everybody-in/`: one family photograph every New Year’s Eve that ends in a six, from 1956 to 2026.
+  Everybody has an opinion about where they’ll go and who they won’t go next to. Find a way to fit them all in, by tapping
+  or carrying them, and press when nobody’s blinking. The cameras, the wallpaper and the hair change every time, and so
+  does who’s speaking to whom. They all go in an album, with captions, and it’s worth a closer look when it’s full.
 - The Second Hand at `/second-hand/`: the first of the New Year’s pages. It’s ten seconds to midnight and nothing’s
   ready, and you’re the hand on the town clock that goes round fastest. Every second is a quick little job: shake the
   champagne, wake Grandad, zip up Aunt Beryl, let in the tall dark stranger, don’t press the button. There are
