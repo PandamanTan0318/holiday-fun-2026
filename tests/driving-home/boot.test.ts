@@ -39,7 +39,6 @@ describe('the boot', () => {
     expect(settle(['...', '.#.', '...'], [at('sprout', 1, 0)])[0]!.y).toBe(0);
   });
   it('drops things that are only holding each other up', () => {
-    // A horse and an upside down horse, hooked together with nothing under them.
     const down = settle(['.....', '.....', '.....', '.....', '.....', '.....'], [at('antlers', 0, 0), at('sprout', 1, 0)]);
     expect(down.map(({ y }) => y)).toEqual([4, 4]);
   });
@@ -52,7 +51,7 @@ describe('grumbling', () => {
   });
   it('minds being on things', () => {
     expect(rules(at('cake', 0, 3))).toEqual([]);
-    expect(rules(at('cake', 0, 2), at('suitcase', 0, 3))).toContain('cake floor suitcase');
+    expect(rules(at('cake', 0, 2), at('crackers', 0, 3))).toEqual(['cake floor crackers']);
   });
   it('minds the window', () => {
     expect(rules(at('penguin', 1, 0))).toEqual([]);

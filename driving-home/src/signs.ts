@@ -137,19 +137,21 @@ export const about = (id: ThingId): string => (THINGS[id].kinds ?? []).map((kind
 /** Its name, in the middle of a sentence. */
 export const sentence = (id: ThingId): string => {
   const name = THINGS[id].name.replace(/ \(.*/, '');
-  return /^(The|Mum|Gran)/.test(name) ? name.replace(/^The/, 'the') : `the ${name[0]!.toLowerCase()}${name.slice(1)}`;
+  if (/^The /.test(name)) return name.replace('The', 'the');
+  return /^(Mum|Granny|Grandad)’s/.test(name) ? name : `the ${/^Christmas/.test(name) ? name : name[0]!.toLowerCase() + name.slice(1)}`;
 };
 export function moan({ id, rule, other }: Grumble): string {
   const it = sentence(id);
   const start = it[0]!.toUpperCase() + it.slice(1);
   const that = other ? sentence(other) : '';
+  const [is, has] = THINGS[id].many ? ['are', 'have'] : ['is', 'has'];
   return {
-    up: `${start} is on its side.`,
-    bare: `${start} has ${that} on top of it.`,
-    floor: `${start} is too heavy to go on ${that}.`,
+    up: `${start} ${is} the wrong way up.`,
+    bare: `${start} ${has} ${that} on top.`,
+    floor: `${start} ${is} too heavy to go on ${that}.`,
     at: `${start} can’t see out.`,
     away: `${start} can be seen through the window.`,
-    apart: `${start} is next to ${that}.`,
+    apart: `${start} ${is} next to ${that}.`,
     beside: `${start} ought to be next to ${that}.`,
   }[rule];
 }

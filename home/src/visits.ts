@@ -49,10 +49,13 @@ import { count, spell } from '../../snow-on-snow/src/numbers';
 import { COURSES } from '../../lords-a-leaping/src/dishes';
 import { invited } from '../../auld-acquaintance/src/guests';
 import { BOOK_AS as ADDRESSES_AS, readBook as readAddresses } from '../../auld-acquaintance/src/store';
+import { PICTURES as RESOLUTIONS } from '../../new-years-resolution/src/pictures';
+import { DIARY_AS as RESOLVED_AS, known as madeOut, readDiary as readResolved } from '../../new-years-resolution/src/store';
 import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
 import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
+import { DONE_AS as BOOTS_AS, packingNote } from '../../driving-home/src/store';
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
 import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
@@ -303,6 +306,12 @@ export function auldAcquaintanceNote(read: Read): string | null {
   return `You can name ${known.length} of ${invited(been - 1).length + (ended ? 1 : 0)}`;
 }
 
+export function newYearsResolutionNote(read: Read): string | null {
+  const many = madeOut(readResolved(read(RESOLVED_AS)));
+  if (!many) return null;
+  return many === RESOLUTIONS.length ? `All ${many} made out` : `${many} of ${RESOLUTIONS.length} made out`;
+}
+
 export function midnightSomewhereNote(read: Read): string | null {
   return passportNote(read(PASSPORT_AS));
 }
@@ -317,6 +326,10 @@ export function bestFootForwardNote(read: Read): string | null {
 
 export function ministryNote(read: Read): string | null {
   return deskNote(read(DESK_AS));
+}
+
+export function drivingHomeNote(read: Read): string | null {
+  return packingNote(read(BOOTS_AS));
 }
 
 export function lostInTranslationNote(read: Read): string | null {

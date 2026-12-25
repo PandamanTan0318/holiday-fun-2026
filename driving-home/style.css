@@ -389,6 +389,9 @@ main > * {
 [data-stage='title'] main {
   background: var(--green);
 }
+[data-stage='title'] #street {
+  display: none;
+}
 [data-stage='title'] #board,
 [data-stage='title'] footer {
   visibility: hidden;
@@ -505,16 +508,16 @@ h1 {
     padding: 6px 12px 10px;
   }
   #chosen {
-    min-height: 92px;
-    gap: 2px 10px;
+    min-height: 104px;
+    gap: 1px 10px;
     align-content: flex-start;
   }
   #advice {
-    gap: 2px 10px;
+    gap: 1px 10px;
     font-size: 14px;
   }
   #advice svg {
-    width: 28px;
+    width: 25px;
   }
   #says {
     font-size: 15px;
@@ -532,6 +535,52 @@ h1 {
   .sign,
   .card {
     padding: 16px 16px 18px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1150px) {
+  #advice {
+    align-content: flex-start;
+    min-height: 68px;
+  }
+}
+/* The smallest phones. */
+@media (max-width: 720px) and (max-height: 640px), (max-width: 350px) {
+  header {
+    padding-block: 4px;
+  }
+  footer {
+    grid-template-rows: auto 34px auto;
+    gap: 1px;
+    padding-bottom: 6px;
+  }
+  #chosen {
+    min-height: 80px;
+    font-size: 16px;
+  }
+  #advice {
+    font-size: 12.5px;
+    line-height: 1.1;
+  }
+  #advice svg {
+    width: 19px;
+  }
+  #says {
+    font-size: 13.5px;
+    line-height: 1.2;
+  }
+  #deeds {
+    gap: 5px;
+  }
+  #deeds button {
+    padding-inline: 2px;
+    font-size: 14px;
+  }
+  #ask {
+    font-size: 12.5px;
+    line-height: 1.15;
+  }
+  .begun #ask {
+    display: none;
   }
 }
 @media (min-aspect-ratio: 11/10) {
@@ -552,20 +601,25 @@ h1 {
     padding: 4px 12px;
   }
   footer {
-    grid-template: 'chosen deeds' auto 'says deeds' auto / 1fr auto;
+    grid-template: 'chosen deeds' auto 'says deeds' auto / minmax(0, 1fr) auto;
     min-height: 0;
     padding-block: 2px 4px;
   }
   #chosen {
     flex-wrap: nowrap;
     min-height: 28px;
+    overflow: hidden;
     align-items: center;
     font-size: 15px;
     white-space: nowrap;
   }
   #advice {
     flex-wrap: nowrap;
+    min-height: 28px;
     font-size: 0;
+  }
+  #advice svg {
+    width: 26px;
   }
   #says {
     overflow: hidden;
@@ -589,6 +643,14 @@ h1 {
     font-size: 12px;
     line-height: 1.15;
     transform: none;
+  }
+  .begun #ask {
+    display: grid;
+    height: 50px;
+    place-items: center;
+  }
+  .begun #ask.blank {
+    visibility: hidden;
   }
   #left {
     font-size: 13px;

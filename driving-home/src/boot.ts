@@ -96,7 +96,7 @@ export function grumbles(boot: Boot, packed: readonly Packed[]): Grumble[] {
     const above = thing.bare && next(0, -1)[0];
     if (above) out.push({ id, rule: 'bare', other: above });
     if (thing.floor && next(0, 1).length) out.push({ id, rule: 'floor', other: next(0, 1)[0]! });
-    const seen = mine.some(([x, y]) => boot[y]![x] === 'o');
+    const seen = mine.some(([x, y]) => boot[y]?.[x] === 'o');
     if (thing.window && (thing.window === 'at') !== seen) out.push({ id, rule: thing.window });
     const enemy = round.find((other) => THINGS[other].kinds?.some((kind) => thing.apart?.includes(kind)));
     if (enemy) out.push({ id, rule: 'apart', other: enemy });

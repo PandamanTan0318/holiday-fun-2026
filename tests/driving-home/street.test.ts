@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { covers, fits, grumbles, packings, settle, squares, type Packed } from '../../driving-home/src/boot';
+import { fits, grumbles, packings, settle, squares, type Packed } from '../../driving-home/src/boot';
 import { about, advice, moan, sentence, thingSign } from '../../driving-home/src/signs';
 import { ALONE, DONE_AS, FRESH, HAPPY, packingNote, readDone, seenOff, strangerOff, waiting } from '../../driving-home/src/store';
 import { JOBS, stranger, today, type Job } from '../../driving-home/src/street';
@@ -21,7 +21,8 @@ describe('Larch Close', () => {
   it('has at least four ways to do each, and something to work out after the first', () => {
     for (const { door, boot, things } of JOBS) {
       let ways = 0;
-      for (const _ of packings(boot, things, 400_000)) if (++ways === 4) break;
+      const all = packings(boot, things, 400_000);
+      while (ways < 4 && !all.next().done) ways++;
       expect(ways, door).toBe(4);
       const room = boot.join('').replace(/#/g, '').length - things.reduce((sum, id) => sum + squares(id, 0).length, 0);
       expect(room, door).toBeLessThanOrEqual(2);
@@ -51,6 +52,8 @@ describe('the signs', () => {
     expect(sentence('sprout')).toBe('the sprout');
     expect(sentence('bike')).toBe('the bike');
     expect(moan({ id: 'cat', rule: 'apart', other: 'dog' })).toBe('The cat is next to the sausage dog.');
+    expect(moan({ id: 'balloon', rule: 'apart', other: 'cactus' })).toBe('The balloons are next to the Christmas cactus.');
+    expect(sentence('plant')).toBe('Granny’s fern');
     expect(advice('sheep').map(({ words }) => words)).toEqual(['Next to the shepherd']);
     expect(about('pudding')).toBe('something to eat, hot');
   });

@@ -39,6 +39,13 @@ let chosen: ThingId | null = null;
 let helped = false;
 let stage: 'title' | 'packing' | 'leaving' | 'letter' = 'title';
 let timer = 0;
+/** Whether anything's gone in yet. */
+let begun = false;
+/** When this boot was opened. */
+let opened = 0;
+/** What was in the last boot, for anyone who pops back to it. */
+let left: { door: number | null; day: number; packed: Packed[]; turnedTo: Map<ThingId, number>; helped: boolean } | null = null;
+const short = matchMedia('(max-height: 460px)');
 /** What's in somebody's hands. `x` and `y` are where its corner is, in squares of the boot. */
 let held: { id: ThingId; turn: number; x: number; y: number; from: Packed | null; keyed: boolean; grab: Square } | null = null;
 let press: { id: ThingId; pointer: number; x: number; y: number } | null = null;
@@ -55,15 +62,24 @@ const say = (words: string): void => {
 };
 const others = (): Packed[] => packed.filter(({ id }) => id !== held?.id);
 
+/** What they asked for. Where there's no room for that and the signs' words, it's the words once there's something to choose. */
+function bubble(): void {
+  const ask = find<HTMLElement>('#ask');
+  const rules = short.matches && chosen ? advice(chosen).map(({ words }) => words).join('. ') : '';
+  ask.textContent = rules || `“${job.ask}”`;
+  ask.classList.toggle('blank', short.matches && begun && !rules);
+  board.classList.toggle('begun', begun);
+}
 /** Finds room for the car, and for everything that isn't in it. */
 function measure(): void {
+  bubble();
   const [bounds, view, ground] = [board.getBoundingClientRect(), scene.getBoundingClientRect(), pavement.getBoundingClientRect()];
   const [left, top] = [bounds.left + board.clientLeft, bounds.top + board.clientTop];
   const [w, h] = [job.boot[0]!.length, job.boot.length];
   const ask = find<HTMLElement>('#ask').getBoundingClientRect();
   // It's over the car, or under the pavement on a short screen.
-  const above = ask.left < view.right - 20;
-  const over = above ? ask.height + 14 : 4;
+  const above = !short.matches;
+  const over = above && ask.height ? ask.height + 14 : 4;
   const across = w + ROUND.left + ROUND.right;
   const down = h + ROUND.top + ROUND.bottom;
   const cell = Math.max(12, Math.min((view.width - 12) / across, (view.height - over - 4) / down, 92));
@@ -83,7 +99,7 @@ function measure(): void {
       x += sw * small + 12;
       row = Math.max(row, sh * small);
     }
-    if (y + row > tall && small > 11) continue;
+    if (y + row > tall && small > 8) continue;
     for (const [id, sx, sy] of flow) spots.set(id, { x: ground.left - left + 10 + sx, y: ground.top - top + label + sy, cell: small });
     return;
   }
@@ -107,6 +123,8 @@ const upset = (): Grumble[] =>
   // Nobody minds being apart until the other one's in too.
   grumbles(job.boot, others()).filter(({ rule, other }) => rule !== 'beside' || isIn(other!));
 function show(): void {
+  const out = job.things.length - packed.length;
+  find('#left').textContent = out ? `Still on the pavement: ${out}` : 'Nothing left on the pavement';
   measure();
   const cross = new Map(upset().map((each) => [each.id, each]));
   for (const id of job.things) {
@@ -133,8 +151,6 @@ function show(): void {
   const bounds = board.getBoundingClientRect();
   board.style.setProperty('--far', `${view.left - bounds.left - board.clientLeft + view.width / 2}px ${view.top - bounds.top - board.clientTop + view.height * 0.31}px`);
   drawLanding(scale);
-  const out = job.things.length - packed.length;
-  find('#left').textContent = out ? `Still on the pavement: ${out}` : 'Nothing left on the pavement';
   find('#shut').setAttribute('aria-disabled', String(out > 0));
   find('#turn').setAttribute('aria-disabled', String(!chosen));
   tell(cross);
@@ -173,6 +189,7 @@ function choose(id: ThingId | null): void {
 function take(id: ThingId, keyed: boolean, grab: Square): void {
   const from = packed.find((each) => each.id === id) ?? null;
   choose(id);
+  say('');
   const turn = turnOf(id);
   const [w] = size(id, turn);
   held = { id, turn, keyed, grab, from, x: from?.x ?? Math.floor((job.boot[0]!.length - w) / 2), y: from ? from.y : -1 };
@@ -186,11 +203,12 @@ function letGo(over: boolean): void {
   const { id, turn, from } = held;
   const spot = over ? nearest() : null;
   const before = packed;
+  const minded = new Set(upset().map((each) => each.id));
   if (spot) {
     held = null;
     packed = settle(job.boot, [...before, spot]);
     sound.thump(squares(id, 0).length);
-    if (!isMoaning(id)) say(packed.length === job.things.length ? 'That’s everything. Shut the boot.' : '');
+    report(id, minded);
   } else if (over) {
     say(`There’s no room for ${sentence(id)} there.`);
     sound.no();
@@ -207,7 +225,14 @@ function letGo(over: boolean): void {
   }
   show();
 }
-const isMoaning = (id: ThingId): boolean => upset().some((each) => each.id === id);
+/** What to say once something's in: who's just been upset by it, or that it's time to go. */
+function report(id: ThingId, minded: ReadonlySet<ThingId>): void {
+  begun = true;
+  const all = upset();
+  const last = packed.length === job.things.length;
+  const news = all.find((each) => each.id === id) ?? all.find((each) => !minded.has(each.id)) ?? (last ? all[0] : undefined);
+  say(news ? moan(news) : last ? 'That’s everything. Shut the boot.' : '');
+}
 function shake(id: ThingId): void {
   const button = buttons.get(id)!;
   button.classList.remove('shake');
@@ -253,14 +278,15 @@ function keepNear(): void {
   held.y = Math.max(-1, Math.min(job.boot.length - h, held.y));
 }
 
-function begin(at: number | null): void {
+function begin(at: number | null, on = today()): void {
   door = at;
-  day = today();
+  day = on;
   job = at === null ? stranger(day) : JOBS[at]!;
   packed = [];
   turnedTo = new Map();
   chosen = held = press = null;
-  helped = false;
+  helped = begun = false;
+  opened = performance.now();
   clearTimeout(timer);
   stage = 'packing';
   board.classList.remove('shut', 'away');
@@ -284,8 +310,14 @@ function begin(at: number | null): void {
   find('#whose').textContent = `${job.door}: ${job.who}`;
   find('#ask').textContent = `“${job.ask}”`;
   say(at === 0 && done.jobs[0] === null ? 'Drag things into the boot. Tap one to choose it, and again to turn it.' : '');
+  if (left && left.door === door && left.day === day) {
+    ({ packed, turnedTo, helped } = left);
+    begun = packed.length > 0;
+  }
+  left = null;
   look();
   show();
+  find<HTMLElement>('#ask').focus();
 }
 /** Shows the right screen. */
 function look(): void {
@@ -302,6 +334,11 @@ function lights(marks: number | null): string {
 }
 function openTitle(): void {
   clearTimeout(timer);
+  if (stage === 'packing') {
+    putBack();
+    left = { door, day, packed, turnedTo, helped };
+  }
+  const first = body.dataset.stage === 'title';
   held = press = null;
   stage = 'title';
   board.classList.remove('shut', 'away');
@@ -311,6 +348,7 @@ function openTitle(): void {
   find('#doors').innerHTML = JOBS.map(({ door: number, who }, i) => `<li><button type="button" data-door="${i}"${i > next ? ' disabled' : ''}><b>${number}</b><span>${i > next && i === JOBS.length - 1 ? 'There isn’t a No. 24' : who}</span>${lights(done.jobs[i]!)}</button></li>`).join('');
   find('#stranger').textContent = done.day === today() ? 'Pack today’s stranger again' : 'There’s a stranger at the end of the road';
   look();
+  if (!first) find<HTMLElement>('#go').focus();
 }
 
 function shut(): void {
@@ -322,9 +360,10 @@ function shut(): void {
     return;
   }
   choose(null);
+  press = null;
   stage = 'leaving';
   const cross = grumbles(job.boot, packed);
-  const marks = (cross.length ? 0 : HAPPY) | (helped ? 0 : ALONE);
+  const marks = cross.length ? 0 : HAPPY | (helped ? 0 : ALONE);
   done = door === null ? strangerOff(done, day) : seenOff(done, door, marks);
   save(DONE_AS, JSON.stringify(done));
   show();
@@ -335,10 +374,10 @@ function shut(): void {
   sound.drive(!cross.length);
   void board.offsetWidth;
   board.classList.add('away');
-  timer = window.setTimeout(() => letter(cross, marks), calm.matches ? 1500 : 3400);
+  timer = window.setTimeout(() => letter(cross), calm.matches ? 1500 : 3400);
 }
 const ORDINARY = ['Well, we got here.', 'We’re here, more or less.', 'We’ve arrived, and we’d like to talk to you about it.'];
-function letter(cross: readonly Grumble[], marks: number): void {
+function letter(cross: readonly Grumble[]): void {
   stage = 'letter';
   const upsetThings = [...new Set(cross.map(({ id }) => id))];
   const lines = cross.length ? [ORDINARY[job.things.length % ORDINARY.length]!, ...upsetThings.slice(0, 4).map((id) => THINGS[id].sorry ?? moan(cross.find((each) => each.id === id)!)), ...(upsetThings.length > 4 ? ['We could go on.'] : [])] : [job.thanks];
@@ -351,7 +390,7 @@ function letter(cross: readonly Grumble[], marks: number): void {
     }),
   );
   const tick = (yes: boolean) => `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="${yes ? '#00693c' : '#c4161c'}"/><path d="${yes ? 'm8 15 5 6L22 9' : 'M7 15h16'}" stroke="#fff" stroke-width="4" fill="none"/></svg>`;
-  find('#marks').innerHTML = `<li>${tick(!!(marks & HAPPY))}${marks & HAPPY ? 'Nobody upset' : `${upsetThings.length} upset`}</li><li>${tick(!!(marks & ALONE))}${marks & ALONE ? 'All your own work' : 'You had a hand'}</li>`;
+  find('#marks').innerHTML = `<li>${tick(!cross.length)}${!cross.length ? 'Nobody upset' : `${upsetThings.length} upset`}</li><li>${tick(!helped)}${!helped ? 'All your own work' : 'You had a hand'}</li>`;
   const next = door === null ? JOBS.length : door + 1;
   find('#next').textContent = next < JOBS.length ? `Next, ${JOBS[next]!.door}` : door === null ? 'Back to the close' : 'That’s everybody';
   look();
@@ -360,8 +399,9 @@ function letter(cross: readonly Grumble[], marks: number): void {
 }
 /** Puts one thing where it goes, and takes out whatever's in the way of it. */
 function lendAHand(): void {
-  if (held) return;
-  const same = (a: Packed, b: Packed) => a.id === b.id && a.x === b.x && a.y === b.y && covers(a).join(' ') === covers(b).join(' ');
+  // The second half of a double click on the button that got here.
+  if (held || performance.now() - opened < 400) return;
+  const same = (a: Packed, b: Packed) => a.id === b.id && a.x === b.x && a.y === b.y && covers(a).join(' ') === covers(b).join(' ') && (!THINGS[a.id].up || a.turn === b.turn);
   const wrong = job.answer.findIndex((right) => !packed.some((each) => same(each, right)));
   if (wrong < 0) return say('It’s all just as it should be. Shut the boot.');
   if (packed.length === job.things.length && !upset().length) return say('Nobody’s upset, and it’s all in. Shut the boot.');
@@ -374,8 +414,10 @@ function lendAHand(): void {
   packed = settle(job.boot, [...settled, right, ...keep.filter((each) => !settled.some(({ id }) => id === each.id))]);
   choose(right.id);
   sound.thump(squares(right.id, 0).length);
+  begun = true;
   show();
-  say(packed.length === job.things.length ? 'That’s everything. Shut the boot.' : `${THINGS[right.id].name.replace(/ \(.*/, '')}: that goes there.`);
+  if (packed.length === job.things.length) report(right.id, new Set());
+  else say(`${THINGS[right.id].name.replace(/ \(.*/, '')}: that goes there.`);
 }
 
 const point = (event: PointerEvent): Square => {
@@ -398,7 +440,7 @@ things.addEventListener('pointerdown', (event) => {
   }
 });
 things.addEventListener('pointermove', (event) => {
-  if (!press || event.pointerId !== press.pointer) return;
+  if (!press || event.pointerId !== press.pointer || stage !== 'packing') return;
   if (!held) {
     if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < 7) return;
     const { id } = press;
@@ -471,6 +513,8 @@ things.addEventListener('focusin', (event) => {
 addEventListener('keydown', (event) => {
   if (stage !== 'packing' || event.ctrlKey || event.metaKey || event.altKey) return;
   const way = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, Square | undefined>)[event.key];
+  // Holding Enter down shouldn't pick it up and put it down for as long as it's held.
+  if (event.repeat && event.key === 'Enter') event.preventDefault();
   if (event.key.toLowerCase() === 'r') {
     if (chosen && !event.repeat) turnIt(chosen);
   } else if (event.key === 'Escape' && held) {
@@ -486,8 +530,7 @@ addEventListener('keydown', (event) => {
     held.y += way[1];
     keepNear();
     show();
-    if (!nearest()) say('It doesn’t fit there.');
-    else say('');
+    say(`${held.x + 1} across, ${held.y < 0 ? 'above the boot' : `${held.y + 1} down`}. ${nearest() ? 'It fits.' : 'It doesn’t fit.'}`);
   }
 });
 things.addEventListener(
@@ -513,14 +556,17 @@ find('#turn').addEventListener('click', () => {
   if (chosen) turnIt(chosen);
   else say('Tap something first.');
 });
-press1('#hand', lendAHand);
+find('#hand').addEventListener('click', () => {
+  sound.wake();
+  lendAHand();
+});
 press1('#shut', shut);
 press1('#go', () => {
   const next = waiting(done);
   begin(next < JOBS.length ? next : 0);
 });
 press1('#stranger', () => begin(null));
-press1('#again', () => begin(door));
+press1('#again', () => begin(door, day));
 press1('#next', () => {
   if (door !== null && door + 1 < JOBS.length) begin(door + 1);
   else openTitle();

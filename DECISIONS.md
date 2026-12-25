@@ -287,6 +287,9 @@
   eight minutes, and it should be your eight minutes.
 - **The sixteen kinds of year come from how it was treated, not from luck.** Bots in the tests bring up a year each way.
 - **The menus are on the paper, not on the little screen**, so they can be read, and the toy’s three buttons pick from them.
+- **In New Year’s Resolution you choose which square to clear up.** A picture that sharpens by itself is only waiting.
+- **The wrong answers are the right colours.** Each picture has three made up to match it from a distance.
+- **Reloading gets you nothing.** The squares you’ve split and what you’ve said are kept, and the answers are the same each time.
 - **Not knowing somebody’s name is never the end of the party.** They tell you again, a bit hurt, and they hum instead of singing.
 - **Everybody can be told apart by their description alone**, so the faces work for somebody who can’t see them. A test checks it, and
   the twins and the sisters are never shown from the one side that hides what’s different.
@@ -315,3 +318,7 @@
   a key for every joint are funny once. This way the first step works, and the trouble comes from being in a hurry.
 - **Every street in Best Foot Forward is walked by a robot in the tests.** Somebody has to have got to the door with
   everything on the tray before anybody else is asked to.
+- **Anything that fits can be driven off in Driving Home with Christmas, whoever’s upset.** The letter about what became of the
+  trifle is half the fun, and nobody gets stuck. Doing it properly is for the stars.
+- **Things in the boot fall straight down and never tip over.** Balancing would be more like life, and would turn a puzzle you
+  can think about into one you have to try.

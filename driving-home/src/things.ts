@@ -6,6 +6,8 @@ export interface Thing {
   /** The squares it takes up, a row at a time, the right way up. */
   readonly shape: readonly string[];
   readonly kinds?: readonly Kind[];
+  /** There's more than one of it, as far as grammar's concerned. */
+  readonly many?: true;
   /** Can't be turned. */
   readonly up?: true;
   /** Can't have anything on top of it. */
@@ -41,13 +43,13 @@ const ALL = make({
   horse: { name: 'Rocking horse', shape: ['#..', '###', '#.#'] },
   boots: { name: 'Wellingtons', shape: ['#.', '##'] },
   trifle: { name: 'Trifle', shape: ['##'], kinds: ['food'], up: true, bare: true, sorry: 'The trifle is now a soup. We had it in mugs.' },
-  pie: { name: 'Mince pies', shape: ['##'], kinds: ['food'], bare: true, sorry: 'The mince pies are now one mince pie. It’s the shape of whatever was on it.' },
+  pie: { name: 'Mince pies', shape: ['##'], many: true, kinds: ['food'], bare: true, sorry: 'The mince pies are now one mince pie. It’s the shape of whatever was on it.' },
   log: { name: 'Yule log', shape: ['###'], kinds: ['food'], bare: true, sorry: 'The yule log has been felled.' },
   bauble: { name: 'The good bauble', shape: ['#'], bare: true, sorry: 'The good bauble was Grandma’s mother’s. It’s now about sixty baubles.' },
   goldfish: { name: 'Goldfish', shape: ['#'], up: true, bare: true, apart: ['cat'], sorry: 'The goldfish would rather not talk about it.' },
   clock: { name: 'Grandfather clock', shape: ['#', '#', '#', '#'], up: true, sorry: 'The clock’s been on its side. It’s now always quarter to.' },
   lamp: { name: 'Standard lamp', shape: ['###', '.#.', '.#.'], up: true, sorry: 'The lamp has never been the same.' },
-  wine: { name: 'Sloe gin', shape: ['##', '##'], up: true, sorry: 'The suitcases smell of sloe gin. So does Auntie Jean, but she’s got no excuse.' },
+  wine: { name: 'Sloe gin', shape: ['##', '##'], up: true, sorry: 'Everything smells of sloe gin. So does Auntie Jean, but she’s got no excuse.' },
   cake: { name: 'Fruit cake', shape: ['##'], kinds: ['food'], floor: true, sorry: 'The fruit cake went through everything beneath it. It’s undamaged.' },
   weights: { name: 'Dumbbell', shape: ['###'], floor: true, sorry: 'The dumbbell travelled further than we did.' },
   telly: { name: 'The big telly', shape: ['###', '###'], floor: true, up: true, sorry: 'The big telly’s now a wide telly.' },
@@ -63,14 +65,14 @@ const ALL = make({
   snowman: { name: 'Snowman', shape: ['#', '#'], kinds: ['cold'], up: true, apart: ['hot'], sorry: 'We arrived with a carrot, a scarf and a puddle.' },
   cactus: { name: 'Christmas cactus', shape: ['.#.', '###', '.#.'], kinds: ['sharp'], sorry: 'The cactus made friends with everybody.' },
   swan: { name: 'Blow-up swan', shape: ['#..', '###'], apart: ['sharp'], sorry: 'The swan went off near Daventry. We thought it was a tyre.' },
-  balloon: { name: 'Balloons', shape: ['##', '##'], apart: ['sharp'], sorry: 'The balloons all went at once. We’re still a bit deaf.' },
+  balloon: { name: 'Balloons', many: true, shape: ['##', '##'], apart: ['sharp'], sorry: 'The balloons all went at once. We’re still a bit deaf.' },
   bagpipes: { name: 'Bagpipes', shape: ['.##', '##.'], kinds: ['noisy'], sorry: 'The bagpipes went off by themselves.' },
   trombone: { name: 'Trombone', shape: ['###.', '..##'], kinds: ['noisy'], sorry: 'The trombone wasn’t happy.' },
   drum: { name: 'Drum', shape: ['##', '##'], kinds: ['noisy'], sorry: 'The drum wasn’t happy.' },
   baby: { name: 'Baby (asleep)', shape: ['###', '###'], up: true, bare: true, apart: ['noisy', 'smelly'], sorry: 'The baby woke up. So did Northampton.' },
   stilton: { name: 'The Stilton', shape: ['##', '#.'], kinds: ['food', 'smelly'], sorry: 'The Stilton has got into everything.' },
   grandad: { name: 'Grandad’s case', shape: ['##', '##'], sorry: 'Grandad’s case was fine.' },
-  teeth: { name: 'Grandad’s teeth', shape: ['#'], beside: 'grandad', sorry: 'Nobody could find Grandad’s teeth. He had the soup.' },
+  teeth: { name: 'Grandad’s teeth', many: true, shape: ['#'], beside: 'grandad', sorry: 'Nobody could find Grandad’s teeth. He had the soup.' },
   shepherd: { name: 'Shepherd', shape: ['#', '#', '#'], sorry: 'The shepherd was fine.' },
   sheep: { name: 'Sheep', shape: ['##'], beside: 'shepherd', sorry: 'The sheep lost its shepherd, and has been in three different nativities since.' },
   sack: { name: 'The sack', shape: ['.#.', '###', '###'], up: true, floor: true, sorry: 'The sack tipped over, and a street in Kettering has had a very good year.' },
