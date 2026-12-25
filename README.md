@@ -1,10 +1,10 @@
 # Holiday fun
 
-Forty-three things to play with in the browser, and a home page to pick between them.
+Fifty-two things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-four snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: forty-two snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -40,10 +40,19 @@ Forty-three things to play with in the browser, and a home page to pick between 
 | New Year’s Resolution, blurry pictures to clear up a square at a time | `/new-years-resolution/` | `new-years-resolution/` ([more](new-years-resolution/README.md)) |
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| Going, Going, Gold, an auction for three wise men who’ve left the shopping late | `/going-gold/` | `going-gold/` ([more](going-gold/README.md)) |
+| We Three Kings (The Fourth’s a Beermat), twelve nights of cards with Gran and a pack that’s got bits missing | `/we-three-kings/` | `we-three-kings/` ([more](we-three-kings/README.md)) |
+| The Holly v. The Ivy, a board game about growing over buildings | `/holly-v-ivy/` | `holly-v-ivy/` ([more](holly-v-ivy/README.md)) |
+| Once in Royal David's City Council, a new town to plan | `/city-council/` | `city-council/` ([more](city-council/README.md)) |
+| In the Bleak Mid-Printer, a printer to get to the bottom of | `/mid-printer/` | `mid-printer/` ([more](mid-printer/README.md)) |
+| The Mince Field, minesweeper with mince pies and animals who can’t agree how to count | `/mince-field/` | `mince-field/` ([more](mince-field/README.md)) |
+| I Saw Three Ships and a Near Miss, a harbour to bring everybody into with a pencil | `/three-ships/` | `three-ships/` ([more](three-ships/README.md)) |
 | Driving Home with Christmas, awkward things to fit in nine car boots | `/driving-home/` | `driving-home/` ([more](driving-home/README.md)) |
 | O Come, All Ye Fishful, sixteen fish to sing to and sign up for a choir | `/fishful/` | `fishful/` ([more](fishful/README.md)) |
 | We Won’t Go Until We Get Some, carol singers to feed out of a mixing bowl | `/until-we-get-some/` | `until-we-get-some/` ([more](until-we-get-some/README.md)) |
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
+| Everybody In, a family photograph every ten years, with nobody blinking | `/everybody-in/` | `everybody-in/` ([more](everybody-in/README.md)) |
+| Away in a Mangle, folding puzzles in a laundry | `/in-a-mangle/` | `in-a-mangle/` ([more](in-a-mangle/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 | The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |
 | Stand Well Back, fireworks to pack and a midnight show to put on | `/stand-well-back/` | `stand-well-back/` ([more](stand-well-back/README.md)) |
@@ -65,7 +74,8 @@ many driving lessons you have passed, how many flocks are in the fold, how
 many gentlemen are out of their vests, your best score as a page, how many
 carols you have got swinging, how much of one Christmas you have put right,
 how deep the snow has been, what the cat has cost, how many conclusions
-the lords have reached and how many words of the village’s language you know.
+the lords have reached, how many words of the village’s language you know and
+how much of the laundry’s folded.
 
 Can’t choose? **Pick one for me** opens a page you have not been to yet.
 

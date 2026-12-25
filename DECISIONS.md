@@ -310,6 +310,34 @@
   and some of the mistakes turn out better than the right answers.
 - **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
 - **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.
+- **A leaf turns when three touch it, and that’s as far as it goes.** Letting it spread was tried on paper first, and one leaf
+  could bring down a wall. Two along a straight edge is safe, so what gets turned is whatever was sticking out.
+- **The ivy goes first, with one leaf.** Two evenly matched computers win about as often as each other that way on most walls.
+- **A wall can be left as a list of moves.** Playing them again gives the same wall, mistletoe included, which is also how
+  taking a leaf back works.
+- **The ivy isn’t a tree.** The carol’s last line is about trees, so winning the case can’t win the crown, and the ending asks
+  what to do about it.
+- **The shed’s worth knocking down.** It offers more approval after every plan, and spoils the plots round it if it’s kept, so
+  keeping it costs something. Nothing says that it matters.
+- **Every ending at the City Council is a good one.** If the shed’s gone, it happens wherever people liked least, and somebody
+  there makes room.
+- **A plan that falls short is only that plan again.** The earlier ones stay approved, and the last building can be taken back.
+- **What a building’s worth is shown before it’s built.** On a touch screen the first tap shows it and the second one builds.
+- **The helpline always knows what to do next.** The puzzle’s in the manual and the machine, and nobody should be stuck on
+  Christmas Eve. After a call-out it’s mentioned that you rang, and that’s all it costs.
+- **The printer only ever complains about one thing at a time**, and not until somebody presses Go. A blank sheet isn’t an error
+  as far as it’s concerned.
+- **Nothing breaks.** Every part can be pushed, pulled and put back wrong, and it’ll all still come right.
+- **Everybody In never says no.** You can press with somebody unhappy or blinking, and the album says so underneath. Bad
+  family photographs are the good ones, and any picture can be taken again.
+- **What people want is one plain rule each, said the way they’d say it.** The tests solve every picture, so there’s always a
+  way to please everybody, and never so many that it happens by accident.
+- **Eyes are shut on a timetable with gaps in it**, so there’s always a moment to press, and it gets longer after two misses.
+- **Bethlehem’s sea comes up over one map of hills.** Every hour is the same ground with the water higher, so the islands are
+  hilltops you’ve already met, and the jetties find the shore by themselves.
+- **You can stop the tide and draw while it’s stopped.** It’s a game about seeing what’s about to happen, not about quick hands.
+- **Ships with nothing to follow keep themselves off the rocks.** Only each other is your problem.
+- **A test pilot brings in every hour**, so each one can be done, and a careless one that ignores the others can’t do the late ones.
 - **A firework at Stand Well Back bursts on the half beat after you press, not when you press.** Nobody has to be good at
   rhythm for the show to sound as if they were.
 - **Somebody else’s show can be watched and lit over, but nothing’s kept until you ask to keep it.** Tapping along is what
@@ -318,6 +346,27 @@
   a key for every joint are funny once. This way the first step works, and the trouble comes from being in a hurry.
 - **Every street in Best Foot Forward is walked by a robot in the tests.** Somebody has to have got to the door with
   everything on the tray before anybody else is asked to.
+- **Folding is worked out in whole numbers.** Every square’s cut into four quarters, and a fold is a mirror along the squares or
+  across their corners, so a cloth can’t drift and the rules can say exactly what shows.
+- **You pick up every layer, or just the flap.** A flap brings whatever’s joined to it or lying on it, so cloth never tears or
+  passes through itself.
+- **Tickets ask for what shows, not for a set of folds.** Any way of getting there counts. Every “can be done in” was
+  searched for, and the tests check that nothing shorter works for all but the longest.
+- **The mangle plays one line of the carol for each ticket**, at whatever speed you turn it. You only hear it all at the end.
+- **Every deal in We Three Kings can be done.** It’s shuffled until a search finds a way through, and the same search is what Gran
+  uses when she’s asked. Taking cards back costs nothing but the star, because losing to a shuffle isn’t any fun.
+- **Things that aren’t cards are never face down.** Nobody can hide a biscuit. It also means you can plan around the ones you’ve
+  got to remember.
+- **What everybody’s got left is on show in Going, Going, Gold.** The last lot goes to whoever can still pay for it, so what other
+  people spend matters as much as what you do. Hiding it would leave that to luck.
+- **People who know what a thing’s worth stop short of it.** That’s what makes watching them pay, and the tests check that it
+  beats sitting on your hands until the last lot.
+- **The mosaic is a picture 128 pixels wide.** Each pixel’s a tile, and only the ones that changed get redrawn, fourteen times a
+  second. It’s cheap, and any more often stops looking like tiles.
+- **Every mince field can be crossed without guessing.** A field’s only used if the shepherd can get across it from the gate,
+  and the shepherd only knows what’s on the screen. So a hint’s never a secret, and a bang’s never bad luck.
+- **A mince pie going off doesn’t end anything.** Losing a whole field to one slip is the worst part of minesweeper. It’s
+  counted instead, and a field without a bang gets its own words.
 - **Anything that fits can be driven off in Driving Home with Christmas, whoever’s upset.** The letter about what became of the
   trifle is half the fun, and nobody gets stuck. Doing it properly is for the stars.
 - **Things in the boot fall straight down and never tip over.** Balancing would be more like life, and would turn a puzzle you

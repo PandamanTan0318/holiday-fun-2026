@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Going, Going, Gold</title>
+    <meta name="description" content="Three wise men have left the shopping until the night before, and it’s all at auction. Watch the faces, mind the purse, and don’t go home without the myrrh." />
+    <meta name="theme-color" content="#1e3a63" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e3a63'/><g fill='%23f2bd35'><path d='M22 66V34l14 12 14-20 14 20 14-12v32z'/><path d='M22 71h56v9H22z'/></g><path d='M36 26v60M50 20v66M64 26v60M16 46h68M16 58h68M16 70h68' stroke='%231e3a63' stroke-width='2.5'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <div id="stand">
+        <canvas id="wall" role="img" aria-label="The auction room, all in little gold tiles"></canvas>
+        <ul id="room" aria-label="Who’s in, and what’s on their knees"></ul>
+      </div>
+      <section id="panel">
+        <header>
+          <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+          </a>
+          <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+          <button class="knob" id="slow" type="button" aria-label="Slower, please" aria-pressed="false" title="Slower, please (S)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h14q3 0 3-3t-3-3M5 16q-1-9 6-9t6 9M7 16v3M14 16v3M18.5 11.5v.1" /></svg>
+          </button>
+          <button class="knob" id="notes" type="button" aria-label="The notebook" title="The notebook (N)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9.5 8.5h5M9.5 12h5M9.5 15.5h3M4 7h3M4 12h3M4 17h3" /></svg>
+          </button>
+          <p id="purse"></p>
+          <button class="knob" id="leave" type="button" aria-label="Leave the sale" title="Leave the sale">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div id="cover">
+          <h1>Going, Going, Gold</h1>
+          <ol id="sales" aria-label="The sales"></ol>
+        </div>
+        <div id="lot">
+          <p id="which"></p>
+          <h2 id="name"></h2>
+          <p id="guess"></p>
+          <p id="about"></p>
+          <p id="bid"><b id="price"></b><span id="holder"></span></p>
+        </div>
+        <div id="letter" tabindex="0"></div>
+        <p id="said"></p>
+        <p class="unseen" id="aloud" aria-live="polite"></p>
+        <div id="kings" role="group" aria-label="The three of you, once each a sale"></div>
+        <div id="acts">
+          <button type="button" id="go"></button>
+          <button type="button" id="again" hidden></button>
+        </div>
+      </section>
+    </main>
+    <dialog id="book" aria-labelledby="book-name">
+      <h2 id="book-name" tabindex="-1" autofocus>The notebook</h2>
+      <ul id="list"></ul>
+      <button type="button" id="shut">Put it away</button>
+    </dialog>
+    <noscript><p>The auction needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

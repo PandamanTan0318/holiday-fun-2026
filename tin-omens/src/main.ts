@@ -362,6 +362,7 @@ function start(room: Room): void {
   let last = 0;
   let seconds = 0;
   let slow = 0;
+  let resting = false;
   let finest = 2;
   let stale = false;
   let drawnFor = 0;
@@ -374,12 +375,16 @@ function start(room: Room): void {
     // Changing the size empties the picture, so it’s only done when there’s about to be another.
     if (stale || devicePixelRatio !== drawnFor) fit();
     // An old machine gets a softer picture, so that the tin still turns when it’s told to.
-    slow = passed > 0.045 ? slow + 1 : Math.max(0, slow - 0.5);
+    slow = passed > 0.045 ? slow + (passed > 0.09 ? 3 : 1) : Math.max(0, slow - 0.5);
     if (slow > 14 && finest > 0.5) {
-      finest = finest > 1 ? 1 : 0.5;
+      // A very slow one won’t manage the one in between either.
+      finest = finest > 1 && passed < 0.09 ? 1 : 0.5;
       slow = 0;
       fit();
     }
+    // If that’s still too much, it draws every other time, and has the rest for listening to whoever’s pressing things.
+    resting = slow > 14 && !resting;
+    slow = Math.min(slow, 30);
     seconds += passed;
     sounds.play();
     if (now === 'pour') {
@@ -420,6 +425,7 @@ function start(room: Room): void {
       near += (1 - near) * Math.min(1, passed * 4);
     }
     const flicker = calm.matches ? 0 : (Math.sin(seconds * 7.3) * 0.5 + Math.sin(seconds * 11.9 + 1) * 0.3 + Math.sin(seconds * 23.1) * 0.2) * (1.05 - near) * (0.6 + 0.4 * Math.sin(seconds * 0.9));
+    if (resting) return;
     // With nothing moving, the last picture will do.
     if (calm.matches) {
       const picture = [...turn.toArray(), heat, poured, shade, near, sure, month, now === 'wait' ? 1 : 0].map((value) => value.toFixed(3)).join();
@@ -528,13 +534,18 @@ soundButton.addEventListener('click', () => {
 });
 showSound();
 
-let room: Room | null = null;
-try {
-  room = new Room(find('#room'));
-} catch {
-  // No WebGL.
-  document.body.dataset.stage = 'broken';
-  find<HTMLElement>('#open-almanac').hidden = true;
-  say('This browser can’t light the candle. It needs WebGL, and that’s turned off here.');
+function light(): void {
+  let room: Room;
+  try {
+    room = new Room(find('#room'));
+  } catch {
+    // No WebGL.
+    document.body.dataset.stage = 'broken';
+    find<HTMLElement>('#open-almanac').hidden = true;
+    say('This browser can’t light the candle. It needs WebGL, and that’s turned off here.');
+    return;
+  }
+  setTimeout(() => start(room));
 }
-if (room) start(room);
+// Making the room takes a while on a slow phone, so there’s something to read first.
+requestAnimationFrame(() => setTimeout(light));

@@ -66,6 +66,14 @@ export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
     ...path([[-0.24, 0.72], [-0.49, 0.34], [-0.55, -0.08], [-0.42, -0.42], [-0.15, -0.62], [0.15, -0.62], [0.42, -0.42], [0.55, -0.08], [0.49, 0.34], [0.24, 0.72]], 28, '#9fb4d6', 0.9),
     ...fill([[0, -0.38], [0.14, -0.1], [0.2, 0.12], [0.13, 0.32], [0, 0.38], [-0.13, 0.32], [-0.2, 0.12], [-0.12, -0.06]], 0.085, '#ffb347', 1.1),
   ],
+  // A camera, with its flash going off.
+  'everybody-in': [
+    ...path([[-0.9, -0.36], [-0.42, -0.36], [-0.28, -0.6], [0.28, -0.6], [0.42, -0.36], [0.9, -0.36], [0.9, 0.62], [-0.9, 0.62], [-0.9, -0.36]], 52, '#ffcf4d'),
+    ...ring(24, 0.36, '#f4f0ff').map((star) => ({ ...star, y: star.y + 0.12 })),
+    ...ring(12, 0.18, '#8fd0ff', 1.1).map((star) => ({ ...star, y: star.y + 0.12 })),
+    ...ring(6, 0.1, '#ffffff', 1.2).map((star) => ({ x: star.x + 0.6, y: star.y - 0.78, colour: star.colour, size: star.size })),
+    { x: 0.6, y: -0.78, colour: '#ffffff', size: 1.7 },
+  ],
   // A toy on a keyring, with a small face on its screen.
   'grow-up-so-fast': [
     ...ring(40, 1, '#ff6f96').map((star) => ({ ...star, y: star.y * 0.86 + 0.1 })),

@@ -1,5 +1,19 @@
+import { KEPT_AS as MINCE_AS, readKept as readMince } from '../../mince-field/src/store';
+import { STOPS as MINCE_FIELDS } from '../../mince-field/src/words';
+import { KEPT_AS as PRINTER_AS, readKept as readPrinter } from '../../mid-printer/src/store';
+import { JOBS as SHEETS } from '../../mid-printer/src/words';
+import { DRAWER_AS, readDrawer } from '../../city-council/src/store';
+import { readRecord as readCase, RECORD_AS as CASE_AS } from '../../holly-v-ivy/src/store';
 import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
 import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
+import { SALES } from '../../going-gold/src/lots';
+import { doneSoFar as salesDone, readBook as readSales, SAVED_AS as SALES_AS } from '../../going-gold/src/store';
+import { NIGHTS as CARD_NIGHTS } from '../../we-three-kings/src/nights';
+import { doneSoFar as nightsDone, matchesIn, readTin, SAVED_AS as TIN_AS } from '../../we-three-kings/src/store';
+import { doneSoFar, readLog, SAVED_AS as HARBOUR_AS } from '../../three-ships/src/store';
+import { WATCHES as HOURS } from '../../three-ships/src/watches';
+import { PICTURES } from '../../everybody-in/src/family';
+import { goodSoFar, readAlbum, SAVED_AS as ALBUM_AS, takenSoFar } from '../../everybody-in/src/store';
 import { PARTIES as NEW_YEARS } from '../../second-hand/src/parties';
 import { letIn, readBook as readClock, SAVED_AS as CLOCK_AS } from '../../second-hand/src/store';
 import { lessonsPassed, licensed, readRecord, SAVED_AS as LESSONS_AS } from '../../watch-out/src/store';
@@ -59,6 +73,8 @@ import { DONE_AS as BOOTS_AS, packingNote } from '../../driving-home/src/store';
 import { CHOIR_AS, choirNote } from '../../fishful/src/store';
 import { doorstepNote, NIGHTS_AS as DOORSTEP_AS } from '../../until-we-get-some/src/store';
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
+import { doneCount, neatCount, readTickets, SAVED_AS as TICKETS_AS } from '../../in-a-mangle/src/store';
+import { JOBS } from '../../in-a-mangle/src/jobs';
 import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
 import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
@@ -348,6 +364,77 @@ export function lostInTranslationNote(read: Read): string | null {
   if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
   if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
   return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
+}
+
+export function hollyVIvyNote(read: Read): string | null {
+  const { won, verdict } = readCase(read(CASE_AS));
+  if (verdict) return 'The ivy’s in the carol';
+  return won ? `${won} of 6 hearings won` : null;
+}
+
+export function cityCouncilNote(read: Read): string | null {
+  const { built, best, moves } = readDrawer(read(DRAWER_AS));
+  if (built) return `${built === 1 ? 'One city' : `${built} cities`} built, with ${best} approval${built === 1 ? '' : ' at best'}`;
+  return moves.length ? 'A town on the drawing board' : null;
+}
+
+export function midPrinterNote(read: Read): string | null {
+  const { job, done, fixed } = readPrinter(read(PRINTER_AS));
+  if (fixed) return `${fixed} ${fixed === 1 ? 'printer' : 'printers'} mended for other people`;
+  if (done) return 'Every sheet printed';
+  return job ? `${job} of ${SHEETS.length} sheets printed` : null;
+}
+
+export function minceFieldNote(read: Read): string | null {
+  const { stop, here, done, crossed } = readMince(read(MINCE_AS));
+  if (crossed) return `${crossed} other ${crossed === 1 ? 'field' : 'fields'} crossed`;
+  if (done) return 'All the way up to Mrs Pargeter’s';
+  return stop || here ? `${stop} of ${MINCE_FIELDS.length} fields crossed` : null;
+}
+
+/** `On watch at six o’clock`, then the best morning after that. */
+export function threeShipsNote(read: Read): string | null {
+  const log = readLog(read(HARBOUR_AS));
+  const done = doneSoFar(log);
+  if (log.best) return `${log.best} ships in one morning`;
+  if (done === HOURS.length) return 'Everybody in, in the morning';
+  return done ? `On watch at ${HOURS[done]!.hour.toLowerCase()}` : null;
+}
+
+/** What’s been bought, then the most brought home. */
+export function goingGoldNote(read: Read): string | null {
+  const book = readSales(read(SALES_AS));
+  const done = salesDone(book);
+  if (book.best) return `${book.best} left in the purse, at best`;
+  if (done === SALES.length) return 'You got everything you came for';
+  return done ? `Got: ${SALES[done - 1]!.goal.name.replace(/^A /, 'a ').replace(/^[GFM]/, (first) => first.toLowerCase())}` : null;
+}
+
+/** How many of the twelve nights, then how many matches. */
+export function weThreeKingsNote(read: Read): string | null {
+  const tin = readTin(read(TIN_AS));
+  const done = nightsDone(tin);
+  if (!done) return null;
+  return done === CARD_NIGHTS.length ? `All twelve nights, and ${matchesIn(tin)} matches` : `${done} ${done === 1 ? 'night' : 'nights'} of cards with Gran`;
+}
+
+/** `You’re up to 1976`, then how many came out well. */
+export function everybodyInNote(read: Read): string | null {
+  const album = readAlbum(read(ALBUM_AS));
+  const taken = takenSoFar(album);
+  if (!taken) return null;
+  if (taken < PICTURES.length) return `You’re up to ${PICTURES.find(({ year }) => !album[year])!.year}`;
+  const good = goodSoFar(album);
+  return good === taken ? 'Everybody in, in all eight' : `The album’s full, and ${good} of ${taken} came out well`;
+}
+
+export function inAMangleNote(read: Read): string | null {
+  const tickets = readTickets(read(TICKETS_AS));
+  const done = doneCount(tickets);
+  if (done === 0) return null;
+  if (done < JOBS.length) return `${done} of ${JOBS.length} folded`;
+  const neat = neatCount(tickets);
+  return neat === JOBS.length ? `All ${done} folded, and not a crease wasted` : `All ${done} folded, ${neat} as neatly as can be`;
 }
 
 export function tinOmensNote(read: Read): string | null {

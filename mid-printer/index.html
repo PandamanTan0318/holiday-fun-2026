@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>In the Bleak Mid-Printer</title>
+    <meta name="description" content="It’s Christmas Eve, the carol sheets have to be done by six, and the printer’s got other ideas. Open the doors, read the manual, and find out what’s the matter with it." />
+    <meta name="theme-color" content="#222b45" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23fff' d='M8 2h16v10H8zM8 18h16v12H8z'/><rect x='2' y='10' width='28' height='13' rx='3' fill='%23ddd1b7' stroke='%232d2a3a' stroke-width='2'/><circle cx='25' cy='15' r='2' fill='%23cf3640'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.500v-15L7 9z" /><path class="on" d="M15 8.500q3 3.500 0 7M18 5.500q5.500 6.500 0 13" fill="none" stroke="currentColor" stroke-width="2.200" /><path class="off" d="M15 9.500l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.200" /></svg></button>
+      <p id="job" hidden><b id="clock"></b> <span id="name"></span></p>
+    </header>
+    <main>
+      <div id="office">
+        <div id="room">
+          <svg id="printer" viewBox="0 0 640 600" role="group" aria-label="The printer"></svg>
+          <p id="note"></p>
+        </div>
+        <div id="panel" role="group" aria-label="The front of the printer">
+          <p id="lcd"></p>
+          <div id="keys">
+            <button type="button" data-do="menu">Menu</button>
+            <button type="button" data-do="up" aria-label="Up"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14 10 6l7 8z" /></svg></button>
+            <button type="button" data-do="down" aria-label="Down"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6l7 8 7-8z" /></svg></button>
+            <button type="button" data-do="ok">OK</button>
+            <button type="button" id="go" data-do="go">Go</button>
+          </div>
+        </div>
+        <p id="said"></p>
+        <button class="big" id="tuck" type="button" hidden></button>
+        <div id="help">
+          <button class="plain" id="read" type="button">Read the manual</button>
+          <button class="plain" id="ring" type="button">Ring the helpline</button>
+        </div>
+      </div>
+      <aside id="manual" aria-label="The manual"><div id="leaf"></div><button class="big" id="shut" type="button">Put it down</button></aside>
+      <div id="over" hidden><article id="sheet" role="dialog" aria-labelledby="sheet-name" tabindex="-1"></article></div>
+    </main>
+    <p id="heard" class="unseen" role="status"></p>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

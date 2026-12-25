@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Away in a Mangle</title>
+    <meta name="description" content="Christmas Eve at the laundry. Fold everybody’s cloths until they show what’s wanted, and nothing that isn’t." />
+    <meta name="theme-color" content="#0f4a50" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M10 10h80v80H10z' fill='%23f6efdf'/><path d='M90 38v52H38z' fill='%23d43d2a'/><path d='M38 90 90 38H38z' fill='%23eda81f'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <header>
+        <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+        </a>
+        <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+        <p id="count"></p>
+        <button class="tab" id="open-tickets" type="button">Tickets</button>
+      </header>
+
+      <section id="title">
+        <h1>Away in a Mangle</h1>
+        <p>It’s Christmas Eve, and you’re on nights at the laundry. Everybody wants something folded, and everybody’s particular.</p>
+        <button class="big" id="begin" type="button">Clock on</button>
+      </section>
+
+      <section id="ticket" aria-labelledby="who">
+        <h2 id="who" tabindex="-1"></h2>
+        <p id="what"></p>
+        <p id="asks"></p>
+        <canvas id="photo" hidden></canvas>
+        <ul id="goals"></ul>
+        <p id="folds"></p>
+      </section>
+
+      <div id="stage">
+        <canvas id="table"></canvas>
+      </div>
+
+      <section id="tools" aria-label="Folding">
+        <p id="news"></p>
+        <div class="row">
+          <button class="plain" id="undo" type="button">Undo</button>
+          <button class="plain" id="shake" type="button">Shake it out</button>
+          <button class="plain" id="over" type="button">Turn it over</button>
+          <button class="plain" id="flap" type="button" aria-pressed="false">Just the flap</button>
+          <button class="plain" id="stuck" type="button">I’m stuck</button>
+        </div>
+        <button class="big" id="press" type="button">Put it through the mangle</button>
+      </section>
+
+      <section id="turning" aria-label="The mangle">
+        <p id="said" tabindex="-1"></p>
+        <div class="row">
+          <button class="big" id="handle" type="button">Turn the handle</button>
+          <button class="big" id="next" type="button">Next</button>
+          <button class="plain" id="again" type="button">Fold it again</button>
+        </div>
+      </section>
+      <p id="aloud" class="unseen" role="status"></p>
+      <p id="keys" class="unseen">Left and right arrows choose which way to fold, up and down arrows move the crease, and Enter folds. F is for just the flap, T turns the cloth over, U takes back a fold, S shakes it out and H is for help.</p>
+    </main>
+
+    <dialog id="tickets" aria-labelledby="tickets-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="tickets-name" tabindex="-1">Tonight’s tickets</h2>
+      <p id="tally"></p>
+      <ol id="jobs"></ol>
+      <div id="basket" hidden>
+        <h3>Lost property</h3>
+        <p id="basket-says"></p>
+        <button class="big" id="rummage" type="button">Rummage</button>
+      </div>
+      <button class="plain" id="night" type="button" hidden>Go and see the baby</button>
+    </dialog>
+
+    <dialog id="note" aria-labelledby="note-name">
+      <h2 id="note-name">A note, under the door</h2>
+      <p id="note-text" tabindex="-1"></p>
+      <button class="big" id="pocket" type="button">Put it with the others</button>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
