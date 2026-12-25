@@ -1,0 +1,465 @@
+@font-face {
+  font-family: Caudex;
+  src: url('./fonts/caudex-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Caudex;
+  src: url('./fonts/caudex-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Caudex;
+  src: url('./fonts/caudex-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Log;
+  src: url('./fonts/la-belle-aurore-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* A sea chart on a dark table, and the harbourmaster’s log beside it. */
+:root {
+  --ink: #2b2f55;
+  --paper: #f6ecd2;
+  --sea: #acd3d2;
+  --red: #b8442f;
+  --tall: 100vh;
+}
+@supports (height: 100dvh) {
+  :root {
+    --tall: 100dvh;
+  }
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  height: 100%;
+  background: var(--ink);
+}
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: radial-gradient(circle at 35% 30%, #434a7d, var(--ink) 75%);
+  font: 400 18px/1.35 Caudex, Palatino, serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[hidden] {
+  display: none !important;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid #e0872a;
+  outline-offset: 2px;
+}
+main {
+  --across: min(var(--tall) - 28px, 100vw - 440px);
+  display: grid;
+  grid-template-columns: var(--across) minmax(0, 400px);
+  gap: 18px;
+  justify-content: center;
+  align-content: center;
+  height: 100%;
+}
+#sheet {
+  position: relative;
+  width: var(--across);
+  height: var(--across);
+  box-shadow: 0 0 0 6px var(--paper), 0 16px 40px rgb(0 0 0 / 0.45);
+}
+#chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#chart:focus-visible {
+  outline-offset: 8px;
+}
+body[data-stage='play'] #chart {
+  cursor: crosshair;
+}
+#held,
+#stamp {
+  position: absolute;
+  left: 50%;
+  pointer-events: none;
+  text-align: center;
+}
+#held {
+  top: 16px;
+  width: max-content;
+  max-width: 92%;
+  padding: 5px 16px;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 99px;
+  transform: translateX(-50%);
+}
+#stamp {
+  top: 42%;
+  width: max-content;
+  max-width: 90%;
+  padding: 4px 22px;
+  border: 5px double var(--red);
+  border-radius: 8px;
+  color: var(--red);
+  background: rgb(246 236 210 / 0.9);
+  font-size: clamp(26px, 5vw, 46px);
+  font-weight: 700;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%) rotate(-7deg);
+}
+#panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: var(--across);
+  min-height: 0;
+  padding: 14px 20px 16px;
+  background: var(--paper);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+header {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.gap {
+  flex: 1;
+}
+.knob {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  background: none;
+}
+.knob:hover,
+#hold[aria-pressed='true'],
+#quick[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.knob svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[aria-pressed='true'] .off,
+[aria-pressed='false'] .on {
+  display: none;
+}
+body:not([data-stage='play']) .playing,
+body:not([data-stage='play']) #desk,
+body[data-stage='play'] #title {
+  display: none;
+}
+#title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+h1 {
+  font-size: 37px;
+  line-height: 1;
+}
+h1 small {
+  display: block;
+  margin-top: 4px;
+  color: var(--red);
+  font-size: 0.72em;
+  font-weight: 400;
+  font-style: italic;
+}
+#hours {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  flex: none;
+  gap: 3px;
+  padding: 0;
+  list-style: none;
+}
+#hours button {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  padding: 0 0 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: linear-gradient(to top, var(--sea) var(--up), #f0d89a var(--up));
+}
+#hours button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#hours button[aria-pressed='true'] {
+  outline: 3px solid var(--red);
+  outline-offset: 0;
+}
+#hours .marks {
+  position: absolute;
+  inset: auto 0 1px;
+  font-size: 13px;
+  line-height: 1;
+}
+#letter {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 20px;
+  overflow: auto;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+#letter h2 {
+  font-size: 23px;
+  line-height: 1.2;
+}
+#letter p {
+  margin-top: 0.5em;
+}
+#letter .hand {
+  font: 400 22px/1.3 Log, cursive;
+}
+#letter .aside {
+  font-style: italic;
+}
+.acts {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acts button {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: none;
+}
+.acts .big {
+  color: var(--paper);
+  background: var(--ink);
+  font-weight: 700;
+}
+.acts button:hover {
+  color: var(--paper);
+  background: var(--red);
+}
+#desk {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+#score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--ink);
+}
+#in {
+  font-size: 25px;
+  line-height: 1.1;
+}
+#bumps {
+  display: inline-flex;
+  gap: 5px;
+}
+#bumps i {
+  width: 20px;
+  height: 20px;
+  border: 6px solid;
+  border-color: var(--red) #fff;
+  border-radius: 50%;
+  outline: 1.5px solid var(--ink);
+}
+#bumps .lost {
+  opacity: 0.2;
+}
+#log {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  font: 400 21px/1.22 Log, cursive;
+  list-style: none;
+}
+#log li {
+  padding: 3px 0 2px;
+  border-bottom: 1px solid rgb(43 47 85 / 0.18);
+}
+#log .near {
+  color: var(--red);
+}
+#log .bump {
+  color: #fff6e0;
+  background: var(--red);
+  padding-inline: 8px;
+}
+
+@media (max-width: 1100px) and (orientation: portrait) {
+  main {
+    --across: min(100vw - 12px, var(--tall) - 292px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: max(6px, env(safe-area-inset-top)) 6px 0;
+  }
+  /* There’s more to read by then than there is to look at. */
+  body[data-stage='end'] main {
+    --across: min(100vw - 12px, var(--tall) - 400px);
+  }
+  body[data-stage='end'] :is(h1, #hours) {
+    display: none;
+  }
+  #sheet {
+    flex: none;
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+  #panel {
+    flex: 1;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    gap: 6px;
+    padding: 8px 14px max(8px, env(safe-area-inset-bottom));
+  }
+  #title {
+    gap: 7px;
+  }
+  h1 {
+    font-size: min(25px, 6.4vw);
+  }
+  h1 small {
+    display: inline;
+  }
+  #hours button {
+    height: 40px;
+    font-size: 16px;
+  }
+  body[data-stage='title'] header,
+  body[data-stage='end'] header {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+  }
+  body:not([data-stage='play']) .knob {
+    background: var(--paper);
+  }
+  #log {
+    font-size: 19px;
+  }
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  body {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  #letter h2 {
+    font-size: 19px;
+  }
+  #letter .hand {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .acts button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 1000px) and (orientation: landscape), (max-height: 620px) and (orientation: landscape) {
+  body {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  main {
+    --across: min(var(--tall) - 12px, 100vw - 262px);
+    grid-template-columns: var(--across) minmax(0, 340px);
+    gap: 10px;
+  }
+  #sheet {
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+  #panel {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  #title {
+    gap: 6px;
+  }
+  .knob {
+    width: 40px;
+    height: 40px;
+  }
+  h1 {
+    font-size: 21px;
+  }
+  h1 small {
+    margin: 0;
+  }
+  #hours button {
+    height: 36px;
+    font-size: 14px;
+  }
+  #hours .marks {
+    font-size: 10px;
+  }
+  #letter h2 {
+    font-size: 17px;
+  }
+  #letter .hand,
+  #log {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+  body[data-stage='end'] :is(h1, #hours) {
+    display: none;
+  }
+  .acts button {
+    min-height: 40px;
+    padding: 3px 10px;
+  }
+  #in {
+    font-size: 19px;
+  }
+}
