@@ -310,6 +310,24 @@
   and some of the mistakes turn out better than the right answers.
 - **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
 - **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.
+- **A leaf turns when three touch it, and that’s as far as it goes.** Letting it spread was tried on paper first, and one leaf
+  could bring down a wall. Two along a straight edge is safe, so what gets turned is whatever was sticking out.
+- **The ivy goes first, with one leaf.** Two evenly matched computers win about as often as each other that way on most walls.
+- **A wall can be left as a list of moves.** Playing them again gives the same wall, mistletoe included, which is also how
+  taking a leaf back works.
+- **The ivy isn’t a tree.** The carol’s last line is about trees, so winning the case can’t win the crown, and the ending asks
+  what to do about it.
+- **The shed’s worth knocking down.** It offers more approval after every plan, and spoils the plots round it if it’s kept, so
+  keeping it costs something. Nothing says that it matters.
+- **Every ending at the City Council is a good one.** If the shed’s gone, it happens wherever people liked least, and somebody
+  there makes room.
+- **A plan that falls short is only that plan again.** The earlier ones stay approved, and the last building can be taken back.
+- **What a building’s worth is shown before it’s built.** On a touch screen the first tap shows it and the second one builds.
+- **The helpline always knows what to do next.** The puzzle’s in the manual and the machine, and nobody should be stuck on
+  Christmas Eve. After a call-out it’s mentioned that you rang, and that’s all it costs.
+- **The printer only ever complains about one thing at a time**, and not until somebody presses Go. A blank sheet isn’t an error
+  as far as it’s concerned.
+- **Nothing breaks.** Every part can be pushed, pulled and put back wrong, and it’ll all still come right.
 - **Everybody In never says no.** You can press with somebody unhappy or blinking, and the album says so underneath. Bad
   family photographs are the good ones, and any picture can be taken again.
 - **What people want is one plain rule each, said the way they’d say it.** The tests solve every picture, so there’s always a
@@ -335,3 +353,7 @@
 - **Tickets ask for what shows, not for a set of folds.** Any way of getting there counts. Every “can be done in” was
   searched for, and the tests check that nothing shorter works for all but the longest.
 - **The mangle plays one line of the carol for each ticket**, at whatever speed you turn it. You only hear it all at the end.
+- **Every mince field can be crossed without guessing.** A field’s only used if the shepherd can get across it from the gate,
+  and the shepherd only knows what’s on the screen. So a hint’s never a secret, and a bang’s never bad luck.
+- **A mince pie going off doesn’t end anything.** Losing a whole field to one slip is the worst part of minesweeper. It’s
+  counted instead, and a field without a bang gets its own words.

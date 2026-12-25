@@ -1,10 +1,10 @@
 # Holiday fun
 
-Forty-three things to play with in the browser, and a home page to pick between them.
+Forty-seven things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-three snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: thirty-seven snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -40,6 +40,10 @@ Forty-three things to play with in the browser, and a home page to pick between 
 | New Year’s Resolution, blurry pictures to clear up a square at a time | `/new-years-resolution/` | `new-years-resolution/` ([more](new-years-resolution/README.md)) |
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| The Holly v. The Ivy, a board game about growing over buildings | `/holly-v-ivy/` | `holly-v-ivy/` ([more](holly-v-ivy/README.md)) |
+| Once in Royal David's City Council, a new town to plan | `/city-council/` | `city-council/` ([more](city-council/README.md)) |
+| In the Bleak Mid-Printer, a printer to get to the bottom of | `/mid-printer/` | `mid-printer/` ([more](mid-printer/README.md)) |
+| The Mince Field, minesweeper with mince pies and animals who can’t agree how to count | `/mince-field/` | `mince-field/` ([more](mince-field/README.md)) |
 | I Saw Three Ships and a Near Miss, a harbour to bring everybody into with a pencil | `/three-ships/` | `three-ships/` ([more](three-ships/README.md)) |
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
 | Everybody In, a family photograph every ten years, with nobody blinking | `/everybody-in/` | `everybody-in/` ([more](everybody-in/README.md)) |
