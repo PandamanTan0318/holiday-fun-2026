@@ -84,7 +84,7 @@ function reserve(): void {
   all.style.minHeight = '0';
   const most = Math.max(...job.things.map((id) => {
     label(id);
-    return all.offsetHeight;
+    return Math.ceil(all.getBoundingClientRect().height);
   }));
   all.style.minHeight = `${most}px`;
   label(chosen);
@@ -645,4 +645,6 @@ const again = () => {
 };
 addEventListener('resize', again);
 void document.fonts.ready.then(again);
+// And again if one turns up late.
+document.fonts.addEventListener('loadingdone', again);
 openTitle();
