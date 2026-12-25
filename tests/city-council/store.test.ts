@@ -8,7 +8,7 @@ const moves: Move[] = [{ do: 'refuse', card: 1 }, { do: 'build', card: 0, at: fi
 describe('the drawer', () => {
   it('keeps a city as what was decided in it', () => {
     const drawer = readDrawer(JSON.stringify({ seed: 3, moves, built: 2, best: 230, ended: ['tower', 'shed', 'inn', 'moon'] }));
-    expect(drawer).toEqual({ seed: 3, moves, built: 2, best: 230, ended: expect.arrayContaining(['shed', 'tower']) as string[] });
+    expect(drawer).toEqual({ seed: 3, moves, last: null, built: 2, best: 230, ended: expect.arrayContaining(['shed', 'tower']) as string[] });
     expect(drawer.ended).toHaveLength(2);
     expect(replay(3, moves).city).toEqual(replay(3, drawer.moves).city);
   });

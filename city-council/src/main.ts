@@ -237,7 +237,7 @@ function likes(id: string): HTMLElement {
   const { likes: all, knack } = building(id);
   const list = make('span', { className: 'likes' });
   const chip = (worth: number, words: string): HTMLElement => make('span', { className: worth < 0 ? 'no' : 'yes' }, make('b', {}, `${worth < 0 ? '−' : '+'}${Math.abs(worth)}`), ` ${words}`);
-  if (knack === 'any') list.append(chip(1, 'for each thing next to it, not counting rocks'));
+  if (knack === 'any') list.append(chip(1, 'for each thing next to it, not counting rocks or the shed'));
   if (knack === 'mix') list.append(chip(2, 'for each different sort next to it'));
   if (knack === 'count') list.append(chip(2, 'for each home within two plots'));
   for (const sort of [...SORTS].sort((a, b) => (all[b] ?? 0) - (all[a] ?? 0))) if (all[sort]) list.append(chip(all[sort], SORT_NAMES[sort]));
@@ -301,10 +301,11 @@ function letter(words: string, from: string, mood: '' | 'cheer' | 'moan'): void 
 /** Somebody next door writes in. */
 function writeIn(was: City, id: string, at: number, worth: number): void {
   const all = says(was, id, at);
-  const { cheer, moan } = building(id);
+  const { cheer, moan, knack } = building(id);
   const from = WRITERS[(at * 5 + drawer.moves.length * 7) % WRITERS.length]!;
   const shed = all.some((each) => was.plots[each.at] === COWSHED);
-  if (worth <= 1 && shed && all.every((each) => each.worth >= 0 || was.plots[each.at] === COWSHED)) letter(SHED_LETTER, from, 'moan');
+  // The odd ones only ever mind the shed, and they’ve got something of their own to say.
+  if (worth <= 1 && shed && !knack && all.every((each) => each.worth >= 0 || was.plots[each.at] === COWSHED)) letter(SHED_LETTER, from, 'moan');
   else if (worth <= 1 && all.some((each) => each.worth < 0)) letter(moan, from, 'moan');
   else if (worth >= 3) letter(cheer, from, 'cheer');
   else letter(all.length ? 'No letters. Nobody minds.' : 'No letters. Nobody’s near enough to mind.', 'The post', '');
@@ -319,6 +320,7 @@ function decide(move: Move): void {
   held = -1;
   save({ moves });
   const now = performance.now();
+  turned = now;
   if (move.do === 'build') {
     const worth = city.worth[move.at]!;
     if (!still.matches) rising.set(move.at, now);
@@ -333,6 +335,7 @@ function decide(move: Move): void {
     $('over').hidden = true;
   }
   if (move.do === 'shed' && !move.keep) {
+    letter('It came down in about a minute. The ox watched.', 'Enforcement', '');
     if (!still.matches) falling = now;
     noise.crash();
   }
@@ -375,10 +378,12 @@ let turned = -Infinity;
 let clicked = -Infinity;
 // The second half of a double click belongs to whatever was there for the first.
 addEventListener('click', (event) => {
-  if (event.detail > 1 && clicked <= turned) {
+  const now = performance.now();
+  if (event.detail > 1 && clicked <= turned && now - turned < 400) {
     event.preventDefault();
     event.stopPropagation();
-  } else clicked = performance.now();
+  }
+  clicked = now;
 }, true);
 function put(name: string, big: boolean, ...inside: readonly (Node | string)[]): void {
   clearTimeout(waiting);
@@ -547,7 +552,8 @@ function onward(): void {
   const mine = drawer.seed;
   drawer = look();
   if (drawer.seed === mine) drawer = { ...drawer, moves: [], seed: Math.floor(Math.random() * 0xffffffff) };
-  save({ built: drawer.built + 1, best: Math.max(drawer.best, score), ended: ENDINGS.filter((each) => each === id || drawer.ended.includes(each)) });
+  // Two tabs might both have been up all night with the same one.
+  save({ last: mine, built: drawer.built + (drawer.last === mine ? 0 : 1), best: Math.max(drawer.best, score), ended: ENDINGS.filter((each) => each === id || drawer.ended.includes(each)) });
   $('night').hidden = true;
   noise.carol();
   morning(id, score, first);

@@ -115,6 +115,19 @@ for (const keep of [true, false])
     await expect(page.getByRole('heading', { name: 'Plan one' })).toBeVisible();
   });
 
+test('shows the whole night without anything on top of it', async ({ page }) => {
+  const moves = play((city) => city.plan >= PLANS);
+  for (const [width, height] of [[320, 568], [667, 375], [390, 844], [1280, 720]] as const) {
+    await page.setViewportSize({ width, height });
+    await turnUp(page, { moves });
+    await press(page, 'Carry on');
+    const [model, line, on] = [(await page.locator('#model').boundingBox())!, (await page.locator('#line').boundingBox())!, (await page.locator('#on').boundingBox())!];
+    expect(line.y >= model.y + model.height || line.x >= model.x + model.width).toBe(true);
+    expect(on.y + on.height).toBeLessThanOrEqual(height);
+    expect(model.height).toBeGreaterThan(150);
+  }
+});
+
 test('fits across the screen, and goes home', async ({ page }) => {
   await press(page, 'See the plans');
   await press(page, 'Start building');

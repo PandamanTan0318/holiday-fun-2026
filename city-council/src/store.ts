@@ -7,6 +7,8 @@ export interface Drawer {
   /** Which city this is, and everything that’s been decided in it. */
   readonly seed: number;
   readonly moves: readonly Move[];
+  /** The last city that was finished, so that it’s only counted once. */
+  readonly last: number | null;
   /** Cities finished, and the most any of them came to. */
   readonly built: number;
   readonly best: number;
@@ -14,7 +16,7 @@ export interface Drawer {
   readonly ended: readonly string[];
 }
 /** Everybody’s first city’s the same one. */
-export const BLANK: Drawer = { seed: 3, moves: [], built: 0, best: 0, ended: [] };
+export const BLANK: Drawer = { seed: 3, moves: [], last: null, built: 0, best: 0, ended: [] };
 
 /** Goes through everything that was decided, up to anything that couldn’t have been. */
 export function replay(seed: number, moves: readonly Move[]): { city: City; moves: Move[] } {
@@ -55,7 +57,7 @@ export function readDrawer(text: string | null): Drawer {
     return BLANK;
   }
   if (!object(saved)) return BLANK;
-  const { seed, moves, built, best, ended } = saved;
+  const { seed, moves, last, built, best, ended } = saved;
   const from = Number.isInteger(seed) ? whole(seed, 0xffffffff) : BLANK.seed;
   const listed: Move[] = [];
   for (const each of Array.isArray(moves) ? (moves as unknown[]).slice(0, 200) : []) {
@@ -66,6 +68,7 @@ export function readDrawer(text: string | null): Drawer {
   return {
     seed: from,
     moves: replay(from, listed).moves,
+    last: Number.isInteger(last) ? whole(last, 0xffffffff) : null,
     built: whole(built, 9999),
     best: whole(best, 9999),
     ended: Array.isArray(ended) ? ENDINGS.filter((id) => ended.includes(id)) : [],

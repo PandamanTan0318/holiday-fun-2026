@@ -126,11 +126,12 @@ class Kit {
     const [cx, cy] = project([this.x + x, this.y + y, 0]);
     const s = size * this.rise;
     pen.fillStyle = this.tint('#3a2430', 0.2);
-    pen.globalAlpha = 0.25;
+    const solid = pen.globalAlpha;
+    pen.globalAlpha = solid * 0.25;
     pen.beginPath();
     pen.ellipse(cx + 3 * s, cy, 8 * s, 4 * s, 0, 0, 7);
     pen.fill();
-    pen.globalAlpha = 1;
+    pen.globalAlpha = solid;
     pen.fillStyle = this.tint(BROWN);
     pen.fillRect(cx - 1.3 * s, cy - 10 * s, 2.6 * s, 10 * s);
     for (const [dx, dy, r, shade] of [[0, -15, 8, 0.24], [-2.4, -17, 5.6, 0]] as const) {
