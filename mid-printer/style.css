@@ -116,7 +116,7 @@ main { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); g
   #panel { grid-template-columns: minmax(0, 1fr); }
   #keys { grid-template-columns: repeat(3, 1fr) 80px; }
 }
-@media (min-width: 701px) and (min-height: 800px) {
+@media (min-width: 701px) and (min-height: 860px) {
   #room { width: min(100%, calc((100svh - 330px) * 1.0667)); }
   #note { position: absolute; left: 0; top: 34%; width: 23%; padding: 11px 10px 13px; font-size: 16px; rotate: -2deg; }
 }
