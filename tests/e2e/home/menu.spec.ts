@@ -297,6 +297,13 @@ test('opens The Mince Field', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'The Mince Field' })).toBeVisible();
 });
 
+test('opens Cross Words', async ({ page, hasTouch }) => {
+  const field = page.getByRole('link', { name: 'Cross Words' });
+  await (hasTouch ? field.tap() : field.click());
+  await expect(page).toHaveURL(/\/cross-words\/$/);
+  await expect(page.getByRole('heading', { name: 'Cross Words' })).toBeVisible();
+});
+
 test('opens We Won’t Go Until We Get Some', async ({ page, hasTouch }) => {
   const door = page.getByRole('link', { name: 'We Won’t Go' });
   await (hasTouch ? door.tap() : door.click());

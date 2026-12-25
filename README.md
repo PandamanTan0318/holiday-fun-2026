@@ -1,10 +1,10 @@
 # Holiday fun
 
-Fifty-four things to play with in the browser, and a home page to pick between them.
+Fifty-five things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: forty-four snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: forty-five snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -46,6 +46,7 @@ Fifty-four things to play with in the browser, and a home page to pick between t
 | Once in Royal David's City Council, a new town to plan | `/city-council/` | `city-council/` ([more](city-council/README.md)) |
 | In the Bleak Mid-Printer, a printer to get to the bottom of | `/mid-printer/` | `mid-printer/` ([more](mid-printer/README.md)) |
 | The Mince Field, minesweeper with mince pies and animals who can’t agree how to count | `/mince-field/` | `mince-field/` ([more](mince-field/README.md)) |
+| Cross Words, crosswords made out of an argument over Christmas dinner | `/cross-words/` | `cross-words/` ([more](cross-words/README.md)) |
 | I Saw Three Ships and a Near Miss, a harbour to bring everybody into with a pencil | `/three-ships/` | `three-ships/` ([more](three-ships/README.md)) |
 | Driving Home with Christmas, awkward things to fit in nine car boots | `/driving-home/` | `driving-home/` ([more](driving-home/README.md)) |
 | O Come, All Ye Fishful, sixteen fish to sing to and sign up for a choir | `/fishful/` | `fishful/` ([more](fishful/README.md)) |

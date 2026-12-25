@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cross Words at `/cross-words/`: crosswords where every clue’s something that somebody’s just said over Christmas dinner. Five
+  to do, on odder and odder bits of paper, with rings round some of the squares. After that there are as many more as you like.
 - O Come, Let Us Draw Him at `/let-us-draw-him/`: a drawing game. Somebody’s been in every house in Little Dithering, and
   you’re the police sketch artist. Six witnesses, one of them a dog and one a snowman, say what they saw, and you draw it in
   crayon. Then it’s cut out and put in an old black and white film: your face on the posters, your hand down the chimney, your

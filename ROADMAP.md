@@ -90,6 +90,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Once in Royal David’s City Council**, a town to plan (`city-council/`).
 - [x] **In the Bleak Mid-Printer**, a printer to mend (`mid-printer/`).
 - [x] **The Mince Field**, minesweeper with animals who count differently (`mince-field/`).
+- [x] **Cross Words**, crosswords made out of what everybody’s saying (`cross-words/`).
 - [x] **The Second Hand**, ten quick jobs before midnight (`second-hand/`).
 - [x] **Tin Omens**, tin to turn until its shadow is something (`tin-omens/`).
 - [x] **Everybody In**, a family photograph every ten years (`everybody-in/`).

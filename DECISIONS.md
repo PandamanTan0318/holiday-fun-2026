@@ -367,6 +367,10 @@
   and the shepherd only knows what’s on the screen. So a hint’s never a secret, and a bang’s never bad luck.
 - **A mince pie going off doesn’t end anything.** Losing a whole field to one slip is the worst part of minesweeper. It’s
   counted instead, and a field without a bang gets its own words.
+- **A crossword’s clues are things people say, with a gap.** You don’t have to know any general knowledge or how cryptic clues
+  work, and whoever said it is part of the clue.
+- **The crossword grids are laid out from a seed with whole-number dice and no random sorting.** Browsers don’t all sort the
+  same way when the comparison’s random, and everybody’s rings have to say the same thing.
 - **Anything that fits can be driven off in Driving Home with Christmas, whoever’s upset.** The letter about what became of the
   trifle is half the fun, and nobody gets stuck. Doing it properly is for the stars.
 - **Things in the boot fall straight down and never tip over.** Balancing would be more like life, and would turn a puzzle you
