@@ -86,8 +86,16 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **New Year’s Resolution**, pictures to clear up and guess (`new-years-resolution/`).
 - [x] **Should Auld Acquaintance Be Forgot**, a party of names to remember (`auld-acquaintance/`).
 - [x] **Fa La La Lost in Translation**, a language to work out (`lost-in-translation/`).
+- [x] **The Holly v. The Ivy**, a board game against the holly (`holly-v-ivy/`).
+- [x] **Once in Royal David’s City Council**, a town to plan (`city-council/`).
+- [x] **In the Bleak Mid-Printer**, a printer to mend (`mid-printer/`).
+- [x] **The Mince Field**, minesweeper with animals who count differently (`mince-field/`).
 - [x] **The Second Hand**, ten quick jobs before midnight (`second-hand/`).
 - [x] **Tin Omens**, tin to turn until its shadow is something (`tin-omens/`).
+- [x] **Everybody In**, a family photograph every ten years (`everybody-in/`).
+- [x] **I Saw Three Ships and a Near Miss**, lines to draw for ships (`three-ships/`).
+- [x] **We Three Kings (The Fourth’s a Beermat)**, patience with a pack that’s got bits missing (`we-three-kings/`).
+- [x] **Going, Going, Gold**, an auction where the faces give it away (`going-gold/`).
 - [x] **Baby, It’s Coal Outside**, a digging game (`coal-outside/`).
 - [x] **Away in a Mangle**, folding puzzles in a laundry (`in-a-mangle/`).
 - [x] **Upgrades across the finished pages.** See the changelog.

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>I Saw Three Ships and a Near Miss</title>
+    <meta name="description" content="Bethlehem’s in the hills. This morning it’s got a sea, and you’re the harbourmaster. Draw every ship a line to its jetty, and mind the others." />
+    <meta name="theme-color" content="#2b2f55" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23acd3d2'/><path d='M48 14v52' stroke='%232b2f55' stroke-width='5'/><path fill='%23d6362f' stroke='%232b2f55' stroke-width='4' d='M30 20h34q18 20 8 42H26q12-20 4-42z'/><path fill='%238a5a34' stroke='%232b2f55' stroke-width='4' d='M12 64h62l14-6q-4 26-24 26H30Q16 82 12 64z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <div id="sheet">
+        <canvas id="chart" tabindex="0" role="application" aria-label="The chart. Comma and full stop choose a ship, Enter sends it to its jetty, and the arrow keys draw it a line."></canvas>
+        <p id="stamp" hidden></p>
+        <p id="held" hidden>Holding the tide. You can still draw.</p>
+      </div>
+      <p id="aloud" class="quiet" aria-live="assertive"></p>
+      <section id="panel">
+        <header>
+          <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+          </a>
+          <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.500q4 5.5 0 11" /><path class="off" d="m15.500 9.500 5 5m0-5-5 5" /></svg>
+          </button>
+          <span class="gap"></span>
+          <button class="knob playing" id="hold" type="button" aria-pressed="false" aria-label="Hold the tide" title="Hold the tide (Space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8.500 6v12M15.500 6v12" /><path class="on" d="m8 5.500 10 6.500-10 6.500z" /></svg>
+          </button>
+          <button class="knob playing" id="quick" type="button" aria-pressed="false" aria-label="Full steam ahead" title="Full steam ahead (F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.500 6 7 6-7 6zM12.500 6l7 6-7 6z" /></svg>
+          </button>
+          <button class="knob playing" id="leave" type="button" aria-label="Go off watch" title="Go off watch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div id="title">
+          <h1>I Saw Three Ships <small>and a Near Miss</small></h1>
+          <ol id="hours" aria-label="The morning, by the hour"></ol>
+          <div id="letter" aria-live="polite" tabindex="0"></div>
+          <div class="acts" id="acts"></div>
+        </div>
+        <div id="desk">
+          <p id="score"><b id="in"></b><span id="bumps" role="img"></span><span id="nears"></span></p>
+          <ol id="log" role="log" aria-label="The harbour log"></ol>
+        </div>
+      </section>
+    </main>
+    <noscript><p>The harbour needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

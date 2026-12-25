@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Mince Field</title>
+    <meta name="description" content="Mrs Pargeter’s mince pies have gone off, and there are more under the snow that are still to go off. Get the carol singers across, with some help from the animals." />
+    <meta name="theme-color" content="#a9bcc4" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g stroke='%234a3f38' stroke-width='2' stroke-linejoin='round'><path d='M5 21h30l-4 14H9z' fill='%23c9924e'/><path d='M3 21c0-7 7-12 17-12s17 5 17 12c-4 3-30 3-34 0z' fill='%23e3b46c'/><path d='M22 9q-2-5 4-7' fill='none'/><circle cx='27' cy='2' r='2' fill='%23c2412d'/></g></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div id="hills"></div>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.500v-15L7 9z" /><path class="on" d="M15 8.500q3 3.500 0 7M18 5.500q5.500 6.500 0 13" fill="none" stroke="currentColor" stroke-width="2.200" /><path class="off" d="M15 9.500l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.200" /></svg></button>
+    </header>
+    <main>
+      <div id="play">
+        <div id="top"><h2 id="where"></h2><p id="left"></p></div>
+        <div id="field" role="group" aria-label="The field" aria-describedby="keys"></div>
+        <div id="side">
+          <div id="tools">
+            <div id="modes" role="group" aria-label="What a tap does">
+              <button type="button" id="boots" aria-pressed="true">Clear it</button>
+              <button type="button" id="sprig" aria-pressed="false">Holly</button>
+            </div>
+            <button class="plain" id="ask" type="button">Ask the shepherd</button>
+          </div>
+          <p id="said"></p>
+          <ul id="who" aria-label="Who’s here"></ul>
+        </div>
+        <p id="keys" class="unseen">Arrow keys move about. Enter does whichever of Clear it and Holly is on, and F always does holly.</p>
+      </div>
+      <div id="over" hidden><article id="card" role="dialog" aria-labelledby="card-name" aria-describedby="card-words" tabindex="-1"></article></div>
+    </main>
+    <p id="heard" class="unseen" role="status"></p>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

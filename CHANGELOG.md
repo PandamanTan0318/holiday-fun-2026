@@ -6,6 +6,49 @@
   got to fetch the coal. Dig down through the 1990s, the 1970s, the blackout and the Pudding Seam, and get back up before the
   tea runs out. There are ten Christmases, each older than the last, with 36 things for the museum, boars, sprout gas and a
   Puritan who fines you, and a different pit every time. It’s all printed like a linocut.
+- We Won’t Go Until We Get Some at `/until-we-get-some/`: a dropping and merging game made of plasticine. Two currants make a
+  cherry, two cherries make a walnut, and it’s a long way up to figgy pudding. Meanwhile there’s a doorstep full of carol
+  singers who each want something out of the bowl, and the more of them there are, the more their singing shakes it. Six
+  nights, a dog who has whatever you drop, and a last night that goes on for as long as you can.
+- O Come, All Ye Fishful at `/fishful/`: a fishing game in stained glass. The church has been at the bottom of the lake since
+  1934, and the vicar wants the carol sung there tonight. Let a line down through the ice, listen for somebody singing, and
+  sing it back the way they like it. Sixteen fish in four parts, from a minnow to a sturgeon who remembers the place dry, and
+  whoever you’ve found so far will sing for you whenever you ask.
+- Driving Home with Christmas at `/driving-home/`: a packing puzzle. Every street has one person who’s good at packing a car,
+  and on Larch Close it’s you. Things fall until they land, and they’ve got opinions: nothing on the trifle, the dog at the
+  window, the snowman nowhere near the pudding. Nine boots from a Mini to a sleigh, a letter afterwards about how it all
+  travelled, a hand when you’re stuck, and a stranger at the end of the road with a new one every day. It’s all road signs.
+- Going, Going, Gold at `/going-gold/`: three wise men have left the shopping until the night before, and it’s all at auction.
+  Buy a harp for less than it’s worth, let somebody else overpay for a goose, and have enough left for the last lot, which is
+  what you came for. Everybody in the room gives themselves away just before they stop, and there’s a notebook for that. The
+  whole thing’s a gold mosaic, put in a tile at a time, and the auctioneer’s left his wings on.
+- We Three Kings (The Fourth’s a Beermat) at `/we-three-kings/`: twelve nights of cards with Gran. Clear the table by going one
+  up or one down, and the longer the run, the more matches it’s worth. Only the pack’s older than you are and it keeps losing
+  bits, so there’s a beermat for the king of hearts, then a raffle ticket, then a photo of Auntie Jean, and you have to
+  remember what’s what. The dog lies on some. Some have got jam on. Gran will point if you ask her, and hasn’t seen you take
+  one back.
+- The Mince Field at `/mince-field/`: minesweeper with mince pies that have gone off. Six kinds of animal know where they are,
+  and every one of them counts differently. Ten fields up to Mrs Pargeter’s door, a shepherd to ask, and then as many other
+  fields as you like. None of them ever needs a guess.
+- In the Bleak Mid-Printer at `/mid-printer/`: fixing a machine. The carol sheets have to be done by six and the printer’s got
+  other ideas. Four doors to look behind, a manual that nearly helps, a helpline that’s recorded, and error messages that were
+  written by a choirmaster. After that, other people’s printers, for as long as you like.
+- Once in Royal David’s City Council at `/city-council/`: town planning. Everybody’s coming to Bethlehem to be counted and
+  there’s nowhere to put them. Nineteen kinds of building that all care who they’re next to, five plans to get approved, letters
+  from the neighbours, and a cattle shed in the middle that hasn’t got permission. Every city after the first is a new one.
+- The Holly v. The Ivy at `/holly-v-ivy/`: a board game for one or two. The ivy’s hardly mentioned in its own carol, so it’s
+  taking the holly to court, and they settle it by growing over buildings. Six walls with something different about each one,
+  a holly that thinks ahead and apologises, and a new verse for the ivy to write after each win, which it can then use.
+- I Saw Three Ships and a Near Miss at `/three-ships/`: Bethlehem’s in the hills, and it’s woken up with a sea. You’re the
+  harbourmaster. Draw every ship a line to the jetty with its colours on, and keep them off each other. The sea comes up
+  every hour, from four until eleven, and brings express skiffs, barges of figgy pudding, tugs with Yule logs, ferries that
+  change their minds, a swan and some fog. Near misses go in the log. Three bumps and it’s breakfast. And there are those
+  three ships that keep going past.
+- Tin Omens opens in smaller steps, with something to read first, and draws less often on a machine that can’t keep up.
+- Everybody In at `/everybody-in/`: one family photograph every New Year’s Eve that ends in a six, from 1956 to 2026.
+  Everybody has an opinion about where they’ll go and who they won’t go next to. Find a way to fit them all in, by tapping
+  or carrying them, and press when nobody’s blinking. The cameras, the wallpaper and the hair change every time, and so
+  does who’s speaking to whom. They all go in an album, with captions, and it’s worth a closer look when it’s full.
 - Away in a Mangle at `/in-a-mangle/`: folding puzzles. It’s Christmas Eve at the laundry, and everybody’s particular. Drag a
   cloth to fold it until it shows what’s wanted and nothing that isn’t: three ships, no gravy, PEACE ON EARTH down to PEA ON
   EAR. Then turn the handle, and the mangle squeaks a line of a carol. There are twenty tickets, notes from the lady upstairs,
