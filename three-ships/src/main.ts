@@ -54,6 +54,7 @@ let owed = 0;
 let drained = -1;
 let wrote = 0;
 let passes = 0;
+let ready = false;
 /** Things said about a place on the chart, for a moment. */
 let notes: { readonly at: Point; readonly text: string; readonly colour: string; age: number }[] = [];
 
@@ -138,6 +139,9 @@ function choose(one: Watch): void {
   harbour = new Harbour(watch, Math.random);
   [chosen, notes, drained] = [null, [], -1];
   to('title');
+  // These take a moment, so not while there’s anybody out there.
+  harbour.crossings();
+  if (ready) for (const sea of one.id === 'eleven' ? [one.sea, DRY] : [one.sea]) paperFor(sea);
   showHours();
   const entry = log.done[one.id];
   const extra = one === ALWAYS && log.best ? `Your best morning brought in ${log.best}.` : entry ? `${entry.clean ? 'You’ve done this one without a bump.' : 'You’ve got everybody in, with a bump or two.'}${entry.nears ? ` Most near misses: ${entry.nears}.` : ''}` : '';
@@ -160,8 +164,6 @@ function begin(): void {
   to('play');
   score();
   chart.focus({ preventScroll: true });
-  // The last one needs another chart, and there’s no time for it at the end.
-  if (watch.id === 'eleven') setTimeout(() => paperFor(DRY), 400);
 }
 
 function write(text: string, kind = ''): void {
@@ -307,16 +309,24 @@ const spot = (event: PointerEvent): Point => {
 };
 const out = (ship: Ship | null): ship is Ship => ship !== null && harbour.ships.includes(ship) && listens(ship);
 
+/** Where they’re pointing, if it’s somewhere this one would finish: its jetty, or the edge for going home. */
+function meant(ship: Ship, [x, y]: Point): Point | null {
+  if (ship.flag !== 'home') return harbour.meant(ship, x, y)?.end ?? null;
+  const edges: readonly Point[] = [[0, y], [SIZE, y], [x, 0], [x, SIZE]];
+  return edges.find(([ex, ey]) => Math.hypot(ex - x, ey - y) < 50) ?? null;
+}
+
 chart.addEventListener('pointerdown', (event) => {
   if (stage !== 'play' || event.button !== 0 || grips.has(event.pointerId)) return;
   const at = spot(event);
-  const berth = out(chosen) && harbour.meant(chosen, ...at);
-  if (out(chosen) && berth && harbour.plot(chosen, berth.end)) {
+  const ship = harbour.hail(...at, Math.max(38, (chosen ? 22 : 30) * unit()));
+  const place = out(chosen) ? meant(chosen, at) : null;
+  // Unless there’s somebody else there, and nearer.
+  if (out(chosen) && place && !(ship && ship !== chosen && Math.hypot(ship.x - at[0], ship.y - at[1]) < Math.hypot(place[0] - at[0], place[1] - at[1])) && harbour.plot(chosen, place)) {
     sounds.horn();
     chosen = null;
     return;
   }
-  const ship = harbour.hail(...at, Math.max(38, (chosen ? 22 : 30) * unit()));
   if (ship) {
     grips.set(event.pointerId, { ship, from: at, drawing: false, done: false });
     chart.setPointerCapture(event.pointerId);
@@ -612,6 +622,7 @@ choose(WATCHES[Math.min(WATCHES.length - 1, doneSoFar(log))]!);
 // The names on the chart need their own letters.
 void Promise.all(['700 16px Caudex', 'italic 16px Caudex'].map((font) => document.fonts.load(font))).catch(() => undefined).then(() => {
   papers.clear();
+  ready = true;
   document.body.dataset.ready = '';
   requestAnimationFrame((now) => {
     last = now;

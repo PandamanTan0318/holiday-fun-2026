@@ -161,6 +161,19 @@ it('has nobody lost off the edge, and nobody with the same name, however badly i
   }
 }, 20000);
 
+it('never has the ones that won’t be told running into each other', () => {
+  for (let seed = 0; seed < 25; seed++) {
+    const harbour = new Harbour(WATCHES[3]!, seededRandom(seed));
+    for (let t = 0; t < 100 * 30; t++) {
+      harbour.step(1 / 30);
+      for (const news of harbour.tell()) if (news.what === 'bump' && !listens(news.ship)) expect(listens(news.other)).toBe(true);
+      expect(harbour.ships.filter((ship) => !listens(ship)).length).toBeLessThan(2);
+      // Everybody else is let off, straight away.
+      for (const ship of harbour.ships.filter(listens)) harbour.ships.splice(harbour.ships.indexOf(ship), 1);
+    }
+  }
+});
+
 it('knows which jetty’s meant by its flag', () => {
   const harbour = put({ kind: 'ship', flag: 'berry', x: 400, y: 400 });
   const right = harbour.berths.find(({ goods }) => goods === 'berry')!;

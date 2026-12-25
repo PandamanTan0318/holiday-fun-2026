@@ -48,21 +48,23 @@ test('four o’clock, sent in from the keyboard', async ({ page, hasTouch }) => 
 });
 
 test('a line drawn by hand, while the tide’s held', async ({ page }) => {
+  await page.addInitScript(() => {
+    const [random, next] = [Math.random, [] as number[]];
+    Object.assign(window, { next });
+    Math.random = () => next.shift() ?? random();
+  });
   await open(page);
   await page.getByRole('button', { name: 'Go on watch' }).click();
   // Berries, from the east, straight in off the edge.
-  await page.evaluate(() => {
-    const [some, n] = [[0.9, 0.588, 0.3, 0.5], { at: 0 }];
-    Math.random = () => some[n.at++ % some.length]!;
-  });
+  await page.evaluate(() => (window as unknown as { next: number[] }).next.push(0.9, 0.61, 0.3, 0.5));
   await page.waitForTimeout(5500);
   await page.getByRole('button', { name: 'Hold the tide' }).click();
   await expect(page.locator('#held')).toBeVisible();
   const { x, y, width } = (await page.locator('#chart').boundingBox())!;
   const at = (px: number, py: number) => [x + (px / 800) * width, y + (py / 800) * width] as const;
-  await page.mouse.move(...at(760, 460));
+  await page.mouse.move(...at(755, 474));
   await page.mouse.down();
-  for (const [px, py] of [[700, 452], [600, 452], [520, 470], [494, 508]] as const) await page.mouse.move(...at(px, py), { steps: 6 });
+  for (const [px, py] of [[720, 452], [600, 452], [520, 470], [494, 508]] as const) await page.mouse.move(...at(px, py), { steps: 6 });
   await page.mouse.up();
   await page.locator('#chart').focus();
   await page.keyboard.press('.');

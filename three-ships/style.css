@@ -348,7 +348,7 @@ h1 small {
   }
   /* There’s more to read by then than there is to look at. */
   body[data-stage='end'] main {
-    --across: min(100vw - 12px, var(--tall) - 400px);
+    --across: min(100vw - 12px, var(--tall) - 432px);
   }
   body[data-stage='end'] :is(h1, #hours) {
     display: none;

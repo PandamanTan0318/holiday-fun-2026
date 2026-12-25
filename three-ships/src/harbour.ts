@@ -67,7 +67,6 @@ export class Harbour {
   /** Ferries in at a jetty, about to come out again. */
   readonly ashore: { wait: number; berth: number; name: number }[] = [];
   private readonly passed = new Set<number>();
-  private crossings: readonly Crossing[] | null = null;
   /** So that nobody’s called the same as anybody else, until they’ve all been. */
   private names: number[] = [];
   private readonly close = new Map<string, { least: number; at: Point }>();
@@ -123,7 +122,7 @@ export class Harbour {
     for (const ferry of [...this.ashore]) {
       ferry.wait -= seconds;
       const { end, foot } = this.berths[ferry.berth]!;
-      if (ferry.wait > 0 || this.ships.some((ship) => bodies(ship).some(([x, y]) => Math.hypot(x - end[0], y - end[1]) < 115))) continue;
+      if (ferry.wait > 0 || this.ships.some((ship) => bodies(ship).some(([x, y]) => Math.hypot(x - end[0], y - end[1]) < (ship.bound === ferry.berth ? 190 : 130)))) continue;
       this.ashore.splice(this.ashore.indexOf(ferry), 1);
       const ship = this.launch('ferry', 'home', end[0], end[1], Math.atan2(end[1] - foot[1], end[0] - foot[0]), ferry.name);
       ship.arrived = true;
@@ -179,16 +178,33 @@ export class Harbour {
   /** Nobody already there, or about to be. */
   private roomAt(x: number, y: number, way: number): boolean {
     const [ax, ay] = [x + Math.cos(way) * 40, y + Math.sin(way) * 40];
-    return !this.ships.some((ship) => bodies(ship).some(([sx, sy]) => Math.hypot(sx - ax, sy - ay) < 130)) && !this.coming.some((one) => Math.hypot(one.x - x, one.y - y) < 130);
+    const near = (px: number, py: number, room: number): boolean => Math.hypot(px - ax, py - ay) < room;
+    if (this.ships.some((ship) => bodies(ship).some(([sx, sy]) => near(sx, sy, 130))) || this.coming.some((one) => near(one.x, one.y, 150))) return false;
+    // It’ll be a few seconds, and whoever won’t be told will have gone on a bit by then.
+    return ![...this.ships, ...this.coming].some((one) => {
+      if (one.flag !== 'none') return false;
+      const { speed, tail } = RIGS[one.kind];
+      for (let far = -(tail[tail.length - 1] ?? 0) - 20; far < speed * 9; far += 20) if (near(one.x + Math.cos(one.way) * far, one.y + Math.sin(one.way) * far, 80)) return true;
+      return false;
+    });
   }
 
   /** Somebody going straight through, who won’t be told. */
   private cross(kind: Kind): boolean {
-    this.crossings ??= crossingsOf(this.sea, this.berths);
-    const free = this.crossings.filter(({ x, y, way }) => this.roomAt(x, y, way));
+    // One at a time. They wouldn’t get out of each other’s way either.
+    if ([...this.ships, ...this.coming].some(({ flag }) => flag === 'none')) return false;
+    const free = this.crossings().filter(({ x, y, way }) => this.roomAt(x, y, way));
     const one = free[Math.floor(this.random() * free.length)];
     if (one) this.coming.push({ kind, flag: 'none', ...one, wait: NOTICE });
     return one !== undefined;
+  }
+
+  /** Every way across for them. It takes a while the first time, so ask before there’s anything going on. */
+  crossings(): readonly Crossing[] {
+    const key = `${this.watch.id} ${this.sea}`;
+    let ways = known.get(key);
+    if (!ways) known.set(key, (ways = crossingsOf(this.sea, this.berths)));
+    return ways;
   }
 
   private nextName(): number {
@@ -287,6 +303,7 @@ export class Harbour {
   private look(): void {
     for (let i = 0; i < this.ships.length; i++) for (let j = i + 1; j < this.ships.length; j++) {
       const [one, two] = [this.ships[i]!, this.ships[j]!];
+      if (!listens(one) && !listens(two)) continue;
       const key = `${one.id}-${two.id}`;
       const { gap, at } = between(one, two);
       if (gap < 0 && !one.grace && !two.grace) {
@@ -381,7 +398,7 @@ export class Harbour {
 
   /** The jetty that somebody means by pressing here, whether that’s the end of it, the planks or the flag. */
   meant(ship: Ship, x: number, y: number): Berth | null {
-    return this.berths.find(({ goods, end, foot }) => goods === ship.flag && (Math.hypot(end[0] - x, end[1] - y) < REACH || (Math.abs(foot[0] + 8 - x) < 34 && y > foot[1] - 62 && y < foot[1] + 22))) ?? null;
+    return this.berths.find(({ goods, end, foot }) => goods === ship.flag && (Math.hypot(end[0] - x, end[1] - y) < REACH || (Math.abs(foot[0] + 16 - x) < 42 && y > foot[1] - 62 && y < foot[1] + 22))) ?? null;
   }
 
   /** Send it straight there, round the land but not round each other. */
@@ -407,9 +424,10 @@ const nearest = ({ x, y }: Ship, points: readonly Point[]): Point | null =>
   points.reduce<Point | null>((best, point) => (!best || Math.hypot(point[0] - x, point[1] - y) < Math.hypot(best[0] - x, best[1] - y) ? point : best), null);
 
 type Crossing = Pick<Coming, 'x' | 'y' | 'way'>;
+const known = new Map<string, readonly Crossing[]>();
 /** Every way straight across, from one edge to another. Clear of the jetties if there are any like that. */
 export function crossingsOf(sea: number, berths: readonly Berth[]): readonly Crossing[] {
-  let some: Crossing[] = [];
+  const all: (Crossing & { readonly well: number })[] = [];
   for (const room of [24, 19, 15]) {
     for (let side = 0; side < 4; side++) for (let along = 40; along < SIZE - 39; along += 20) for (let turn = -10; turn <= 10; turn++) {
       const [x, y] = side === 0 ? [along, 0] : side === 1 ? [SIZE, along] : side === 2 ? [along, SIZE] : [0, along];
@@ -417,10 +435,19 @@ export function crossingsOf(sea: number, berths: readonly Berth[]): readonly Cro
       let far = 0;
       const at = (): Point => [x + Math.cos(way) * far, y + Math.sin(way) * far];
       while ((far < 60 || onChart(...at())) && sails(sea, ...at(), room)) far += 12;
-      // Cutting off a corner doesn’t count.
-      if (far > 420 && !onChart(...at())) some.push({ x, y, way });
+      if (far < 420 || onChart(...at())) continue;
+      // Cutting off a corner doesn’t count, and creeping along the edge is only for when there’s nothing better.
+      let well = 0;
+      const long = far;
+      for (far = 0; far < long; far += 12) if (onChart(...at(), 45)) well += 12;
+      all.push({ x, y, way, well: well / long });
     }
-    if (some.length > 3) break;
+    if (all.length > 3) break;
+  }
+  let some: readonly Crossing[] = all;
+  for (const least of [0.4, 0.7]) {
+    const good = all.filter(({ well }) => well > least);
+    if (good.length > 3) some = good;
   }
   const clear = some.filter(({ x, y, way }) => berths.every(({ end }) => Math.abs((end[0] - x) * Math.sin(way) - (end[1] - y) * Math.cos(way)) > 50));
   if (clear.length > 3) some = clear;

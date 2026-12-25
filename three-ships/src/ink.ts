@@ -306,7 +306,8 @@ export function drawBerth(pen: Pen, { goods, foot, end }: Berth, calling: boolea
   pen.stroke();
   pen.restore();
   // Its flag, on the shore.
-  const [fx, fy] = [foot[0] - (dx / long) * 10, foot[1] - (dy / long) * 10];
+  // To one side, if the jetty goes up behind it.
+  const [fx, fy] = [foot[0] - (dx / long) * 10 + (dy < -Math.abs(dx) ? 18 : 0), foot[1] - (dy / long) * 10];
   pen.save();
   pen.translate(fx, fy);
   pen.strokeStyle = INK;
