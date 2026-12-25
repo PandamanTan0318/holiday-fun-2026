@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Stand Well Back</title>
+    <meta name="description" content="Pack your own fireworks, put on the midnight show over the harbour, and read what the paper made of it." />
+    <meta name="theme-color" content="#0b2140" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23d8261c'/><path d='M50 8 59 35 84 20 72 46 96 55 70 62 80 88 54 72 42 95 38 68 12 78 28 55 4 42 32 38 24 13 45 31Z' fill='%23ffd21f'/><circle cx='50' cy='52' r='13' fill='%23fff8e2'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <div id="night">
+        <canvas id="sky" tabindex="0" role="application" aria-label="The sky over the harbour" aria-describedby="keys"></canvas>
+        <p id="keys" class="unseen">Move with the arrow keys and light a firework with Space. The numbers pick a firework.</p>
+        <div id="cross" aria-hidden="true" hidden></div>
+        <div id="gasps" aria-hidden="true"></div>
+        <p id="says" aria-live="polite"></p>
+      </div>
+
+      <header>
+        <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg></a>
+        <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg></button>
+        <button class="label" id="open-requests" type="button"></button>
+      </header>
+
+      <section id="title">
+        <h1><span>Stand</span> <span>Well Back</span></h1>
+        <p id="pitch">It’s nearly midnight in Little Drenching. There are six hundred people on the quay, a band, and a box of fireworks. Somebody has to light them.</p>
+        <button class="big" id="light" type="button">Light the touchpaper</button>
+      </section>
+
+      <section id="shelf" aria-label="Fireworks">
+        <div id="strip">
+          <canvas id="line" tabindex="0" role="slider" aria-label="Where in the tune" aria-valuemin="1" aria-valuemax="16" aria-valuenow="1"></canvas>
+        </div>
+        <div id="row"><ul id="box"></ul></div>
+        <div id="deeds">
+          <button class="big" id="go" type="button">Strike up the band</button>
+          <button class="label" id="back" type="button">Take one back</button>
+          <button class="label" id="repack" type="button" hidden>Repack it</button>
+          <button class="label" id="wipe" type="button">Clear the show</button>
+          <button class="label" id="adopt" type="button" hidden>Keep it</button>
+          <button class="label" id="mine" type="button" hidden>Back to mine</button>
+          <button class="label" id="send" type="button">Send it</button>
+        </div>
+      </section>
+
+      <section id="bench" aria-labelledby="bench-name" hidden>
+        <div class="between"><h2 id="bench-name" tabindex="-1">Pack your own</h2><button class="knob" id="shut-bench" type="button" aria-label="Put it on the shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 5 5 9-11" /></svg></button></div>
+        <p id="bench-says">This is a shell, cut in half. Wherever you put a star in here is where it goes up there.</p>
+        <svg id="shell" viewBox="-1.14 -1.14 2.28 2.28" tabindex="0" role="application" aria-label="The shell" aria-describedby="shell-keys"></svg>
+        <p id="shell-keys" class="unseen">Move with the arrow keys and pack a star with Space. The numbers 1 to 9 pick a star, and 0 is nothing.</p>
+        <p id="shell-at" class="unseen" aria-live="polite"></p>
+        <div id="pots" role="radiogroup" aria-label="Stars"></div>
+        <div class="choices">
+          <fieldset id="how"><legend>Pack</legend></fieldset>
+          <fieldset id="throw"><legend>Thrown</legend></fieldset>
+          <fieldset id="size"><legend>Size</legend></fieldset>
+        </div>
+        <label>Its name <input id="name" autocomplete="off" /></label>
+        <div class="deeds"><button class="big" id="try" type="button">Try it</button><button class="label" id="empty" type="button">Empty it</button><button class="label" id="bin" type="button">Throw it away</button></div>
+      </section>
+    </main>
+
+    <dialog id="requests" aria-labelledby="requests-name">
+      <h2 id="requests-name" tabindex="-1">Requests</h2>
+      <p>People have been writing in. You don’t have to, but it can all be done in one show.</p>
+      <ul id="asked"></ul>
+      <button class="big" id="shut-requests" type="button">I’ll see what I can do</button>
+    </dialog>
+
+    <dialog id="paper" aria-labelledby="headline">
+      <p class="mast">The Little Drenching <b>Bugle</b></p>
+      <p class="date">1 January · Still a penny</p>
+      <h2 id="headline" tabindex="-1"></h2>
+      <p id="under"></p>
+      <div id="columns"><div id="story"></div><ul id="letters"></ul></div>
+      <p id="oohs"></p>
+      <div class="deeds"><button class="big" id="encore" type="button">Put it on again</button><button class="label" id="shut-paper" type="button">Back to the quay</button><button class="label" id="send-too" type="button">Send it to somebody</button></div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
