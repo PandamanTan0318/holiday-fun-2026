@@ -49,7 +49,7 @@ ol {
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--cream);
 }
-:is([tabindex='-1'], #view):focus-visible {
+[tabindex='-1']:focus-visible {
   outline: none;
   box-shadow: none;
 }
@@ -67,6 +67,11 @@ ol {
   height: 100%;
   touch-action: none;
 }
+#view:focus-visible {
+  outline-offset: -4px;
+  outline-color: #ffd84a;
+  box-shadow: none;
+}
 body[data-stage='walk'] #view {
   cursor: grab;
 }
@@ -76,8 +81,8 @@ body[data-stage='walk'] #view:active {
 header {
   position: fixed;
   z-index: 2;
-  top: 14px;
-  left: 14px;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
   display: flex;
   align-items: center;
   gap: 8px;
@@ -131,9 +136,11 @@ body:not([data-stage='walk']) #bells {
   text-align: center;
   pointer-events: none;
 }
+/* Still there when it's empty, or a screen reader might not notice it fill up. */
 #says:empty,
 body[data-stage='title'] #says {
-  display: none;
+  padding: 0;
+  background: none;
 }
 
 /* The caption along the edge of a poster. */
@@ -145,7 +152,7 @@ body[data-stage='title'] #says {
   bottom: 0;
   width: min(460px, 48vw);
   overflow: hidden auto;
-  padding: 34px 36px;
+  padding: 34px max(36px, env(safe-area-inset-right)) 34px 36px;
   background: var(--cream);
 }
 h1 {
@@ -269,7 +276,7 @@ h2 {
 @media (height < 480px) {
   .card {
     width: 52vw;
-    padding: 18px 20px;
+    padding: 18px max(20px, env(safe-area-inset-right)) 18px 20px;
   }
   h1 {
     font-size: 36px;

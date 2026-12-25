@@ -87,7 +87,7 @@ export class Picture {
     this.rescale();
   }
   private rescale(): void {
-    this.scale = Math.min((this.high - this.covered.bottom) / 450, (this.wide - this.covered.right) / 400);
+    this.scale = Math.min((this.high - this.covered.bottom - 40) / 425, (this.wide - this.covered.right) / 400);
   }
   /** How many units go across. */
   get across(): number {
@@ -156,7 +156,7 @@ export class Picture {
     this.weather(scene);
   }
 
-  private sky({ house, walker, time }: Scene): void {
+  private sky({ house, walker, time, still }: Scene): void {
     const { pen, wide, high, camera, scale } = this;
     const late = house === null ? 0.5 + 0.5 * Math.sin(walker.hip.x / 2600) : house / 8;
     const at = late * 2;
@@ -170,7 +170,7 @@ export class Picture {
     });
     for (let i = 0; i < 46; i++) {
       const [x, y] = [luck(i) * wide, luck(i + 90) * horizon * 0.62];
-      pen.globalAlpha = (0.25 + late * 0.6) * (0.6 + 0.4 * Math.sin(time * 1.4 + i * 2));
+      pen.globalAlpha = (0.25 + late * 0.6) * (still ? 0.8 : 0.6 + 0.4 * Math.sin(time * 1.4 + i * 2));
       pen.fillStyle = SNOW;
       pen.fillRect(x, y, i % 5 ? 2 : 3, i % 5 ? 2 : 3);
     }

@@ -42,6 +42,8 @@ let walker: Walker = begin(HOUSES[0]!.street());
 /** What was on the tray at the last lamp. */
 let atLamp: Gift[] = [...GIFTS];
 let steps = 0;
+/** Whether this is the furthest along the long way they've been. */
+let best = false;
 let falls = 0;
 let rung = 0;
 let open = 0;
@@ -54,10 +56,12 @@ const cats = new Map<object, number>();
 
 const full = (which: number | null): number => (which === null ? 0.4 : which / 8);
 function set(which: number | null): void {
+  if (which !== house) falls = 0;
   house = which;
   walker = begin(which === null ? longWay(today()) : HOUSES[which]!.street(), 0, GIFTS, full(which));
   atLamp = [...GIFTS];
   [steps, rung, open, since] = [0, 0, 0, 0];
+  best = false;
   loose = [];
   puffs = [];
   cats.clear();
@@ -69,13 +73,13 @@ function set(which: number | null): void {
 function show(next: Stage): void {
   stage = next;
   document.body.dataset.stage = next;
+  canvas.tabIndex = next === 'walk' ? 0 : -1;
   find('#title').hidden = next !== 'title';
   find('#end').hidden = next !== 'end';
   if (next === 'title') listDoors();
 }
 function start(which: number | null): void {
   sound.wake();
-  if (which !== house) falls = 0;
   set(which);
   show('walk');
   say(which === null ? 'It’s different every day, and it’s the same for everybody. Mind how you go.' : HOUSES[which]!.tip, 7500);
@@ -120,8 +124,22 @@ function listDoors(): void {
   );
 }
 
+/** Where they'd got to is kept however they leave. */
+function measure(): void {
+  if (house !== null || stage !== 'walk') return;
+  const far = metres();
+  if (far <= walked.far) return;
+  best = true;
+  save({ ...walked, far });
+}
+const brought = (): Gift[] => walker.tray.filter(({ on }) => on).map(({ gift }) => gift);
+const earned = (which: number): boolean[] => {
+  const { bells, steps: fewest } = HOUSES[which]!;
+  return [brought().length === GIFTS.length, walker.time <= bells, steps <= fewest];
+};
 function finish(): void {
-  const brought = walker.tray.filter(({ on }) => on).map(({ gift }) => gift);
+  measure();
+  say('');
   show('end');
   const marks = find('#marks');
   marks.replaceChildren();
@@ -137,8 +155,6 @@ function finish(): void {
   find('#on').hidden = false;
   if (house === null) {
     const far = metres();
-    const best = far > walked.far;
-    if (best) save({ ...walked, far });
     find('#who').textContent = `${far} metres`;
     find('#hello').textContent = walker.state === 'home' ? 'That’s all the way home. Nobody’s ever done that. There isn’t even a card for it.' : far < 10 ? 'It’s a long way, and that wasn’t much of it.' : 'And then you had a sit down.';
     find('#fortune').textContent = best ? 'It’s the furthest you’ve got.' : `The furthest you’ve got is ${walked.far}.`;
@@ -146,15 +162,14 @@ function finish(): void {
     find('#on').textContent = 'Set off again';
     find('#again').hidden = true;
   } else {
-    const { who, bells, steps: fewest, hello, bye } = HOUSES[house]!;
-    const got = [brought.length === GIFTS.length, walker.time <= bells, steps <= fewest];
-    save(answered(walked, house, got.reduce((sum, each, i) => sum + (each ? 1 << i : 0), 0)));
+    const { who, steps: fewest, hello, bye } = HOUSES[house]!;
+    const got = earned(house);
     const last = house === HOUSES.length - 1;
     find('#who').textContent = last ? 'It’s your house' : who;
     find('#hello').textContent = last
       ? 'You’d been over everybody’s doorstep but your own, so they came round the back. All of them. They’ve been standing in the dark for twenty minutes, and Wee Isla’s had to be held.'
       : `“${hello}”`;
-    find('#fortune').textContent = last ? `${fortune(brought).replace('They’ll be', 'You’ll be').replace('they’ll have to make their own', 'you’ll have to make your own')} Nobody should have to be their own first foot.` : fortune(brought);
+    find('#fortune').textContent = last ? `${fortune(brought()).replace('They’ll be', 'You’ll be').replace('they’ll have to make their own', 'you’ll have to make your own')} Nobody should have to be their own first foot.` : fortune(brought());
     find('#bye').textContent = last ? 'They’ve made a dumpling.' : `“${bye}”`;
     MARKS.forEach((text, i) => add(i === 2 ? `${text}: ${steps} steps${got[2] ? '' : `, and it can be done in ${fewest}`}` : text, got[i]!));
     find('#on').textContent = last ? 'The long way home' : `On to ${HOUSES[house + 1]!.who.split(', ').at(-1)!.replace(/^T/, 't')}`;
@@ -170,7 +185,7 @@ function happenings(): void {
     if (each.kind === 'down') {
       if (each.on === 'water') continue;
       sound.tread(each.on, each.hard);
-      steps++;
+      if (each.moved > 8) steps++;
       if (each.on === 'snow' && !calm.matches) for (let i = 0; i < 5; i++) puff(walker.feet[each.foot].x + 6, walker.feet[each.foot].y + 2, '#fffaf0', 60, 2.4);
     } else if (each.kind === 'dropped') {
       const { x, y } = Picture.tray(walker, each.x);
@@ -183,17 +198,20 @@ function happenings(): void {
     } else if (each.kind === 'sheep') sound.sheep();
     else if (each.kind === 'splash') {
       sound.splash();
-      const foot = walker.feet.find(({ y }) => heightAt(walker.street, walker.hip.x) - y > 20) ?? walker.feet[0];
-      for (let i = 0; i < 16; i++) puff(foot.x, foot.y + 26, '#9fdcea', 190, 3.4);
+      for (let i = 0; i < (calm.matches ? 0 : 16); i++) puff(each.x, heightAt(walker.street, each.x) + 26, '#9fdcea', 190, 3.4);
     } else if (each.kind === 'fell') {
       sound.fall();
       since = 0;
       falls++;
+      measure();
     } else if (each.kind === 'lamp') {
       atLamp = walker.tray.filter(({ on }) => on).map(({ gift }) => gift);
       if (house !== null) say('That’s a lamp. If you go over, you’ll start from here.');
     } else if (each.kind === 'arrived') {
       since = 0;
+      measure();
+      // Now, in case they don't wait for the door.
+      if (house !== null) save(answered(walked, house, earned(house).reduce((sum, each, i) => sum + (each ? 1 << i : 0), 0)));
       sound.welcome(house === null || house === HOUSES.length - 1);
       say('');
       drag = null;
@@ -261,7 +279,8 @@ canvas.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || !(nameOf(event) in WAYS) || stage !== 'walk') return;
   event.preventDefault();
   sound.wake();
-  if (!event.repeat) keys.add(nameOf(event));
+  // Still held after getting up counts too.
+  if (walker.state === 'walking') keys.add(nameOf(event));
 });
 const up = (name: string): void => {
   if (keys.delete(name) && !keys.size && !drag) letGo(walker);
@@ -380,6 +399,7 @@ find('#long').addEventListener('click', () => start(null));
 find('#on').addEventListener('click', () => start(house === null || house === HOUSES.length - 1 ? null : house + 1));
 find('#again').addEventListener('click', () => start(house));
 const toDoors = (): void => {
+  measure();
   dropAll();
   say('');
   const which = house ?? next();
@@ -417,6 +437,7 @@ document.addEventListener('visibilitychange', () => {
   sound.hush(document.hidden);
   if (document.hidden) dropAll();
 });
+addEventListener('pagehide', measure);
 new ResizeObserver(() => (outgrown = true)).observe(canvas);
 
 set(next());

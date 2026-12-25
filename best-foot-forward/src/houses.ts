@@ -89,7 +89,7 @@ export const HOUSES: readonly House[] = [
     tint: '#4f7f8d',
   },
   {
-    who: 'Dr McQuarrie, top of the steps',
+    who: 'Dr McQuarrie, the top of the steps',
     tip: 'Up. One at a time’s fine. Nobody’s timing you. Well, the bells are.',
     street: () =>
       new Paving().snow(230).step(20, 70).step(20, 64).step(22, 64).step(24, 130).cat(50).snow(60).lamp().snow(60).step(26, 64).step(28, 64).step(30, 120).ice(150).step(26, 70).step(34, 150).burn([60, 70, 60], 50, true).snow(130).door(34),
