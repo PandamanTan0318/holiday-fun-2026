@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New Year’s Resolution at `/new-years-resolution/`, a New Year's firework: picture guessing. Everybody’s resolution is four big
+  squares, and any square splits into four smaller ones. The sooner you know what it is, the higher the year’s own resolution,
+  and the street behind it goes from 16 × 9 to 3840 × 2160. Thirty-six pictures, and three more made out of all of them.
 - Should Auld Acquaintance Be Forgot at `/auld-acquaintance/`, a New Year's firework: a party where everybody knows you, and
   you can’t remember anybody. Eighteen guests over six New Year’s Eves, who change their hair, wear masks and lose the lights.
   Three ways out of not knowing, room for three names on your hand, and at midnight whoever you can name sings.

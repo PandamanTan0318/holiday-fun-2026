@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote } from '../../home/src/visits';
+import { newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -366,6 +366,12 @@ describe('the Should Auld Acquaintance note', () => {
     expect(read({ been: 6, ended: true, streak: 12 })).toBe('12 names in all');
   });
   it.each([null, 7, {}, { known: ['moira'] }, { been: 'x' }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the New Year’s Resolution note', () => {
+  const read = (value: unknown) => newYearsResolutionNote(saved('new-years-resolution:diary', JSON.stringify(value)));
+  it('counts the ones that were made out', () => expect(read({ best: { cat: 3, dog: 1, tv: 0 } })).toBe('2 of 36 made out'));
+  it.each([null, 7, {}, { best: { cat: 0 } }, { best: { nobody: 3 } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
 
 describe('the Fa La La tag', () => {

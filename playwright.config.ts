@@ -44,6 +44,7 @@ const PAGES = [
   { page: 'lords-a-leaping', testDir: 'lords-a-leaping/e2e', path: '/lords-a-leaping/' },
   { page: 'grow-up-so-fast', testDir: 'grow-up-so-fast/e2e', path: '/grow-up-so-fast/' },
   { page: 'auld-acquaintance', testDir: 'auld-acquaintance/e2e', path: '/auld-acquaintance/' },
+  { page: 'new-years-resolution', testDir: 'new-years-resolution/e2e', path: '/new-years-resolution/' },
   { page: 'lost-in-translation', testDir: 'lost-in-translation/e2e', path: '/lost-in-translation/' },
   { page: 'midnight-somewhere', testDir: 'midnight-somewhere/e2e', path: '/midnight-somewhere/' },
   { page: 'ministry-of-resolutions', testDir: 'ministry-of-resolutions/e2e', path: '/ministry-of-resolutions/' },

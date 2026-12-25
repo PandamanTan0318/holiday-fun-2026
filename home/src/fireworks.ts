@@ -63,6 +63,16 @@ export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
     { x: 0, y: 0.66, colour: '#ffd23f', size: 2 },
     { x: 0.32, y: 0.58, colour: '#8fe57f', size: 2 },
   ],
+  // A picture that’s only clear in one corner.
+  'new-years-resolution': [
+    ...path([[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8], [-0.8, -0.8]], 64, '#ffffff'),
+    ...path([[0, -0.7], [0, 0.7]], 14, '#ffffff', 0.8),
+    ...path([[-0.7, 0], [0.7, 0]], 14, '#ffffff', 0.8),
+    { x: -0.4, y: -0.4, colour: '#5b7dff', size: 4 },
+    { x: -0.4, y: 0.4, colour: '#ff6a5c', size: 4 },
+    ...[0.2, 0.6].flatMap((x) => [-0.6, -0.2].map((y) => ({ x, y, colour: '#ffd23e', size: 2.4 }))),
+    ...[0.12, 0.31, 0.5, 0.69].flatMap((x, i) => [0.12, 0.31, 0.5, 0.69].map((y, j) => ({ x, y, colour: ['#7ef0a8', '#5fd4ff', '#ff8fd0', '#ffd23e'][(i + j) % 4]!, size: 1.3 }))),
+  ].map((star) => ({ ...star, x: star.x * 0.95, y: star.y * 0.95 })),
   // Somebody in a paper hat. It’ll come to you.
   'auld-acquaintance': [
     ...ring(38, 0.72, '#ffc79a').filter((star) => star.y > -0.42).map((star) => ({ ...star, y: star.y + 0.3 })),
