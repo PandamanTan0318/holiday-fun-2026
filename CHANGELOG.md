@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Stand Well Back at `/stand-well-back/`: a New Year’s page. You’ve got a harbour, a brass band, six hundred people and a box
+  of fireworks. Light them in time to the tune and they’re kept, so a show gets built up one go at a time. Pack your own, star
+  by star, and wherever a star goes in the shell is where it goes in the sky. Eight people in town have asked for something, the
+  paper reviews the evening, and a show can be sent to somebody as a link.
 - The Ministry of Resolutions at `/ministry-of-resolutions/`: a New Year’s page. Nobody may improve themselves without a stamp,
   and you’re the clerk at Window 4. Check each resolution against the regulations, look up at whoever’s asking, and stamp it
   granted or refused before your tea goes cold. There are five days, 40 forms, nine regulations and a dog. At the end you do your

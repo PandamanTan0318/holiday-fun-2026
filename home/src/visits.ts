@@ -58,6 +58,7 @@ import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
 import { PASSPORT_AS, passportNote } from '../../midnight-somewhere/src/store';
 import { deskNote, FILE_AS as DESK_AS } from '../../ministry-of-resolutions/src/store';
+import { BEST_AS as OOHS_AS, quayNote, SHOW_AS as QUAY_AS } from '../../stand-well-back/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -281,6 +282,10 @@ export function growUpSoFastNote(read: Read): string | null {
 
 export function midnightSomewhereNote(read: Read): string | null {
   return passportNote(read(PASSPORT_AS));
+}
+
+export function standWellBackNote(read: Read): string | null {
+  return quayNote(read(QUAY_AS), read(OOHS_AS));
 }
 
 export function ministryNote(read: Read): string | null {

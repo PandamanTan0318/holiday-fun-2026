@@ -291,3 +291,7 @@
   and some of the mistakes turn out better than the right answers.
 - **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
 - **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.
+- **A firework at Stand Well Back bursts on the half beat after you press, not when you press.** Nobody has to be good at
+  rhythm for the show to sound as if they were.
+- **Somebody else’s show can be watched and lit over, but nothing’s kept until you ask to keep it.** Tapping along is what
+  anybody would do with it, and that mustn’t cost them their own.
