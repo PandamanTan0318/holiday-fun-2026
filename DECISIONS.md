@@ -279,6 +279,10 @@
   eight minutes, and it should be your eight minutes.
 - **The sixteen kinds of year come from how it was treated, not from luck.** Bots in the tests bring up a year each way.
 - **The menus are on the paper, not on the little screen**, so they can be read, and the toy’s three buttons pick from them.
+- **Not knowing somebody’s name is never the end of the party.** They tell you again, a bit hurt, and they hum instead of singing.
+- **Everybody can be told apart by their description alone**, so the faces work for somebody who can’t see them. A test checks it, and
+  the twins and the sisters are never shown from the one side that hides what’s different.
+- **The song is sung by whoever you could name**, so the score is something you hear.
 - **The village’s words had to make the real choruses mean something.** The refrains came first, and the grammar (say it once for
   each, drag it out for big) is whatever makes them come out as sentences.
 - **Everything you say gets a true answer.** If no rule fits, they tell you what there is and how many, so being wrong still
