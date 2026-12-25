@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Driving Home with Christmas</title>
+    <meta name="description" content="You’re the one person on the street who’s good at packing a car, and it’s Christmas Eve. Fit everything in without upsetting the trifle." />
+    <meta name="theme-color" content="#00693c" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='4' y='4' width='92' height='92' rx='16' fill='%2300693c' stroke='white' stroke-width='6'/><path d='M24 78V50h26V24h26v54z' fill='%23ffd100'/><path d='M50 52v26M24 64h52' stroke='%2300693c' stroke-width='5'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg></button>
+      <button class="knob" id="street" type="button" aria-label="Everybody on the close" title="Everybody on the close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V11l4.5-4 4.5 4v9M12 20v-9l4.5-4 4.5 4v9M2 20h20M7.5 20v-4M16.5 20v-4" /></svg></button>
+      <p id="whose" tabindex="-1"></p>
+    </header>
+
+    <div id="board">
+      <div id="scene">
+        <svg id="view" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
+          <rect width="100" height="100" fill="#a9d3e6" />
+          <path d="M0 27Q14 15 31 24T62 21T100 25V100H0z" fill="#dcecf3" />
+          <path d="M0 33Q25 24 50 31T100 30V100H0z" fill="#fff" />
+          <path d="M48.8 31H51.2L88 100H12z" fill="#33383d" />
+          <path d="M50 33v2M50 38v3M50 45v5M50 56v8M50 71v11M50 90v10" stroke="#fff" stroke-width="1" />
+        </svg>
+        <div id="car"><svg id="body" aria-hidden="true"></svg></div>
+      </div>
+      <p id="ask" tabindex="-1"></p>
+      <div id="pavement"><p id="left"></p></div>
+      <div id="things" role="group" aria-label="Things to pack"></div>
+      <div id="landing" aria-hidden="true"></div>
+      <div id="lid" aria-hidden="true"></div>
+    </div>
+    <footer>
+      <div id="chosen"><b id="name"></b><span id="is"></span><ul id="advice"></ul></div>
+      <p id="says" aria-live="polite"></p>
+      <div id="deeds">
+        <button id="turn" type="button">Turn it</button>
+        <button id="hand" type="button">Give me a hand</button>
+        <button id="shut" type="button">Shut the boot</button>
+      </div>
+    </footer>
+    <p id="keys" class="unseen">Press Enter to pick it up, the arrows to move it, R to turn it, Enter to let go, and Escape to put it back on the pavement.</p>
+
+    <main>
+      <section id="title" class="sign">
+        <h1>Driving Home with Christmas</h1>
+        <p id="pitch">Every street has one person who’s good at packing a car. On Larch Close, it’s you. It’s Christmas Eve, and there’s a queue.</p>
+        <button class="big" id="go" type="button"></button>
+        <ol id="doors"></ol>
+        <button class="plain" id="stranger" type="button"></button>
+      </section>
+      <section id="letter" class="card" hidden>
+        <h2 id="from" tabindex="-1"></h2>
+        <div id="words"></div>
+        <ul id="marks"></ul>
+        <div class="deeds">
+          <button class="big" id="next" type="button"></button>
+          <button class="plain" id="again" type="button">Pack it again</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, weThreeKingsNote, goingGoldNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote } from '../../home/src/visits';
+import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, weThreeKingsNote, goingGoldNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, drivingHomeNote, fishfulNote, doorstepTag } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -446,6 +446,27 @@ describe('the New Year’s Resolution note', () => {
   const read = (value: unknown) => newYearsResolutionNote(saved('new-years-resolution:diary', JSON.stringify(value)));
   it('counts the ones that were made out', () => expect(read({ best: { cat: 3, dog: 1, tv: 0 } })).toBe('2 of 36 made out'));
   it.each([null, 7, {}, { best: { cat: 0 } }, { best: { nobody: 3 } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Driving Home tag', () => {
+  const read = (value: unknown) => drivingHomeNote(saved('driving-home:done', JSON.stringify(value)));
+  it('counts the boots, then the strangers', () => {
+    expect(read({ jobs: [3, 0] })).toBe('2 of 9 boots packed');
+    expect(read({ strangers: 2 })).toBe('2 strangers seen off');
+  });
+  it('says nothing before the first', () => expect(read({ jobs: [] })).toBeNull());
+});
+
+describe('the Fishful tag', () => {
+  const read = (value: unknown) => fishfulNote(saved('fishful:choir', JSON.stringify(value)));
+  it('counts the choir', () => expect(read({ choir: ['minnie', 'iris', 'nobody'] })).toBe('2 of 16 in the choir'));
+  it('says nothing before the first', () => expect(read({ choir: [], heard: ['minnie'] })).toBeNull());
+});
+
+describe('the We Won’t Go tag', () => {
+  const read = (value: unknown) => doorstepTag(saved('until-we-get-some:nights', JSON.stringify(value)));
+  it('counts the nights', () => expect(read({ nights: [7, 1, 0] })).toBe('2 of 6 nights seen off'));
+  it('says nothing before the first', () => expect(read({ nights: [0] })).toBeNull());
 });
 
 describe('the Fa La La tag', () => {

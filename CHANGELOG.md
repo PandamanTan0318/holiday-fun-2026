@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- We Won’t Go Until We Get Some at `/until-we-get-some/`: a dropping and merging game made of plasticine. Two currants make a
+  cherry, two cherries make a walnut, and it’s a long way up to figgy pudding. Meanwhile there’s a doorstep full of carol
+  singers who each want something out of the bowl, and the more of them there are, the more their singing shakes it. Six
+  nights, a dog who has whatever you drop, and a last night that goes on for as long as you can.
+- O Come, All Ye Fishful at `/fishful/`: a fishing game in stained glass. The church has been at the bottom of the lake since
+  1934, and the vicar wants the carol sung there tonight. Let a line down through the ice, listen for somebody singing, and
+  sing it back the way they like it. Sixteen fish in four parts, from a minnow to a sturgeon who remembers the place dry, and
+  whoever you’ve found so far will sing for you whenever you ask.
+- Driving Home with Christmas at `/driving-home/`: a packing puzzle. Every street has one person who’s good at packing a car,
+  and on Larch Close it’s you. Things fall until they land, and they’ve got opinions: nothing on the trifle, the dog at the
+  window, the snowman nowhere near the pudding. Nine boots from a Mini to a sleigh, a letter afterwards about how it all
+  travelled, a hand when you’re stuck, and a stranger at the end of the road with a new one every day. It’s all road signs.
 - Going, Going, Gold at `/going-gold/`: three wise men have left the shopping until the night before, and it’s all at auction.
   Buy a harp for less than it’s worth, let somebody else overpay for a goose, and have enough left for the last lot, which is
   what you came for. Everybody in the room gives themselves away just before they stop, and there’s a notebook for that. The

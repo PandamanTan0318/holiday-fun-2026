@@ -69,6 +69,9 @@ import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
 import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
+import { DONE_AS as BOOTS_AS, packingNote } from '../../driving-home/src/store';
+import { CHOIR_AS, choirNote } from '../../fishful/src/store';
+import { doorstepNote, NIGHTS_AS as DOORSTEP_AS } from '../../until-we-get-some/src/store';
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
 import { doneCount, neatCount, readTickets, SAVED_AS as TICKETS_AS } from '../../in-a-mangle/src/store';
 import { JOBS } from '../../in-a-mangle/src/jobs';
@@ -341,6 +344,18 @@ export function bestFootForwardNote(read: Read): string | null {
 
 export function ministryNote(read: Read): string | null {
   return deskNote(read(DESK_AS));
+}
+
+export function drivingHomeNote(read: Read): string | null {
+  return packingNote(read(BOOTS_AS));
+}
+
+export function fishfulNote(read: Read): string | null {
+  return choirNote(read(CHOIR_AS));
+}
+
+export function doorstepTag(read: Read): string | null {
+  return doorstepNote(read(DOORSTEP_AS));
 }
 
 export function lostInTranslationNote(read: Read): string | null {

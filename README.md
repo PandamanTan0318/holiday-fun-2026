@@ -1,10 +1,10 @@
 # Holiday fun
 
-Forty-nine things to play with in the browser, and a home page to pick between them.
+Fifty-two things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-nine snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: forty-two snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -47,6 +47,9 @@ Forty-nine things to play with in the browser, and a home page to pick between t
 | In the Bleak Mid-Printer, a printer to get to the bottom of | `/mid-printer/` | `mid-printer/` ([more](mid-printer/README.md)) |
 | The Mince Field, minesweeper with mince pies and animals who can’t agree how to count | `/mince-field/` | `mince-field/` ([more](mince-field/README.md)) |
 | I Saw Three Ships and a Near Miss, a harbour to bring everybody into with a pencil | `/three-ships/` | `three-ships/` ([more](three-ships/README.md)) |
+| Driving Home with Christmas, awkward things to fit in nine car boots | `/driving-home/` | `driving-home/` ([more](driving-home/README.md)) |
+| O Come, All Ye Fishful, sixteen fish to sing to and sign up for a choir | `/fishful/` | `fishful/` ([more](fishful/README.md)) |
+| We Won’t Go Until We Get Some, carol singers to feed out of a mixing bowl | `/until-we-get-some/` | `until-we-get-some/` ([more](until-we-get-some/README.md)) |
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
 | Everybody In, a family photograph every ten years, with nobody blinking | `/everybody-in/` | `everybody-in/` ([more](everybody-in/README.md)) |
 | Away in a Mangle, folding puzzles in a laundry | `/in-a-mangle/` | `in-a-mangle/` ([more](in-a-mangle/README.md)) |

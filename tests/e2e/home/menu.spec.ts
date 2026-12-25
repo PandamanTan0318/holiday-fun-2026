@@ -297,6 +297,27 @@ test('opens The Mince Field', async ({ page, hasTouch }) => {
   await expect(page.getByRole('heading', { name: 'The Mince Field' })).toBeVisible();
 });
 
+test('opens We Won’t Go Until We Get Some', async ({ page, hasTouch }) => {
+  const door = page.getByRole('link', { name: 'We Won’t Go' });
+  await (hasTouch ? door.tap() : door.click());
+  await expect(page).toHaveURL(/\/until-we-get-some\/$/);
+  await expect(page.getByRole('heading', { name: 'We Won’t Go Until We Get Some' })).toBeVisible();
+});
+
+test('opens O Come, All Ye Fishful', async ({ page, hasTouch }) => {
+  const fishful = page.getByRole('link', { name: 'All Ye Fishful' });
+  await (hasTouch ? fishful.tap() : fishful.click());
+  await expect(page).toHaveURL(/\/fishful\/$/);
+  await expect(page.getByRole('heading', { name: 'O Come, All Ye Fishful' })).toBeVisible();
+});
+
+test('opens Driving Home with Christmas', async ({ page, hasTouch }) => {
+  const driving = page.getByRole('link', { name: 'Driving Home' });
+  await (hasTouch ? driving.tap() : driving.click());
+  await expect(page).toHaveURL(/\/driving-home\/$/);
+  await expect(page.getByRole('heading', { name: 'Driving Home with Christmas' })).toBeVisible();
+});
+
 test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
   const knot = page.getByRole('link', { name: 'Knot Before Christmas' });
   await (hasTouch ? knot.tap() : knot.click());
