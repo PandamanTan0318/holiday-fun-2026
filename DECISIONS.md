@@ -274,6 +274,14 @@
 - **Everything waits while your finger is on the dish.** Ten lords on a phone are too small and too quick otherwise.
 - **An honour that would be wasted is refused**, or kept, like Black Rod’s rod, for something it can do.
 - **Every dish can be cleared with all ten.** The orders are in the tests, which play them.
+- **The New Year’s pages are outside, under the house.** They’re a week later, so they get a sky of their own, and it
+  can’t be mistaken for another shelf. The top of the page has a way straight there, because the shelves are long.
+- **You’re a hand, so every job is done with one.** One pointer that moves and presses does for all of them, and the
+  arrow keys and Space move the same hand, so each job is written once.
+- **Every job has a guide**, a line that says what somebody good at it would do next. Practice uses it to show how it’s
+  done, and the tests use it to prove that every job can be done at every party at a person’s speed.
+- **Missing a second doesn’t stop the clock.** Midnight comes whether you’re ready or not, and the list of what went
+  wrong is half the fun.
 - **They Grow Up So Fast never dies. It flies.** If nobody looks after a year, a fortnight of it goes missing, because that’s what years do.
 - **Nothing happens while you’re choosing or playing**, and it waits when the page is hidden or shut. A year takes about
   eight minutes, and it should be your eight minutes.
@@ -292,6 +300,10 @@
   teaches you a word.
 - **The notebook only goes in ink a page at a time**, but it does say how many are right. Guessing works, slowly.
 - **The people are cut from coloured paper as SVG**, and the same pieces draw on a canvas for the globe.
+- **A lump of tin is made from its two shadows**, not modelled. It starts as every cube that both shadows allow, and
+  loses whatever neither would miss. So any two shapes can share a lump, and the tests can prove that the shadows are right.
+- **A shadow back to front counts, and one leaning a little counts.** Whoever’s turning it can see that it’s a duck.
+- **Mummo turns it for you if you ask.** Everybody should be able to read their whole year, so the hints never run out.
 - **Refusing a resolution means saying why.** Granted or refused would be a coin toss. Picking the regulation it breaks makes
   every form something to work out, and the pink slip always says what the answer was.
 - **A wrong stamp never ends the day at the Ministry.** What everybody does with it a year later depends on what was stamped,

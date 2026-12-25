@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tin Omens</title>
+    <meta name="description" content="Melt a tin horseshoe, tip it into cold water, and turn what comes out by candlelight until its shadow tells you what’s coming." />
+    <meta name="theme-color" content="#241513" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23241513'/><path fill='none' stroke='%23c9d2da' stroke-width='17' d='M33 82C6 52 20 18 50 18s44 34 17 64'/><path fill='%23ffb347' d='M50 38c9 12 13 18 13 26a13 13 0 0 1-26 0c0-8 4-14 13-26z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+      </a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button class="knob" id="open-almanac" type="button" aria-label="The almanac" title="The almanac">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.5h13v15h-13zM5.5 8.5h13M9 12h2m2.5 0h2M9 15.500h2m2.5 0h2" /></svg>
+      </button>
+    </header>
+    <main>
+      <div id="stage">
+        <canvas id="room" aria-hidden="true"></canvas>
+        <canvas id="table" tabindex="-1" role="img" aria-label="A lump of tin in candlelight, and its shadow on the wall"></canvas>
+        <p id="month" hidden><b></b><span></span></p>
+        <div id="lean" hidden>
+          <button class="knob" id="lean-left" type="button" aria-label="Lean it left" title="Lean it left (Q)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.5 10a7.5 7.5 0 1 1-.6 5" /></svg></button>
+          <button class="knob" id="lean-right" type="button" aria-label="Lean it right" title="Lean it right (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v5h-5M18.5 10a7.5 7.5 0 1 0 .6 5" /></svg></button>
+        </div>
+      </div>
+      <section id="table-edge" aria-label="Mummo">
+        <svg id="mummo" viewBox="0 0 120 120" aria-hidden="true">
+          <path class="cardigan" d="M8 122c2-26 22-36 52-36s50 10 52 36z" />
+          <path class="blouse" d="M48 88h24l-12 18z" />
+          <path class="scarf" d="M60 8C30 8 20 32 23 58c1 14 8 25 16 32l21 9 21-9c8-7 15-18 16-32 3-26-7-50-37-50z" />
+          <g class="dots"><circle cx="34" cy="34" r="3" /><circle cx="48" cy="18" r="3" /><circle cx="66" cy="15" r="3" /><circle cx="83" cy="26" r="3" /><circle cx="90" cy="44" r="3" /><circle cx="28" cy="52" r="3" /><circle cx="34" cy="76" r="3" /><circle cx="88" cy="70" r="3" /></g>
+          <path class="skin" d="M60 29c-17 0-25 12-25 28s10 32 25 32 25-16 25-32-8-28-25-28z" />
+          <path class="hair" d="M36 50c1-14 10-22 24-22s23 8 24 22c-7-9-14-12-24-12s-17 3-24 12z" />
+          <circle class="cheek" cx="43" cy="69" r="6" /><circle class="cheek" cx="77" cy="69" r="6" />
+          <path class="nose" d="M58 62q-3 8 3 8" />
+          <g class="eyes"><circle cx="49" cy="58" r="2.6" /><circle cx="71" cy="58" r="2.6" /></g>
+          <g class="glasses"><circle cx="49" cy="58" r="9.5" /><circle cx="71" cy="58" r="9.5" /><path d="M58.5 57q1.5-2 3 0" /></g>
+          <path class="glint" d="M53 52.500q3 2.5 2 6M75 52.500q3 2.5 2 6" />
+          <g class="brows"><path d="M42 45.500q7-4 13-.5" /><path d="M65 45q6-3.5 13 .5" /></g>
+          <path class="mouth" d="M52 78q8 4 16-1" />
+        </svg>
+        <div id="speech" aria-live="polite">
+          <h1>Tin Omens</h1>
+          <p>It’s New Year’s Eve in Finland. Melt a tin horseshoe, tip it into cold water, and hold what comes out up to a candle. Its shadow is what’s coming. Your grandmother will explain.</p>
+        </div>
+        <div id="actions"></div>
+      </section>
+    </main>
+    <dialog id="almanac" aria-labelledby="almanac-title">
+      <div class="page">
+        <button class="shut" type="button" data-shut aria-label="Close the almanac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        <p class="over">Mummo’s almanac for the year</p>
+        <h2 id="almanac-title" tabindex="-1"></h2>
+        <p id="verdict"></p>
+        <ol id="months"></ol>
+        <p id="hers" hidden></p>
+        <p id="count"></p>
+        <div class="ends"><button id="again" type="button" class="big" hidden>Another year</button><button type="button" class="plain" data-shut>Close</button></div>
+      </div>
+    </dialog>
+    <noscript><p>The tin needs JavaScript to melt.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
