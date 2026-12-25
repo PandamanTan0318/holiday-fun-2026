@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tin Omens opens in smaller steps, with something to read first, and draws less often on a machine that can’t keep up.
 - Everybody In at `/everybody-in/`: one family photograph every New Year’s Eve that ends in a six, from 1956 to 2026.
   Everybody has an opinion about where they’ll go and who they won’t go next to. Find a way to fit them all in, by tapping
   or carrying them, and press when nobody’s blinking. The cameras, the wallpaper and the hair change every time, and so
