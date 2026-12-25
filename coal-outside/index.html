@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Baby, It’s Coal Outside</title>
+    <meta name="description" content="The naughty list needs coal, so somebody’s got to dig for it. The deeper you go, the older the Christmas." />
+    <meta name="theme-color" content="#c8321f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23c8321f' d='M0 0h48v48H0z'/><path fill='%23f3e8cf' d='m3 30 9-19 18-7 14 14 1 17-13 10-19-1z'/><path fill='%2317161a' d='m7 29 8-16 15-5 11 12 1 14-11 7-16-1z'/><path fill='%23f3e8cf' d='m15 16 13-4-8 10zM30 22l8 0-6 11z'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <canvas id="pit" role="img" tabindex="0" aria-label="The pit" aria-describedby="keys"></canvas>
+
+      <header>
+        <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+        </a>
+        <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+        </button>
+        <div id="gauges">
+          <div class="gauge" id="tea"><b>Tea</b><span class="bar"><i id="tea-left"></i><em id="tea-home"></em></span></div>
+          <div class="gauge" id="load"><b>Sack</b><span id="load-says"></span></div>
+          <div class="gauge" id="pies" role="img"></div>
+        </div>
+      </header>
+
+      <section id="title">
+        <h1><span>Baby, It’s</span> <span>Coal</span> <span>Outside</span></h1>
+        <p id="intro">The naughty list needs coal, so somebody’s got to go down and dig for it. The deeper you go, the older the Christmas.</p>
+        <button class="big" id="begin" type="button">Start digging</button>
+      </section>
+
+      <div id="sign" aria-hidden="true"><b></b><span></span></div>
+      <div id="found" aria-hidden="true"><span class="art"></span><div><b></b><span></span></div></div>
+      <p id="tip" aria-hidden="true"></p>
+
+      <div id="tools">
+        <button class="big" id="cracker" type="button">Cracker <span id="cracker-left"></span></button>
+        <button class="big" id="bell" type="button">Ring for the cage</button>
+      </div>
+
+      <section id="top" aria-labelledby="top-name">
+        <div class="scroll">
+          <h2 id="top-name" tabindex="-1">Cwm Nadolig Pit</h2>
+          <p id="money"></p>
+          <blockquote id="pugh"></blockquote>
+          <ul id="report"></ul>
+          <h3 id="list-name">The naughty list</h3>
+          <ul id="orders"></ul>
+          <h3>Stores</h3>
+          <ul id="stores"></ul>
+          <div class="row">
+            <button class="plain" id="open-museum" type="button">Museum</button>
+            <button class="plain" id="open-new" type="button" hidden>Sink a new pit</button>
+          </div>
+        </div>
+        <div id="going">
+          <label for="stop">Get off at</label>
+          <select id="stop"></select>
+          <button class="big" id="down" type="button">Go down</button>
+        </div>
+      </section>
+      <p id="aloud" class="unseen" role="status"></p>
+      <p id="keys" class="unseen">Hold an arrow key to climb and dig. B rings for the cage. C lights a cracker, if you’ve bought one.</p>
+    </main>
+
+    <dialog id="museum" aria-labelledby="museum-name">
+      <button class="shut" type="button" aria-label="Close">✕</button>
+      <h2 id="museum-name" tabindex="-1">The museum</h2>
+      <p id="museum-says"></p>
+      <div id="cases"></div>
+    </dialog>
+
+    <dialog id="tree" aria-labelledby="tree-says">
+      <div id="tree-art" aria-hidden="true"></div>
+      <p id="tree-says" tabindex="-1"></p>
+      <button class="big" id="tree-next" type="button"></button>
+    </dialog>
+
+    <dialog id="new" aria-labelledby="new-name">
+      <h2 id="new-name" tabindex="-1">A new pit?</h2>
+      <p>The ground’s different every time. You’d start again with a teaspoon, but the museum keeps everything you’ve found.</p>
+      <div class="row">
+        <button class="big" id="new-yes" type="button">Sink it</button>
+        <button class="plain" id="new-no" type="button">Not yet</button>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
