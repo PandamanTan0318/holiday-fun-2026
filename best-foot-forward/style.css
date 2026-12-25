@@ -1,0 +1,299 @@
+@font-face {
+  font-family: Alata;
+  src: url('./fonts/alata-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --ink: #16202f;
+  --cream: #f3ebdb;
+  --red: #b93625;
+  --blue: #2c4767;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+  background: #1b2c4b;
+  color: var(--ink);
+  font: 400 17px/1.4 Alata, 'Gill Sans', 'Trebuchet MS', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2 {
+  font-weight: 400;
+  line-height: 1.02;
+}
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--cream);
+}
+:is([tabindex='-1'], #view):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+body[data-stage='walk'] #view {
+  cursor: grab;
+}
+body[data-stage='walk'] #view:active {
+  cursor: grabbing;
+}
+header {
+  position: fixed;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.knob {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--cream);
+  color: var(--ink);
+}
+.knob:hover {
+  background: #ffd884;
+}
+.knob svg {
+  width: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on,
+body[data-stage='title'] #doors,
+body:not([data-stage='walk']) #bells {
+  display: none;
+}
+#bells {
+  margin-left: 6px;
+  color: var(--cream);
+  font-size: 19px;
+  text-shadow: 0 1px 4px #0b1424;
+}
+#says {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 0;
+  width: fit-content;
+  max-width: min(560px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 9px 18px;
+  background: var(--cream);
+  font-size: 18px;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+}
+#says:empty,
+body[data-stage='title'] #says {
+  display: none;
+}
+
+/* The caption along the edge of a poster. */
+.card {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 48vw);
+  overflow: hidden auto;
+  padding: 34px 36px;
+  background: var(--cream);
+}
+h1 {
+  margin-bottom: 14px;
+  color: var(--red);
+  font-size: clamp(44px, 5.6vw, 68px);
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+h2 {
+  margin-bottom: 14px;
+  color: var(--red);
+  font-size: 34px;
+}
+.card p {
+  margin-bottom: 14px;
+}
+#hello {
+  font-size: 21px;
+  line-height: 1.3;
+}
+.deeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+.big,
+.plain {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 0;
+  background: #ddd2bb;
+  line-height: 1.15;
+}
+.plain:hover {
+  background: #cfc1a3;
+}
+.big {
+  background: var(--red);
+  color: #fff;
+  font-size: 20px;
+}
+.big:hover {
+  background: #96271a;
+}
+.door {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 2px;
+  border: 0;
+  border-top: 1px solid #cbbfa6;
+  background: none;
+  text-align: left;
+  line-height: 1.15;
+}
+.door small {
+  flex: none;
+  color: var(--red);
+  font-size: 15px;
+}
+.door:hover:enabled {
+  background: #e8dcc3;
+}
+.door:disabled {
+  color: #6f6a62;
+  cursor: default;
+}
+.door:disabled small {
+  color: inherit;
+}
+#marks li {
+  position: relative;
+  padding: 3px 0 3px 30px;
+}
+#marks li::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #8b8272;
+}
+#marks .got::before {
+  border-color: var(--red);
+  background: var(--red);
+}
+#marks:not(:empty) {
+  margin-bottom: 14px;
+}
+
+@media (width < 720px) and (orientation: portrait) {
+  .card {
+    top: auto;
+    width: 100%;
+    height: 56svh;
+    padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+  }
+  h1 {
+    margin-bottom: 8px;
+    font-size: clamp(34px, 11.6vw, 52px);
+  }
+  h2 {
+    font-size: 28px;
+  }
+  .card p {
+    margin-bottom: 10px;
+  }
+  #hello {
+    font-size: 19px;
+  }
+  .deeds {
+    margin: 12px 0;
+  }
+}
+@media (height < 480px) {
+  .card {
+    width: 52vw;
+    padding: 18px 20px;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  h2 {
+    font-size: 26px;
+  }
+  .card p {
+    margin-bottom: 8px;
+  }
+  .card,
+  #hello {
+    font-size: 16px;
+  }
+  .deeds {
+    margin: 10px 0;
+  }
+  #says {
+    top: 10px;
+    right: 10px;
+    bottom: auto;
+    left: auto;
+    max-width: 44vw;
+    padding: 5px 12px;
+    font-size: 16px;
+  }
+}
