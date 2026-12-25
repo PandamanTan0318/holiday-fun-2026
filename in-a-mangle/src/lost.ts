@@ -1,4 +1,4 @@
-import { act, folds, key, lay, look, wholes, type Move, type Pile } from './fold';
+import { act, creases, fold, key, lay, look, middle, turnOver, wholes, type Move, type Pile } from './fold';
 import { met, printed, type Goal, type Print } from './goals';
 import type { Dye, Ground, Job } from './jobs';
 
@@ -34,15 +34,25 @@ export function lost(number: number): Job & { readonly like: Pile } {
     const start = key(pile);
     const way: Move[] = [];
     for (let i = 0; i < count; i += 1) {
-      const next = pick(folds(pile));
-      pile = next.pile;
-      way.push(next.move);
+      const crease = pick(creases(pile));
+      // Half the time, only a flap: whichever one’s under some quarter of the cloth.
+      const { x, y } = pick([...look(pile).quarters.keys()].map((name) => {
+        const [left, top, side] = name.split(',').map(Number) as [number, number, number];
+        const inside = middle(side, 1);
+        return { x: left + inside.x, y: top + inside.y };
+      }));
+      const flap = roll() < 0.5 ? fold(pile, crease, { x, y }) : null;
+      pile = flap ?? fold(pile, crease)!;
+      way.push({ kind: 'fold', crease, ...(flap && { by: { x, y } }) });
     }
     const goal: Goal = { like: pile, says: 'Just like the photograph' };
     const pictures = wholes(look(pile)).whole.filter(({ square, front }) => printed(print, square, front) !== '.');
     if (key(pile) === start || pictures.length < 3 || met(goal, lay(wide, tall), print)) continue;
-    // Not one you could do with fewer, or not by leaving the last fold out at least.
-    if (count > 1 && folds(lay(wide, tall)).some((one) => met(goal, one.pile, print))) continue;
+    // Not one that a single fold would do, from either side.
+    if (count > 1 && [lay(wide, tall), turnOver(lay(wide, tall))].some((flat) => creases(flat).some((crease) => {
+      const once = fold(flat, crease)!;
+      return met(goal, once, print) || met(goal, turnOver(once), print);
+    }))) continue;
     return {
       id: `lost-${number}`, who: 'Lost property', what: `One cloth, found in ${pick(WHOSE)}`,
       asks: 'Nobody’s come back for this. We took a photograph of how it was folded when it was found. Could you fold it the same, in case they do?',

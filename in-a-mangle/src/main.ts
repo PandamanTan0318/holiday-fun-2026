@@ -1,12 +1,12 @@
 import { drawFold, drawPile, weave, type Cloth } from './cloth';
 import { act, bounds, key, lay, look, past, pickUp, place, turnOver, wholes, type Bounds, type Crease, type Facet, type Lift, type Move, type Pile, type Slant, type Spot } from './fold';
 import { height, met, printed, width, type Goal, type Print } from './goals';
-import { JOBS, NOTES, type Job } from './jobs';
+import { JOBS, type Job } from './jobs';
 import { lost } from './lost';
 import { drawMangle, drawNight, TALL, upright, WHEEL, WIDE } from './mangle';
 import { MOTIFS, type Pen } from './motifs';
 import { Laundry } from './sound';
-import { doneCount, finish, isAllDone, isDone, isOpen, LOST_AFTER, neatCount, readTickets, SAVED_AS, SOUND_AS, type Tickets } from './store';
+import { doneCount, finish, isAllDone, isDone, isOpen, LOST_AFTER, neatCount, readTickets, SAVED_AS, SOUND_AS, unread, type Tickets } from './store';
 import { BEATS, LINES } from './tune';
 
 type Stage = 'title' | 'fold' | 'mangle' | 'night';
@@ -87,7 +87,10 @@ const boundsView = ({ left, top, right, bottom }: Bounds, wide: number, tall: nu
   return { x: (left + right) / 2, y: (top + bottom) / 2, size };
 };
 function settle(jump = false): void {
-  aim = boundsView(bounds(now()), width(job.print), height(job.print));
+  // Something small’s brought closer, but not so much that it seems to grow.
+  aim = boundsView(bounds(now()), width(job.print) * 0.68, height(job.print) * 0.68);
+  const flat = boundsView({ left: 0, top: 0, right: width(job.print), bottom: height(job.print) }, 0, 0).size;
+  aim.size = Math.min(aim.size, flat * 1.45);
   if (jump || calm.matches) view = { ...aim };
   wake();
 }
@@ -176,6 +179,7 @@ let tune = 0;
 let clock = 0;
 let sinceTurned = 9;
 let nextCry = 0;
+let cries = 0;
 const angleOf = (beat: number): number => (beat / 3) * Math.PI * 2;
 const isThrough = (): boolean => crank.beat >= crank.to;
 /** What’s being sung: which of the four lines, at a beat counted from the start of the tune. */
@@ -198,6 +202,7 @@ function wind(beats: number): void {
   crank.beat = Math.min(crank.to, crank.beat + beats);
   sing(tune * BEATS + before, tune * BEATS + crank.beat);
   sinceTurned = 0;
+  cries = 0;
   if (stage === 'night') lyrics();
   if (isThrough()) (stage === 'night' ? lullaby : throughIt)();
   wake();
@@ -260,9 +265,11 @@ function advance(seconds: number): boolean {
       sinceTurned += seconds;
       if (!isPeaceful() && clock > nextCry) {
         laundry.cry();
-        nextCry = clock + 1.5;
+        // It gets tired, a bit, if nobody comes.
+        cries += 1;
+        nextCry = clock + Math.min(6, 1.2 + cries * 0.3);
       }
-      busy ||= !calm.matches;
+      busy ||= !calm.matches || !isThrough();
     }
   }
   return busy;
@@ -302,6 +309,27 @@ function measure(): void {
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const listed = (things: readonly string[]): string => (things.length < 2 ? things.join('') : `${things.slice(0, -1).join(', ')} and ${things.at(-1)!}`);
+const called = (what: string): string => {
+  const { name } = MOTIFS[what]!;
+  return /^[A-Z]/.test(name) ? name : `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
+};
+/** What’s where, square by square. */
+function plan(pile: Pile, print: Print): string {
+  const view = look(pile);
+  const { left, top, right, bottom } = bounds(pile);
+  const squares = new Map(wholes(view).whole.map((seen) => [`${seen.x},${seen.y}`, seen]));
+  return Array.from({ length: bottom - top }, (_, row) => {
+    const cells = Array.from({ length: right - left }, (_, column) => {
+      const [x, y] = [left + column, top + row];
+      const seen = squares.get(`${x},${y}`);
+      if (!seen) return [0, 1, 2, 3].some((side) => view.quarters.has(`${x},${y},${side}`)) ? 'a slanting bit' : 'table';
+      const what = printed(print, seen.square, seen.front);
+      const way = ['', ' on its right side', ' upside down', ' on its left side'][seen.turn]!;
+      return what === '.' ? (seen.front ? 'plain' : 'the back') : `${called(what)}${way}`;
+    });
+    return `Row ${row + 1}: ${cells.join(', ')}.`;
+  }).join(' ');
+}
 /** One side in words, for anybody who can’t see it. */
 function describe(pile: Pile, print: Print): string {
   const shown = look(pile);
@@ -316,7 +344,7 @@ function describe(pile: Pile, print: Print): string {
   const parts = [...tally].map(([what, many]) => `${NUMBERS[many] ?? many} ${many === 1 ? MOTIFS[what]!.name : MOTIFS[what]!.many}`);
   if (letters.length) parts.unshift(`the letters ${letters.join(' ')}`);
   const bits = new Set(peeking.map((seen) => printed(print, seen.square, seen.front)).filter((what) => what !== '.'));
-  for (const what of bits) parts.push(`part of ${MOTIFS[what] ? `a ${MOTIFS[what].name}` : `a letter ${what}`}`);
+  for (const what of bits) parts.push(`part of ${MOTIFS[what] ? called(what) : `a letter ${what}`}`);
   return parts.length ? listed(parts) : 'nothing but plain cloth';
 }
 const isMet = (goal: Goal): boolean => met(goal, now(), job.print);
@@ -340,14 +368,18 @@ function refresh(speak: string | null = null): void {
   else if (good > ticked) laundry.tick();
   ticked = good;
   const used = count();
-  find('#folds').textContent = `${used} ${used === 1 ? 'fold' : 'folds'}. It can be done in ${job.best}.`;
+  find('#folds').textContent = `${used} ${used === 1 ? 'fold' : 'folds'}. ${isLost() ? 'We did it in' : 'It can be done in'} ${job.best}.`;
   button('press').setAttribute('aria-disabled', String(!ready));
   for (const id of ['undo', 'shake']) button(id).setAttribute('aria-disabled', String(past_.length < 2));
-  if (speak !== null) aloud.textContent = `${speak} On top: ${describe(now(), job.print)}. ${job.goals.some(({ under }) => under) ? `Underneath: ${describe(turnOver(now()), job.print)}. ` : ''}${good} of ${right.length} done.`;
+  if (speak !== null) announce(`${speak} On top: ${isLost() ? plan(now(), job.print) : describe(now(), job.print)}. ${job.goals.some(({ under }) => under) ? `Underneath: ${describe(turnOver(now()), job.print)}. ` : ''}${good} of ${right.length} done.`);
 }
 
 // ——— Folding ———
 
+/** Says it, even if it’s what was said last. */
+const announce = (text: string): void => {
+  aloud.textContent = aloud.textContent === text ? `${text}\u00a0` : text;
+};
 const tell = (text: string): void => {
   news.textContent = text;
 };
@@ -475,7 +507,7 @@ table.addEventListener('pointermove', (event) => {
   wake();
 });
 table.addEventListener('pointerup', (event) => {
-  if (stage === 'mangle' || stage === 'night') dropHandle();
+  if (grip?.id === event.pointerId) dropHandle();
   if (hold?.id !== event.pointerId) return;
   const next = dragged(hold.from, toTable(event));
   const from = same(next, swing?.fold ?? null) ? (swing?.turned ?? 0) : 0;
@@ -487,7 +519,7 @@ table.addEventListener('pointerup', (event) => {
 });
 for (const kind of ['pointercancel', 'lostpointercapture'] as const) {
   table.addEventListener(kind, (event) => {
-    dropHandle();
+    if (grip?.id === event.pointerId) dropHandle();
     if (hold?.id !== event.pointerId) return;
     letGo();
     wake();
@@ -512,13 +544,18 @@ function spotsOf(facet: Facet): Spot[] {
     return { x: x + [0.5, 0.83, 0.5, 0.17][side]!, y: y + [0.17, 0.5, 0.83, 0.5][side]! };
   });
 }
-function choose(): void {
-  const { slant, side, says } = WAYS[way]!;
+/** Everywhere the crease could go for one way of pulling, from the edge that’s picked up. */
+function optionsFor(which: number): Candidate[] {
+  const { slant, side } = WAYS[which]!;
   const { left, top, right, bottom } = bounds(now());
   const [from, to] = { '|': [left, right], '-': [top, bottom], '/': [left + top, right + bottom], '\\': [left - bottom, right - top] }[slant] as [number, number];
-  const options = Array.from({ length: Math.max(0, to - from - 1) }, (_, i) => ({ slant, at: side === 1 ? to - 1 - i : from + 1 + i, side }))
+  return Array.from({ length: Math.max(0, to - from - 1) }, (_, i) => ({ slant, at: side === 1 ? to - 1 - i : from + 1 + i, side }))
     .map((crease) => (flapOnly ? topmost(crease) : candidate(crease)))
     .filter((one) => one !== null);
+}
+function choose(): void {
+  const { says } = WAYS[way]!;
+  const options = optionsFor(way);
   along = Math.max(0, Math.min(options.length - 1, along));
   pointer = options[along] ?? null;
   const which = `${flapOnly ? 'Just the flap, ' : ''}${says}`;
@@ -594,12 +631,12 @@ function help(): void {
     setFlap(!!move.by && !button('flap').hidden);
     pointer = candidate(crease, move.by && { x: move.by.x + dx, y: move.by.y + dy });
     way = WAYS.findIndex((one) => one.slant === slant && one.side === side);
-    along = 0;
+    along = Math.max(0, optionsFor(way).findIndex((one) => one.crease.at === crease.at));
     const left = job.way.slice(at + 1).filter(({ kind }) => kind === 'fold').length;
     text += `${move.by ? 'Just the flap: fold' : 'Fold'} the ${WAYS[way]!.says}, along the dotted line.${left ? '' : ' That’s the last one.'}`;
   }
   tell(text);
-  aloud.textContent = text;
+  announce(text);
   wake();
 }
 
@@ -628,6 +665,11 @@ function go(next: Stage): void {
 }
 const weaveNow = (): Cloth => weave(job.print, job.dye, Math.min(260, Math.round(150 * Math.min(2, devicePixelRatio || 1))));
 
+/** When this job was put on the table. The second half of a double tap isn’t meant for what’s turned up under it. */
+let startedAt = 0;
+find('#tools').addEventListener('click', (event) => {
+  if (performance.now() - startedAt < 350) event.stopPropagation();
+}, { capture: true });
 function start(next: Job): void {
   job = next;
   if (!isLost()) {
@@ -649,10 +691,11 @@ function start(next: Job): void {
   find('#asks').textContent = job.asks;
   tell(job.tip ?? '');
   photograph();
+  startedAt = performance.now();
   go('fold');
   settle(true);
   refresh();
-  aloud.textContent = `On the table: ${describe(now(), job.print)}.`;
+  aloud.textContent = `On the table: ${isLost() ? plan(now(), job.print) : describe(now(), job.print)}.`;
   find<HTMLElement>('#who').focus({ preventScroll: true });
   scrollTo(0, 0);
 }
@@ -664,7 +707,7 @@ function photograph(): void {
   if (!goal || !('like' in goal)) return;
   photo.width = photo.height = 300;
   photo.setAttribute('role', 'img');
-  photo.setAttribute('aria-label', `The photograph: ${describe(goal.like, job.print)}`);
+  photo.setAttribute('aria-label', `The photograph. ${plan(goal.like, job.print)}`);
   const shot = photo.getContext('2d')!;
   const { left, top, right, bottom } = bounds(goal.like);
   const size = 260 / Math.max(right - left, bottom - top);
@@ -680,7 +723,7 @@ function press(): void {
   if (wrong.length) {
     const text = `Not yet. Still wanted: ${listed(wrong.map(({ says }) => says.charAt(0).toLowerCase() + says.slice(1)))}.`;
     tell(text);
-    aloud.textContent = text;
+    announce(text);
     return;
   }
   crank = { ...crank, beat: 0, to: BEATS, round: upright(now(), job.print) };
@@ -698,40 +741,51 @@ function throughIt(): void {
   dropHandle();
   const used = count();
   const wasBest = tickets.folds[job.id];
-  if (isLost()) tickets = { ...tickets, found: tickets.found + 1 };
+  if (isLost()) tickets = { ...tickets, found: Math.max(tickets.found, basketNumber + 1) };
   else tickets = finish(tickets, job.id, used);
   save();
   laundry.done();
   const name = document.createElement('b');
-  name.textContent = `${used} ${used === 1 ? 'fold' : 'folds'}${used < job.best ? ', which we didn’t think could be done' : used === job.best ? ', and it can’t be done in fewer' : `. It can be done in ${job.best}`}.${wasBest !== undefined && used < wasBest ? ' Your best yet.' : ''}`;
+  name.textContent = isLost() ? `${used} ${used === 1 ? 'fold' : 'folds'}. We did it in ${job.best}.` : `${used} ${used === 1 ? 'fold' : 'folds'}${used < job.best ? ', which we didn’t think could be done' : used === job.best ? ', and it can’t be done in fewer' : `. It can be done in ${job.best}`}.${wasBest !== undefined && used < wasBest ? ' Your best yet.' : ''}`;
   said.replaceChildren(isLost() ? job.thanks : `“${job.thanks}”`, name);
   aloud.textContent = said.textContent;
   button('handle').hidden = true;
   button('next').hidden = false;
   button('next').textContent = isLost() ? 'Another one' : job === JOBS.at(-1) ? 'See to the crying' : 'Next, please';
   button('again').hidden = false;
-  afterwards = NOTES.find(({ after }) => after === job.id && wasBest === undefined)?.text ?? null;
   // Not straight away, so that a finger that’s still on the handle doesn’t press it.
   readyAt = performance.now() + 350;
   button('next').focus({ preventScroll: true });
 }
 let readyAt = 0;
-let afterwards: string | null = null;
+/** Whatever’s turning the handle hasn’t been let go of. By then the buttons have changed. */
+let held = false;
+const isTooSoon = (): boolean => held || performance.now() < readyAt;
+// Letting go of Space presses whatever has the focus, just after this.
+for (const kind of ['keyup', 'pointerup', 'pointercancel', 'blur'] as const) addEventListener(kind, () => setTimeout(() => (held = false)));
+/** Which thing out of the lost property basket this is. */
+let basketNumber = 0;
+function rummage(number: number): void {
+  basketNumber = number;
+  start(lost(number));
+}
 
 function onward(): void {
-  if (performance.now() < readyAt) return;
+  if (isTooSoon()) return;
   if (stage === 'night') {
     openTickets();
     return;
   }
-  if (afterwards) {
-    find('#note-text').textContent = afterwards;
-    afterwards = null;
+  const letter = unread(tickets);
+  if (letter) {
+    find('#note-text').textContent = letter.text;
+    tickets = { ...tickets, notes: [...tickets.notes, letter.after] };
+    save();
     find<HTMLDialogElement>('#note').showModal();
     find<HTMLElement>('#note-text').focus();
     return;
   }
-  if (isLost()) start(lost(tickets.found));
+  if (isLost()) rummage(basketNumber + 1);
   else if (job === JOBS.at(-1)) goodNight();
   else {
     // The next that’s still to do, going round if need be.
@@ -833,6 +887,7 @@ const stopTurning = (): void => {
 handle.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
   handle.setPointerCapture(event.pointerId);
+  held = true;
   startTurning();
 });
 for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'] as const) handle.addEventListener(kind, stopTurning);
@@ -840,7 +895,9 @@ handle.addEventListener('contextmenu', (event) => event.preventDefault());
 handle.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
-    if (!event.repeat) startTurning();
+    if (event.repeat) return;
+    held = true;
+    startTurning();
   }
 });
 handle.addEventListener('keyup', stopTurning);
@@ -870,7 +927,8 @@ button('stuck').addEventListener('click', help);
 button('press').addEventListener('click', press);
 button('next').addEventListener('click', onward);
 button('again').addEventListener('click', () => {
-  if (performance.now() >= readyAt) start(isLost() ? lost(tickets.found - 1) : job);
+  if (isTooSoon()) return;
+  start(job);
 });
 const sound = button('sound');
 sound.setAttribute('aria-pressed', String(laundry.playing));
@@ -921,7 +979,7 @@ function openTickets(): void {
 button('open-tickets').addEventListener('click', openTickets);
 button('rummage').addEventListener('click', () => {
   list.close();
-  start(lost(tickets.found));
+  rummage(tickets.found);
 });
 button('night').addEventListener('click', () => {
   list.close();

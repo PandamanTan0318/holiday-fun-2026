@@ -59,7 +59,8 @@ const OUTLINES: Record<Outline, (size: number) => string[]> = {
     ...Array.from({ length: n / 2 }, (_, y) => [`${n / 2 - 1 - y},${y},1`, `${n / 2 - 1 - y},${y},2`, `${n / 2 + y},${y},2`, `${n / 2 + y},${y},3`, ...all(Array.from({ length: 2 * y }, (_, i) => [n / 2 - y + i, y] as const))]).flat(),
   ]),
   // A row that’s a slope, some squares, and a slope the other way, wider at the top.
-  cot: (n) => (n < 3 ? [] : [`0,0,0`, `0,0,1`, `${n - 1},0,0`, `${n - 1},0,3`, ...all(Array.from({ length: n - 2 }, (_, i) => [i + 1, 0] as const))]),
+  // There’s more than one, so `cots` has them.
+  cot: () => [],
   diamond: (n) => (n % 2 ? [] : Array.from({ length: n }, (_, y) => {
     const row = y < n / 2 ? y : n - 1 - y;
     const upper = y < n / 2;
@@ -69,9 +70,30 @@ const OUTLINES: Record<Outline, (size: number) => string[]> = {
     ];
   }).flat()),
 };
+/** Wide at the top and sloping in at both ends, either along the squares or across their corners. */
+function cots(): string[][] {
+  const found: string[][] = [];
+  for (let wide = 3; wide <= 8; wide += 1) {
+    for (let deep = 1; wide - 2 * deep >= 1; deep += 1) {
+      found.push(Array.from({ length: deep }, (_, y) => {
+        const last = wide - 1 - y;
+        return [`${y},${y},0`, `${y},${y},1`, `${last},${y},0`, `${last},${y},3`, ...all(Array.from({ length: wide - 2 - 2 * y }, (_, i) => [y + 1 + i, y] as const))];
+      }).flat());
+    }
+  }
+  // A triangle with its point cut off.
+  const corner = (size: number): string[] => OUTLINES.triangle(size);
+  for (let size = 2; size <= 8; size += 1) {
+    for (let cut = 1; cut < size; cut += 1) {
+      const gone = new Set(corner(cut));
+      found.push(corner(size).filter((name) => !gone.has(name)));
+    }
+  }
+  return found;
+}
 function hasOutline(view: Look, outline: Outline): boolean {
   const names = [...view.quarters.keys()];
-  const shapes = new Set<string>();
+  const shapes = new Set<string>(outline === 'cot' ? cots().map((shape) => settle(shape)) : []);
   for (let size = 1; size <= 8; size += 1) {
     const shape = OUTLINES[outline](size);
     if (!shape.length) continue;

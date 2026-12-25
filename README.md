@@ -1,10 +1,10 @@
 # Holiday fun
 
-Thirty-one things to play with in the browser, and a home page to pick between them.
+Thirty-two things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-one snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: thirty-two snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -36,6 +36,7 @@ Thirty-one things to play with in the browser, and a home page to pick between t
 | Wreck the Halls, a demolition game in which you’re the cat | `/wreck-the-halls/` | `wreck-the-halls/` ([more](wreck-the-halls/README.md)) |
 | Ten Lords A-Leaping to Conclusions, ten hopeless lords to get to a door | `/lords-a-leaping/` | `lords-a-leaping/` ([more](lords-a-leaping/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| Away in a Mangle, folding puzzles in a laundry | `/in-a-mangle/` | `in-a-mangle/` ([more](in-a-mangle/README.md)) |
 
 Point at a globe and it comes to life. Drag it to shake up the snow, and click
 or tap it to step inside. The tags show your best score, the last carol,
@@ -53,7 +54,8 @@ many driving lessons you have passed, how many flocks are in the fold, how
 many gentlemen are out of their vests, your best score as a page, how many
 carols you have got swinging, how much of one Christmas you have put right,
 how deep the snow has been, what the cat has cost, how many conclusions
-the lords have reached and how many words of the village’s language you know.
+the lords have reached, how many words of the village’s language you know and
+how much of the laundry’s folded.
 
 Can’t choose? **Pick one for me** opens a page you have not been to yet.
 

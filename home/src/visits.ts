@@ -46,6 +46,8 @@ import { COURSES } from '../../lords-a-leaping/src/dishes';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
+import { doneCount, neatCount, readTickets, SAVED_AS as TICKETS_AS } from '../../in-a-mangle/src/store';
+import { JOBS } from '../../in-a-mangle/src/jobs';
 import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
 import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
@@ -275,4 +277,13 @@ export function lostInTranslationNote(read: Read): string | null {
   if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
   if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
   return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
+}
+
+export function inAMangleNote(read: Read): string | null {
+  const tickets = readTickets(read(TICKETS_AS));
+  const done = doneCount(tickets);
+  if (done === 0) return null;
+  if (done < JOBS.length) return `${done} of ${JOBS.length} folded`;
+  const neat = neatCount(tickets);
+  return neat === JOBS.length ? `All ${done} folded, and not a crease wasted` : `All ${done} folded, ${neat} as neatly as can be`;
 }

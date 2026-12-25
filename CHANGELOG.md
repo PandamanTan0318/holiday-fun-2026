@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Away in a Mangle at `/in-a-mangle/`: folding puzzles. It’s Christmas Eve at the laundry, and everybody’s particular. Drag a
+  cloth to fold it until it shows what’s wanted and nothing that isn’t: three ships, no gravy, PEACE ON EARTH down to PEA ON
+  EAR. Then turn the handle, and the mangle squeaks a line of a carol. There are twenty tickets, notes from the lady upstairs,
+  and a lost property basket that never runs out. Its globe is the thirty-second on the home page.
 - Fa La La Lost in Translation at `/lost-in-translation/`: you’re snowed in at a village where nobody speaks a word of English,
   and all they ever seem to say is the choruses of carols. Point at things to hear what they’re called, match the words to the
   drawings in your notebook, and say something back. There are seven places, 19 words to work out, a choir that sings every one of
