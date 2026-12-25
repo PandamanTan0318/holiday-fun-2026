@@ -1,5 +1,7 @@
 import { KEPT_AS as CROSSWORDS_AS, readKept as readCrosswords } from '../../cross-words/src/store';
 import { PUZZLES as CROSSWORDS } from '../../cross-words/src/words';
+import { casesSoFar, drawn, readFiles as readCases, SAVED_AS as CASES_AS } from '../../let-us-draw-him/src/store';
+import { EVIDENCE } from '../../let-us-draw-him/src/statements';
 import { KEPT_AS as MINCE_AS, readKept as readMince } from '../../mince-field/src/store';
 import { STOPS as MINCE_FIELDS } from '../../mince-field/src/words';
 import { KEPT_AS as PRINTER_AS, readKept as readPrinter } from '../../mid-printer/src/store';
@@ -8,6 +10,10 @@ import { DRAWER_AS, readDrawer } from '../../city-council/src/store';
 import { readRecord as readCase, RECORD_AS as CASE_AS } from '../../holly-v-ivy/src/store';
 import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
 import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
+import { SALES } from '../../going-gold/src/lots';
+import { doneSoFar as salesDone, readBook as readSales, SAVED_AS as SALES_AS } from '../../going-gold/src/store';
+import { NIGHTS as CARD_NIGHTS } from '../../we-three-kings/src/nights';
+import { doneSoFar as nightsDone, matchesIn, readTin, SAVED_AS as TIN_AS } from '../../we-three-kings/src/store';
 import { doneSoFar, readLog, SAVED_AS as HARBOUR_AS } from '../../three-ships/src/store';
 import { WATCHES as HOURS } from '../../three-ships/src/watches';
 import { PICTURES } from '../../everybody-in/src/family';
@@ -67,9 +73,13 @@ import { ENDINGS as YEARS } from '../../grow-up-so-fast/src/endings';
 import { kinds, readShelf as readYears, SHELF_AS as YEARS_AS } from '../../grow-up-so-fast/src/store';
 import { LORDS } from '../../lords-a-leaping/src/house';
 import { reached, readMinutes, SAVED_AS as MINUTES_AS } from '../../lords-a-leaping/src/store';
+import { DONE_AS as BOOTS_AS, packingNote } from '../../driving-home/src/store';
+import { CHOIR_AS, choirNote } from '../../fishful/src/store';
+import { doorstepNote, NIGHTS_AS as DOORSTEP_AS } from '../../until-we-get-some/src/store';
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
 import { doneCount, neatCount, readTickets, SAVED_AS as TICKETS_AS } from '../../in-a-mangle/src/store';
 import { JOBS } from '../../in-a-mangle/src/jobs';
+import { pitNote, SAVED_AS as PIT_AS } from '../../coal-outside/src/store';
 import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
 import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
@@ -341,6 +351,18 @@ export function ministryNote(read: Read): string | null {
   return deskNote(read(DESK_AS));
 }
 
+export function drivingHomeNote(read: Read): string | null {
+  return packingNote(read(BOOTS_AS));
+}
+
+export function fishfulNote(read: Read): string | null {
+  return choirNote(read(CHOIR_AS));
+}
+
+export function doorstepTag(read: Read): string | null {
+  return doorstepNote(read(DOORSTEP_AS));
+}
+
 export function lostInTranslationNote(read: Read): string | null {
   const book = readNotebook(read(REFRAINS_AS));
   const sure = known(book).length;
@@ -391,6 +413,23 @@ export function threeShipsNote(read: Read): string | null {
   return done ? `On watch at ${HOURS[done]!.hour.toLowerCase()}` : null;
 }
 
+/** What’s been bought, then the most brought home. */
+export function goingGoldNote(read: Read): string | null {
+  const book = readSales(read(SALES_AS));
+  const done = salesDone(book);
+  if (book.best) return `${book.best} left in the purse, at best`;
+  if (done === SALES.length) return 'You got everything you came for';
+  return done ? `Got: ${SALES[done - 1]!.goal.name.replace(/^A /, 'a ').replace(/^[GFM]/, (first) => first.toLowerCase())}` : null;
+}
+
+/** How many of the twelve nights, then how many matches. */
+export function weThreeKingsNote(read: Read): string | null {
+  const tin = readTin(read(TIN_AS));
+  const done = nightsDone(tin);
+  if (!done) return null;
+  return done === CARD_NIGHTS.length ? `All twelve nights, and ${matchesIn(tin)} matches` : `${done} ${done === 1 ? 'night' : 'nights'} of cards with Gran`;
+}
+
 /** `You’re up to 1976`, then how many came out well. */
 export function everybodyInNote(read: Read): string | null {
   const album = readAlbum(read(ALBUM_AS));
@@ -410,10 +449,23 @@ export function inAMangleNote(read: Read): string | null {
   return neat === JOBS.length ? `All ${done} folded, and not a crease wasted` : `All ${done} folded, ${neat} as neatly as can be`;
 }
 
+export const coalOutsideNote = (read: Read): string | null => pitNote(read(PIT_AS));
+
 export function tinOmensNote(read: Read): string | null {
   const { kept, last, found, years } = readAlmanac(read(ALMANAC_AS));
   const all = Object.keys(OMENS).length;
   if (found.length === all) return `All ${all} omens seen`;
   if (last || years) return `A year told, and ${found.length} of ${all} omens seen`;
   return kept.length ? `Told as far as ${TIN_MONTHS[kept.length - 1]!.name}` : null;
+}
+
+/** `3 of 6 witnesses seen`, then how many cases have been closed. */
+export function drawHimNote(read: Read): string | null {
+  const files = readCases(read(CASES_AS));
+  const seen = files.open ? drawn(files.open) : 0;
+  if (files.open?.free) return 'He’s away, and there’s one page left';
+  if (seen === EVIDENCE.length) return 'He’s at the station. Somebody has to pick him out';
+  if (seen) return `${seen} of ${EVIDENCE.length} witnesses seen, and he’s still out there`;
+  const closed = casesSoFar(files);
+  return closed ? `${closed} ${closed === 1 ? 'case' : 'cases'} closed. He looked exactly like that` : null;
 }

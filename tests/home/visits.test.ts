@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { cityCouncilNote, midPrinterNote, minceFieldNote, crossWordsNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote } from '../../home/src/visits';
+import { cityCouncilNote, midPrinterNote, minceFieldNote, crossWordsNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote, coalOutsideNote, weThreeKingsNote, goingGoldNote, drivingHomeNote, fishfulNote, doorstepTag, drawHimNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -352,6 +352,20 @@ describe('the Ten Lords A-Leaping tag', () => {
   it.each([null, 7, {}, { dishes: 'x' }, { dishes: { partridge: { in: -3 } } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
 
+describe('the Going, Going, Gold tag', () => {
+  const ids = ['camel', 'star', 'gold', 'incense', 'myrrh', 'stable'];
+  const read = (many: number, best = 0) => goingGoldNote(saved('going-gold:book', JSON.stringify({ sales: Object.fromEntries(ids.slice(0, many).map((id) => [id, 3])), notes: [], best })));
+  it('says what you got last, then the most you kept', () => expect([read(0), read(1), read(4), read(6), read(6, 31)]).toEqual([null, 'Got: a camel', 'Got: frankincense', 'You got everything you came for', '31 left in the purse, at best']));
+  it.each(['', 'null', '7', '{"sales":{"star":4}}'])('says nothing for %j', (value) => expect(goingGoldNote(saved('going-gold:book', value))).toBeNull());
+});
+
+describe('the We Three Kings tag', () => {
+  const ids = ['dec-25', 'dec-26', 'dec-27', 'dec-28', 'dec-29', 'dec-30', 'dec-31', 'jan-1', 'jan-2', 'jan-3', 'jan-4', 'jan-5'];
+  const read = (many: number) => weThreeKingsNote(saved('we-three-kings:tin', JSON.stringify(Object.fromEntries(ids.slice(0, many).map((id) => [id, { matches: 10, fair: false }])))));
+  it('counts the nights, then the matches', () => expect([0, 1, 5, 12].map(read)).toEqual([null, '1 night of cards with Gran', '5 nights of cards with Gran', 'All twelve nights, and 120 matches']));
+  it.each(['', 'null', '7', '{"dec-26":{}}'])('says nothing for %j', (value) => expect(weThreeKingsNote(saved('we-three-kings:tin', value))).toBeNull());
+});
+
 describe('the Three Ships tag', () => {
   const read = (value: unknown) => threeShipsNote(saved('three-ships:log', JSON.stringify(value)));
   const hours = ['four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
@@ -434,6 +448,27 @@ describe('the New Year’s Resolution note', () => {
   it.each([null, 7, {}, { best: { cat: 0 } }, { best: { nobody: 3 } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
 
+describe('the Driving Home tag', () => {
+  const read = (value: unknown) => drivingHomeNote(saved('driving-home:done', JSON.stringify(value)));
+  it('counts the boots, then the strangers', () => {
+    expect(read({ jobs: [3, 0] })).toBe('2 of 9 boots packed');
+    expect(read({ strangers: 2 })).toBe('2 strangers seen off');
+  });
+  it('says nothing before the first', () => expect(read({ jobs: [] })).toBeNull());
+});
+
+describe('the Fishful tag', () => {
+  const read = (value: unknown) => fishfulNote(saved('fishful:choir', JSON.stringify(value)));
+  it('counts the choir', () => expect(read({ choir: ['minnie', 'iris', 'nobody'] })).toBe('2 of 16 in the choir'));
+  it('says nothing before the first', () => expect(read({ choir: [], heard: ['minnie'] })).toBeNull());
+});
+
+describe('the We Won’t Go tag', () => {
+  const read = (value: unknown) => doorstepTag(saved('until-we-get-some:nights', JSON.stringify(value)));
+  it('counts the nights', () => expect(read({ nights: [7, 1, 0] })).toBe('2 of 6 nights seen off'));
+  it('says nothing before the first', () => expect(read({ nights: [0] })).toBeNull());
+});
+
 describe('the Fa La La tag', () => {
   const read = (value: unknown) => lostInTranslationNote(saved('lost-in-translation:notebook', JSON.stringify(value)));
   const heard = ['hey', 'nonny', 'fa', 'nowell'];
@@ -511,5 +546,29 @@ describe('the Cross Words tag', () => {
     expect(read({ stop: 3 })).toBe('3 of 5 crosswords done');
     expect(read({ stop: 5, done: true })).toBe('All 5 crosswords done');
     expect(read({ stop: 1, done: true, more: 4 })).toBe('9 crosswords done');
+  });
+});
+
+describe('the coal pit tag', () => {
+  const read = (value: unknown) => coalOutsideNote(saved('coal-outside:pit', JSON.stringify(value)));
+  it('counts what’s in the museum, or the coal', () => {
+    expect(read({ seed: 1, trips: 1, heap: 1 })).toBe('1 lump of coal up');
+    expect(read({ seed: 1, trips: 3, heap: 9, found: ['tape', 'pie', 'pie', 'nothing'] })).toBe('2 of 36 things in the museum');
+  });
+  it.each([null, 7, {}, { seed: 'x' }, { seed: 1, trips: 0 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Let Us Draw Him tag', () => {
+  const read = (value: unknown) => drawHimNote(saved('let-us-draw-him:files', JSON.stringify(value)));
+  const kinds = ['face', 'hand', 'coat', 'boot', 'beast', 'ride', 'wish'];
+  const made = (number: number, many: number) => ({ number, telling: 0, free: false, drawings: Object.fromEntries(kinds.slice(0, many).map((kind) => [kind, '00AAAA'])) });
+  it('says how many witnesses there have been, then how many cases', () => {
+    expect(read(null)).toBeNull();
+    expect(read({ open: made(1, 0), closed: [] })).toBeNull();
+    expect(read({ open: made(1, 2), closed: [] })).toBe('2 of 6 witnesses seen, and he’s still out there');
+    expect(read({ open: made(1, 6), closed: [] })).toContain('at the station');
+    expect(read({ open: { ...made(1, 6), free: true }, closed: [] })).toBe('He’s away, and there’s one page left');
+    expect(read({ open: null, closed: [made(1, 7)] })).toBe('1 case closed. He looked exactly like that');
+    expect(read({ open: null, closed: [made(8, 7)] })).toBe('8 cases closed. He looked exactly like that');
   });
 });

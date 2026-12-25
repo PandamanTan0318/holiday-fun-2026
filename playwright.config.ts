@@ -53,13 +53,20 @@ const PAGES = [
   { page: 'cross-words', testDir: 'cross-words/e2e', path: '/cross-words/' },
   { page: 'second-hand', testDir: 'second-hand/e2e', path: '/second-hand/' },
   { page: 'tin-omens', testDir: 'tin-omens/e2e', path: '/tin-omens/' },
+  { page: 'going-gold', testDir: 'going-gold/e2e', path: '/going-gold/' },
+  { page: 'we-three-kings', testDir: 'we-three-kings/e2e', path: '/we-three-kings/' },
   { page: 'three-ships', testDir: 'three-ships/e2e', path: '/three-ships/' },
   { page: 'everybody-in', testDir: 'everybody-in/e2e', path: '/everybody-in/' },
   { page: 'in-a-mangle', testDir: 'in-a-mangle/e2e', path: '/in-a-mangle/' },
+  { page: 'coal-outside', testDir: 'coal-outside/e2e', path: '/coal-outside/' },
   { page: 'midnight-somewhere', testDir: 'midnight-somewhere/e2e', path: '/midnight-somewhere/' },
   { page: 'ministry-of-resolutions', testDir: 'ministry-of-resolutions/e2e', path: '/ministry-of-resolutions/' },
   { page: 'stand-well-back', testDir: 'stand-well-back/e2e', path: '/stand-well-back/' },
   { page: 'best-foot-forward', testDir: 'best-foot-forward/e2e', path: '/best-foot-forward/' },
+  { page: 'driving-home', testDir: 'driving-home/e2e', path: '/driving-home/' },
+  { page: 'fishful', testDir: 'fishful/e2e', path: '/fishful/' },
+  { page: 'until-we-get-some', testDir: 'until-we-get-some/e2e', path: '/until-we-get-some/' },
+  { page: 'let-us-draw-him', testDir: 'let-us-draw-him/e2e', path: '/let-us-draw-him/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */

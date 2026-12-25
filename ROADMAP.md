@@ -95,6 +95,9 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **Tin Omens**, tin to turn until its shadow is something (`tin-omens/`).
 - [x] **Everybody In**, a family photograph every ten years (`everybody-in/`).
 - [x] **I Saw Three Ships and a Near Miss**, lines to draw for ships (`three-ships/`).
+- [x] **We Three Kings (The Fourth’s a Beermat)**, patience with a pack that’s got bits missing (`we-three-kings/`).
+- [x] **Going, Going, Gold**, an auction where the faces give it away (`going-gold/`).
+- [x] **Baby, It’s Coal Outside**, a digging game (`coal-outside/`).
 - [x] **Away in a Mangle**, folding puzzles in a laundry (`in-a-mangle/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 

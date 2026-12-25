@@ -1,13 +1,18 @@
 import { AuntsGoMarching } from './aunts-go-marching';
 import { DoYouHear } from './do-you-hear';
+import { DrivingHome } from './driving-home';
+import { Fishful } from './fishful';
+import { UntilWeGetSome } from './until-we-get-some';
 import { ElephantInTheRoom } from './elephant-in-the-room';
 import { EveryDay } from './every-day';
 import { Fireside } from './fireside';
 import { FirstNoL } from './first-no-l';
 import { GingerbreadBakery } from './gingerbread-bakery';
 import { Globe } from './globe';
+import { GoingGold } from './going-gold';
 import { GrandHumbug } from './grand-humbug';
 import { HeraldAngelsSwing } from './herald-angels-swing';
+import { CoalOutside } from './coal-outside';
 import { InAMangle } from './in-a-mangle';
 import { ItchyGentlemen } from './itchy-gentlemen';
 import { KnotBeforeChristmas } from './knot-before-christmas';
@@ -35,11 +40,13 @@ import { SomeAssemblyRequired } from './some-assembly-required';
 import { StopSendingBirds } from './stop-sending-birds';
 import { Street } from './street';
 import { TinselLine } from './tinsel-line';
+import { latestMan, LetUsDrawHim } from './let-us-draw-him';
 import { ThreeShips } from './three-ships';
 import { WatchOut } from './watch-out';
+import { WeThreeKings } from './we-three-kings';
 import { WreckTheHalls } from './wreck-the-halls';
 import { YonderPeasant } from './yonder-peasant';
-import { cityCouncilNote, midPrinterNote, minceFieldNote, crossWordsNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote, standWellBackNote, bestFootForwardNote } from './visits';
+import { cityCouncilNote, midPrinterNote, minceFieldNote, crossWordsNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote, standWellBackNote, bestFootForwardNote, coalOutsideNote, weThreeKingsNote, goingGoldNote, drivingHomeNote, fishfulNote, doorstepTag, drawHimNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -58,6 +65,7 @@ const street = new Street();
 const fireside = new Fireside();
 const paperSnow = new PaperSnow();
 const knot = new KnotBeforeChristmas();
+const letUsDrawHim = new LetUsDrawHim();
 const globes = [
   bring(find<HTMLAnchorElement>('#panda'), new Globe(find('#panda canvas'), new Mountain())),
   bring(find<HTMLAnchorElement>('#street'), new Globe(find('#street canvas'), street)),
@@ -89,6 +97,8 @@ const globes = [
   bring(find<HTMLAnchorElement>('#snow-on-snow'), new Globe(find('#snow-on-snow canvas'), new SnowOnSnow())),
   bring(find<HTMLAnchorElement>('#wreck-the-halls'), new Globe(find('#wreck-the-halls canvas'), new WreckTheHalls())),
   bring(find<HTMLAnchorElement>('#three-ships'), new Globe(find('#three-ships canvas'), new ThreeShips())),
+  bring(find<HTMLAnchorElement>('#we-three-kings'), new Globe(find('#we-three-kings canvas'), new WeThreeKings())),
+  bring(find<HTMLAnchorElement>('#going-gold'), new Globe(find('#going-gold canvas'), new GoingGold())),
   bring(find<HTMLAnchorElement>('#lords-a-leaping'), new Globe(find('#lords-a-leaping canvas'), new LordsALeaping())),
   bring(find<HTMLAnchorElement>('#lost-in-translation'), new Globe(find('#lost-in-translation canvas'), new LostInTranslation())),
   bring(find<HTMLAnchorElement>('#holly-v-ivy'), new Globe(find('#holly-v-ivy canvas'), new HollyVIvy())),
@@ -97,6 +107,11 @@ const globes = [
   bring(find<HTMLAnchorElement>('#mince-field'), new Globe(find('#mince-field canvas'), new MinceField())),
   bring(find<HTMLAnchorElement>('#cross-words'), new Globe(find('#cross-words canvas'), new CrossWords())),
   bring(find<HTMLAnchorElement>('#in-a-mangle'), new Globe(find('#in-a-mangle canvas'), new InAMangle())),
+  bring(find<HTMLAnchorElement>('#driving-home'), new Globe(find('#driving-home canvas'), new DrivingHome())),
+  bring(find<HTMLAnchorElement>('#fishful'), new Globe(find('#fishful canvas'), new Fishful())),
+  bring(find<HTMLAnchorElement>('#until-we-get-some'), new Globe(find('#until-we-get-some canvas'), new UntilWeGetSome())),
+  bring(find<HTMLAnchorElement>('#coal-outside'), new Globe(find('#coal-outside canvas'), new CoalOutside())),
+  bring(find<HTMLAnchorElement>('#let-us-draw-him'), new Globe(find('#let-us-draw-him canvas'), letUsDrawHim)),
 ];
 
 const [night, sparks] = document.querySelectorAll<HTMLCanvasElement>('#new-year > canvas');
@@ -301,6 +316,10 @@ addEventListener('pageshow', () => {
   showNote('#snow-on-snow .note', snowOnSnowNote(read));
   showNote('#wreck-the-halls .note', wreckTheHallsNote(read));
   showNote('#three-ships .note', threeShipsNote(read));
+  showNote('#let-us-draw-him .note', drawHimNote(read));
+  letUsDrawHim.drawings = latestMan(read);
+  showNote('#we-three-kings .note', weThreeKingsNote(read));
+  showNote('#going-gold .note', goingGoldNote(read));
   showNote('#lords-a-leaping .note', lordsALeapingNote(read));
   showNote('#tin-omens .note', tinOmensNote(read));
   showNote('#everybody-in .note', everybodyInNote(read));
@@ -312,9 +331,13 @@ addEventListener('pageshow', () => {
   showNote('#mid-printer .note', midPrinterNote(read));
   showNote('#mince-field .note', minceFieldNote(read));
   showNote('#cross-words .note', crossWordsNote(read));
+  showNote('#driving-home .note', drivingHomeNote(read));
+  showNote('#fishful .note', fishfulNote(read));
+  showNote('#until-we-get-some .note', doorstepTag(read));
   showNote('#auld-acquaintance .note', auldAcquaintanceNote(read));
   showNote('#new-years-resolution .note', newYearsResolutionNote(read));
   showNote('#in-a-mangle .note', inAMangleNote(read));
+  showNote('#coal-outside .note', coalOutsideNote(read));
   showNote('#midnight-somewhere .note', midnightSomewhereNote(read));
   showNote('#ministry-of-resolutions .note', ministryNote(read));
   showNote('#stand-well-back .note', standWellBackNote(read));

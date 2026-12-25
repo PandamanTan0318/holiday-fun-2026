@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>We Won’t Go Until We Get Some</title>
+    <meta name="description" content="There are carol singers on the step, and they mean it. Two currants make a cherry, two cherries make a walnut, and it’s a long way up to figgy pudding." />
+    <meta name="theme-color" content="#e6a63c" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='56' r='40' fill='%235a3022'/><path d='M12 46Q18 14 50 14t38 32L74 58 64 46 54 68 44 48 30 66 24 50z' fill='%23fff3da'/><path d='M50 22Q30 2 26 18q8 10 24 4 16 6 24-4Q70 2 50 22' fill='%233f8f4c'/><circle cx='44' cy='24' r='7' fill='%23d3273f'/><circle cx='57' cy='24' r='7' fill='%23d3273f'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <canvas id="view" aria-hidden="true"></canvas>
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.5l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.5q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg></button>
+      <button class="knob" id="calendar" type="button" aria-label="All the nights" title="All the nights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7M8 15h2.5M14 15h2" /></svg></button>
+    </header>
+
+    <div id="play">
+      <div id="bowl" tabindex="0" role="group" aria-label="The mixing bowl. Left and right to aim, space to drop, 1 to 6 to serve whoever’s on the step, and S to stir."></div>
+      <div id="step" role="group" aria-label="On the step"></div>
+      <div id="song"><p id="verse"><span id="bars" aria-hidden="true"></span><span id="tocome"></span></p><p id="lyric"></p><p id="says" aria-live="polite"></p></div>
+      <p id="floor" aria-live="polite"></p>
+      <button id="stir" type="button"></button>
+    </div>
+
+    <main>
+      <section id="title" class="board">
+        <h1>We Won’t Go Until We Get Some</h1>
+        <p id="pitch">They sing it every year, and nobody’s ever thought to ask what happens if you haven’t got any. They don’t go.</p>
+        <button class="big" id="go" type="button"></button>
+        <ol id="nights"></ol>
+        <button class="plain" id="every" type="button"></button>
+      </section>
+      <section id="card" class="board" hidden>
+        <h2 id="how" tabindex="-1"></h2>
+        <p id="words"></p>
+        <ul id="marks"></ul>
+        <div class="deeds">
+          <button class="big" id="next" type="button"></button>
+          <button class="plain" id="again" type="button"></button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

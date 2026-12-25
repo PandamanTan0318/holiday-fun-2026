@@ -353,6 +353,16 @@
 - **Tickets ask for what shows, not for a set of folds.** Any way of getting there counts. Every “can be done in” was
   searched for, and the tests check that nothing shorter works for all but the longest.
 - **The mangle plays one line of the carol for each ticket**, at whatever speed you turn it. You only hear it all at the end.
+- **Every deal in We Three Kings can be done.** It’s shuffled until a search finds a way through, and the same search is what Gran
+  uses when she’s asked. Taking cards back costs nothing but the star, because losing to a shuffle isn’t any fun.
+- **Things that aren’t cards are never face down.** Nobody can hide a biscuit. It also means you can plan around the ones you’ve
+  got to remember.
+- **What everybody’s got left is on show in Going, Going, Gold.** The last lot goes to whoever can still pay for it, so what other
+  people spend matters as much as what you do. Hiding it would leave that to luck.
+- **People who know what a thing’s worth stop short of it.** That’s what makes watching them pay, and the tests check that it
+  beats sitting on your hands until the last lot.
+- **The mosaic is a picture 128 pixels wide.** Each pixel’s a tile, and only the ones that changed get redrawn, fourteen times a
+  second. It’s cheap, and any more often stops looking like tiles.
 - **Every mince field can be crossed without guessing.** A field’s only used if the shepherd can get across it from the gate,
   and the shepherd only knows what’s on the screen. So a hint’s never a secret, and a bang’s never bad luck.
 - **A mince pie going off doesn’t end anything.** Losing a whole field to one slip is the worst part of minesweeper. It’s
@@ -361,3 +371,24 @@
   work, and whoever said it is part of the clue.
 - **The crossword grids are laid out from a seed with whole-number dice and no random sorting.** Browsers don’t all sort the
   same way when the comparison’s random, and everybody’s rings have to say the same thing.
+- **Anything that fits can be driven off in Driving Home with Christmas, whoever’s upset.** The letter about what became of the
+  trifle is half the fun, and nobody gets stuck. Doing it properly is for the stars.
+- **Things in the boot fall straight down and never tip over.** Balancing would be more like life, and would turn a puzzle you
+  can think about into one you have to try.
+- **Every tune in O Come, All Ye Fishful is shown as well as sung.** The puzzle is what each fish wants done with it, not having
+  a good ear or a good memory, so it can be played with the sound off.
+- **The fish’s harmony isn’t written down.** Each part takes the nearest note of the chord under the one above it, so there’s one
+  tune and a list of chords to get right instead of four parts.
+- **Time in We Won’t Go Until We Get Some goes by drops, not seconds.** A bar’s sung for each one, so nobody’s rushed, and the
+  end of a verse can be seen coming.
+- **Two alike in the bowl lean towards each other.** Real physics leaves two cheeses an inch apart for the rest of the evening,
+  and a robot playing Christmas Eve lost more often than not until they did.
+- **In Baby, It’s Coal Outside, the bell always brings her up, from anywhere.** Walking back is the dull half of a digging game. What’s left is the good half:
+  how long to stay down with the tea going.
+- **What’s found is always kept**, even when the coal isn’t. Losing a joke you’ve read once isn’t a penalty, it’s a chore.
+- **Nothing’s locked in the pit.** A teaspoon gets through 300-million-year-old rock, very slowly, so there’s no way to be stuck without money.
+- **A pit that can’t be finished is never dealt.** Each one’s flooded from the shaft, and laid again if anything’s cut off.
+- **The dark is uncut lino.** The lamp’s what does the carving, so the light, the fog of war and the style are one thing.
+- **Nobody marks the drawings in O Come, Let Us Draw Him.** A page that judged them would put off exactly the people it’s for.
+  The witnesses go by colour, shape and how much crayon there is, and whatever they say, they’re pleased.
+- **Its film is black and white, and only the drawings are in colour.** Anything anybody draws then looks like the star of it.
