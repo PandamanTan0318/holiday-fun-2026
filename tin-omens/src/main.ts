@@ -12,6 +12,8 @@ const MUTED_AS = 'tin-omens:muted';
 /** Seconds from the ladle coming in to the tin being out of the water. */
 const POUR = 3.4;
 const RISE = 0.66;
+/** A moment with no fireworks in the window. */
+const DARK = 2.3;
 
 function find<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -25,11 +27,12 @@ function read(key: string): string | null {
     return null; // Storage can be blocked.
   }
 }
-function save(key: string, value: string): void {
+function save(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch {
-    // It lasts as long as the page is open.
+    return false; // It lasts as long as the page is open.
   }
 }
 
@@ -40,6 +43,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const sounds = new Sounds(read(MUTED_AS) !== 'yes');
 const opening = speech.innerHTML;
 
+let saving = true;
 let book: Almanac = readAlmanac(read(SAVED_AS));
 type Stage = 'title' | 'wait' | 'pour' | 'look' | 'found' | 'told';
 let now: Stage = 'title';
@@ -68,9 +72,9 @@ const bare = (name: string): string => name.replace(/^an? /, '');
 function keep(changes: Partial<Almanac>): void {
   // Another tab may have got further.
   const other = readAlmanac(read(SAVED_AS));
-  const { kept, last } = other === BLANK ? book : other;
+  const { kept, last } = other === BLANK || !saving ? book : other;
   book = { kept, last, ...changes, found: [...new Set([...book.found, ...other.found, ...(changes.found ?? [])])], years: Math.max(changes.years ?? book.years, other.years) };
-  save(SAVED_AS, JSON.stringify(book));
+  saving = save(SAVED_AS, JSON.stringify(book));
 }
 
 function say(...lines: readonly (string | { name: string })[]): void {
@@ -422,7 +426,7 @@ function start(room: Room): void {
       if (picture === drawn) return;
       drawn = picture;
     } else drawn = '';
-    room.draw({ turn, heat, risen: clamp((poured - RISE) / (1 - RISE)), shade, warmth: near, found: sure, flicker, seconds: calm.matches ? 0 : seconds });
+    room.draw({ turn, heat, risen: clamp((poured - RISE) / (1 - RISE)), shade, warmth: near, found: sure, flicker, seconds: calm.matches ? DARK : seconds });
     const sharp = table.width / room.plan.width;
     pen.setTransform(sharp, 0, 0, sharp, 0, 0);
     paintFront(pen, room.plan, { pour: now === 'pour' ? poured : 0, left: Math.max(0, MONTHS.length + 1 - month - (now === 'wait' || now === 'title' ? 0 : 1)), warmth: near, flicker, seconds, calm: calm.matches });
@@ -445,13 +449,21 @@ function start(room: Room): void {
     sounds.rest(document.hidden);
     if (document.hidden) letGo();
   });
-  addEventListener('storage', (event) => {
-    if (event.key !== SAVED_AS && event.key !== null) return;
+  const catchUp = (): void => {
     book = readAlmanac(read(SAVED_AS));
     // The year’s being told in another tab.
     if (now === 'title' || book.last || book.kept.length !== month) title();
     if (dialog.open) fillAlmanac();
+  };
+  addEventListener('storage', (event) => {
+    if (event.key === SAVED_AS || event.key === null) catchUp();
   });
+  // Come back to with the Back button, it’s missed whatever happened since.
+  addEventListener('pageshow', (event) => {
+    if (event.persisted && saving) catchUp();
+  });
+  // The box has writing on it.
+  document.fonts.addEventListener('loadingdone', () => (stale = true));
   title();
   document.body.dataset.ready = '';
   requestAnimationFrame((time) => {
