@@ -55,6 +55,7 @@ const PAGES = [
   { page: 'ministry-of-resolutions', testDir: 'ministry-of-resolutions/e2e', path: '/ministry-of-resolutions/' },
   { page: 'stand-well-back', testDir: 'stand-well-back/e2e', path: '/stand-well-back/' },
   { page: 'best-foot-forward', testDir: 'best-foot-forward/e2e', path: '/best-foot-forward/' },
+  { page: 'let-us-draw-him', testDir: 'let-us-draw-him/e2e', path: '/let-us-draw-him/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */

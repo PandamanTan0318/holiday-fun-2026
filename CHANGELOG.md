@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- O Come, Let Us Draw Him at `/let-us-draw-him/`: a drawing game. Somebody’s been in every house in Little Dithering, and
+  you’re the police sketch artist. Six witnesses, one of them a dog and one a snowman, say what they saw, and you draw it in
+  crayon. Then it’s cut out and put in an old black and white film: your face on the posters, your hand down the chimney, your
+  whole wobbly man along the rooftops. There’s an identity parade, an interview, a last page and a front page to save. If
+  you’d rather not draw, Constable Nibs will.
 - I Saw Three Ships and a Near Miss at `/three-ships/`: Bethlehem’s in the hills, and it’s woken up with a sea. You’re the
   harbourmaster. Draw every ship a line to the jetty with its colours on, and keep them off each other. The sea comes up
   every hour, from four until eleven, and brings express skiffs, barges of figgy pudding, tugs with Yule logs, ferries that

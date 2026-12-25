@@ -335,3 +335,6 @@
 - **Tickets ask for what shows, not for a set of folds.** Any way of getting there counts. Every “can be done in” was
   searched for, and the tests check that nothing shorter works for all but the longest.
 - **The mangle plays one line of the carol for each ticket**, at whatever speed you turn it. You only hear it all at the end.
+- **Nobody marks the drawings in O Come, Let Us Draw Him.** A page that judged them would put off exactly the people it’s for.
+  The witnesses go by colour, shape and how much crayon there is, and whatever they say, they’re pleased.
+- **Its film is black and white, and only the drawings are in colour.** Anything anybody draws then looks like the star of it.
