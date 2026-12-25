@@ -54,6 +54,7 @@ const PAGES = [
   { page: 'best-foot-forward', testDir: 'best-foot-forward/e2e', path: '/best-foot-forward/' },
   { page: 'driving-home', testDir: 'driving-home/e2e', path: '/driving-home/' },
   { page: 'fishful', testDir: 'fishful/e2e', path: '/fishful/' },
+  { page: 'until-we-get-some', testDir: 'until-we-get-some/e2e', path: '/until-we-get-some/' },
 ];
 
 /** Smoke tests against the built site. Run `npm run build` first. */
