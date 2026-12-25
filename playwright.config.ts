@@ -48,6 +48,7 @@ const PAGES = [
   { page: 'lost-in-translation', testDir: 'lost-in-translation/e2e', path: '/lost-in-translation/' },
   { page: 'second-hand', testDir: 'second-hand/e2e', path: '/second-hand/' },
   { page: 'tin-omens', testDir: 'tin-omens/e2e', path: '/tin-omens/' },
+  { page: 'we-three-kings', testDir: 'we-three-kings/e2e', path: '/we-three-kings/' },
   { page: 'three-ships', testDir: 'three-ships/e2e', path: '/three-ships/' },
   { page: 'everybody-in', testDir: 'everybody-in/e2e', path: '/everybody-in/' },
   { page: 'in-a-mangle', testDir: 'in-a-mangle/e2e', path: '/in-a-mangle/' },
