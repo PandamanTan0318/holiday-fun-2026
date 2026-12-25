@@ -1,0 +1,156 @@
+@font-face { font-family: 'Holtwood One SC'; src: url('./fonts/holtwood-one-sc-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Zilla Slab'; font-weight: 500; src: url('./fonts/zilla-slab-latin-500-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Zilla Slab'; font-weight: 700; src: url('./fonts/zilla-slab-latin-700-normal.woff2') format('woff2'); font-display: swap; }
+
+:root { --ink: #17161a; --paper: #f3e8cf; --red: #c8321f; --deep: #8e1f12; --yellow: #e5a520; --green: #2a6b44; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--red); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 500 17px/1.35 'Zilla Slab', Georgia, serif; overscroll-behavior: none; overflow: hidden; }
+h1, h2, h3, p, ul, blockquote { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-family: 'Holtwood One SC', Georgia, serif; font-weight: 400; line-height: 1.05; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+:is(#top, dialog) :focus-visible { outline-color: var(--red); }
+:is(h2, p, canvas):focus { outline: none; }
+/* The whole screen’s the pit, and she’s in the middle of it. A frame round that says nothing. */
+canvas:focus-visible { outline: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+main { position: relative; height: 100dvh; overflow: hidden; }
+#pit { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+header {
+  position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; pointer-events: none;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+}
+header > * { pointer-events: auto; }
+.knob { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); }
+.knob:hover { background: var(--yellow); }
+.knob svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; }
+#sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
+
+#gauges { flex: 1; display: flex; justify-content: flex-end; gap: 8px; pointer-events: none; }
+.gauge { display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 10px; border: 3px solid var(--ink); background: var(--paper); font-weight: 700; white-space: nowrap; }
+.bar { position: relative; width: clamp(64px, 18vw, 220px); height: 16px; border: 2px solid var(--ink); background: #cdbf9f; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: #8a4a1f; }
+.bar em { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; background: var(--red); }
+#tea.low { background: var(--yellow); }
+#tea.late { background: var(--red); color: var(--paper); }
+#load.full { background: var(--yellow); }
+#pies { gap: 3px; padding: 0 7px; }
+#pies svg { width: 22px; height: 22px; }
+#pies svg.gone { opacity: 0.22; }
+
+.big { min-height: 50px; border: 3px solid var(--ink); padding: 6px 20px; background: var(--red); color: var(--paper); font-family: 'Holtwood One SC', Georgia, serif; font-size: 18px; line-height: 1.1; box-shadow: 4px 4px 0 var(--ink); }
+.big:hover { background: var(--deep); }
+.big:active { translate: 3px 3px; box-shadow: 1px 1px 0 var(--ink); }
+.plain { min-height: 44px; border: 3px solid var(--ink); padding: 4px 14px; background: transparent; font-weight: 700; }
+.plain:hover { background: var(--yellow); }
+.plain[aria-disabled='true'] { opacity: 0.55; background: transparent; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* A union banner’s worth of title. */
+#title { position: absolute; left: 0; bottom: 0; right: 0; display: grid; justify-items: center; gap: 14px; padding: 18px 16px max(22px, env(safe-area-inset-bottom)); text-align: center; text-wrap: balance; background: var(--ink); color: var(--paper); }
+h1 { font-size: clamp(34px, min(9.5vw, 13dvh), 104px); line-height: 0.96; color: var(--paper); }
+h1 span { display: inline-block; }
+h1 span:nth-child(2) { color: var(--yellow); }
+#title p { max-width: 36em; font-size: 18px; }
+
+#tools { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 12px; padding: 0 14px max(16px, env(safe-area-inset-bottom)); pointer-events: none; }
+#tools button { pointer-events: auto; }
+#cracker { background: var(--yellow); color: var(--ink); }
+#bell.late { background: var(--ink); }
+
+#sign { position: absolute; top: 24%; left: 50%; translate: -50% 0; width: max-content; max-width: min(92vw, 560px); padding: 12px 22px 14px; border: 4px solid var(--ink); outline: 4px solid var(--paper); background: var(--paper); text-align: center; text-wrap: balance; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; pointer-events: none; }
+#sign b { display: block; font: 400 clamp(21px, 5vw, 34px)/1.05 'Holtwood One SC', Georgia, serif; color: var(--stratum, var(--red)); }
+#sign span { display: block; margin-top: 5px; }
+.shows { opacity: 1 !important; visibility: visible !important; }
+#found { position: absolute; left: 50%; translate: -50% 0; bottom: 92px; display: flex; align-items: center; gap: 14px; width: max-content; max-width: min(94vw, 500px); padding: 10px 16px 10px 10px; border: 4px solid var(--ink); background: var(--paper); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; pointer-events: none; }
+#found .art { flex: none; width: 72px; }
+#found b { display: block; font-size: 19px; line-height: 1.15; }
+#tip { position: absolute; left: 50%; translate: -50% 0; bottom: 92px; width: max-content; max-width: min(92vw, 460px); padding: 8px 14px; background: var(--ink); color: var(--paper); text-align: center; text-wrap: balance; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; pointer-events: none; }
+
+#top { position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 44vw); display: flex; flex-direction: column; border-left: 5px solid var(--ink); background: var(--paper); }
+#top .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px 20px; }
+#top h2 { font-size: 25px; }
+#top h3 { margin: 20px 0 6px; font-size: 18px; color: var(--deep); }
+#money { margin-top: 3px; font-weight: 700; font-size: 19px; }
+#pugh { margin-top: 12px; padding: 9px 13px; background: var(--ink); color: var(--paper); }
+#report:not(:empty) { margin-top: 12px; }
+#report li { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+#report svg { flex: none; width: 42px; }
+#report .best { font-weight: 700; }
+#orders li, #stores li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 9px 0; border-top: 2px solid var(--ink); }
+#orders b, #stores b { font-size: 18px; line-height: 1.15; }
+#orders p, #stores p { grid-column: 1; }
+#orders .plain, #stores .plain { grid-column: 2; grid-row: 1 / span 3; min-width: 78px; }
+#orders .wants { font-weight: 700; color: var(--deep); }
+#stores .plain:not([aria-disabled='true']) { background: var(--yellow); }
+#open-museum { margin-top: 16px; }
+#open-new { margin-top: 16px; }
+#going { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; align-items: center; padding: 12px 18px max(16px, env(safe-area-inset-bottom)); border-top: 5px solid var(--ink); }
+#going .big { grid-column: 1 / -1; }
+#going select { min-width: 0; height: 44px; padding: 0 8px; border: 3px solid var(--ink); border-radius: 0; background: #fffaf0; font-weight: 700; }
+#going.only { grid-template-columns: 1fr; }
+#going.only :is(label, select) { display: none; }
+
+[data-stage='title'] :is(#top, #tools, #gauges), [data-stage='top'] :is(#title, #tools, #gauges), [data-stage='down'] :is(#title, #top), [data-stage='ride'] :is(#title, #top, #tools, #gauges) { display: none; }
+[data-stage='top'] #tip, [data-stage='title'] #tip, [data-stage='top'] #sign { display: none; }
+
+dialog { width: min(880px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; padding: 20px; border: 5px solid var(--ink); background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgb(23 22 26 / 0.72); }
+dialog h2 { font-size: 28px; padding-right: 48px; }
+.shut { position: sticky; float: right; top: 0; width: 44px; height: 44px; border: 3px solid var(--ink); background: var(--paper); font-weight: 700; z-index: 1; }
+.shut:hover { background: var(--yellow); }
+#cases h3 { margin: 22px 0 10px; font-size: 17px; }
+#cases ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 182px), 1fr)); gap: 14px 16px; }
+#cases li { display: flex; flex-direction: column; gap: 4px; }
+#cases svg, #cases .gap { width: 84px; height: 84px; }
+#cases .gap { display: grid; place-items: center; border: 3px dashed #a59a80; color: #70674f; font: 400 28px 'Holtwood One SC', serif; }
+#cases b { line-height: 1.15; }
+#cases p { font-size: 16px; }
+#tree { width: min(520px, calc(100vw - 20px)); text-align: center; text-wrap: balance; background: var(--ink); color: var(--paper); border-color: var(--yellow); }
+#tree p { margin: 10px 0 16px; font-size: 21px; }
+#tree { margin-bottom: max(14px, env(safe-area-inset-bottom)); }
+#tree::backdrop { background: rgb(23 22 26 / 0.3); }
+#tree-art svg { width: 104px; padding: 16px; border-radius: 50%; background: var(--paper); overflow: visible; }
+#new { width: min(460px, calc(100vw - 20px)); }
+#new p { margin: 10px 0 18px; }
+
+@media (max-width: 760px) {
+  #top { left: 0; width: auto; top: 30dvh; border-left: 0; border-top: 5px solid var(--ink); }
+  .gauge { padding: 0 7px; gap: 5px; font-size: 16px; }
+  #gauges { gap: 5px; }
+  .bar { width: clamp(44px, 14vw, 120px); }
+  #tea b, #load b { display: none; }
+  #pies svg { width: 18px; height: 18px; }
+  #pies { gap: 1px; padding: 0 5px; }
+  #tools { gap: 9px; padding-inline: 10px; }
+  #tools .big { font-size: 15px; padding-inline: 12px; white-space: nowrap; }
+}
+@media (max-width: 370px) {
+  header { gap: 4px; padding-inline: 6px; }
+  .knob { border-width: 2px; }
+  #gauges { gap: 4px; }
+  .gauge { border-width: 2px; padding: 0 4px; font-size: 14px; }
+  .bar { width: 44px; }
+  #pies { padding: 0 2px; }
+  #pies svg { width: 14px; }
+  #tools .big { font-size: 13px; padding-inline: 9px; }
+}
+@media (min-width: 1000px) { h1 { font-size: min(5.6vw, 92px); } }
+@media (max-height: 460px) {
+  #top { top: 0; left: auto; width: min(460px, 62vw); border-top: 0; border-left: 5px solid var(--ink); }
+  #going { padding-block: 8px; grid-template-columns: auto minmax(0, 1fr) auto; }
+  #going .big { grid-column: auto; min-height: 44px; }
+  #going.only .big { grid-column: 1 / -1; }
+  #title { gap: 8px; padding-block: 10px; }
+  #title p { font-size: 16px; }
+  #sign { top: 60px; }
+  #found, #tip { bottom: 74px; }
+  #tools { padding-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

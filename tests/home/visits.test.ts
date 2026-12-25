@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, weThreeKingsNote, goingGoldNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, drivingHomeNote, fishfulNote, doorstepTag } from '../../home/src/visits';
+import { coalOutsideNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, weThreeKingsNote, goingGoldNote, tinOmensNote, secondHandNote, newYearsResolutionNote, inAMangleNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, drivingHomeNote, fishfulNote, doorstepTag } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -537,4 +537,13 @@ describe('the Mince Field tag', () => {
     expect(read({ stop: 10, done: true, crossed: 1 })).toBe('1 other field crossed');
     expect(read({ stop: 2, done: true, crossed: 3 })).toBe('3 other fields crossed');
   });
+});
+
+describe('the coal pit tag', () => {
+  const read = (value: unknown) => coalOutsideNote(saved('coal-outside:pit', JSON.stringify(value)));
+  it('counts what’s in the museum, or the coal', () => {
+    expect(read({ seed: 1, trips: 1, heap: 1 })).toBe('1 lump of coal up');
+    expect(read({ seed: 1, trips: 3, heap: 9, found: ['tape', 'pie', 'pie', 'nothing'] })).toBe('2 of 36 things in the museum');
+  });
+  it.each([null, 7, {}, { seed: 'x' }, { seed: 1, trips: 0 }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

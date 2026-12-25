@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Baby, It’s Coal Outside at `/coal-outside/`: a digging game. The naughty list’s three times as long this year, and somebody’s
+  got to fetch the coal. Dig down through the 1990s, the 1970s, the blackout and the Pudding Seam, and get back up before the
+  tea runs out. There are ten Christmases, each older than the last, with 36 things for the museum, boars, sprout gas and a
+  Puritan who fines you, and a different pit every time. It’s all printed like a linocut.
 - We Won’t Go Until We Get Some at `/until-we-get-some/`: a dropping and merging game made of plasticine. Two currants make a
   cherry, two cherries make a walnut, and it’s a long way up to figgy pudding. Meanwhile there’s a doorstep full of carol
   singers who each want something out of the bowl, and the more of them there are, the more their singing shakes it. Six

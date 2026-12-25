@@ -75,6 +75,7 @@ import { doorstepNote, NIGHTS_AS as DOORSTEP_AS } from '../../until-we-get-some/
 import { known, readNotebook, SAVED_AS as REFRAINS_AS } from '../../lost-in-translation/src/store';
 import { doneCount, neatCount, readTickets, SAVED_AS as TICKETS_AS } from '../../in-a-mangle/src/store';
 import { JOBS } from '../../in-a-mangle/src/jobs';
+import { pitNote, SAVED_AS as PIT_AS } from '../../coal-outside/src/store';
 import { WORDS as REFRAINS } from '../../lost-in-translation/src/tongue';
 import { HALLS } from '../../wreck-the-halls/src/halls';
 import { bestIn, pounds, readFile, SAVED_AS as CLAIMS_AS } from '../../wreck-the-halls/src/store';
@@ -436,6 +437,8 @@ export function inAMangleNote(read: Read): string | null {
   const neat = neatCount(tickets);
   return neat === JOBS.length ? `All ${done} folded, and not a crease wasted` : `All ${done} folded, ${neat} as neatly as can be`;
 }
+
+export const coalOutsideNote = (read: Read): string | null => pitNote(read(PIT_AS));
 
 export function tinOmensNote(read: Read): string | null {
   const { kept, last, found, years } = readAlmanac(read(ALMANAC_AS));

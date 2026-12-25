@@ -379,3 +379,9 @@
   end of a verse can be seen coming.
 - **Two alike in the bowl lean towards each other.** Real physics leaves two cheeses an inch apart for the rest of the evening,
   and a robot playing Christmas Eve lost more often than not until they did.
+- **In Baby, It’s Coal Outside, the bell always brings her up, from anywhere.** Walking back is the dull half of a digging game. What’s left is the good half:
+  how long to stay down with the tea going.
+- **What’s found is always kept**, even when the coal isn’t. Losing a joke you’ve read once isn’t a penalty, it’s a chore.
+- **Nothing’s locked in the pit.** A teaspoon gets through 300-million-year-old rock, very slowly, so there’s no way to be stuck without money.
+- **A pit that can’t be finished is never dealt.** Each one’s flooded from the shaft, and laid again if anything’s cut off.
+- **The dark is uncut lino.** The lamp’s what does the carving, so the light, the fog of war and the style are one thing.
