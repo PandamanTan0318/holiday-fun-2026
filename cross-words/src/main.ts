@@ -38,6 +38,8 @@ let wrong = new Set<number>();
 let cells = new Map<number, HTMLButtonElement>();
 let leaving: ReturnType<typeof setTimeout> | undefined;
 let turned = -Infinity;
+/** A phone on its side. There’s only room for all of it once the top’s been scrolled off. */
+const short = matchMedia('(min-width: 480px) and (max-height: 500px)');
 const save = (some: Partial<Kept>): void => {
   kept = { ...kept, ...some };
   write(KEPT_AS, JSON.stringify(kept));
@@ -130,17 +132,21 @@ function look(who: Person | null): void {
 function choose(which: Entry, cell?: number): void {
   const same = which === entry;
   entry = which;
-  at = cell ?? which.cells.find((each) => letters[each] === '.') ?? which.cells[0]!;
+  // Always from the start of a word, so that typing the whole of it works.
+  at = cell ?? which.cells[0]!;
   refresh();
   if (!same) turn();
   settle();
 }
 /** Puts the keyboard where the pencil is, out from under anything that’s stuck to the top or the bottom. */
-function settle(): void {
+function settle(focus = true): void {
   const button = cells.get(at)!;
-  button.focus({ preventScroll: true });
-  const stuck = (id: string): DOMRect | null => (getComputedStyle($(id)).position === 'sticky' ? $(id).getBoundingClientRect() : null);
+  if (focus) button.focus({ preventScroll: true });
   const box = button.getBoundingClientRect();
+  const stuck = (id: string): DOMRect | null => {
+    const bar = $(id).getBoundingClientRect();
+    return getComputedStyle($(id)).position === 'sticky' && bar.left < box.right && bar.right > box.left ? bar : null;
+  };
   const top = Math.max(0, stuck('talk')?.bottom ?? 0) + 6;
   const bottom = Math.min(innerHeight, stuck('dock')?.top ?? innerHeight) - 6;
   if (box.top < top) scrollBy(0, box.top - top);
@@ -154,12 +160,14 @@ function step(by: number, unfinished = false): void {
     if (!unfinished || !isFull(next)) return choose(next);
   }
 }
-const say = (words: string): void => {
+const NEARLY = 'That’s all of it, but something isn’t right. Check it, and you’ll see what.';
+const say = (words: string, aloud = true): void => {
   $('said').textContent = words;
-  if (words) $('heard').textContent = words;
+  if (words && aloud) $('heard').textContent = words;
 };
 function put(letter: string): void {
   if (over()) return;
+  const wasFull = full(sheet, letters.join(''));
   letters[at] = letter;
   wrong.delete(at);
   noise.write();
@@ -167,12 +175,13 @@ function put(letter: string): void {
   say('');
   if (over()) return finishSoon();
   const all = full(sheet, letters.join(''));
-  if (all) say('That’s all of it, but something isn’t right. Check it, and you’ll see what.');
+  if (all) say(NEARLY, !wasFull);
   // Always through to the end of the word, whatever’s there, so that typing the whole of it works.
   const next = entry.cells[entry.cells.indexOf(at) + 1];
   if (next !== undefined) return choose(entry, next);
   if (all) return choose(entry, at);
-  if (!isFull(entry)) return choose(entry);
+  const gap = entry.cells.find((cell) => letters[cell] === '.');
+  if (gap !== undefined) return choose(entry, gap);
   noise.ting();
   step(1, true);
 }
@@ -204,10 +213,10 @@ function ask(): void {
   const which = entry.cells.includes(cell) ? entry : through(cell)[0]!;
   const letter = sheet.grid.letters[cell]!;
   if (!extra) save({ asked: kept.asked + 1 });
+  const was = entry;
   if (which !== entry) choose(which, cell);
   at = cell;
   const words = `Josh: ‘It’s ${/[AEFHILMNORSX]/.test(letter) ? 'an' : 'a'} ${letter}. ${JOSH[(kept.asked + cell) % JOSH.length]!}’`;
-  const was = entry;
   put(letter);
   if (over()) return;
   const next = $('heard').textContent;
@@ -305,12 +314,13 @@ function open(some: string, paper: string, name: string): void {
   $('play').inert = false;
   turned = performance.now();
   $('said').textContent = '';
-  scrollTo(0, 0);
+  scrollTo(0, short.matches ? $('play').offsetTop : 0);
   entry = sheet.grid.entries.find((each) => !isFull(each)) ?? sheet.grid.entries[0]!;
-  at = entry.cells.find((cell) => letters[cell] === '.') ?? entry.cells[0]!;
+  at = entry.cells[0]!;
   refresh();
   if (over()) return finish();
   turn();
+  if (full(sheet, some)) say(NEARLY);
   settle();
 }
 function finish(): void {
@@ -390,12 +400,17 @@ $('check').onclick = check;
 $('josh').onclick = ask;
 const sound = $('sound');
 sound.setAttribute('aria-pressed', String(noise.playing));
-sound.onclick = () => {
+sound.onclick = (event) => {
   noise.playing = !noise.playing;
   sound.setAttribute('aria-pressed', String(noise.playing));
   write(SOUND_AS, noise.playing ? 'on' : 'off');
+  // Back to the crossword, unless it was done from the keyboard.
+  if (event.detail && !$('play').inert) settle();
 };
 document.addEventListener('visibilitychange', () => noise.wait(document.hidden));
+addEventListener('resize', () => {
+  if (!$('play').inert) settle(false);
+});
 // Another tab’s been doing it. This one catches up.
 addEventListener('storage', (event) => {
   if (event.key !== KEPT_AS && event.key !== null) return;

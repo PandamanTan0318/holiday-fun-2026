@@ -28,22 +28,38 @@ const nearly = ({ grid }: Sheet): { letters: string; last: string } => {
   return { letters: all.join(''), last };
 };
 
-test('does the first one by typing the answers', async ({ page }) => {
-  await press(page, 'Sit down');
-  await press(page, 'Have a look');
-  const { clues } = story(0);
-  for (let i = 0; i < clues.length && !(await page.getByRole('dialog').isVisible()); i += 1) {
-    const line = (await page.locator('#who').textContent())!;
-    const [, number, way] = /(\d+) (across|down)/.exec(line)!;
-    const { grid } = story(0);
-    const entry = grid.entries.find((each) => each.number === Number(number) && each.down === (way === 'down'))!;
-    await page.locator(`[data-at="${entry.cells[0]}"]`).click();
-    if (!(await page.locator('#who').textContent())!.includes(`${number} ${way}`)) await page.locator(`[data-at="${entry.cells[0]}"]`).click();
-    await page.keyboard.type(entry.word);
+test('does every one by typing whole answers, wherever it goes next', async ({ page }) => {
+  for (const [stop, { says, on }] of PUZZLES.entries()) {
+    if (stop) await press(page, PUZZLES[stop - 1]!.on);
+    else await press(page, 'Sit down');
+    await press(page, 'Have a look');
+    const { grid } = story(stop);
+    for (let i = 0; i < grid.entries.length && !(await page.getByRole('heading', { name: 'It says' }).isVisible()); i += 1) {
+      const [, number, way] = /(\d+) (across|down)/.exec((await page.locator('#who').textContent())!)!;
+      await page.keyboard.type(grid.entries.find((each) => each.number === Number(number) && each.down === (way === 'down'))!.word);
+      if (await page.locator('#grid.done').count()) break;
+    }
+    await expect(page.getByRole('dialog')).toContainText(`The squares with rings round them say ${says}.`);
+    expect(await kept(page)).toMatchObject({ stop, asked: 0 });
+    await expect(page.getByRole('button', { name: on })).toBeVisible();
   }
-  await expect(page.getByRole('dialog')).toContainText('The squares with rings round them say HELLO.');
-  await press(page, 'Have some turkey');
-  expect(await kept(page)).toMatchObject({ stop: 1, letters: '', asked: 0 });
+});
+
+test('keeps the letters where they are on a phone that’s on its side', async ({ page }) => {
+  for (const [width, height] of [[568, 320], [667, 375], [844, 390]] as const) {
+    await page.setViewportSize({ width, height });
+    await start(page, { stop: 1 });
+    await press(page, 'Carry on');
+    await press(page, 'Have a look');
+    const places = new Set<number>();
+    for (const button of await page.locator('#clues button').all()) {
+      await button.evaluate((each: HTMLElement) => each.click());
+      const box = (await page.locator('#keys').boundingBox())!;
+      expect(box.y + box.height, `${width}`).toBeLessThanOrEqual(height);
+      places.add(Math.round(box.y / 60));
+    }
+    expect(places.size).toBeLessThan(3);
+  }
 });
 
 test('moves about with the keyboard', async ({ page }) => {
