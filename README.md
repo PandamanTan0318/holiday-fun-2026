@@ -1,5 +1,6 @@
 # Holiday fun
 
+Thirty-seven things to play with in the browser, and a home page to pick between them.
 Thirty-four things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
@@ -34,10 +35,12 @@ Thirty-four things to play with in the browser, and a home page to pick between 
 | I Wished It Could Be Christmas Every Day, the same Christmas until it goes right | `/every-day/` | `every-day/` ([more](every-day/README.md)) |
 | Snow on Snow on Snow, a counting game that starts with one snowflake | `/snow-on-snow/` | `snow-on-snow/` ([more](snow-on-snow/README.md)) |
 | Wreck the Halls, a demolition game in which you’re the cat | `/wreck-the-halls/` | `wreck-the-halls/` ([more](wreck-the-halls/README.md)) |
+| The Second Hand, ten quick jobs before midnight on New Year’s Eve | `/second-hand/` | `second-hand/` ([more](second-hand/README.md)) |
 | Ten Lords A-Leaping to Conclusions, ten hopeless lords to get to a door | `/lords-a-leaping/` | `lords-a-leaping/` ([more](lords-a-leaping/README.md)) |
 | They Grow Up So Fast, a new year to bring up on a keyring | `/grow-up-so-fast/` | `grow-up-so-fast/` ([more](grow-up-so-fast/README.md)) |
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 | The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |
 

@@ -51,6 +51,21 @@ export function fill(corners: readonly (readonly [number, number])[], gap: numbe
 
 /** By the `id` of the link in index.html. A link with none gets a plain round one. */
 export const SHELLS: Readonly<Record<string, readonly Star[]>> = {
+  // A clock, with the second hand ten seconds short.
+  'second-hand': [
+    ...ring(48, 0.97, '#ffc93c'),
+    ...ring(12, 0.79, '#fff6e3', 1.35),
+    ...path([[0, 0], [0, -0.4]], 7, '#ff6b5e', 1.1),
+    ...path([[0, 0], [-0.06, -0.6]], 10, '#8fb8ff', 1.1),
+    ...path([[0.13, 0.08], [-0.53, -0.31]], 14, '#ffffff', 0.9),
+    ...ring(7, 0.09, '#ffc93c', 0.9),
+  ],
+  // A tin horseshoe, with a flame in it.
+  'tin-omens': [
+    ...path([[-0.42, 0.86], [-0.72, 0.42], [-0.8, -0.1], [-0.6, -0.6], [-0.22, -0.88], [0.22, -0.88], [0.6, -0.6], [0.8, -0.1], [0.72, 0.42], [0.42, 0.86]], 40, '#d5e2f2'),
+    ...path([[-0.24, 0.72], [-0.49, 0.34], [-0.55, -0.08], [-0.42, -0.42], [-0.15, -0.62], [0.15, -0.62], [0.42, -0.42], [0.55, -0.08], [0.49, 0.34], [0.24, 0.72]], 28, '#9fb4d6', 0.9),
+    ...fill([[0, -0.38], [0.14, -0.1], [0.2, 0.12], [0.13, 0.32], [0, 0.38], [-0.13, 0.32], [-0.2, 0.12], [-0.12, -0.06]], 0.085, '#ffb347', 1.1),
+  ],
   // A toy on a keyring, with a small face on its screen.
   'grow-up-so-fast': [
     ...ring(40, 1, '#ff6f96').map((star) => ({ ...star, y: star.y * 0.86 + 0.1 })),
