@@ -4,6 +4,8 @@ import { LONG, STEPS, toText, type Show } from '../src/show';
 
 const errors: string[] = [];
 test.beforeEach(({ page }) => {
+  // The whole sky's drawn without a graphics card on CI.
+  test.slow();
   errors.length = 0;
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
