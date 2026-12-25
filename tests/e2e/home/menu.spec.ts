@@ -233,6 +233,13 @@ test('opens Tin Omens from the New Year\u2019s sky', async ({ page, hasTouch }) 
   await expect(page.getByRole('heading', { name: 'Tin Omens' })).toBeVisible();
 });
 
+test('opens I Saw Three Ships', async ({ page, hasTouch }) => {
+  const ships = page.getByRole('link', { name: 'I Saw Three Ships' });
+  await (hasTouch ? ships.tap() : ships.click());
+  await expect(page).toHaveURL(/\/three-ships\/$/);
+  await expect(page.getByRole('heading', { name: 'I Saw Three Ships' })).toBeVisible();
+});
+
 test('opens Everybody In from the New Year\u2019s sky', async ({ page, hasTouch }) => {
   const photograph = page.getByRole('link', { name: 'Everybody In' });
   await (hasTouch ? photograph.tap() : photograph.click());
@@ -255,7 +262,7 @@ test('opens Knot Before Christmas', async ({ page, hasTouch }) => {
 });
 
 test('shows every globe, moving', async ({ page }) => {
-  for (const globe of ['#panda canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas', '#elephant-in-the-room canvas', '#not-even-a-mouse canvas', '#some-assembly-required canvas', '#more-of-gravy canvas', '#first-no-l canvas', '#aunts-go-marching canvas', '#merrily-on-high canvas', '#do-you-hear canvas', '#watch-out canvas', '#socks-by-night canvas', '#itchy-gentlemen canvas', '#yonder-peasant canvas', '#herald-angels-swing canvas', '#every-day canvas', '#snow-on-snow canvas', '#wreck-the-halls canvas', '#lords-a-leaping canvas', '#lost-in-translation canvas']) {
+  for (const globe of ['#panda canvas', '#three-ships canvas', '#street canvas', '#fireside canvas', '#paper-snow canvas', '#grand-humbug canvas', '#tinsel-line canvas', '#stop-sending-birds canvas', '#shoebox-winter canvas', '#gingerbread-bakery canvas', '#seen-gerald canvas', '#knot-before-christmas canvas', '#pursued-by-a-goose canvas', '#par-three canvas', '#elephant-in-the-room canvas', '#not-even-a-mouse canvas', '#some-assembly-required canvas', '#more-of-gravy canvas', '#first-no-l canvas', '#aunts-go-marching canvas', '#merrily-on-high canvas', '#do-you-hear canvas', '#watch-out canvas', '#socks-by-night canvas', '#itchy-gentlemen canvas', '#yonder-peasant canvas', '#herald-angels-swing canvas', '#every-day canvas', '#snow-on-snow canvas', '#wreck-the-halls canvas', '#lords-a-leaping canvas', '#lost-in-translation canvas']) {
     await page.locator(globe).scrollIntoViewIfNeeded();
     const picture = () => page.locator(globe).evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
     const before = await picture();

@@ -1,10 +1,10 @@
 # Holiday fun
 
-Thirty-eight things to play with in the browser, and a home page to pick between them.
+Thirty-nine things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-one snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: thirty-two snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -39,6 +39,7 @@ Thirty-eight things to play with in the browser, and a home page to pick between
 | They Grow Up So Fast, a new year to bring up on a keyring | `/grow-up-so-fast/` | `grow-up-so-fast/` ([more](grow-up-so-fast/README.md)) |
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| I Saw Three Ships and a Near Miss, a harbour to bring everybody into with a pencil | `/three-ships/` | `three-ships/` ([more](three-ships/README.md)) |
 | Tin Omens, tin to melt and turn by candlelight until its shadow is something | `/tin-omens/` | `tin-omens/` ([more](tin-omens/README.md)) |
 | Everybody In, a family photograph every ten years, with nobody blinking | `/everybody-in/` | `everybody-in/` ([more](everybody-in/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |

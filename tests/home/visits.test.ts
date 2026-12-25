@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
+import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, everybodyInNote, threeShipsNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -350,6 +350,18 @@ describe('the Ten Lords A-Leaping tag', () => {
     expect(read({ dishes: { partridge: { in: 1023, best: 10, fewest: 1 }, doves: { in: 6, best: 2, fewest: 0 } } })).toBe('12 conclusions reached');
   });
   it.each([null, 7, {}, { dishes: 'x' }, { dishes: { partridge: { in: -3 } } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Three Ships tag', () => {
+  const read = (value: unknown) => threeShipsNote(saved('three-ships:log', JSON.stringify(value)));
+  const hours = ['four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+  const done = (many: number) => Object.fromEntries(hours.slice(0, many).map((id) => [id, { clean: false, nears: 0 }]));
+  it('says which hour it is, then the best morning', () => {
+    expect(read({ done: done(2), best: 0 })).toBe('On watch at six o’clock');
+    expect(read({ done: done(8), best: 0 })).toBe('Everybody in, in the morning');
+    expect(read({ done: done(8), best: 41 })).toBe('41 ships in one morning');
+  });
+  it.each([null, 7, {}, { done: 'x' }, { done: { five: {} } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
 
 describe('the Everybody In tag', () => {

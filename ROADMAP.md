@@ -88,6 +88,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **The Second Hand**, ten quick jobs before midnight (`second-hand/`).
 - [x] **Tin Omens**, tin to turn until its shadow is something (`tin-omens/`).
 - [x] **Everybody In**, a family photograph every ten years (`everybody-in/`).
+- [x] **I Saw Three Ships and a Near Miss**, lines to draw for ships (`three-ships/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)

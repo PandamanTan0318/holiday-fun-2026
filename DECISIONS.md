@@ -312,3 +312,8 @@
 - **What people want is one plain rule each, said the way they’d say it.** The tests solve every picture, so there’s always a
   way to please everybody, and never so many that it happens by accident.
 - **Eyes are shut on a timetable with gaps in it**, so there’s always a moment to press, and it gets longer after two misses.
+- **Bethlehem’s sea comes up over one map of hills.** Every hour is the same ground with the water higher, so the islands are
+  hilltops you’ve already met, and the jetties find the shore by themselves.
+- **You can stop the tide and draw while it’s stopped.** It’s a game about seeing what’s about to happen, not about quick hands.
+- **Ships with nothing to follow keep themselves off the rocks.** Only each other is your problem.
+- **A test pilot brings in every hour**, so each one can be done, and a careless one that ignores the others can’t do the late ones.
