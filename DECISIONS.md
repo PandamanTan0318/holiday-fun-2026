@@ -310,6 +310,16 @@
   and some of the mistakes turn out better than the right answers.
 - **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
 - **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.
+- **Everybody In never says no.** You can press with somebody unhappy or blinking, and the album says so underneath. Bad
+  family photographs are the good ones, and any picture can be taken again.
+- **What people want is one plain rule each, said the way they’d say it.** The tests solve every picture, so there’s always a
+  way to please everybody, and never so many that it happens by accident.
+- **Eyes are shut on a timetable with gaps in it**, so there’s always a moment to press, and it gets longer after two misses.
+- **Bethlehem’s sea comes up over one map of hills.** Every hour is the same ground with the water higher, so the islands are
+  hilltops you’ve already met, and the jetties find the shore by themselves.
+- **You can stop the tide and draw while it’s stopped.** It’s a game about seeing what’s about to happen, not about quick hands.
+- **Ships with nothing to follow keep themselves off the rocks.** Only each other is your problem.
+- **A test pilot brings in every hour**, so each one can be done, and a careless one that ignores the others can’t do the late ones.
 - **A firework at Stand Well Back bursts on the half beat after you press, not when you press.** Nobody has to be good at
   rhythm for the show to sound as if they were.
 - **Somebody else’s show can be watched and lit over, but nothing’s kept until you ask to keep it.** Tapping along is what

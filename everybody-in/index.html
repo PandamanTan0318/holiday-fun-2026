@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Everybody In</title>
+    <meta name="description" content="One family photograph at New Year, every ten years. Put everyone where they’ll put up with, and press when nobody’s blinking." />
+    <meta name="theme-color" content="#29232e" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2329232e'/><path fill='%23d9a520' d='M14 32h19l7-11h22l7 11h17v47H14z'/><circle cx='51' cy='54' r='18' fill='%2329232e'/><circle cx='51' cy='54' r='11' fill='%239fb6cc'/><circle cx='77' cy='41' r='4' fill='%23fff4d6'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-stage="title">
+    <main>
+      <div id="print">
+        <div id="frame">
+          <canvas id="scene" width="1040" height="960" role="img" aria-label="The front room"></canvas>
+          <div id="spots"></div>
+          <p id="timer" hidden></p>
+          <div id="flash"></div>
+        </div>
+        <p id="under"></p>
+      </div>
+      <section id="panel">
+        <header>
+          <h2 id="year"></h2>
+          <a class="knob" href="../" aria-label="Back to the home page" title="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10M10.5 19.5v-5h3v5" /></svg>
+          </a>
+          <button class="knob" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4V5.500l-4.5 4z" /><path class="on" d="M15 9q2 3 0 6M17.8 6.500q4 5.5 0 11" /><path class="off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+          <button class="knob" id="open-album" type="button" aria-label="The album" title="The album">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.500h14v15H5zM8.5 4.500v15M11.5 8h5v5h-5z" /></svg>
+          </button>
+        </header>
+        <div id="words" aria-live="polite">
+          <h1>Everybody In</h1>
+          <p>It’s New Year’s Eve, there’s one photograph every ten years, and you’re always the one who takes it.</p>
+          <p>Find everybody somewhere they’ll put up with. Then press when nobody’s blinking.</p>
+        </div>
+        <div id="queue" role="group" aria-label="Waiting to be told where to go"></div>
+        <div id="actions"></div>
+      </section>
+    </main>
+    <dialog id="album" aria-labelledby="album-title">
+      <div class="leaf">
+        <button class="knob shut" type="button" data-shut aria-label="Close the album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        <h2 id="album-title" tabindex="-1">The album</h2>
+        <p id="album-note"></p>
+        <ol id="photos"></ol>
+        <div class="ends"><button class="big" id="closer" type="button" hidden>Look in the mirror</button><button class="plain" type="button" data-shut>Close</button></div>
+      </div>
+    </dialog>
+    <noscript><p>The camera needs JavaScript.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

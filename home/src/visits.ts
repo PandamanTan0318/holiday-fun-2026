@@ -1,5 +1,9 @@
 import { MONTHS as TIN_MONTHS, OMENS } from '../../tin-omens/src/omens';
 import { readAlmanac, SAVED_AS as ALMANAC_AS } from '../../tin-omens/src/store';
+import { doneSoFar, readLog, SAVED_AS as HARBOUR_AS } from '../../three-ships/src/store';
+import { WATCHES as HOURS } from '../../three-ships/src/watches';
+import { PICTURES } from '../../everybody-in/src/family';
+import { goodSoFar, readAlbum, SAVED_AS as ALBUM_AS, takenSoFar } from '../../everybody-in/src/store';
 import { PARTIES as NEW_YEARS } from '../../second-hand/src/parties';
 import { letIn, readBook as readClock, SAVED_AS as CLOCK_AS } from '../../second-hand/src/store';
 import { lessonsPassed, licensed, readRecord, SAVED_AS as LESSONS_AS } from '../../watch-out/src/store';
@@ -335,6 +339,25 @@ export function lostInTranslationNote(read: Read): string | null {
   if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
   if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
   return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
+}
+
+/** `On watch at six o’clock`, then the best morning after that. */
+export function threeShipsNote(read: Read): string | null {
+  const log = readLog(read(HARBOUR_AS));
+  const done = doneSoFar(log);
+  if (log.best) return `${log.best} ships in one morning`;
+  if (done === HOURS.length) return 'Everybody in, in the morning';
+  return done ? `On watch at ${HOURS[done]!.hour.toLowerCase()}` : null;
+}
+
+/** `You’re up to 1976`, then how many came out well. */
+export function everybodyInNote(read: Read): string | null {
+  const album = readAlbum(read(ALBUM_AS));
+  const taken = takenSoFar(album);
+  if (!taken) return null;
+  if (taken < PICTURES.length) return `You’re up to ${PICTURES.find(({ year }) => !album[year])!.year}`;
+  const good = goodSoFar(album);
+  return good === taken ? 'Everybody in, in all eight' : `The album’s full, and ${good} of ${taken} came out well`;
 }
 
 export function inAMangleNote(read: Read): string | null {
