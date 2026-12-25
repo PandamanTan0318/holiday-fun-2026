@@ -48,14 +48,15 @@ async function drag(page: Page, from: readonly [number, number], to: readonly [n
 test('a handkerchief is folded by hand, mangled, and the next one comes', async ({ page }) => {
   await page.locator('#begin').click();
   await expect(page.locator('#who')).toHaveText('Mr Pym');
-  await page.locator('#press').click({ delay: 400 });
-  await page.locator('#press').click();
+  await settle(page);
+  // It says why it can’t, so it can be pressed when it’s not ready.
+  await page.locator('#press').click({ force: true });
   await expect(page.locator('#news')).toContainText('Still wanted: three robins and no gravy');
   // The gravy’s bottom right, and the cloth’s square and in the middle.
   const box = (await page.locator('#table').boundingBox())!;
   const size = Math.min((box.width - 24) / 3, (box.height - 24) / 3, 190);
   const at = (x: number, y: number) => [0.5 + (x * size) / box.width, 0.5 + (y * size) / box.height] as const;
-  await drag(page, at(1.2, 1.2), at(0.3, 0.3));
+  await drag(page, at(1.2, 1.2), at(-0.1, -0.1));
   await expect(ready(page)).toBeVisible();
   await expect(page.locator('#folds')).toContainText('1 fold.');
   await page.locator('#press').click();

@@ -762,7 +762,7 @@ let readyAt = 0;
 let held = false;
 const isTooSoon = (): boolean => held || performance.now() < readyAt;
 // Letting go of Space presses whatever has the focus, just after this.
-for (const kind of ['keyup', 'pointerup', 'pointercancel', 'blur'] as const) addEventListener(kind, () => setTimeout(() => (held = false)));
+for (const kind of ['keyup', 'pointerup', 'pointercancel', 'blur'] as const) addEventListener(kind, () => held && setTimeout(() => (held = false)));
 /** Which thing out of the lost property basket this is. */
 let basketNumber = 0;
 function rummage(number: number): void {
