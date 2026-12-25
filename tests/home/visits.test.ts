@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote } from '../../home/src/visits';
+import { cityCouncilNote, midPrinterNote, minceFieldNote, crossWordsNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -501,5 +501,15 @@ describe('the Mince Field tag', () => {
     expect(read({ stop: 10, done: true })).toBe('All the way up to Mrs Pargeter’s');
     expect(read({ stop: 10, done: true, crossed: 1 })).toBe('1 other field crossed');
     expect(read({ stop: 2, done: true, crossed: 3 })).toBe('3 other fields crossed');
+  });
+});
+
+describe('the Cross Words tag', () => {
+  const read = (value: unknown) => crossWordsNote(saved('cross-words:kept', JSON.stringify(value)));
+  it('counts the ones at dinner, and then all of them', () => {
+    expect(read({ stop: 0 })).toBeNull();
+    expect(read({ stop: 3 })).toBe('3 of 5 crosswords done');
+    expect(read({ stop: 5, done: true })).toBe('All 5 crosswords done');
+    expect(read({ stop: 1, done: true, more: 4 })).toBe('9 crosswords done');
   });
 });

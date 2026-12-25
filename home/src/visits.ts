@@ -1,3 +1,5 @@
+import { KEPT_AS as CROSSWORDS_AS, readKept as readCrosswords } from '../../cross-words/src/store';
+import { PUZZLES as CROSSWORDS } from '../../cross-words/src/words';
 import { KEPT_AS as MINCE_AS, readKept as readMince } from '../../mince-field/src/store';
 import { STOPS as MINCE_FIELDS } from '../../mince-field/src/words';
 import { KEPT_AS as PRINTER_AS, readKept as readPrinter } from '../../mid-printer/src/store';
@@ -371,6 +373,13 @@ export function minceFieldNote(read: Read): string | null {
   if (crossed) return `${crossed} other ${crossed === 1 ? 'field' : 'fields'} crossed`;
   if (done) return 'All the way up to Mrs Pargeter’s';
   return stop || here ? `${stop} of ${MINCE_FIELDS.length} fields crossed` : null;
+}
+
+export function crossWordsNote(read: Read): string | null {
+  const { stop, letters, done, more } = readCrosswords(read(CROSSWORDS_AS));
+  if (more) return `${CROSSWORDS.length + more} crosswords done`;
+  if (done) return `All ${CROSSWORDS.length} crosswords done`;
+  return stop || letters ? `${stop} of ${CROSSWORDS.length} crosswords done` : null;
 }
 
 /** `On watch at six o’clock`, then the best morning after that. */

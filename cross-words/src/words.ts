@@ -99,7 +99,7 @@ export const PUZZLES: readonly Puzzle[] = [
       clue('HALF', 'bev', 'He’s got the big ____. He always gets the big ____.'),
       clue('TABLE', 'mum', 'Nobody’s leaving this ____ until somebody’s enjoyed themselves.'),
       clue('ROLL', 'bev', 'You’re nearly out of toilet ____. I only looked under the door.'),
-      clue('HOODIE', 'nan', 'He’s come to the table in a ____. He looks like a monk.'),
+      clue('HOODIE', 'nan', 'He’s come down to dinner in a ____. He looks like a monk.'),
       clue('LOUD', 'phil', 'I’m not being ____. This is just where my voice is.'),
     ],
   },
@@ -137,7 +137,7 @@ export const PUZZLES: readonly Puzzle[] = [
     seed: 2701,
     on: 'It opens',
     clues: [
-      clue('HINGES', 'grandad', 'I’d have the ____ off, but I’ve only got a pencil.'),
+      clue('HINGES', 'grandad', 'I’d have the ____ off, but I’ve only got a toothbrush.'),
       clue('QUIET', 'grandad', 'It’s lovely and ____ in here.'),
       clue('RADIATOR', 'grandad', 'The ____’s on, and I’ve got my feet up on it.'),
       clue('PENCIL', 'grandad', 'I’ve kept a ____ behind my ear for forty-nine years. Now who’s laughing?'),
@@ -172,7 +172,7 @@ const SPARE: readonly Clue[] = [
   ['SOCKS', 'I got ____. I asked for ____. It’s been a good year.'],
   ['CAROL', 'They sang one ____ and wanted two pounds each.'],
   ['ROBIN', 'That ____’s been on more cards than the wise men.'],
-  ['CARD', 'We’ve had a ____ from the Hendersons. We don’t know any Hendersons.'],
+  ['CARD', 'We’ve had a ____ from the Hendersons, with glitter on. We don’t know any Hendersons.'],
   ['STAR', 'Three wise men, one ____, and nobody thought to write the address down.'],
   ['CAMEL', 'Josh was the back of the ____ in the play. It was his best part.'],
   ['MYRRH', 'Two lots of proper presents, and then there’s always one who brings ____.'],
@@ -218,6 +218,8 @@ export function story(stop: number): Sheet {
   const grid = lay(clues.map(({ answer }) => answer), MOST, seed)!;
   return { grid, rings: rings(grid, message)!, clues: grid.entries.map(({ word }) => clues.find(({ answer }) => answer === word)!) };
 }
+/** Whether somebody’s said one of the answers while they were talking about another. */
+export const spilt = (clues: readonly Clue[]): boolean => clues.some(({ line }) => clues.some(({ answer }) => new RegExp(`\\b${answer}\\b`, 'i').test(line)));
 /** Any ten that’ll go together. The next go carries on from where the last one gave up, so it’s always the same for the same seed. */
 export function another(seed: number): Sheet {
   for (let go = 0; ; go += 1) {
@@ -228,7 +230,7 @@ export function another(seed: number): Sheet {
       // The low bits of these aren’t up to much.
       return from.splice(Math.floor((at / 4294967296) * from.length), 1)[0]!;
     });
-    const grid = lay(clues.map(({ answer }) => answer), MOST, at);
+    const grid = spilt(clues) ? null : lay(clues.map(({ answer }) => answer), MOST, at);
     if (grid) return { grid, rings: [], clues: grid.entries.map(({ word }) => clues.find(({ answer }) => answer === word)!) };
   }
 }

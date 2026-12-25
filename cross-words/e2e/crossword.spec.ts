@@ -79,6 +79,37 @@ test('crosses out what’s wrong, and Josh puts it right', async ({ page }) => {
   expect((await kept(page)).asked).toBe(1);
 });
 
+test('typing a word always fills that word', async ({ page }) => {
+  const { grid } = story(0);
+  const vegan = grid.entries.find(({ word }) => word === 'VEGAN')!;
+  const prawn = grid.entries.find(({ word }) => word === 'PRAWN')!;
+  const read = async (cells: readonly number[]): Promise<string> => ((await kept(page)).letters || '').split('').filter((_, at) => cells.includes(at)).join('');
+  // The last letter’s there already.
+  const letters = grid.letters.map((letter, at) => (letter && at === vegan.cells[4] ? letter : '.')).join('');
+  await start(page, { letters });
+  await press(page, 'Carry on');
+  await page.locator(`[data-clue="${vegan.number} across"]`).click();
+  await page.keyboard.type('VEGAN');
+  expect(await read(vegan.cells)).toBe('VEGAN');
+  expect(await read(prawn.cells)).not.toContain('N');
+  // And over the top of what’s there.
+  await page.locator(`[data-at="${vegan.cells[0]}"]`).click();
+  await page.locator(`[data-clue="${vegan.number} across"]`).click();
+  await page.keyboard.type('BREAD');
+  expect(await read(vegan.cells)).toBe('BREAD');
+  await press(page, 'Check it');
+  await page.keyboard.press('ArrowRight');
+  await expect(here(page)).toBeVisible();
+});
+
+test('carries on if it was shut just after the last letter', async ({ page }) => {
+  for (const stop of PUZZLES.keys()) {
+    await start(page, { stop, letters: story(stop).grid.letters.map((letter) => letter ?? '.').join('') });
+    await press(page, 'Carry on');
+    await expect(page.getByRole('heading', { name: 'It says' })).toBeVisible();
+  }
+});
+
 test('can be tapped in', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'There’s a real keyboard');
   await start(page, { stop: 1 });
@@ -120,9 +151,9 @@ test('fits, and has a way home', async ({ page }) => {
   await start(page, { stop: 2 });
   await press(page, 'Carry on');
   await press(page, 'Have a look');
-  for (const [width, height] of [[320, 568], [390, 844], [667, 375], [820, 1180], [1280, 720], [1920, 1080]] as const) {
+  for (const [width, height] of [[320, 568], [390, 844], [667, 375], [512, 384], [768, 1024], [820, 1180], [1280, 720], [1920, 1080]] as const) {
     await page.setViewportSize({ width, height });
-    await page.locator('#across button').first().click();
+    for (const which of ['#across button', '#down button']) await page.locator(which).last().click();
     const seen = await page.evaluate(() => {
       const box = document.querySelector('#grid .here')!.getBoundingClientRect();
       const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);

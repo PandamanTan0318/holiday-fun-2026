@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lay, rings, type Grid } from '../../cross-words/src/grid';
-import { another, EXTRA, MOST, POOL, PUZZLES, story } from '../../cross-words/src/words';
+import { another, EXTRA, MOST, POOL, PUZZLES, spilt, story } from '../../cross-words/src/words';
 
 /** Every run of two or more letters, whichever way it goes. */
 const runs = ({ wide, high, letters }: Grid): string[] => {
@@ -44,6 +44,10 @@ describe('clues', () => {
       expect(line.toUpperCase()).not.toMatch(new RegExp(`\\b${answer}\\b`));
     }
   });
+  it('don’t say what another one’s answer is', () => {
+    for (const { clues } of PUZZLES) expect(spilt(clues)).toBe(false);
+    expect(spilt([{ answer: 'PIE', who: 'nan', line: 'A ____.' }, { answer: 'CAKE', who: 'nan', line: 'Not ____. Pie.' }])).toBe(true);
+  });
   it('are all different in the pool', () => {
     expect(new Set(POOL.map(({ answer }) => answer)).size).toBe(POOL.length);
   });
@@ -54,6 +58,7 @@ describe('one after another', () => {
       const { grid, clues } = another(seed * 35791397);
       check(grid, clues.map(({ answer }) => answer));
       expect(clues).toHaveLength(EXTRA);
+      expect(spilt(clues)).toBe(false);
       if (seed < 5) expect(another(seed * 35791397)).toEqual({ grid, clues, rings: [] });
     }
   });

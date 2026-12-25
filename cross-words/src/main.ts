@@ -133,9 +133,18 @@ function choose(which: Entry, cell?: number): void {
   at = cell ?? which.cells.find((each) => letters[each] === '.') ?? which.cells[0]!;
   refresh();
   if (!same) turn();
+  settle();
+}
+/** Puts the keyboard where the pencil is, out from under anything that’s stuck to the top or the bottom. */
+function settle(): void {
   const button = cells.get(at)!;
   button.focus({ preventScroll: true });
-  button.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+  const stuck = (id: string): DOMRect | null => (getComputedStyle($(id)).position === 'sticky' ? $(id).getBoundingClientRect() : null);
+  const box = button.getBoundingClientRect();
+  const top = Math.max(0, stuck('talk')?.bottom ?? 0) + 6;
+  const bottom = Math.min(innerHeight, stuck('dock')?.top ?? innerHeight) - 6;
+  if (box.top < top) scrollBy(0, box.top - top);
+  else if (box.bottom > bottom) scrollBy(0, box.bottom - bottom);
 }
 function step(by: number, unfinished = false): void {
   const all = sheet.grid.entries;
@@ -157,16 +166,15 @@ function put(letter: string): void {
   keep();
   say('');
   if (over()) return finishSoon();
-  if (full(sheet, letters.join(''))) {
-    refresh();
-    return say('That’s all of it, but something isn’t right. Check it, and you’ll see what.');
-  }
-  if (isFull(entry)) {
-    noise.ting();
-    return step(1, true);
-  }
-  const now = entry.cells.indexOf(at);
-  choose(entry, entry.cells[now + 1] ?? entry.cells.find((cell) => letters[cell] === '.')!);
+  const all = full(sheet, letters.join(''));
+  if (all) say('That’s all of it, but something isn’t right. Check it, and you’ll see what.');
+  // Always through to the end of the word, whatever’s there, so that typing the whole of it works.
+  const next = entry.cells[entry.cells.indexOf(at) + 1];
+  if (next !== undefined) return choose(entry, next);
+  if (all) return choose(entry, at);
+  if (!isFull(entry)) return choose(entry);
+  noise.ting();
+  step(1, true);
 }
 function rub(): void {
   if (over()) return;
@@ -186,6 +194,7 @@ function check(): void {
   else noise.ting();
   const some = letters.some((letter) => letter !== '.');
   say(wrong.size ? `${wrong.size === 1 ? 'One letter isn’t' : `${wrong.size} letters aren’t`} right. ${wrong.size === 1 ? 'It’s' : 'They’re'} crossed out.` : some ? 'It’s all right so far.' : 'There’s nothing to check yet.');
+  settle();
 }
 const JOSH = ['I looked it up.', 'It took two seconds.', 'You’re welcome.', 'I’m on four per cent, by the way.', 'Is that everything?', 'I’d have said something else.'];
 function ask(): void {
@@ -198,8 +207,14 @@ function ask(): void {
   if (which !== entry) choose(which, cell);
   at = cell;
   const words = `Josh: ‘It’s ${/[AEFHILMNORSX]/.test(letter) ? 'an' : 'a'} ${letter}. ${JOSH[(kept.asked + cell) % JOSH.length]!}’`;
+  const was = entry;
   put(letter);
-  if (!over()) say(words);
+  if (over()) return;
+  const next = $('heard').textContent;
+  say(full(sheet, letters.join('')) ? `${words} Something else isn’t right, though.` : words);
+  // Whoever’s listening gets both.
+  if (entry !== was) $('heard').textContent = `${words} ${next}`;
+  settle();
 }
 /** The rings are what it was for. */
 function finishSoon(): void {
@@ -250,7 +265,7 @@ function title(): void {
   show(
     'Cross Words',
     true,
-    [para(done ? AFTER : BLURB), ...(more ? [para(`You’ve done ${more} of those.`, 'small')] : done && !middle ? [para(asked ? `Josh looked up ${asked} ${asked === 1 ? 'letter' : 'letters'} for you.` : 'You never asked Josh for anything.', 'small')] : [])],
+    [para(done ? AFTER : BLURB), ...(more ? [para(`You’ve done ${more} of those.`, 'small')] : stop > LAST ? [para(asked ? `Josh looked up ${asked} ${asked === 1 ? 'letter' : 'letters'} for you.` : 'You never asked Josh for anything.', 'small')] : [])],
     ...(middle ? [button(done ? 'Carry on with dinner' : 'Carry on', () => (some ? enter() : arrive()))] : done ? [] : [button('Sit down', arrive)]),
     ...(done ? [...(other ? [button('Carry on with this one', () => pick(other.seed))] : []), button('Do another one', () => pick(Math.floor(Math.random() * 0xffffffff), true), 'plain')] : []),
     ...(done && !middle ? [button('Have Christmas dinner again', again, 'plain')] : []),
@@ -291,15 +306,12 @@ function open(some: string, paper: string, name: string): void {
   turned = performance.now();
   $('said').textContent = '';
   scrollTo(0, 0);
-  if (over()) {
-    refresh();
-    return finish();
-  }
   entry = sheet.grid.entries.find((each) => !isFull(each)) ?? sheet.grid.entries[0]!;
   at = entry.cells.find((cell) => letters[cell] === '.') ?? entry.cells[0]!;
   refresh();
+  if (over()) return finish();
   turn();
-  cells.get(at)!.focus({ preventScroll: true });
+  settle();
 }
 function finish(): void {
   if (extra) {
@@ -344,7 +356,7 @@ $('keys').append(
 $('keys').addEventListener('pointerdown', (event) => event.preventDefault());
 addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || !$('over').hidden || $('play').inert) return;
-  const inGrid = $('grid').contains(document.activeElement);
+  const inGrid = document.activeElement === document.body || $('grid').contains(document.activeElement);
   if (/^[a-z]$/i.test(event.key)) {
     if (!event.repeat) put(event.key.toUpperCase());
   } else if (event.key === 'Backspace' || event.key === 'Delete') {

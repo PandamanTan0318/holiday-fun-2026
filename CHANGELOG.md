@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cross Words at `/cross-words/`: crosswords where every clue’s something that somebody’s just said over Christmas dinner. Five
+  to do, on odder and odder bits of paper, with rings round some of the squares. After that there are as many more as you like.
 - The Mince Field at `/mince-field/`: minesweeper with mince pies that have gone off. Six kinds of animal know where they are,
   and every one of them counts differently. Ten fields up to Mrs Pargeter’s door, a shepherd to ask, and then as many other
   fields as you like. None of them ever needs a guess.
