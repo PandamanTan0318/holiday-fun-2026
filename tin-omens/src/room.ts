@@ -71,12 +71,12 @@ varying vec2 at;
 
 float dark(vec2 p, float soft) {
   float sum = 0.0;
-  for (int i = 0; i < 22; i++) {
-    float r = sqrt((float(i) + 0.5) / 22.0) * soft;
+  for (int i = 0; i < 14; i++) {
+    float r = sqrt((float(i) + 0.5) / 14.0) * soft;
     float a = float(i) * 2.39996;
     sum += texture2D(shadow, p + vec2(cos(a), sin(a)) * r).r;
   }
-  return sum / 22.0;
+  return sum / 14.0;
 }
 float spin(float n) { return fract(sin(n * 91.17) * 4371.3); }
 
@@ -109,10 +109,14 @@ void main() {
   vec2 from = (px - place.xy) / place.z;
   from.x += flicker * 0.02 * (from.y + 1.2);
   vec2 uv = vec2(from.x, -from.y) * (1.0 - flicker * 0.008) / (${REACH.toFixed(1)} * 2.0) + 0.5;
-  float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
   float soft = mix(0.013, 0.004, max(warmth * 0.7, found));
-  float close = dark(uv, soft) * inside * shade;
-  float wide = dark(uv, soft * 4.5) * inside * shade;
+  float close = 0.0;
+  float wide = 0.0;
+  // Most of the wall has no shadow near it, and looking is slow.
+  if (shade > 0.0 && lit.a < 1.0 && abs(uv.x - 0.5) < 0.5 && abs(uv.y - 0.5) < 0.5) {
+    close = dark(uv, soft) * shade;
+    wide = dark(uv, soft * 4.5) * shade;
+  }
   float s = max(close * 0.95, wide * 0.6);
   float far = length((px - place.xy) / (place.z * vec2(2.05, 1.75)));
   float light = 1.55 / (1.0 + far * far * 1.7) * (1.0 + flicker * 0.07);
@@ -121,8 +125,7 @@ void main() {
   vec3 colour = paint * (warm + cold);
   colour += vec3(1.0, 0.62, 0.2) * found * (1.0 - close) * wide * 0.75;
   vec2 inPane = px - pane.xy;
-  vec3 sky = lit.rgb * lit.rgb + burst(vec2(inPane.x, -inPane.y)) * lit.a;
-  colour = mix(colour, sky, lit.a);
+  if (lit.a > 0.0) colour = mix(colour, lit.rgb * lit.rgb + burst(vec2(inPane.x, -inPane.y)) * lit.a, lit.a);
   gl_FragColor = vec4(pow(clamp(colour, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
 }`;
 

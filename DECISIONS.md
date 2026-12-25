@@ -297,3 +297,9 @@
   loses whatever neither would miss. So any two shapes can share a lump, and the tests can prove that the shadows are right.
 - **A shadow back to front counts, and one leaning a little counts.** Whoever’s turning it can see that it’s a duck.
 - **Mummo turns it for you if you ask.** Everybody should be able to read their whole year, so the hints never run out.
+- **Refusing a resolution means saying why.** Granted or refused would be a coin toss. Picking the regulation it breaks makes
+  every form something to work out, and the pink slip always says what the answer was.
+- **A wrong stamp never ends the day at the Ministry.** What everybody does with it a year later depends on what was stamped,
+  and some of the mistakes turn out better than the right answers.
+- **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
+- **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.

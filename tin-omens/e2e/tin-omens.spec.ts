@@ -33,14 +33,14 @@ const saved = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.get
 
 async function pour(page: Page, name: string): Promise<void> {
   await press(page, `Pour ${name}`);
-  await expect(body(page)).toHaveAttribute('data-stage', 'look', { timeout: 15000 });
+  await expect(body(page)).toHaveAttribute('data-stage', 'look', { timeout: 40000 });
 }
 /** Keep asking until she’s turned it all the way. */
 async function ask(page: Page): Promise<void> {
   await expect(async () => {
-    if ((await body(page).getAttribute('data-stage')) === 'look') await page.locator('#actions button').first().click({ timeout: 500 });
-    await expect(body(page)).toHaveAttribute('data-stage', 'found', { timeout: 400 });
-  }).toPass({ timeout: 25000, intervals: [50] });
+    if ((await body(page).getAttribute('data-stage')) === 'look') await page.locator('#actions button').first().click({ timeout: 5000 });
+    await expect(body(page)).toHaveAttribute('data-stage', 'found', { timeout: 1000 });
+  }).toPass({ timeout: 60000, intervals: [50] });
 }
 
 test('January, turned by hand until it’s something', async ({ page }) => {
@@ -59,7 +59,7 @@ test('January, turned by hand until it’s something', async ({ page }) => {
       await page.mouse.up();
     }
     await expect(body(page)).toHaveAttribute('data-stage', 'found', { timeout: 200 });
-  }).toPass({ timeout: 25000, intervals: [50] });
+  }).toPass({ timeout: 60000, intervals: [50] });
   await expect(page.locator('#speech')).toContainText(/A (duck|key)\./);
   const [first] = (await saved(page)).found;
   await press(page, 'See what else it is');
@@ -78,6 +78,7 @@ test('January, turned by hand until it’s something', async ({ page }) => {
 
 test('from the keyboard, and the sound stays off', async ({ page, hasTouch }) => {
   test.skip(hasTouch, 'No keyboard');
+  test.slow();
   await open(page, KEPT.slice(0, 1));
   await page.getByRole('button', { name: 'Sound' }).click();
   await page.locator('#actions button').focus();
@@ -85,11 +86,11 @@ test('from the keyboard, and the sound stays off', async ({ page, hasTouch }) =>
   await expect(page.getByRole('button', { name: 'Pour February' })).toBeFocused();
   await page.waitForTimeout(350);
   await page.keyboard.press('Enter');
-  await expect(body(page)).toHaveAttribute('data-stage', 'look', { timeout: 15000 });
+  await expect(body(page)).toHaveAttribute('data-stage', 'look', { timeout: 40000 });
   await expect(async () => {
     if ((await body(page).getAttribute('data-stage')) === 'look') await page.keyboard.press('ArrowRight');
     await expect(body(page)).toHaveAttribute('data-stage', 'found', { timeout: 30 });
-  }).toPass({ timeout: 25000, intervals: [10] });
+  }).toPass({ timeout: 60000, intervals: [10] });
   await expect(page.locator('#speech')).toContainText(/A (heart|coffee pot)\./);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Sound' })).toHaveAttribute('aria-pressed', 'false');

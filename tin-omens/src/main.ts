@@ -361,6 +361,7 @@ function start(room: Room): void {
   let finest = 2;
   let stale = false;
   let drawnFor = 0;
+  let drawn = '';
   function frame(time: number): void {
     requestAnimationFrame(frame);
     const passed = Math.min(0.15, (time - last) / 1000);
@@ -415,6 +416,12 @@ function start(room: Room): void {
       near += (1 - near) * Math.min(1, passed * 4);
     }
     const flicker = calm.matches ? 0 : (Math.sin(seconds * 7.3) * 0.5 + Math.sin(seconds * 11.9 + 1) * 0.3 + Math.sin(seconds * 23.1) * 0.2) * (1.05 - near) * (0.6 + 0.4 * Math.sin(seconds * 0.9));
+    // With nothing moving, the last picture will do.
+    if (calm.matches) {
+      const picture = [...turn.toArray(), heat, poured, shade, near, sure, month, now === 'wait' ? 1 : 0].map((value) => value.toFixed(3)).join();
+      if (picture === drawn) return;
+      drawn = picture;
+    } else drawn = '';
     room.draw({ turn, heat, risen: clamp((poured - RISE) / (1 - RISE)), shade, warmth: near, found: sure, flicker, seconds: calm.matches ? 0 : seconds });
     const sharp = table.width / room.plan.width;
     pen.setTransform(sharp, 0, 0, sharp, 0, 0);
@@ -423,6 +430,7 @@ function start(room: Room): void {
 
   function fit(): void {
     stale = false;
+    drawn = '';
     drawnFor = devicePixelRatio;
     const { width, height } = stage.getBoundingClientRect();
     if (width < 2 || height < 2) return;
@@ -430,6 +438,7 @@ function start(room: Room): void {
     [table.width, table.height] = [Math.round(width * sharp), Math.round(height * sharp)];
     room.size(width, height, sharp);
   }
+  find('#room').addEventListener('webglcontextrestored', () => (stale = true));
   new ResizeObserver(() => (stale = true)).observe(stage);
   fit();
   document.addEventListener('visibilitychange', () => {
