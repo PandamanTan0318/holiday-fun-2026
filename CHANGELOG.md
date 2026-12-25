@@ -11,6 +11,9 @@
   out by candlelight until its shadow is something. Every lump’s two things at once, one from the front and one from the
   side. Keep one for each month, hear what your grandmother makes of it, and read the year back in her almanac, where the
   months have things to say about each other. There are 24 omens to see, and one more horseshoe at the bottom of the box.
+- Should Auld Acquaintance Be Forgot at `/auld-acquaintance/`, a New Year's firework: a party where everybody knows you, and
+  you can’t remember anybody. Eighteen guests over six New Year’s Eves, who change their hair, wear masks and lose the lights.
+  Three ways out of not knowing, room for three names on your hand, and at midnight whoever you can name sings.
 - The Ministry of Resolutions at `/ministry-of-resolutions/`: a New Year’s page. Nobody may improve themselves without a stamp,
   and you’re the clerk at Window 4. Check each resolution against the regulations, look up at whoever’s asking, and stamp it
   granted or refused before your tea goes cold. There are five days, 40 forms, nine regulations and a dog. At the end you do your

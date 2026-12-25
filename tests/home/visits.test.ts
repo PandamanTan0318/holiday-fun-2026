@@ -4,7 +4,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
+import { auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -385,6 +385,16 @@ describe('the They Grow Up So Fast note', () => {
     expect(read([{ year: 2027, ending: 'leap' }, { year: 2028, ending: 'leap' }, { year: 2029, ending: 'flew' }])).toBe('3 years brought up, 2 of 16 kinds');
   });
   it.each([null, 7, {}, [], [{ year: 'x', ending: 'leap' }]])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Should Auld Acquaintance note', () => {
+  const read = (value: unknown) => auldAcquaintanceNote(saved('auld-acquaintance:book', JSON.stringify(value)));
+  it('counts the names, then the best run of them', () => {
+    expect(read({ been: 1, known: ['moira', 'colin'] })).toBe('You can name 2 of 4');
+    expect(read({ been: 6, known: ['moira'], ended: true })).toBe('You can name 1 of 19');
+    expect(read({ been: 6, ended: true, streak: 12 })).toBe('12 names in all');
+  });
+  it.each([null, 7, {}, { known: ['moira'] }, { been: 'x' }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });
 
 describe('the Fa La La tag', () => {
