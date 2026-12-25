@@ -6,6 +6,7 @@ import { Fireside } from './fireside';
 import { FirstNoL } from './first-no-l';
 import { GingerbreadBakery } from './gingerbread-bakery';
 import { Globe } from './globe';
+import { GoingGold } from './going-gold';
 import { GrandHumbug } from './grand-humbug';
 import { HeraldAngelsSwing } from './herald-angels-swing';
 import { InAMangle } from './in-a-mangle';
@@ -36,9 +37,10 @@ import { Street } from './street';
 import { TinselLine } from './tinsel-line';
 import { ThreeShips } from './three-ships';
 import { WatchOut } from './watch-out';
+import { WeThreeKings } from './we-three-kings';
 import { WreckTheHalls } from './wreck-the-halls';
 import { YonderPeasant } from './yonder-peasant';
-import { cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote, standWellBackNote, bestFootForwardNote } from './visits';
+import { auldAcquaintanceNote, auntsGoMarchingNote, bulbs, doYouHearNote, elephantInTheRoomNote, everyDayNote, firesideNote, firstNoLNote, gingerbreadBakeryNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, midnightSomewhereNote, moreOfGravyNote, notEvenAMouseNote, strings, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowflakes, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, ministryNote, tinOmensNote, everybodyInNote, secondHandNote, threeShipsNote, weThreeKingsNote, goingGoldNote, newYearsResolutionNote, inAMangleNote, standWellBackNote, bestFootForwardNote, cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote } from './visits';
 
 /** How far a press may slide and still count as a click, in CSS pixels. */
 const SLIP = 10;
@@ -88,6 +90,8 @@ const globes = [
   bring(find<HTMLAnchorElement>('#snow-on-snow'), new Globe(find('#snow-on-snow canvas'), new SnowOnSnow())),
   bring(find<HTMLAnchorElement>('#wreck-the-halls'), new Globe(find('#wreck-the-halls canvas'), new WreckTheHalls())),
   bring(find<HTMLAnchorElement>('#three-ships'), new Globe(find('#three-ships canvas'), new ThreeShips())),
+  bring(find<HTMLAnchorElement>('#we-three-kings'), new Globe(find('#we-three-kings canvas'), new WeThreeKings())),
+  bring(find<HTMLAnchorElement>('#going-gold'), new Globe(find('#going-gold canvas'), new GoingGold())),
   bring(find<HTMLAnchorElement>('#lords-a-leaping'), new Globe(find('#lords-a-leaping canvas'), new LordsALeaping())),
   bring(find<HTMLAnchorElement>('#lost-in-translation'), new Globe(find('#lost-in-translation canvas'), new LostInTranslation())),
   bring(find<HTMLAnchorElement>('#holly-v-ivy'), new Globe(find('#holly-v-ivy canvas'), new HollyVIvy())),
@@ -299,6 +303,8 @@ addEventListener('pageshow', () => {
   showNote('#snow-on-snow .note', snowOnSnowNote(read));
   showNote('#wreck-the-halls .note', wreckTheHallsNote(read));
   showNote('#three-ships .note', threeShipsNote(read));
+  showNote('#we-three-kings .note', weThreeKingsNote(read));
+  showNote('#going-gold .note', goingGoldNote(read));
   showNote('#lords-a-leaping .note', lordsALeapingNote(read));
   showNote('#tin-omens .note', tinOmensNote(read));
   showNote('#everybody-in .note', everybodyInNote(read));

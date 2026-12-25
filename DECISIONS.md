@@ -353,6 +353,16 @@
 - **Tickets ask for what shows, not for a set of folds.** Any way of getting there counts. Every “can be done in” was
   searched for, and the tests check that nothing shorter works for all but the longest.
 - **The mangle plays one line of the carol for each ticket**, at whatever speed you turn it. You only hear it all at the end.
+- **Every deal in We Three Kings can be done.** It’s shuffled until a search finds a way through, and the same search is what Gran
+  uses when she’s asked. Taking cards back costs nothing but the star, because losing to a shuffle isn’t any fun.
+- **Things that aren’t cards are never face down.** Nobody can hide a biscuit. It also means you can plan around the ones you’ve
+  got to remember.
+- **What everybody’s got left is on show in Going, Going, Gold.** The last lot goes to whoever can still pay for it, so what other
+  people spend matters as much as what you do. Hiding it would leave that to luck.
+- **People who know what a thing’s worth stop short of it.** That’s what makes watching them pay, and the tests check that it
+  beats sitting on your hands until the last lot.
+- **The mosaic is a picture 128 pixels wide.** Each pixel’s a tile, and only the ones that changed get redrawn, fourteen times a
+  second. It’s cheap, and any more often stops looking like tiles.
 - **Every mince field can be crossed without guessing.** A field’s only used if the shepherd can get across it from the gate,
   and the shepherd only knows what’s on the screen. So a hint’s never a secret, and a bang’s never bad luck.
 - **A mince pie going off doesn’t end anything.** Losing a whole field to one slip is the worst part of minesweeper. It’s

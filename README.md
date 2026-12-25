@@ -1,10 +1,10 @@
 # Holiday fun
 
-Forty-seven things to play with in the browser, and a home page to pick between them.
+Forty-nine things to play with in the browser, and a home page to pick between them.
 
 | Page | Address | Code |
 | ---- | ------- | ---- |
-| Home: thirty-seven snow globes on a mantelpiece | `/` | `index.html`, `home/` |
+| Home: thirty-nine snow globes on a mantelpiece | `/` | `index.html`, `home/` |
 | Snowball Panda, an arcade game | `/panda/` | `panda/index.html`, `src/` |
 | The Singing Street, a street that plays carols | `/holiday/` | `holiday/` ([more](holiday/README.md)) |
 | A Long Winter's Nap, a fireside screensaver | `/fireside/` | `fireside/` ([more](fireside/README.md)) |
@@ -40,6 +40,8 @@ Forty-seven things to play with in the browser, and a home page to pick between 
 | New Year’s Resolution, blurry pictures to clear up a square at a time | `/new-years-resolution/` | `new-years-resolution/` ([more](new-years-resolution/README.md)) |
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| Going, Going, Gold, an auction for three wise men who’ve left the shopping late | `/going-gold/` | `going-gold/` ([more](going-gold/README.md)) |
+| We Three Kings (The Fourth’s a Beermat), twelve nights of cards with Gran and a pack that’s got bits missing | `/we-three-kings/` | `we-three-kings/` ([more](we-three-kings/README.md)) |
 | The Holly v. The Ivy, a board game about growing over buildings | `/holly-v-ivy/` | `holly-v-ivy/` ([more](holly-v-ivy/README.md)) |
 | Once in Royal David's City Council, a new town to plan | `/city-council/` | `city-council/` ([more](city-council/README.md)) |
 | In the Bleak Mid-Printer, a printer to get to the bottom of | `/mid-printer/` | `mid-printer/` ([more](mid-printer/README.md)) |
