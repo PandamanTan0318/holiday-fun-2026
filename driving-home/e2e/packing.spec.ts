@@ -169,6 +169,8 @@ test('nothing moves between choosing something and turning it', async ({ page })
       await page.locator(`[data-door="${door}"]`).click();
       await page.waitForTimeout(300);
       const where = () => page.locator('.thing').evaluateAll((all) => all.map((each) => (each as HTMLElement).style.transform).join());
+      // On a slow machine the font turns up late, and everything shuffles over for it.
+      await page.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
       const before = await where();
       await thing(page, id).locator('.plate rect').first().click();
       await expect(thing(page, id)).toHaveClass(/chosen/);
