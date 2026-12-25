@@ -59,6 +59,7 @@ import { best as leastWrong, readDiary, SAVED_AS as DIARY_AS } from '../../every
 import { SAVED_AS as TAPE_AS, readTape } from '../../yonder-peasant/src/store';
 import { MOST, score } from '../../yonder-peasant/src/world';
 import { PASSPORT_AS, passportNote } from '../../midnight-somewhere/src/store';
+import { deskNote, FILE_AS as DESK_AS } from '../../ministry-of-resolutions/src/store';
 
 /** What a player left behind in each place, read from what those pages save. */
 export type Read = (key: string) => string | null;
@@ -290,6 +291,10 @@ export function auldAcquaintanceNote(read: Read): string | null {
 
 export function midnightSomewhereNote(read: Read): string | null {
   return passportNote(read(PASSPORT_AS));
+}
+
+export function ministryNote(read: Read): string | null {
+  return deskNote(read(DESK_AS));
 }
 
 export function lostInTranslationNote(read: Read): string | null {
