@@ -91,11 +91,13 @@ export function screen(it: Machine): string {
 }
 
 /** The helpline’s recorded, so it only ever knows about one thing at a time. */
-export function helpline(it: Machine): string {
+export function helpline(it: Machine, asked = it.tried): string {
   if (!it.on && it.tinsel) return `Keep pulling until it’s all out${it.open === 'c' ? '' : '. It’s behind door C'}. You can switch it back on after that.`;
   if (!it.on) return `${it.open ? 'Shut the door. ' : ''}Have you tried turning it off and on again? You’ve done the first half. The switch is on the right-hand side, near the bottom.`;
   const matter = trouble({ ...it, open: null });
-  const inside = (door: string, words: string): string => `${it.open === door ? '' : door === 'tray' ? 'Open the paper tray. ' : `Open door ${door.toUpperCase()}. `}${words}`;
+  // You can’t get at one door from inside another.
+  const first = it.open ? 'Shut that door. ' : '';
+  const inside = (door: string, words: string): string => `${it.open === door ? '' : first}${it.open === door ? '' : door === 'tray' ? 'Open the paper tray. ' : `Open door ${door.toUpperCase()}. `}${words}`;
   switch (matter) {
     case 'tray': return inside('tray', 'Put some A4 in it. It’s the pack that says A4.');
     case 'guide': return inside('tray', 'The slider has to match the paper. It can’t tell by looking.');
@@ -108,9 +110,9 @@ export function helpline(it: Machine): string {
     case 'gone': if (it.out.some((ink) => it.lumps[ink])) return inside('a', 'There’s an ink on the shelf that’s still lumpy. Keep shaking it, and then put it back.');
       return inside('a', `${INKS.some((ink, i) => it.slots[i] && it.slots[i] !== ink) ? 'Some of the inks are in the wrong slots. Take those out first' : 'Put the inks back'}. From the left, they go Soot, Holly, Star, Berry.`);
     case 'jam': return inside('b', 'Look for the corner that’s sticking out, and turn the knob that way until you can get hold of it.');
-    case 'heaven': return 'Heaven’s the tray on the top. It’s full. Take everything out.';
+    case 'heaven': return `${first}Heaven’s the tray on the top. It’s full. Take everything out.`;
     case 'code': return 'It wants a department code. Somebody will have written it down, because somebody always does. Try inside the doors.';
-    case 'letter': if (!it.tried) return 'It hasn’t said that there’s anything wrong yet. Press Go, and see what it says.';
+    case 'letter': if (!asked) return 'It hasn’t said that there’s anything wrong yet. Press Go, and see what it says.';
       return it.paper === 'letter' ? 'You’ve loaded Letter, which is a size. It says it wants a letter. There’s a pen on the table.' : 'It says load letter. So I’d load a letter.';
     default:
   }

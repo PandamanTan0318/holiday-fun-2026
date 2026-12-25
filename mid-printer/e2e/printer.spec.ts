@@ -82,6 +82,8 @@ test('wants a letter', async ({ page }) => {
   await expect(lcd(page)).toHaveText('LOAD LETTER');
   await press(page, 'Pen and paper');
   const words = page.getByRole('textbox', { name: 'Your letter' });
+  await press(page, 'Fold it up');
+  await expect(page.locator('#sheet')).toContainText('You haven’t said anything yet');
   await words.fill('Dear Printer, <b>hello</b>.');
   await press(page, 'Fold it up');
   await press(page, /^The paper tray/);
@@ -102,11 +104,12 @@ test('wants a letter', async ({ page }) => {
 });
 
 test('fits, and never hides the pen', async ({ page }) => {
-  for (const [width, height] of [[320, 568], [667, 375], [390, 844], [1280, 720], [1280, 900]] as const) {
+  for (const [width, height] of [[320, 568], [667, 375], [390, 844], [820, 1180], [1280, 720], [1280, 900]] as const) {
     await page.setViewportSize({ width, height });
     await carryOn(page, { job: 7 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     const [pen, note] = [(await page.locator('[data-do="pen"]').boundingBox())!, (await page.locator('#note').boundingBox())!];
+    expect(note.x).toBeGreaterThanOrEqual(0);
     expect(note.y >= pen.y + pen.height || note.y + note.height <= pen.y + 4).toBe(true);
   }
   await page.getByRole('link', { name: 'Back to the home page' }).click();

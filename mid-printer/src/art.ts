@@ -130,7 +130,7 @@ function doorC(it: Machine, { nest }: Look): string {
     box(150, 100, 340, 340, '#232840', 14), dot(320, 270, 156, '#3c4463'),
     `<g class="${it.on && !nest ? 'fan' : ''}" style="transform-origin: 320px 270px">${blades}</g>`, dot(320, 270, 26, LINE),
     [100, 130].map((r) => dot(320, 270, r, 'none', { stroke: '#5a6388', 'stroke-width': 3 })).join(''),
-    it.tinsel ? button('tinsel', 'Tinsel, wound round the fan', tinsel([230, 330], [410, 220], 0, 14), tinsel([240, 210], [400, 340], 20, 14), ...Array.from({ length: Math.min(3, it.tinsel - 1) }, (_, i) => tinsel([220 + i * 40, 250 + i * 20], [420 - i * 30, 290 - i * 30], 40, 12)), tinsel([360, 330], [452, 496], 26, 16)) : '',
+    it.tinsel ? button('tinsel', 'Tinsel, wound round the fan', dot(320, 270, 140, 'transparent', { stroke: 'none' }), path('M360 330q50 60 92 166', 'none', { stroke: 'transparent', 'stroke-width': 50 }), tinsel([230, 330], [410, 220], 0, 14), tinsel([240, 210], [400, 340], 20, 14), ...Array.from({ length: Math.min(3, it.tinsel - 1) }, (_, i) => tinsel([220 + i * 40, 250 + i * 20], [420 - i * 30, 290 - i * 30], 40, 12)), tinsel([360, 330], [452, 496], 26, 16)) : '',
     nest ? `${path('M196 428q124 80 248 0l-18 62q-106 46-212 0z', '#8a6a4b')}${nest === 'made' ? tinsel([200, 432], [440, 432], 56, 24) + tinsel([214, 462], [426, 462], 44, 20) : path('M214 446l210 16M222 470l196-22M240 482l160-4', 'none', { stroke: '#5f4630', 'stroke-width': 4 })}${button('robin', 'A robin, asleep', dot(320, 404, 60, 'transparent', { stroke: 'none' }), robin(318, 414, 2.6, true))}` : '',
     note(54, 48, noteC(it), 2),
   );

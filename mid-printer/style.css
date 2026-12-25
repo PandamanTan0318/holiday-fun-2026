@@ -118,6 +118,6 @@ main { flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); g
 }
 @media (min-width: 701px) and (min-height: 800px) {
   #room { width: min(100%, calc((100svh - 330px) * 1.0667)); }
-  #note { position: absolute; left: -6%; top: 35%; width: 27%; padding: 11px 10px 13px; font-size: 16px; rotate: -2deg; }
+  #note { position: absolute; left: 0; top: 34%; width: 23%; padding: 11px 10px 13px; font-size: 16px; rotate: -2deg; }
 }
 @media (prefers-reduced-motion: reduce) { *, .fan, .shiver { animation: none !important; } }

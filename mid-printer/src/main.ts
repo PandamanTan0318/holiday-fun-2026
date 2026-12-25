@@ -37,6 +37,7 @@ let nest: 'bare' | 'made' | null = null;
 let rung = 0;
 /** It’s asked for a letter, and it won’t have forgotten. */
 let asked = false;
+let printing = false;
 let draft = '';
 const save = (some: Partial<Kept>): void => {
   // Another tab might have been mending things too.
@@ -50,10 +51,12 @@ const last = (): boolean => !!on && 'job' in on && on.job === LAST;
 let turned = -Infinity;
 let clicked = -Infinity;
 let showing = '';
+const shown = (): string => (nest ? 'SHH' : screen(it));
 function refresh(): void {
+  if (it.lonely && it.tried) asked = true;
   const active = document.activeElement;
   const from = active && printer.contains(active) ? active.getAttribute('data-do') : null;
-  printer.innerHTML = stage(it, { lonely: it.lonely && it.tried, letter: last() && !!kept.letter, ...(nest ? { nest } : {}) });
+  printer.innerHTML = stage(it, { lonely: it.lonely && asked, letter: last() && !!kept.letter, ...(nest ? { nest } : {}) });
   const view = it.open ?? 'front';
   const left = showing;
   if (view !== showing) {
@@ -67,17 +70,17 @@ function refresh(): void {
     const [same, nearby] = [part(from), part(`door:${it.open ?? left}`) ?? part('door:a')];
     (same ?? nearby)?.focus({ preventScroll: true });
   }
-  const words = nest ? 'SHH' : screen(it);
+  const words = shown();
   $('lcd').textContent = words;
   $('lcd').classList.toggle('off', !it.on);
   $('lcd').classList.toggle('worry', it.on && it.tried && !it.menu);
   $('note').classList.toggle('away', !!it.open);
-  if (it.lonely && it.tried) asked = true;
+
 }
 const part = (act_: string): SVGGElement | null => printer.querySelector<SVGGElement>(`[data-do="${act_}"]`);
 function say(words: string): void {
   $('said').textContent = words;
-  $('heard').textContent = [words, it.on ? `The screen says: ${screen(it).toLowerCase()}` : 'The screen’s blank'].filter(Boolean).join(' ');
+  $('heard').textContent = [words, it.on ? `The screen says: ${shown().toLowerCase()}` : 'The screen’s blank'].filter(Boolean).join(' ');
 }
 function understand(words: string): Act | null {
   const [verb, what = ''] = words.split(':');
@@ -114,7 +117,7 @@ function out(print: Print): void {
   $('heard').textContent = 'Printing.';
   $('lcd').textContent = it.loud ? 'PRINTING!!' : 'PRINTING';
   $('lcd').classList.add('busy');
-  $('office').inert = true;
+  $('office').inert = printing = true;
   if (print === 'good' && on && 'job' in on) noise.sing(on.job);
   clearTimeout(waiting);
   waiting = setTimeout(() => {
@@ -137,14 +140,20 @@ addEventListener('click', (event) => {
   clicked = now;
 }, true);
 // Nor should a key that’s being held down carry on into whatever comes next.
+let began: EventTarget | null = null;
 addEventListener('keydown', (event) => {
-  if (event.repeat && (event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLButtonElement) event.preventDefault();
+  if (!event.repeat) began = event.target;
+  else if ((event.key === 'Enter' || event.key === ' ') && (event.target instanceof HTMLButtonElement || event.target !== began)) event.preventDefault();
+}, true);
+addEventListener('mousedown', (event) => {
+  if (event.detail > 1 && clicked <= turned && performance.now() - turned < 400) event.preventDefault();
 }, true);
 const button = (words: string, onclick: () => void, className = 'big'): HTMLButtonElement => make('button', { type: 'button', className, onclick }, words);
 const row = (...inside: readonly HTMLElement[]): HTMLElement => make('div', { className: 'row' }, ...inside);
 const para = (words: string, className = ''): HTMLElement => make('p', { className }, words);
 function put(name: string, kind: string, words: readonly HTMLElement[], ...buttons: readonly HTMLElement[]): void {
   clearTimeout(waiting);
+  printing = false;
   $('sheet').className = kind;
   $('sheet').replaceChildren(make(kind === 'cover' ? 'h1' : 'h2', { id: 'sheet-name' }, name), make('div', { id: 'sheet-words' }, ...words), row(...buttons));
   $('sheet').setAttribute('aria-describedby', 'sheet-words');
@@ -218,6 +227,7 @@ function spoilt(print: Print): void {
 
 /* ---- A letter ---- */
 const HELLO = 'Dear Printer, ';
+const bare = (words: string): boolean => /^(dear printer)?[^\p{L}\p{N}]*$/iu.test(words.trim());
 function pen(): void {
   if (!last() || !asked) {
     noise.play('no');
@@ -225,20 +235,27 @@ function pen(): void {
   }
   const words = make('textarea', { value: draft || kept.letter || HELLO, maxLength: LONGEST, rows: 6, id: 'words' });
   words.setAttribute('aria-label', 'Your letter');
+  const stuck = para('Or, if you’re stuck:', 'small');
   const post = button('Fold it up', () => {
     const all = words.value.trim();
-    if (!all || all === HELLO.trim()) return words.focus();
+    if (bare(all)) {
+      stuck.textContent = 'You haven’t said anything yet. If you’re stuck:';
+      $('heard').textContent = 'You haven’t said anything yet.';
+      return words.focus();
+    }
     draft = '';
     save({ letter: all });
     noise.play('paper');
     lift();
     say('It’s by the paper tray. You haven’t put a stamp on it, but it isn’t going far.');
   });
-  put('A letter', 'letter', [words, para('Or, if you’re stuck:', 'small'), make('div', { className: 'starts' }, ...LETTERS.map((each, i) => button(['Say thank you', 'Ask how it is', 'Say sorry'][i]!, () => {
+  put('A letter', 'letter', [words, stuck, make('div', { className: 'starts' }, ...LETTERS.map((each, i) => button(['Say thank you', 'Ask how it is', 'Say sorry'][i]!, () => {
     // It mustn’t rub out anything that somebody’s thought of for themselves.
     const theirs = words.value.trim();
-    const fresh = !theirs || theirs === HELLO.trim() || LETTERS.some((other) => other === theirs);
-    words.value = fresh ? each : `${theirs} ${each.slice(HELLO.length).replace(/^./, (letter) => letter.toUpperCase())}`.slice(0, LONGEST);
+    const fresh = bare(theirs) || LETTERS.some((other) => other === theirs);
+    const more = `${theirs} ${each.slice(HELLO.length).replace(/^./, (letter) => letter.toUpperCase())}`;
+    if (fresh) words.value = each;
+    else if (more.length <= LONGEST && !theirs.includes(each.slice(HELLO.length + 1))) words.value = more;
     words.focus();
   }, 'plain')))], post, button('Not now', () => {
     draft = words.value;
@@ -331,11 +348,16 @@ function leaf(to: number): void {
   if (was === 'Next page') (on_.disabled ? back : on_).focus({ preventScroll: true });
 }
 const beside = matchMedia('(min-width: 1080px)');
-beside.addEventListener('change', () => manual(false));
+beside.addEventListener('change', () => {
+  const within = $('manual').contains(document.activeElement);
+  manual(false);
+  if (within) (beside.matches ? $('leaf').querySelector('h2')! : $('read')).focus({ preventScroll: true });
+});
 function manual(open: boolean): void {
   const was = $('manual').classList.contains('open');
   $('manual').classList.toggle('open', open);
-  $('office').inert = open || !$('over').hidden;
+  $('office').inert = open || printing || !$('over').hidden;
+  document.querySelector('header')!.inert = open;
   if (open) $('leaf').querySelector('h2')!.focus({ preventScroll: true });
   else if (was && !beside.matches && $('over').hidden) $('read').focus({ preventScroll: true });
 }
@@ -352,7 +374,7 @@ printer.addEventListener('keydown', (event) => {
   if (target) press(target.getAttribute('data-do')!);
 });
 $('ring').onclick = () => {
-  const words = `${HOLDS[rung % HOLDS.length]!} ${helpline(it)}`;
+  const words = `${HOLDS[rung % HOLDS.length]!} ${helpline(it, asked)}`;
   rung += 1;
   noise.play('beep');
   say(words);
