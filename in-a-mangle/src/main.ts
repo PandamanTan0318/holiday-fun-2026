@@ -1,5 +1,5 @@
 import { drawFold, drawPile, weave, type Cloth } from './cloth';
-import { act, bounds, key, lay, look, past, pickUp, place, turnOver, wholes, type Bounds, type Crease, type Facet, type Lift, type Move, type Pile, type Slant, type Spot } from './fold';
+import { act, bounds, key, lay, look, past, pickUp, place, turnOver, wholes, type Bounds, type Crease, type Facet, type Lift, type Look, type Move, type Pile, type Slant, type Spot } from './fold';
 import { height, met, printed, width, type Goal, type Print } from './goals';
 import { JOBS, type Job } from './jobs';
 import { lost } from './lost';
@@ -310,9 +310,22 @@ function measure(): void {
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const listed = (things: readonly string[]): string => (things.length < 2 ? things.join('') : `${things.slice(0, -1).join(', ')} and ${things.at(-1)!}`);
 const called = (what: string): string => {
-  const { name } = MOTIFS[what]!;
+  const name = MOTIFS[what]?.name ?? `letter ${what}`;
   return /^[A-Z]/.test(name) ? name : `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
 };
+const CORNERS: Readonly<Record<string, string>> = { '0,1': 'top right', '1,2': 'bottom right', '2,3': 'bottom left', '0,3': 'top left' };
+/** A square of the table with more than one thing on it, or part of one. */
+function slanting(view: Look, print: Print, x: number, y: number): string {
+  const parts = new Map<string, number[]>();
+  for (const side of [0, 1, 2, 3]) {
+    const seen = view.quarters.get(`${x},${y},${side}`);
+    const letter = seen && printed(print, seen.square, seen.front);
+    const what = !seen ? 'table' : letter !== '.' ? `part of ${called(letter!)}` : seen.front ? 'plain' : 'the back';
+    parts.set(what, [...(parts.get(what) ?? []), side]);
+  }
+  if (parts.size === 1) return [...parts.keys()][0]!;
+  return `cut slantwise: ${[...parts].map(([what, sides]) => `${what}${CORNERS[sides.join()] ? ` ${CORNERS[sides.join()]}` : ''}`).join(' and ')}`;
+}
 /** What’s where, square by square. */
 function plan(pile: Pile, print: Print): string {
   const view = look(pile);
@@ -322,13 +335,13 @@ function plan(pile: Pile, print: Print): string {
     const cells = Array.from({ length: right - left }, (_, column) => {
       const [x, y] = [left + column, top + row];
       const seen = squares.get(`${x},${y}`);
-      if (!seen) return [0, 1, 2, 3].some((side) => view.quarters.has(`${x},${y},${side}`)) ? 'a slanting bit' : 'table';
+      if (!seen) return slanting(view, print, x, y);
       const what = printed(print, seen.square, seen.front);
       const way = ['', ' on its right side', ' upside down', ' on its left side'][seen.turn]!;
       return what === '.' ? (seen.front ? 'plain' : 'the back') : `${called(what)}${way}`;
     });
     return `Row ${row + 1}: ${cells.join(', ')}.`;
-  }).join(' ');
+  }).join(' ').slice(0, -1);
 }
 /** One side in words, for anybody who can’t see it. */
 function describe(pile: Pile, print: Print): string {
@@ -588,12 +601,18 @@ table.addEventListener('keydown', (event) => {
   } else if (name === 'f') {
     if (!button('flap').hidden) setFlap(!flapOnly);
     if (pointer) choose();
+    else if (!button('flap').hidden) sayFlap();
   } else if (name === 't') turn();
   else if (name === 'u') undo();
   else if (name === 's') shake();
   else help();
 });
 
+function sayFlap(): void {
+  const text = flapOnly ? 'Now you’ll pick up only what’s under your finger, and whatever’s joined to it or lying on it.' : 'Now you’ll pick up every layer.';
+  tell(text);
+  announce(text);
+}
 function setFlap(on: boolean): void {
   flapOnly = on;
   button('flap').setAttribute('aria-pressed', String(on));
@@ -762,7 +781,13 @@ let readyAt = 0;
 let held = false;
 const isTooSoon = (): boolean => held || performance.now() < readyAt;
 // Letting go of Space presses whatever has the focus, just after this.
-for (const kind of ['keyup', 'pointerup', 'pointercancel', 'blur'] as const) addEventListener(kind, () => held && setTimeout(() => (held = false)));
+for (const kind of ['keyup', 'pointerup', 'pointercancel', 'blur'] as const) {
+  addEventListener(kind, () => held && setTimeout(() => {
+    held = false;
+    // A finger’s click can come a good while after it’s lifted.
+    readyAt = performance.now() + 350;
+  }));
+}
 /** Which thing out of the lost property basket this is. */
 let basketNumber = 0;
 function rummage(number: number): void {
@@ -779,8 +804,6 @@ function onward(): void {
   const letter = unread(tickets);
   if (letter) {
     find('#note-text').textContent = letter.text;
-    tickets = { ...tickets, notes: [...tickets.notes, letter.after] };
-    save();
     find<HTMLDialogElement>('#note').showModal();
     find<HTMLElement>('#note-text').focus();
     return;
@@ -920,7 +943,7 @@ button('flap').addEventListener('click', () => {
   if (!isIdle()) return;
   setFlap(!flapOnly);
   pointer = null;
-  tell(flapOnly ? 'Now you’ll pick up only what’s under your finger, and whatever’s joined to it or lying on it.' : 'Now you’ll pick up every layer.');
+  sayFlap();
   wake();
 });
 button('stuck').addEventListener('click', help);
@@ -992,7 +1015,12 @@ list.addEventListener('click', (event) => {
 });
 const note = find<HTMLDialogElement>('#note');
 button('pocket').addEventListener('click', () => note.close());
-note.addEventListener('close', onward);
+note.addEventListener('close', () => {
+  const letter = unread(tickets);
+  if (letter) tickets = { ...tickets, notes: [...tickets.notes, letter.after] };
+  save();
+  onward();
+});
 
 addEventListener('blur', stopTurning);
 document.addEventListener('visibilitychange', () => {

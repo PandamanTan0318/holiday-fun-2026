@@ -77,7 +77,7 @@ test('a held key on the handle doesn’t press what comes after it', async ({ pa
   await page.keyboard.down('Enter');
   await expect(page.locator('#next')).toBeVisible();
   await page.keyboard.up('Enter');
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(450);
   await page.keyboard.press('Enter');
   await expect(page.locator('#who')).toHaveText('Captain Hollis (retired)');
 });
