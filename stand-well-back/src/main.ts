@@ -127,6 +127,8 @@ function forget(): void {
   say('');
 }
 function backToMine(): void {
+  // The Back button goes to theirs again.
+  if (location.hash) history.pushState(null, '', location.pathname);
   leave();
   picked = 'colonel';
   show = yours();
@@ -228,11 +230,14 @@ function frame(now: number): void {
 // The strip: the whole show, a bar at a time.
 const line = find<HTMLCanvasElement>('#line');
 let lineDrawn = '';
+let lineShow = show;
 function drawLine(): void {
   const ratio = Math.min(devicePixelRatio || 1, 2);
   const [wide, high] = [line.clientWidth, line.clientHeight];
   if (!wide) return;
   const at = clock === null ? from : Math.max(0, clock);
+  if (show !== lineShow) lineDrawn = '';
+  lineShow = show;
   const key = [wide, high, ratio, clock === null ? from : Math.round(at * 30), show.cues.length, show.cues.at(-1)?.at, show.own.length, chosen && `${chosen.at} ${chosen.x} ${chosen.y}`].join();
   if (key === lineDrawn) return;
   lineDrawn = key;
@@ -384,7 +389,11 @@ find('#mine').addEventListener('click', () => {
   backToMine();
   find('#go').focus({ preventScroll: true });
 });
-find('#back').addEventListener('click', () => {
+let tookOut = 0;
+find('#back').addEventListener('click', (event) => {
+  // One press takes out the one that was chosen. The second half of a double click would take out another.
+  if (event.detail > 1 && performance.now() - tookOut < 500) return;
+  if (chosen) tookOut = performance.now();
   const gone = chosen ?? undo.pop() ?? show.cues.at(-1);
   if (!gone) return;
   undo = undo.filter((cue) => cue !== gone);
@@ -392,7 +401,8 @@ find('#back').addEventListener('click', () => {
   sound.tick();
   save({ ...show, cues: show.cues.filter((cue) => cue !== gone) });
   gasping = gasps(show);
-  if (clock !== null) gasped = gasping.filter((each) => each.at * STEP + 0.25 < clock!).length;
+  if (clock !== null) gasped = gasping.filter((each) => each.at < starts || each.at * STEP + 0.25 < clock!).length;
+  if (find<HTMLButtonElement>('#back').disabled) find('#go').focus({ preventScroll: true });
 });
 find('#wipe').addEventListener('click', () => {
   forget();
@@ -603,10 +613,13 @@ function choices(where: string, options: readonly (readonly [label: string, on: 
   );
 }
 function showChoices(): void {
+  showPots();
   const shell = inHand();
   choices('#how', [['One at a time', how === 'one', () => (how = 'one')], ['Both sides', how === 'two', () => (how = 'two')], ['All round', how === 'six', () => (how = 'six')]]);
   choices('#throw', [['As a ball', shell.round, () => change({ round: true })], ['Flat, as a picture', !shell.round, () => change({ round: false })]]);
   choices('#size', SIZES.map((name, i) => [name, shell.size === i, () => change({ size: i as Size })] as const));
+}
+function showPots(): void {
   find('#pots').replaceChildren(
     ...POTS.map(({ name, what, colour }, i) => {
       const button = make('button', 'pot', make('i', i ? '' : 'none'), make('span', '', name)) as HTMLButtonElement;
@@ -624,7 +637,9 @@ function showChoices(): void {
 function choosePot(at: number, follow = true): void {
   pot = ((at + POTS.length) % POTS.length) as Pot;
   sound.pop(pot);
-  showChoices();
+  const inPots = find('#pots').contains(document.activeElement);
+  showPots();
+  if (inPots) follow = true;
   if (follow) find('#pots').querySelectorAll('button')[pot]?.focus();
 }
 find('#pots').addEventListener('keydown', (event) => {
@@ -667,6 +682,20 @@ find('#shut-bench').addEventListener('click', () => {
   document.querySelector<HTMLElement>(`.tile[data-shell="${picked}"]`)?.focus();
 });
 find('#repack').addEventListener('click', openBench);
+
+// Buttons move up when others go, so the second half of a double click can land on one that nobody meant.
+let pressed: EventTarget | null = null;
+document.addEventListener(
+  'click',
+  (event) => {
+    const button = (event.target as Element).closest('button');
+    if (event.detail > 1 && button && button !== pressed) {
+      event.preventDefault();
+      event.stopPropagation();
+    } else pressed = button;
+  },
+  { capture: true },
+);
 
 // The post, and the paper.
 for (const box of document.querySelectorAll('dialog')) {

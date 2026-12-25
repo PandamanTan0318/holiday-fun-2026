@@ -567,6 +567,7 @@ dialog::backdrop {
   text-align: center;
 }
 .mast b {
+  margin-left: 4px;
   font: 400 44px/1.1 var(--show);
 }
 .date {

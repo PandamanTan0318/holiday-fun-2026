@@ -43,9 +43,9 @@ test('keeps what’s lit while the band plays, and plays it again after a reload
   await page.reload();
   await light(page);
   await expect(page.locator('#go')).toHaveText('Put on the show');
-  await page.locator('#back').click();
-  await page.locator('#back').click();
+  await page.locator('#back').dblclick();
   await expect(page.locator('#go')).toHaveText('Strike up the band');
+  await expect(page.locator('#go')).toBeFocused();
 });
 
 test('reads the review once it’s over', async ({ page }) => {
@@ -78,6 +78,10 @@ test('packs a shell, names it, and throws it away', async ({ page }) => {
   await expect(page.locator('#shell-at')).toHaveText('Upper centre, blue');
   await expect(page.locator('#shell [data-slot][fill="#3f8cff"]')).toHaveCount(6);
   await expect(page.locator('#shell [data-slot][fill="#ffd93b"]')).toHaveCount(1);
+  await page.locator('#size button').first().focus();
+  await page.keyboard.press('8');
+  await expect(page.locator('#size button').first()).toBeFocused();
+  await expect(page.locator('#pots button').nth(8)).toHaveAttribute('aria-checked', 'true');
   await page.locator('#name').fill('Aunt ~ Vi 3');
   await page.locator('#try').click();
   await page.locator('#shut-bench').click();
@@ -100,9 +104,14 @@ test('somebody else’s show leaves yours alone, until you keep it', async ({ pa
   await tapSky(page);
   await page.locator('#go').click();
   expect(await kept(page)).toBe(toText(SHOW));
-  await page.locator('#mine').click();
+  // The second click would land on whatever's moved into its place.
+  await page.locator('#mine').dblclick();
   await expect(page.locator('.tile.own')).toHaveText('Boom ~ Bang');
+  expect(await kept(page)).toBe(toText(SHOW));
+  await expect(page.locator('#says')).toBeEmpty();
   expect(new URL(page.url()).hash).toBe('');
+  await page.goBack();
+  await expect(page.locator('#light')).toHaveText('Watch the show');
 
   await page.goto(`./#show=${toText(theirs)}`);
   await page.locator('#light').click();
