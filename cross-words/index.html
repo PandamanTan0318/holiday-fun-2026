@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cross Words</title>
+    <meta name="description" content="It’s Christmas dinner, and everybody’s having words. Somebody’s been writing them down, and there’s a crossword going round." />
+    <meta name="theme-color" content="#ece6d6" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><g fill='%23fbf8ee' stroke='%231d1b19' stroke-width='2'><path d='M1 1h28v28H1z'/><path d='M10 1v28M19 1v28M1 10h28M1 19h28'/></g><path d='M1 1h9v9H1zM19 19h10v10H19z' fill='%231d1b19'/><circle cx='14.500' cy='14.500' r='4' fill='none' stroke='%23c5341f' stroke-width='2'/></svg>" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="knob" href="../" aria-label="Back to the home page" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z" /></svg></a>
+      <button class="knob" id="sound" type="button" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.500v-15L7 9z" /><path class="on" d="M15 8.500q3 3.500 0 7M18 5.500q5.500 6.500 0 13" fill="none" stroke="currentColor" stroke-width="2.200" /><path class="off" d="M15 9.500l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.200" /></svg></button>
+      <h2 id="where"></h2>
+    </header>
+    <main>
+      <div id="play">
+        <div id="talk">
+          <div id="balloon">
+            <button class="step" id="back" type="button" aria-label="The clue before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" /></svg></button>
+            <div><b id="who"></b><p id="line"></p></div>
+            <button class="step" id="on" type="button" aria-label="The next clue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" /></svg></button>
+          </div>
+          <div id="table"></div>
+        </div>
+        <div id="paper"><div id="grid" role="group" aria-label="The crossword" aria-describedby="how"></div></div>
+        <div id="dock">
+        <div id="tools">
+          <p id="said"></p>
+          <button class="plain" id="check" type="button">Check it</button>
+          <button class="plain" id="josh" type="button">Ask Josh</button>
+        </div>
+        <div id="keys" role="group" aria-label="Letters"></div>
+        </div>
+        <div id="clues">
+          <section><h3>Across</h3><ol id="across"></ol></section>
+          <section><h3>Down</h3><ol id="down"></ol></section>
+        </div>
+        <p id="how" class="unseen">Type to put letters in. Arrow keys move about, space goes from across to down, and Enter goes to the next clue.</p>
+      </div>
+      <div id="over" hidden><article id="card" role="dialog" aria-labelledby="card-name" aria-describedby="card-words" tabindex="-1"></article></div>
+    </main>
+    <p id="heard" class="unseen" role="status"></p>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
