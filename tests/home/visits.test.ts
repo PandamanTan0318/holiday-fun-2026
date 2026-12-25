@@ -3,7 +3,7 @@ import { ROOMS } from '../../not-even-a-mouse/src/rooms';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote } from '../../home/src/visits';
+import { hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -387,4 +387,14 @@ describe('the Fa La La tag', () => {
     expect(read({ heard: all, under, dined: true })).toBe('Fluent, and stayed for dinner');
   });
   it.each([null, 7, {}, { heard: 'hey' }, { heard: ['english'] }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Holly v. Ivy tag', () => {
+  const read = (value: unknown) => hollyVIvyNote(saved('holly-v-ivy:record', JSON.stringify(value)));
+  it('counts hearings, and then says how it ended', () => {
+    expect(read({ won: 3 })).toBe('3 of 6 hearings won');
+    expect(read({ won: 6 })).toBe('6 of 6 hearings won');
+    expect(read({ won: 6, verdict: 'share' })).toBe('The ivy’s in the carol');
+  });
+  it.each([null, 7, {}, { won: 0 }, { verdict: 'take' }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
 });

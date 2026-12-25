@@ -1,0 +1,129 @@
+@font-face { font-family: 'Goudy Bookletter 1911'; src: url('./fonts/goudy-bookletter-1911.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Sorts Mill Goudy'; src: url('./fonts/sorts-mill-goudy.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Sorts Mill Goudy'; src: url('./fonts/sorts-mill-goudy-italic.woff2') format('woff2'); font-style: italic; font-display: swap; }
+:root {
+  --ink: #1d2433;
+  --night: #1b2a3d;
+  --vellum: #f4ead0;
+  --deep: #e6d7b0;
+  --madder: #a4362b;
+  --ivy: #4c6b1f;
+  --holly: #1f5a49;
+  --gold: #e2b13c;
+  --edge: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--night); overflow-x: clip; }
+body { min-height: 100svh; display: flex; flex-direction: column; color: var(--ink); font: 400 19px/1.42 'Sorts Mill Goudy', Georgia, serif; font-variant-numeric: lining-nums; background: var(--night) var(--paper, none) center top / 420px; -webkit-tap-highlight-color: transparent; }
+button, a { font: inherit; color: inherit; touch-action: manipulation; }
+button { cursor: pointer; }
+ul, ol { list-style: none; padding: 0; }
+h1, h2, h3, .big, #score { font-family: 'Goudy Bookletter 1911', Georgia, serif; font-weight: 400; line-height: 1.02; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#paper:focus, h1:focus { outline: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+header { display: flex; gap: 8px; align-items: center; padding: max(10px, env(safe-area-inset-top)) var(--edge) 6px; }
+.seal { flex: none; width: 46px; height: 46px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--madder); color: var(--vellum); display: grid; place-items: center; box-shadow: inset 0 0 0 3px #c65a48; }
+.seal svg { width: 24px; fill: currentColor; }
+.seal:hover { background: #bd4637; }
+#sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
+#where { flex: 1; min-width: 0; }
+.ribbon { min-height: 46px; padding: 4px 18px; border: 2px solid var(--ink); border-radius: 3px; background: var(--vellum); box-shadow: inset 0 0 0 2px var(--vellum), inset 0 0 0 3px var(--madder); white-space: nowrap; }
+.ribbon:hover:not(:disabled) { background: #fff8e4; }
+.ribbon:disabled { opacity: 0.55; cursor: default; }
+.big { min-height: 54px; padding: 8px 26px 10px; border: 2px solid var(--ink); border-radius: 3px; background: var(--madder); color: var(--vellum); font-size: 25px; box-shadow: inset 0 0 0 2px var(--madder), inset 0 0 0 3px #e7b49a; }
+.big:hover { background: #bd4637; box-shadow: inset 0 0 0 2px #bd4637, inset 0 0 0 3px #ffd9c4; }
+
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 6px var(--edge) max(20px, env(safe-area-inset-bottom)); }
+#paper { width: min(100%, 660px); margin: 0 auto; padding: clamp(24px, 6vw, 48px); background: var(--vellum); border: 2px solid var(--ink); box-shadow: inset 0 0 0 5px var(--vellum), inset 0 0 0 7px var(--ink), inset 0 0 0 9px var(--vellum), inset 0 0 0 10px var(--madder), 0 14px 40px #0009; display: grid; gap: 18px; justify-items: start; overflow-wrap: break-word; }
+#paper > * { max-width: 100%; }
+#paper h1 { font-size: clamp(44px, 12vw, 82px); line-height: 0.9; letter-spacing: -0.02em; }
+#paper h1 i { font-family: 'Sorts Mill Goudy', serif; font-size: 0.6em; color: var(--madder); }
+#paper h2 { font-size: clamp(34px, 8vw, 52px); text-wrap: balance; }
+#paper h3 { font-size: 26px; }
+#paper .small { font-style: italic; color: #5d4a33; }
+.initial::first-letter { float: left; margin: 7px 10px 0 0; padding: 8px 10px 9px; background: var(--holly); color: var(--vellum); box-shadow: inset 0 0 0 2px var(--holly), inset 0 0 0 3px #9cc3a3; font: 46px/0.8 'Goudy Bookletter 1911', serif; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.speech { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; }
+.speech canvas, .speech svg { width: 76px; height: 76px; }
+.speech p { justify-self: start; padding: 10px 16px; background: #fffaea; border: 1.5px solid var(--ink); border-radius: 4px 18px 18px; }
+.rules { display: grid; gap: 8px; padding: 14px 18px; background: var(--deep); width: 100%; }
+.rules li { padding-left: 26px; text-indent: -26px; }
+.rules li::before { content: '❧'; display: inline-block; width: 26px; text-indent: 0; color: var(--madder); }
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 6px; font-style: italic; color: #5d4a33; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks label { position: relative; }
+.picks input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.picks span { display: grid; place-items: center; min-height: 46px; padding: 4px 16px; border: 1.5px solid var(--ink); border-radius: 3px; background: #fffaea; }
+.picks input:checked + span { background: var(--holly); color: var(--vellum); }
+.picks input:disabled + span { opacity: 0.5; }
+.picks input:focus-visible + span { outline: 3px solid var(--madder); outline-offset: 2px; }
+#paper :focus-visible, .side :focus-visible { outline-color: var(--madder); }
+.verses { display: grid; gap: 14px; width: 100%; }
+.verse { display: grid; gap: 6px; width: 100%; padding: 16px 20px 18px; text-align: left; background: #fffaea; border: 1.5px solid var(--ink); border-left: 10px solid var(--ivy); border-radius: 3px; }
+.verse:hover { background: #fff; }
+.verse b { font-weight: 400; font-style: italic; color: #4a3d2a; }
+.carol { display: grid; gap: 20px; width: 100%; }
+.carol li { padding-left: 16px; border-left: 3px solid var(--deep); transition: border-color 0.3s, background 0.3s; }
+.carol li.ivys { border-left-color: var(--ivy); }
+.carol li.none { font-style: italic; color: #5d4a33; }
+.carol li.now { border-left-color: var(--madder); background: #fffaea; }
+.letter { font-style: italic; width: 100%; padding: 20px 24px; background: #fdfdf6; border: 1px solid #a99; transform: rotate(-0.8deg); display: grid; gap: 8px; }
+
+#court { width: min(100%, 1240px); margin: 0 auto; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+#middle { display: grid; gap: 8px; justify-items: center; grid-template-columns: minmax(0, 1fr); }
+#wall-name { padding: 5px 24px 7px; font-size: 30px; text-align: center; background: var(--vellum); border: 2px solid var(--ink); }
+#score { width: min(100%, 540px); margin-top: -10px; padding: 8px 18px; background: #142033f2; border: 2px solid var(--ink); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; color: var(--vellum); font-size: 22px; }
+#score b { font: 34px/1 'Sorts Mill Goudy', serif; font-variant-numeric: lining-nums; }
+#score .ivy { color: #c7dc85; }
+#score .holly { color: #ffb3a4; }
+#rule { font: italic 17px/1.25 'Sorts Mill Goudy', serif; min-height: 2.5em; display: grid; place-items: center; text-align: center; text-wrap: balance; }
+#wall { position: relative; width: min(100%, (100svh - 330px) * var(--shape, 0.8)); min-width: min(100%, 330px); aspect-ratio: var(--shape, 0.8); }
+#picture { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stones button { position: absolute; padding: 0; border: 0; background: none; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); outline: none; cursor: default; }
+#stones button.can { cursor: pointer; }
+#status { min-height: 28px; padding: 2px 16px; text-align: center; background: var(--vellum); border: 1.5px solid var(--ink); }
+#doings { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.side { padding: 14px 16px; background: var(--vellum); border: 2px solid var(--ink); box-shadow: inset 0 0 0 3px var(--vellum), inset 0 0 0 4px var(--madder); display: grid; gap: 10px; align-content: start; }
+.side h2 { display: flex; align-items: center; gap: 10px; font-size: 26px; }
+.face { width: 60px; height: 60px; flex: none; }
+.gifts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.gifts:empty { display: none; }
+.gift { width: 100%; height: 100%; padding: 8px 12px 10px; text-align: left; border: 1.5px solid var(--ink); border-radius: 3px; background: #fffaea; line-height: 1.25; font-size: 17px; display: block; }
+.gift b { display: block; font: 21px/1.1 'Goudy Bookletter 1911', serif; }
+button.gift:hover:not(:disabled) { background: #fff; }
+button.gift:disabled { cursor: default; color: var(--ink); }
+.both button.gift:disabled:not(.used) { background: none; color: #6b5a41; }
+.gift[aria-pressed='true'] { background: var(--ivy); color: #fffaea; }
+.gift.used { background: none; border-style: dashed; color: #6b5a41; }
+#says { padding: 8px 14px; background: #fffaea; border: 1.5px solid var(--ink); border-radius: 4px 16px 16px; }
+#says:empty { display: none; }
+#where:empty { visibility: hidden; }
+@media (min-width: 1000px) {
+  #court { grid-template-columns: 250px minmax(0, 1fr) 250px; align-items: start; gap: 22px; }
+  .side { margin-top: 60px; }
+  .gifts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 999px) {
+  /* What the holly’s saying goes over the wall, and its verses after yours. */
+  #court, #holly-side { display: contents; }
+  main { align-items: start; }
+  main:has(#court:not([hidden])) { display: flex; flex-direction: column; gap: 12px; }
+  main:has(#paper:not([hidden])) { align-items: center; }
+  #middle { width: 100%; }
+  .side { width: 100%; }
+  #holly-side h2 { display: none; }
+  #says { order: -1; width: 100%; max-width: 560px; min-height: 74px; margin: 0 auto; }
+  #ivy-side { order: 1; }
+  #ivy-side.bare { display: none; }
+  #holly-gifts { order: 2; }
+  #holly-gifts { width: 100%; padding: 12px 16px; background: var(--deep); border: 2px solid var(--ink); }
+  #ivy-side h2 { display: none; }
+  /* With two of you, it matters whose verses are whose. */
+  .both #ivy-side h2, .both #holly-side h2 { display: flex; }
+  .both #holly-side h2 { order: 2; padding: 8px 16px; background: var(--vellum); border: 2px solid var(--ink); margin-bottom: -12px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

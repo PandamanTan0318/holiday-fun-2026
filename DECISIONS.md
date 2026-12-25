@@ -298,3 +298,10 @@
   and some of the mistakes turn out better than the right answers.
 - **The tea only cools while you’re deciding**, so nobody has to choose between reading a joke and keeping up.
 - **The last form breaks a regulation and can’t be refused for long.** It’s still five to midnight until it’s granted.
+- **A leaf turns when three touch it, and that’s as far as it goes.** Letting it spread was tried on paper first, and one leaf
+  could bring down a wall. Two along a straight edge is safe, so what gets turned is whatever was sticking out.
+- **The ivy goes first, with one leaf.** Two evenly matched computers win about as often as each other that way on most walls.
+- **A wall can be left as a list of moves.** Playing them again gives the same wall, mistletoe included, which is also how
+  taking a leaf back works.
+- **The ivy isn’t a tree.** The carol’s last line is about trees, so winning the case can’t win the crown, and the ending asks
+  what to do about it.

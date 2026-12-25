@@ -86,6 +86,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **New Year’s Resolution**, pictures to clear up and guess (`new-years-resolution/`).
 - [x] **Should Auld Acquaintance Be Forgot**, a party of names to remember (`auld-acquaintance/`).
 - [x] **Fa La La Lost in Translation**, a language to work out (`lost-in-translation/`).
+- [x] **The Holly v. The Ivy**, a board game against the holly (`holly-v-ivy/`).
 - [x] **Upgrades across the finished pages.** See the changelog.
 
 ## Tests and CI (`tests/`, `.github/workflows/`)

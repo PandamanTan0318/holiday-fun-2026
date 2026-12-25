@@ -1,3 +1,4 @@
+import { readRecord as readCase, RECORD_AS as CASE_AS } from '../../holly-v-ivy/src/store';
 import { lessonsPassed, licensed, readRecord, SAVED_AS as LESSONS_AS } from '../../watch-out/src/store';
 import { COURSE } from '../../watch-out/src/syllabus';
 import { VILLAGE } from '../../do-you-hear/src/people';
@@ -311,4 +312,10 @@ export function lostInTranslationNote(read: Read): string | null {
   if (sure === REFRAINS.length) return book.dined ? 'Fluent, and stayed for dinner' : `All ${sure} words worked out`;
   if (sure) return `${sure} of ${REFRAINS.length} words worked out`;
   return book.heard.length ? `${book.heard.length} ${book.heard.length === 1 ? 'word' : 'words'} heard, and none understood` : null;
+}
+
+export function hollyVIvyNote(read: Read): string | null {
+  const { won, verdict } = readCase(read(CASE_AS));
+  if (verdict) return 'The ivy’s in the carol';
+  return won ? `${won} of 6 hearings won` : null;
 }

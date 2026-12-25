@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Holly v. The Ivy at `/holly-v-ivy/`: a board game for one or two. The ivy’s hardly mentioned in its own carol, so it’s
+  taking the holly to court, and they settle it by growing over buildings. Six walls with something different about each one,
+  a holly that thinks ahead and apologises, and a new verse for the ivy to write after each win, which it can then use.
 - New Year’s Resolution at `/new-years-resolution/`, a New Year's firework: picture guessing. Everybody’s resolution is four big
   squares, and any square splits into four smaller ones. The sooner you know what it is, the higher the year’s own resolution,
   and the street behind it goes from 16 × 9 to 3840 × 2160. Thirty-six pictures, and three more made out of all of them.

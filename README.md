@@ -39,6 +39,7 @@ Thirty-four things to play with in the browser, and a home page to pick between 
 | New Year’s Resolution, blurry pictures to clear up a square at a time | `/new-years-resolution/` | `new-years-resolution/` ([more](new-years-resolution/README.md)) |
 | Should Auld Acquaintance Be Forgot, a party where you can’t remember anybody’s name | `/auld-acquaintance/` | `auld-acquaintance/` ([more](auld-acquaintance/README.md)) |
 | Fa La La Lost in Translation, a village whose language you work out | `/lost-in-translation/` | `lost-in-translation/` ([more](lost-in-translation/README.md)) |
+| The Holly v. The Ivy, a board game about growing over buildings | `/holly-v-ivy/` | `holly-v-ivy/` ([more](holly-v-ivy/README.md)) |
 | It’s Always Midnight Somewhere, a stork chasing midnight round the world | `/midnight-somewhere/` | `midnight-somewhere/` ([more](midnight-somewhere/README.md)) |
 | The Ministry of Resolutions, a queue of people whose resolutions you stamp | `/ministry-of-resolutions/` | `ministry-of-resolutions/` ([more](ministry-of-resolutions/README.md)) |
 
