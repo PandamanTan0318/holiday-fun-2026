@@ -6,7 +6,7 @@ import { OMENS } from '../../tin-omens/src/omens';
 import { TOYS } from '../../some-assembly-required/src/toys';
 import { GENTS } from '../../itchy-gentlemen/src/gents';
 import { SHELF } from '../../elephant-in-the-room/src/gifts';
-import { cityCouncilNote, midPrinterNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote } from '../../home/src/visits';
+import { cityCouncilNote, midPrinterNote, minceFieldNote, hollyVIvyNote, newYearsResolutionNote, auldAcquaintanceNote, auntsGoMarchingNote, doYouHearNote, elephantInTheRoomNote, everyDayNote, bulbs, firesideNote, firstNoLNote, grandHumbugNote, heraldAngelsSwingNote, itchyGentlemenNote, knotNote, lordsALeapingNote, lostInTranslationNote, merrilyOnHighNote, moreOfGravyNote, notEvenAMouseNote, pandaNote, paperSnowNote, parThreeNote, pursuedByAGooseNote, seenGeraldNote, shoeboxWinterNote, snowOnSnowNote, socksByNightNote, someAssemblyRequiredNote, stopSendingBirdsNote, streetVisit, tinselLineNote, watchOutNote, wreckTheHallsNote, yonderPeasantNote, growUpSoFastNote, tinOmensNote, secondHandNote, everybodyInNote, threeShipsNote, inAMangleNote } from '../../home/src/visits';
 import { FINDS } from '../../fireside/src/finds';
 import { encode } from '../../paper-snow/src/flake';
 import { encodeSong } from '../../holiday/src/share';
@@ -489,4 +489,17 @@ describe('the Away in a Mangle tag', () => {
     expect(read({ folds: { ...best, ant: 5 } })).toBe('All 20 folded, 19 as neatly as can be');
   });
   it.each([null, 7, {}, { folds: 'x' }, { folds: { pym: -1 } }])('says nothing for %j', (value) => expect(read(value)).toBeNull());
+});
+
+describe('the Mince Field tag', () => {
+  const read = (value: unknown) => minceFieldNote(saved('mince-field:kept', JSON.stringify(value)));
+  it('counts the fields on the way up, and then the others', () => {
+    const here = { size: null, seed: 1, open: [], holly: [], bangs: [] };
+    expect(read({ stop: 0 })).toBeNull();
+    expect(read({ stop: 0, here })).toBe('0 of 10 fields crossed');
+    expect(read({ stop: 4 })).toBe('4 of 10 fields crossed');
+    expect(read({ stop: 10, done: true })).toBe('All the way up to Mrs Pargeter’s');
+    expect(read({ stop: 10, done: true, crossed: 1 })).toBe('1 other field crossed');
+    expect(read({ stop: 2, done: true, crossed: 3 })).toBe('3 other fields crossed');
+  });
 });

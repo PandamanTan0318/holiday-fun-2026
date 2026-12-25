@@ -49,6 +49,7 @@ const PAGES = [
   { page: 'holly-v-ivy', testDir: 'holly-v-ivy/e2e', path: '/holly-v-ivy/' },
   { page: 'city-council', testDir: 'city-council/e2e', path: '/city-council/' },
   { page: 'mid-printer', testDir: 'mid-printer/e2e', path: '/mid-printer/' },
+  { page: 'mince-field', testDir: 'mince-field/e2e', path: '/mince-field/' },
   { page: 'second-hand', testDir: 'second-hand/e2e', path: '/second-hand/' },
   { page: 'tin-omens', testDir: 'tin-omens/e2e', path: '/tin-omens/' },
   { page: 'three-ships', testDir: 'three-ships/e2e', path: '/three-ships/' },

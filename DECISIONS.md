@@ -353,3 +353,7 @@
 - **Tickets ask for what shows, not for a set of folds.** Any way of getting there counts. Every “can be done in” was
   searched for, and the tests check that nothing shorter works for all but the longest.
 - **The mangle plays one line of the carol for each ticket**, at whatever speed you turn it. You only hear it all at the end.
+- **Every mince field can be crossed without guessing.** A field’s only used if the shepherd can get across it from the gate,
+  and the shepherd only knows what’s on the screen. So a hint’s never a secret, and a bang’s never bad luck.
+- **A mince pie going off doesn’t end anything.** Losing a whole field to one slip is the worst part of minesweeper. It’s
+  counted instead, and a field without a bang gets its own words.

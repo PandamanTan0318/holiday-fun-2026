@@ -89,6 +89,7 @@ tests. Rules and architecture are in `DESIGN.md`.
 - [x] **The Holly v. The Ivy**, a board game against the holly (`holly-v-ivy/`).
 - [x] **Once in Royal David’s City Council**, a town to plan (`city-council/`).
 - [x] **In the Bleak Mid-Printer**, a printer to mend (`mid-printer/`).
+- [x] **The Mince Field**, minesweeper with animals who count differently (`mince-field/`).
 - [x] **The Second Hand**, ten quick jobs before midnight (`second-hand/`).
 - [x] **Tin Omens**, tin to turn until its shadow is something (`tin-omens/`).
 - [x] **Everybody In**, a family photograph every ten years (`everybody-in/`).

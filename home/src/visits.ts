@@ -1,3 +1,5 @@
+import { KEPT_AS as MINCE_AS, readKept as readMince } from '../../mince-field/src/store';
+import { STOPS as MINCE_FIELDS } from '../../mince-field/src/words';
 import { KEPT_AS as PRINTER_AS, readKept as readPrinter } from '../../mid-printer/src/store';
 import { JOBS as SHEETS } from '../../mid-printer/src/words';
 import { DRAWER_AS, readDrawer } from '../../city-council/src/store';
@@ -362,6 +364,13 @@ export function midPrinterNote(read: Read): string | null {
   if (fixed) return `${fixed} ${fixed === 1 ? 'printer' : 'printers'} mended for other people`;
   if (done) return 'Every sheet printed';
   return job ? `${job} of ${SHEETS.length} sheets printed` : null;
+}
+
+export function minceFieldNote(read: Read): string | null {
+  const { stop, here, done, crossed } = readMince(read(MINCE_AS));
+  if (crossed) return `${crossed} other ${crossed === 1 ? 'field' : 'fields'} crossed`;
+  if (done) return 'All the way up to Mrs Pargeter’s';
+  return stop || here ? `${stop} of ${MINCE_FIELDS.length} fields crossed` : null;
 }
 
 /** `On watch at six o’clock`, then the best morning after that. */

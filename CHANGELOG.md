@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Mince Field at `/mince-field/`: minesweeper with mince pies that have gone off. Six kinds of animal know where they are,
+  and every one of them counts differently. Ten fields up to Mrs Pargeter’s door, a shepherd to ask, and then as many other
+  fields as you like. None of them ever needs a guess.
 - In the Bleak Mid-Printer at `/mid-printer/`: fixing a machine. The carol sheets have to be done by six and the printer’s got
   other ideas. Four doors to look behind, a manual that nearly helps, a helpline that’s recorded, and error messages that were
   written by a choirmaster. After that, other people’s printers, for as long as you like.
